@@ -98,6 +98,7 @@ import com.anthropic.models.messages.ThreadNotFoundErrorDetails
 import com.anthropic.models.messages.ThreadUnsupportedRequestErrorDetails
 import com.anthropic.models.messages.ToolNameConflictErrorDetails
 import com.anthropic.models.messages.ToolReferenceUnresolvedErrorDetails
+import com.anthropic.models.organization.ApiKeyRequesterUnconfirmedErrorDetails
 import com.anthropic.models.organization.ChangeOutcomeUnknownErrorDetails
 import com.anthropic.models.organization.ConcurrentMembershipChangeErrorDetails
 import com.anthropic.models.organization.OrgMemberLimitExceededErrorDetails
@@ -193,6 +194,7 @@ private constructor(
     private val cmekContextUnavailable: CmekContextUnavailableErrorDetails? = null,
     private val orgApiKeyLimitExceeded: OrgApiKeyLimitExceededErrorDetails? = null,
     private val workspaceApiKeyLimitExceeded: WorkspaceApiKeyLimitExceededErrorDetails? = null,
+    private val apiKeyRequesterUnconfirmed: ApiKeyRequesterUnconfirmedErrorDetails? = null,
     private val sandboxEgressRestricted: SandboxEgressRestrictedErrorDetails? = null,
     private val userProfileNotFound: UserProfileNotFoundErrorDetails? = null,
     private val externalKeyInWorkspacePolicy: ExternalKeyInWorkspacePolicyErrorDetails? = null,
@@ -361,6 +363,7 @@ private constructor(
             cmekContextUnavailable != null -> ErrorCode.CMEK_CONTEXT_UNAVAILABLE
             orgApiKeyLimitExceeded != null -> ErrorCode.ORG_API_KEY_LIMIT_EXCEEDED
             workspaceApiKeyLimitExceeded != null -> ErrorCode.WORKSPACE_API_KEY_LIMIT_EXCEEDED
+            apiKeyRequesterUnconfirmed != null -> ErrorCode.API_KEY_REQUESTER_UNCONFIRMED
             sandboxEgressRestricted != null -> ErrorCode.SANDBOX_EGRESS_RESTRICTED
             userProfileNotFound != null -> ErrorCode.USER_PROFILE_NOT_FOUND
             externalKeyInWorkspacePolicy != null -> ErrorCode.EXTERNAL_KEY_IN_WORKSPACE_POLICY
@@ -511,6 +514,7 @@ private constructor(
             cmekContextUnavailable != null -> Optional.empty()
             orgApiKeyLimitExceeded != null -> Optional.empty()
             workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
             sandboxEgressRestricted != null -> Optional.empty()
             userProfileNotFound != null -> Optional.empty()
             externalKeyInWorkspacePolicy != null -> Optional.empty()
@@ -649,6 +653,7 @@ private constructor(
             cmekContextUnavailable != null -> Optional.empty()
             orgApiKeyLimitExceeded != null -> Optional.empty()
             workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
             sandboxEgressRestricted != null -> Optional.empty()
             userProfileNotFound != null -> Optional.empty()
             externalKeyInWorkspacePolicy != null -> Optional.empty()
@@ -787,6 +792,7 @@ private constructor(
             cmekContextUnavailable != null -> Optional.empty()
             orgApiKeyLimitExceeded != null -> Optional.empty()
             workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
             sandboxEgressRestricted != null -> Optional.empty()
             userProfileNotFound != null -> Optional.empty()
             externalKeyInWorkspacePolicy != null -> Optional.empty()
@@ -1143,6 +1149,17 @@ private constructor(
     /** The workspace has reached its limit of active API keys. */
     fun workspaceApiKeyLimitExceeded(): Optional<WorkspaceApiKeyLimitExceededErrorDetails> =
         Optional.ofNullable(workspaceApiKeyLimitExceeded)
+
+    /**
+     * The API could not confirm that this request came from your organization, so it refused a
+     * change to an API key. If you were updating an API key, the key did not change. If you were
+     * archiving a service account, it is archived, but some of its API keys are not. If you were
+     * removing a user, they are still a member, but they may be signed out and some of their API
+     * keys may be turned off. It is safe to send the same request again. If the error continues,
+     * contact Anthropic support and give them the `request_id` from this response.
+     */
+    fun apiKeyRequesterUnconfirmed(): Optional<ApiKeyRequesterUnconfirmedErrorDetails> =
+        Optional.ofNullable(apiKeyRequesterUnconfirmed)
 
     /**
      * The request came from a Claude sandbox with restricted network access, which is not allowed
@@ -1829,6 +1846,8 @@ private constructor(
 
     fun isWorkspaceApiKeyLimitExceeded(): Boolean = workspaceApiKeyLimitExceeded != null
 
+    fun isApiKeyRequesterUnconfirmed(): Boolean = apiKeyRequesterUnconfirmed != null
+
     fun isSandboxEgressRestricted(): Boolean = sandboxEgressRestricted != null
 
     fun isUserProfileNotFound(): Boolean = userProfileNotFound != null
@@ -2272,6 +2291,17 @@ private constructor(
     /** The workspace has reached its limit of active API keys. */
     fun asWorkspaceApiKeyLimitExceeded(): WorkspaceApiKeyLimitExceededErrorDetails =
         workspaceApiKeyLimitExceeded.getOrThrow("workspaceApiKeyLimitExceeded")
+
+    /**
+     * The API could not confirm that this request came from your organization, so it refused a
+     * change to an API key. If you were updating an API key, the key did not change. If you were
+     * archiving a service account, it is archived, but some of its API keys are not. If you were
+     * removing a user, they are still a member, but they may be signed out and some of their API
+     * keys may be turned off. It is safe to send the same request again. If the error continues,
+     * contact Anthropic support and give them the `request_id` from this response.
+     */
+    fun asApiKeyRequesterUnconfirmed(): ApiKeyRequesterUnconfirmedErrorDetails =
+        apiKeyRequesterUnconfirmed.getOrThrow("apiKeyRequesterUnconfirmed")
 
     /**
      * The request came from a Claude sandbox with restricted network access, which is not allowed
@@ -2980,6 +3010,8 @@ private constructor(
                 visitor.visitOrgApiKeyLimitExceeded(orgApiKeyLimitExceeded)
             workspaceApiKeyLimitExceeded != null ->
                 visitor.visitWorkspaceApiKeyLimitExceeded(workspaceApiKeyLimitExceeded)
+            apiKeyRequesterUnconfirmed != null ->
+                visitor.visitApiKeyRequesterUnconfirmed(apiKeyRequesterUnconfirmed)
             sandboxEgressRestricted != null ->
                 visitor.visitSandboxEgressRestricted(sandboxEgressRestricted)
             userProfileNotFound != null -> visitor.visitUserProfileNotFound(userProfileNotFound)
@@ -3200,6 +3232,7 @@ private constructor(
             cmekContextUnavailable != null -> cmekContextUnavailable.validate()
             orgApiKeyLimitExceeded != null -> orgApiKeyLimitExceeded.validate()
             workspaceApiKeyLimitExceeded != null -> workspaceApiKeyLimitExceeded.validate()
+            apiKeyRequesterUnconfirmed != null -> apiKeyRequesterUnconfirmed.validate()
             sandboxEgressRestricted != null -> sandboxEgressRestricted.validate()
             userProfileNotFound != null -> userProfileNotFound.validate()
             externalKeyInWorkspacePolicy != null -> externalKeyInWorkspacePolicy.validate()
@@ -3363,6 +3396,7 @@ private constructor(
             cmekContextUnavailable != null -> cmekContextUnavailable.validity()
             orgApiKeyLimitExceeded != null -> orgApiKeyLimitExceeded.validity()
             workspaceApiKeyLimitExceeded != null -> workspaceApiKeyLimitExceeded.validity()
+            apiKeyRequesterUnconfirmed != null -> apiKeyRequesterUnconfirmed.validity()
             sandboxEgressRestricted != null -> sandboxEgressRestricted.validity()
             userProfileNotFound != null -> userProfileNotFound.validity()
             externalKeyInWorkspacePolicy != null -> externalKeyInWorkspacePolicy.validity()
@@ -3512,6 +3546,7 @@ private constructor(
             cmekContextUnavailable == other.cmekContextUnavailable &&
             orgApiKeyLimitExceeded == other.orgApiKeyLimitExceeded &&
             workspaceApiKeyLimitExceeded == other.workspaceApiKeyLimitExceeded &&
+            apiKeyRequesterUnconfirmed == other.apiKeyRequesterUnconfirmed &&
             sandboxEgressRestricted == other.sandboxEgressRestricted &&
             userProfileNotFound == other.userProfileNotFound &&
             externalKeyInWorkspacePolicy == other.externalKeyInWorkspacePolicy &&
@@ -3651,6 +3686,7 @@ private constructor(
             cmekContextUnavailable,
             orgApiKeyLimitExceeded,
             workspaceApiKeyLimitExceeded,
+            apiKeyRequesterUnconfirmed,
             sandboxEgressRestricted,
             userProfileNotFound,
             externalKeyInWorkspacePolicy,
@@ -3822,6 +3858,8 @@ private constructor(
                 "ErrorDetails{orgApiKeyLimitExceeded=$orgApiKeyLimitExceeded}"
             workspaceApiKeyLimitExceeded != null ->
                 "ErrorDetails{workspaceApiKeyLimitExceeded=$workspaceApiKeyLimitExceeded}"
+            apiKeyRequesterUnconfirmed != null ->
+                "ErrorDetails{apiKeyRequesterUnconfirmed=$apiKeyRequesterUnconfirmed}"
             sandboxEgressRestricted != null ->
                 "ErrorDetails{sandboxEgressRestricted=$sandboxEgressRestricted}"
             userProfileNotFound != null -> "ErrorDetails{userProfileNotFound=$userProfileNotFound}"
@@ -4314,6 +4352,19 @@ private constructor(
         fun ofWorkspaceApiKeyLimitExceeded(
             workspaceApiKeyLimitExceeded: WorkspaceApiKeyLimitExceededErrorDetails
         ) = ErrorDetails(workspaceApiKeyLimitExceeded = workspaceApiKeyLimitExceeded)
+
+        /**
+         * The API could not confirm that this request came from your organization, so it refused a
+         * change to an API key. If you were updating an API key, the key did not change. If you
+         * were archiving a service account, it is archived, but some of its API keys are not. If
+         * you were removing a user, they are still a member, but they may be signed out and some of
+         * their API keys may be turned off. It is safe to send the same request again. If the error
+         * continues, contact Anthropic support and give them the `request_id` from this response.
+         */
+        @JvmStatic
+        fun ofApiKeyRequesterUnconfirmed(
+            apiKeyRequesterUnconfirmed: ApiKeyRequesterUnconfirmedErrorDetails
+        ) = ErrorDetails(apiKeyRequesterUnconfirmed = apiKeyRequesterUnconfirmed)
 
         /**
          * The request came from a Claude sandbox with restricted network access, which is not
@@ -5508,6 +5559,18 @@ private constructor(
         ): T
 
         /**
+         * The API could not confirm that this request came from your organization, so it refused a
+         * change to an API key. If you were updating an API key, the key did not change. If you
+         * were archiving a service account, it is archived, but some of its API keys are not. If
+         * you were removing a user, they are still a member, but they may be signed out and some of
+         * their API keys may be turned off. It is safe to send the same request again. If the error
+         * continues, contact Anthropic support and give them the `request_id` from this response.
+         */
+        fun visitApiKeyRequesterUnconfirmed(
+            apiKeyRequesterUnconfirmed: ApiKeyRequesterUnconfirmedErrorDetails
+        ): T
+
+        /**
          * The request came from a Claude sandbox with restricted network access, which is not
          * allowed to make this request. Send it from outside the sandbox, or from a sandbox with
          * unrestricted network access.
@@ -6474,6 +6537,14 @@ private constructor(
                         ?.let { ErrorDetails(workspaceApiKeyLimitExceeded = it, _json = json) }
                         ?: ErrorDetails(_json = json)
                 }
+                "api_key_requester_unconfirmed" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<ApiKeyRequesterUnconfirmedErrorDetails>(),
+                        )
+                        ?.let { ErrorDetails(apiKeyRequesterUnconfirmed = it, _json = json) }
+                        ?: ErrorDetails(_json = json)
+                }
                 "sandbox_egress_restricted" -> {
                     return tryDeserialize(
                             node,
@@ -7231,6 +7302,8 @@ private constructor(
                     generator.writeObject(value.orgApiKeyLimitExceeded)
                 value.workspaceApiKeyLimitExceeded != null ->
                     generator.writeObject(value.workspaceApiKeyLimitExceeded)
+                value.apiKeyRequesterUnconfirmed != null ->
+                    generator.writeObject(value.apiKeyRequesterUnconfirmed)
                 value.sandboxEgressRestricted != null ->
                     generator.writeObject(value.sandboxEgressRestricted)
                 value.userProfileNotFound != null ->
@@ -7540,6 +7613,10 @@ private constructor(
             @JvmField
             val WORKSPACE_API_KEY_LIMIT_EXCEEDED =
                 ErrorCode(JsonField.of("workspace_api_key_limit_exceeded"))
+
+            @JvmField
+            val API_KEY_REQUESTER_UNCONFIRMED =
+                ErrorCode(JsonField.of("api_key_requester_unconfirmed"))
 
             @JvmField
             val SANDBOX_EGRESS_RESTRICTED = ErrorCode(JsonField.of("sandbox_egress_restricted"))
@@ -7868,6 +7945,7 @@ private constructor(
                     "cmek_context_unavailable" -> CMEK_CONTEXT_UNAVAILABLE
                     "org_api_key_limit_exceeded" -> ORG_API_KEY_LIMIT_EXCEEDED
                     "workspace_api_key_limit_exceeded" -> WORKSPACE_API_KEY_LIMIT_EXCEEDED
+                    "api_key_requester_unconfirmed" -> API_KEY_REQUESTER_UNCONFIRMED
                     "sandbox_egress_restricted" -> SANDBOX_EGRESS_RESTRICTED
                     "user_profile_not_found" -> USER_PROFILE_NOT_FOUND
                     "external_key_in_workspace_policy" -> EXTERNAL_KEY_IN_WORKSPACE_POLICY
@@ -8018,6 +8096,7 @@ private constructor(
             CMEK_CONTEXT_UNAVAILABLE,
             ORG_API_KEY_LIMIT_EXCEEDED,
             WORKSPACE_API_KEY_LIMIT_EXCEEDED,
+            API_KEY_REQUESTER_UNCONFIRMED,
             SANDBOX_EGRESS_RESTRICTED,
             USER_PROFILE_NOT_FOUND,
             EXTERNAL_KEY_IN_WORKSPACE_POLICY,
@@ -8163,6 +8242,7 @@ private constructor(
             CMEK_CONTEXT_UNAVAILABLE,
             ORG_API_KEY_LIMIT_EXCEEDED,
             WORKSPACE_API_KEY_LIMIT_EXCEEDED,
+            API_KEY_REQUESTER_UNCONFIRMED,
             SANDBOX_EGRESS_RESTRICTED,
             USER_PROFILE_NOT_FOUND,
             EXTERNAL_KEY_IN_WORKSPACE_POLICY,
@@ -8313,6 +8393,7 @@ private constructor(
                 CMEK_CONTEXT_UNAVAILABLE -> Value.CMEK_CONTEXT_UNAVAILABLE
                 ORG_API_KEY_LIMIT_EXCEEDED -> Value.ORG_API_KEY_LIMIT_EXCEEDED
                 WORKSPACE_API_KEY_LIMIT_EXCEEDED -> Value.WORKSPACE_API_KEY_LIMIT_EXCEEDED
+                API_KEY_REQUESTER_UNCONFIRMED -> Value.API_KEY_REQUESTER_UNCONFIRMED
                 SANDBOX_EGRESS_RESTRICTED -> Value.SANDBOX_EGRESS_RESTRICTED
                 USER_PROFILE_NOT_FOUND -> Value.USER_PROFILE_NOT_FOUND
                 EXTERNAL_KEY_IN_WORKSPACE_POLICY -> Value.EXTERNAL_KEY_IN_WORKSPACE_POLICY
@@ -8468,6 +8549,7 @@ private constructor(
                 CMEK_CONTEXT_UNAVAILABLE -> Known.CMEK_CONTEXT_UNAVAILABLE
                 ORG_API_KEY_LIMIT_EXCEEDED -> Known.ORG_API_KEY_LIMIT_EXCEEDED
                 WORKSPACE_API_KEY_LIMIT_EXCEEDED -> Known.WORKSPACE_API_KEY_LIMIT_EXCEEDED
+                API_KEY_REQUESTER_UNCONFIRMED -> Known.API_KEY_REQUESTER_UNCONFIRMED
                 SANDBOX_EGRESS_RESTRICTED -> Known.SANDBOX_EGRESS_RESTRICTED
                 USER_PROFILE_NOT_FOUND -> Known.USER_PROFILE_NOT_FOUND
                 EXTERNAL_KEY_IN_WORKSPACE_POLICY -> Known.EXTERNAL_KEY_IN_WORKSPACE_POLICY

@@ -134,6 +134,7 @@ import com.anthropic.models.messages.ThreadNotFoundException
 import com.anthropic.models.messages.ThreadUnsupportedRequestException
 import com.anthropic.models.messages.ToolNameConflictException
 import com.anthropic.models.messages.ToolReferenceUnresolvedException
+import com.anthropic.models.organization.ApiKeyRequesterUnconfirmedException
 import com.anthropic.models.organization.ChangeOutcomeUnknownException
 import com.anthropic.models.organization.ConcurrentMembershipChangeException
 import com.anthropic.models.organization.OrgMemberLimitExceededException
@@ -713,6 +714,10 @@ private val errorCodeExceptions:
                     .headers(headers)
                     .body(body)
                     .build()
+            },
+        (403 to "api_key_requester_unconfirmed") to
+            { headers, body ->
+                ApiKeyRequesterUnconfirmedException.builder().headers(headers).body(body).build()
             },
         (403 to "api_key_scope_missing") to
             { headers, body ->

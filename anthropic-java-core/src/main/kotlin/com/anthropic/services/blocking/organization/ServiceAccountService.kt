@@ -176,6 +176,7 @@ interface ServiceAccountService {
      * account, same as issuer archival; archive those rules first or change their target to another
      * service account.
      *
+     * @throws com.anthropic.models.organization.ApiKeyRequesterUnconfirmedException
      * @throws com.anthropic.models.SandboxEgressRestrictedException
      */
     fun archive(serviceAccountId: String): ServiceAccount =

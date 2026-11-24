@@ -93,6 +93,7 @@ import com.anthropic.models.messages.ThreadUnsupportedFeatureName
 import com.anthropic.models.messages.ThreadUnsupportedRequestErrorDetails
 import com.anthropic.models.messages.ToolNameConflictErrorDetails
 import com.anthropic.models.messages.ToolReferenceUnresolvedErrorDetails
+import com.anthropic.models.organization.ApiKeyRequesterUnconfirmedErrorDetails
 import com.anthropic.models.organization.ChangeOutcomeUnknownErrorDetails
 import com.anthropic.models.organization.ConcurrentMembershipChangeErrorDetails
 import com.anthropic.models.organization.OrgMemberLimitExceededErrorDetails
@@ -1346,6 +1347,35 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofWorkspaceApiKeyLimitExceeded(
                 WorkspaceApiKeyLimitExceededErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofApiKeyRequesterUnconfirmed() {
+        val apiKeyRequesterUnconfirmed = ApiKeyRequesterUnconfirmedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofApiKeyRequesterUnconfirmed(apiKeyRequesterUnconfirmed)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("apiKeyRequesterUnconfirmed" to Optional.of(apiKeyRequesterUnconfirmed))
+            )
+    }
+
+    @Test
+    fun ofApiKeyRequesterUnconfirmedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofApiKeyRequesterUnconfirmed(
+                ApiKeyRequesterUnconfirmedErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -4066,6 +4096,7 @@ internal class ErrorDetailsTest {
                 "cmekContextUnavailable" to errorDetails.cmekContextUnavailable(),
                 "orgApiKeyLimitExceeded" to errorDetails.orgApiKeyLimitExceeded(),
                 "workspaceApiKeyLimitExceeded" to errorDetails.workspaceApiKeyLimitExceeded(),
+                "apiKeyRequesterUnconfirmed" to errorDetails.apiKeyRequesterUnconfirmed(),
                 "sandboxEgressRestricted" to errorDetails.sandboxEgressRestricted(),
                 "userProfileNotFound" to errorDetails.userProfileNotFound(),
                 "externalKeyInWorkspacePolicy" to errorDetails.externalKeyInWorkspacePolicy(),
