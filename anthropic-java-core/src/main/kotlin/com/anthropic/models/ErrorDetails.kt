@@ -32,6 +32,8 @@ import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
+import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
+import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededErrorDetails
@@ -273,6 +275,8 @@ private constructor(
     private val storageProfileStillRequired: BetaStorageProfileStillRequiredErrorDetails? = null,
     private val storageChangedConcurrently: BetaStorageChangedConcurrentlyErrorDetails? = null,
     private val workspaceChangedConcurrently: BetaWorkspaceChangedConcurrentlyErrorDetails? = null,
+    private val reportPageTooLarge: BetaReportPageTooLargeErrorDetails? = null,
+    private val tooManyReportGroups: BetaTooManyReportGroupsErrorDetails? = null,
     private val spendLimitsAdminApiWritesNotEnabled:
         BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails? =
         null,
@@ -434,6 +438,8 @@ private constructor(
             storageProfileStillRequired != null -> ErrorCode.STORAGE_PROFILE_STILL_REQUIRED
             storageChangedConcurrently != null -> ErrorCode.STORAGE_CHANGED_CONCURRENTLY
             workspaceChangedConcurrently != null -> ErrorCode.WORKSPACE_CHANGED_CONCURRENTLY
+            reportPageTooLarge != null -> ErrorCode.REPORT_PAGE_TOO_LARGE
+            tooManyReportGroups != null -> ErrorCode.TOO_MANY_REPORT_GROUPS
             spendLimitsAdminApiWritesNotEnabled != null ->
                 ErrorCode.SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
             unsupportedCharset != null -> ErrorCode.UNSUPPORTED_CHARSET
@@ -581,6 +587,8 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
             unsupportedCharset != null -> Optional.empty()
             pluginNameTaken != null -> pluginNameTaken.pluginId()
@@ -720,6 +728,8 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
             unsupportedCharset != null -> Optional.empty()
             pluginNameTaken != null -> Optional.empty()
@@ -859,6 +869,8 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
             unsupportedCharset != null -> Optional.empty()
             pluginNameTaken != null -> Optional.empty()
@@ -1608,6 +1620,20 @@ private constructor(
         Optional.ofNullable(workspaceChangedConcurrently)
 
     /**
+     * The requested page of the report has more usage than one page can hold. Send a lower `limit`
+     * and page through the rest.
+     */
+    fun reportPageTooLarge(): Optional<BetaReportPageTooLargeErrorDetails> =
+        Optional.ofNullable(reportPageTooLarge)
+
+    /**
+     * A day in the report has usage in more groups than the report can return. The error message
+     * names the endpoint to use instead.
+     */
+    fun tooManyReportGroups(): Optional<BetaTooManyReportGroupsErrorDetails> =
+        Optional.ofNullable(tooManyReportGroups)
+
+    /**
      * The organization cannot retrieve, set or delete spend limits with an Admin API credential.
      */
     fun spendLimitsAdminApiWritesNotEnabled():
@@ -1981,6 +2007,10 @@ private constructor(
     fun isStorageChangedConcurrently(): Boolean = storageChangedConcurrently != null
 
     fun isWorkspaceChangedConcurrently(): Boolean = workspaceChangedConcurrently != null
+
+    fun isReportPageTooLarge(): Boolean = reportPageTooLarge != null
+
+    fun isTooManyReportGroups(): Boolean = tooManyReportGroups != null
 
     fun isSpendLimitsAdminApiWritesNotEnabled(): Boolean =
         spendLimitsAdminApiWritesNotEnabled != null
@@ -2751,6 +2781,20 @@ private constructor(
         workspaceChangedConcurrently.getOrThrow("workspaceChangedConcurrently")
 
     /**
+     * The requested page of the report has more usage than one page can hold. Send a lower `limit`
+     * and page through the rest.
+     */
+    fun asReportPageTooLarge(): BetaReportPageTooLargeErrorDetails =
+        reportPageTooLarge.getOrThrow("reportPageTooLarge")
+
+    /**
+     * A day in the report has usage in more groups than the report can return. The error message
+     * names the endpoint to use instead.
+     */
+    fun asTooManyReportGroups(): BetaTooManyReportGroupsErrorDetails =
+        tooManyReportGroups.getOrThrow("tooManyReportGroups")
+
+    /**
      * The organization cannot retrieve, set or delete spend limits with an Admin API credential.
      */
     fun asSpendLimitsAdminApiWritesNotEnabled():
@@ -3125,6 +3169,8 @@ private constructor(
                 visitor.visitStorageChangedConcurrently(storageChangedConcurrently)
             workspaceChangedConcurrently != null ->
                 visitor.visitWorkspaceChangedConcurrently(workspaceChangedConcurrently)
+            reportPageTooLarge != null -> visitor.visitReportPageTooLarge(reportPageTooLarge)
+            tooManyReportGroups != null -> visitor.visitTooManyReportGroups(tooManyReportGroups)
             spendLimitsAdminApiWritesNotEnabled != null ->
                 visitor.visitSpendLimitsAdminApiWritesNotEnabled(
                     spendLimitsAdminApiWritesNotEnabled
@@ -3301,6 +3347,8 @@ private constructor(
             storageProfileStillRequired != null -> storageProfileStillRequired.validate()
             storageChangedConcurrently != null -> storageChangedConcurrently.validate()
             workspaceChangedConcurrently != null -> workspaceChangedConcurrently.validate()
+            reportPageTooLarge != null -> reportPageTooLarge.validate()
+            tooManyReportGroups != null -> tooManyReportGroups.validate()
             spendLimitsAdminApiWritesNotEnabled != null ->
                 spendLimitsAdminApiWritesNotEnabled.validate()
             unsupportedCharset != null -> unsupportedCharset.validate()
@@ -3465,6 +3513,8 @@ private constructor(
             storageProfileStillRequired != null -> storageProfileStillRequired.validity()
             storageChangedConcurrently != null -> storageChangedConcurrently.validity()
             workspaceChangedConcurrently != null -> workspaceChangedConcurrently.validity()
+            reportPageTooLarge != null -> reportPageTooLarge.validity()
+            tooManyReportGroups != null -> tooManyReportGroups.validity()
             spendLimitsAdminApiWritesNotEnabled != null ->
                 spendLimitsAdminApiWritesNotEnabled.validity()
             unsupportedCharset != null -> unsupportedCharset.validity()
@@ -3615,6 +3665,8 @@ private constructor(
             storageProfileStillRequired == other.storageProfileStillRequired &&
             storageChangedConcurrently == other.storageChangedConcurrently &&
             workspaceChangedConcurrently == other.workspaceChangedConcurrently &&
+            reportPageTooLarge == other.reportPageTooLarge &&
+            tooManyReportGroups == other.tooManyReportGroups &&
             spendLimitsAdminApiWritesNotEnabled == other.spendLimitsAdminApiWritesNotEnabled &&
             unsupportedCharset == other.unsupportedCharset &&
             pluginNameTaken == other.pluginNameTaken &&
@@ -3753,6 +3805,8 @@ private constructor(
             storageProfileStillRequired,
             storageChangedConcurrently,
             workspaceChangedConcurrently,
+            reportPageTooLarge,
+            tooManyReportGroups,
             spendLimitsAdminApiWritesNotEnabled,
             unsupportedCharset,
             pluginNameTaken,
@@ -3972,6 +4026,8 @@ private constructor(
                 "ErrorDetails{storageChangedConcurrently=$storageChangedConcurrently}"
             workspaceChangedConcurrently != null ->
                 "ErrorDetails{workspaceChangedConcurrently=$workspaceChangedConcurrently}"
+            reportPageTooLarge != null -> "ErrorDetails{reportPageTooLarge=$reportPageTooLarge}"
+            tooManyReportGroups != null -> "ErrorDetails{tooManyReportGroups=$tooManyReportGroups}"
             spendLimitsAdminApiWritesNotEnabled != null ->
                 "ErrorDetails{spendLimitsAdminApiWritesNotEnabled=$spendLimitsAdminApiWritesNotEnabled}"
             unsupportedCharset != null -> "ErrorDetails{unsupportedCharset=$unsupportedCharset}"
@@ -5008,6 +5064,22 @@ private constructor(
         @JvmStatic
         fun ofWorkspaceChangedConcurrently(field: BetaWorkspaceChangedConcurrentlyField) =
             ofWorkspaceChangedConcurrently(BetaWorkspaceChangedConcurrentlyErrorDetails.of(field))
+
+        /**
+         * The requested page of the report has more usage than one page can hold. Send a lower
+         * `limit` and page through the rest.
+         */
+        @JvmStatic
+        fun ofReportPageTooLarge(reportPageTooLarge: BetaReportPageTooLargeErrorDetails) =
+            ErrorDetails(reportPageTooLarge = reportPageTooLarge)
+
+        /**
+         * A day in the report has usage in more groups than the report can return. The error
+         * message names the endpoint to use instead.
+         */
+        @JvmStatic
+        fun ofTooManyReportGroups(tooManyReportGroups: BetaTooManyReportGroupsErrorDetails) =
+            ErrorDetails(tooManyReportGroups = tooManyReportGroups)
 
         /**
          * The organization cannot retrieve, set or delete spend limits with an Admin API
@@ -6047,6 +6119,18 @@ private constructor(
         ): T
 
         /**
+         * The requested page of the report has more usage than one page can hold. Send a lower
+         * `limit` and page through the rest.
+         */
+        fun visitReportPageTooLarge(reportPageTooLarge: BetaReportPageTooLargeErrorDetails): T
+
+        /**
+         * A day in the report has usage in more groups than the report can return. The error
+         * message names the endpoint to use instead.
+         */
+        fun visitTooManyReportGroups(tooManyReportGroups: BetaTooManyReportGroupsErrorDetails): T
+
+        /**
          * The organization cannot retrieve, set or delete spend limits with an Admin API
          * credential.
          */
@@ -7032,6 +7116,22 @@ private constructor(
                         ?.let { ErrorDetails(workspaceChangedConcurrently = it, _json = json) }
                         ?: ErrorDetails(_json = json)
                 }
+                "report_page_too_large" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<BetaReportPageTooLargeErrorDetails>(),
+                        )
+                        ?.let { ErrorDetails(reportPageTooLarge = it, _json = json) }
+                        ?: ErrorDetails(_json = json)
+                }
+                "too_many_report_groups" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<BetaTooManyReportGroupsErrorDetails>(),
+                        )
+                        ?.let { ErrorDetails(tooManyReportGroups = it, _json = json) }
+                        ?: ErrorDetails(_json = json)
+                }
                 "spend_limits_admin_api_writes_not_enabled" -> {
                     return tryDeserialize(
                             node,
@@ -7420,6 +7520,9 @@ private constructor(
                     generator.writeObject(value.storageChangedConcurrently)
                 value.workspaceChangedConcurrently != null ->
                     generator.writeObject(value.workspaceChangedConcurrently)
+                value.reportPageTooLarge != null -> generator.writeObject(value.reportPageTooLarge)
+                value.tooManyReportGroups != null ->
+                    generator.writeObject(value.tooManyReportGroups)
                 value.spendLimitsAdminApiWritesNotEnabled != null ->
                     generator.writeObject(value.spendLimitsAdminApiWritesNotEnabled)
                 value.unsupportedCharset != null -> generator.writeObject(value.unsupportedCharset)
@@ -7823,6 +7926,10 @@ private constructor(
             val WORKSPACE_CHANGED_CONCURRENTLY =
                 ErrorCode(JsonField.of("workspace_changed_concurrently"))
 
+            @JvmField val REPORT_PAGE_TOO_LARGE = ErrorCode(JsonField.of("report_page_too_large"))
+
+            @JvmField val TOO_MANY_REPORT_GROUPS = ErrorCode(JsonField.of("too_many_report_groups"))
+
             @JvmField
             val SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED =
                 ErrorCode(JsonField.of("spend_limits_admin_api_writes_not_enabled"))
@@ -8014,6 +8121,8 @@ private constructor(
                     "storage_profile_still_required" -> STORAGE_PROFILE_STILL_REQUIRED
                     "storage_changed_concurrently" -> STORAGE_CHANGED_CONCURRENTLY
                     "workspace_changed_concurrently" -> WORKSPACE_CHANGED_CONCURRENTLY
+                    "report_page_too_large" -> REPORT_PAGE_TOO_LARGE
+                    "too_many_report_groups" -> TOO_MANY_REPORT_GROUPS
                     "spend_limits_admin_api_writes_not_enabled" ->
                         SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
                     "unsupported_charset" -> UNSUPPORTED_CHARSET
@@ -8163,6 +8272,8 @@ private constructor(
             STORAGE_PROFILE_STILL_REQUIRED,
             STORAGE_CHANGED_CONCURRENTLY,
             WORKSPACE_CHANGED_CONCURRENTLY,
+            REPORT_PAGE_TOO_LARGE,
+            TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
             UNSUPPORTED_CHARSET,
             PLUGIN_NAME_TAKEN,
@@ -8309,6 +8420,8 @@ private constructor(
             STORAGE_PROFILE_STILL_REQUIRED,
             STORAGE_CHANGED_CONCURRENTLY,
             WORKSPACE_CHANGED_CONCURRENTLY,
+            REPORT_PAGE_TOO_LARGE,
+            TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
             UNSUPPORTED_CHARSET,
             PLUGIN_NAME_TAKEN,
@@ -8462,6 +8575,8 @@ private constructor(
                 STORAGE_PROFILE_STILL_REQUIRED -> Value.STORAGE_PROFILE_STILL_REQUIRED
                 STORAGE_CHANGED_CONCURRENTLY -> Value.STORAGE_CHANGED_CONCURRENTLY
                 WORKSPACE_CHANGED_CONCURRENTLY -> Value.WORKSPACE_CHANGED_CONCURRENTLY
+                REPORT_PAGE_TOO_LARGE -> Value.REPORT_PAGE_TOO_LARGE
+                TOO_MANY_REPORT_GROUPS -> Value.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->
                     Value.SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
                 UNSUPPORTED_CHARSET -> Value.UNSUPPORTED_CHARSET
@@ -8618,6 +8733,8 @@ private constructor(
                 STORAGE_PROFILE_STILL_REQUIRED -> Known.STORAGE_PROFILE_STILL_REQUIRED
                 STORAGE_CHANGED_CONCURRENTLY -> Known.STORAGE_CHANGED_CONCURRENTLY
                 WORKSPACE_CHANGED_CONCURRENTLY -> Known.WORKSPACE_CHANGED_CONCURRENTLY
+                REPORT_PAGE_TOO_LARGE -> Known.REPORT_PAGE_TOO_LARGE
+                TOO_MANY_REPORT_GROUPS -> Known.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->
                     Known.SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
                 UNSUPPORTED_CHARSET -> Known.UNSUPPORTED_CHARSET

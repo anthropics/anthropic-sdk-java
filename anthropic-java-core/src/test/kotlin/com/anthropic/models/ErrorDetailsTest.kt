@@ -26,6 +26,8 @@ import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
+import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
+import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededErrorDetails
@@ -3280,6 +3282,58 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofReportPageTooLarge() {
+        val reportPageTooLarge = BetaReportPageTooLargeErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofReportPageTooLarge(reportPageTooLarge)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("reportPageTooLarge" to Optional.of(reportPageTooLarge)))
+    }
+
+    @Test
+    fun ofReportPageTooLargeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofReportPageTooLarge(BetaReportPageTooLargeErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTooManyReportGroups() {
+        val tooManyReportGroups = BetaTooManyReportGroupsErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTooManyReportGroups(tooManyReportGroups)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tooManyReportGroups" to Optional.of(tooManyReportGroups)))
+    }
+
+    @Test
+    fun ofTooManyReportGroupsRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTooManyReportGroups(
+                BetaTooManyReportGroupsErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofSpendLimitsAdminApiWritesNotEnabled() {
         val spendLimitsAdminApiWritesNotEnabled =
             BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails.builder().build()
@@ -4167,6 +4221,8 @@ internal class ErrorDetailsTest {
                 "storageProfileStillRequired" to errorDetails.storageProfileStillRequired(),
                 "storageChangedConcurrently" to errorDetails.storageChangedConcurrently(),
                 "workspaceChangedConcurrently" to errorDetails.workspaceChangedConcurrently(),
+                "reportPageTooLarge" to errorDetails.reportPageTooLarge(),
+                "tooManyReportGroups" to errorDetails.tooManyReportGroups(),
                 "spendLimitsAdminApiWritesNotEnabled" to
                     errorDetails.spendLimitsAdminApiWritesNotEnabled(),
                 "unsupportedCharset" to errorDetails.unsupportedCharset(),

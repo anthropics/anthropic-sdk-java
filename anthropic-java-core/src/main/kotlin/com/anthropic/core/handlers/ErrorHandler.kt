@@ -70,6 +70,8 @@ import com.anthropic.models.beta.organization.BetaApprovalRequiredException
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableException
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleException
+import com.anthropic.models.beta.organization.BetaReportPageTooLargeException
+import com.anthropic.models.beta.organization.BetaTooManyReportGroupsException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededException
@@ -567,6 +569,10 @@ private val errorCodeExceptions:
             { headers, body ->
                 BetaRegionNotSupportedException.builder().headers(headers).body(body).build()
             },
+        (400 to "report_page_too_large") to
+            { headers, body ->
+                BetaReportPageTooLargeException.builder().headers(headers).body(body).build()
+            },
         (400 to "request_body_encoding_invalid") to
             { headers, body ->
                 RequestBodyEncodingInvalidException.builder().headers(headers).body(body).build()
@@ -653,6 +659,10 @@ private val errorCodeExceptions:
         (400 to "thread_unsupported_request") to
             { headers, body ->
                 ThreadUnsupportedRequestException.builder().headers(headers).body(body).build()
+            },
+        (400 to "too_many_report_groups") to
+            { headers, body ->
+                BetaTooManyReportGroupsException.builder().headers(headers).body(body).build()
             },
         (400 to "tool_name_conflict") to
             { headers, body ->
