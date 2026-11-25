@@ -121,6 +121,7 @@ import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetail
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchErrorDetails
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveErrorDetails
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchErrorDetails
+import com.anthropic.models.organization.workspaces.UserProfileClearedErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspaceCreatedIncompleteErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspaceMemberLimitExceededErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspacePolicyField
@@ -219,6 +220,7 @@ private constructor(
     private val externalKeyChanged: ExternalKeyChangedErrorDetails? = null,
     private val workspaceCreatedIncomplete: WorkspaceCreatedIncompleteErrorDetails? = null,
     private val storageProfileMismatch: StorageProfileMismatchErrorDetails? = null,
+    private val userProfileCleared: UserProfileClearedErrorDetails? = null,
     private val changeOutcomeUnknown: ChangeOutcomeUnknownErrorDetails? = null,
     private val storageAttachedDuringArchive: StorageAttachedDuringArchiveErrorDetails? = null,
     private val workspaceMemberLimitExceeded: WorkspaceMemberLimitExceededErrorDetails? = null,
@@ -388,6 +390,7 @@ private constructor(
             externalKeyChanged != null -> ErrorCode.EXTERNAL_KEY_CHANGED
             workspaceCreatedIncomplete != null -> ErrorCode.WORKSPACE_CREATED_INCOMPLETE
             storageProfileMismatch != null -> ErrorCode.STORAGE_PROFILE_MISMATCH
+            userProfileCleared != null -> ErrorCode.USER_PROFILE_CLEARED
             changeOutcomeUnknown != null -> ErrorCode.CHANGE_OUTCOME_UNKNOWN
             storageAttachedDuringArchive != null -> ErrorCode.STORAGE_ATTACHED_DURING_ARCHIVE
             workspaceMemberLimitExceeded != null -> ErrorCode.WORKSPACE_MEMBER_LIMIT_EXCEEDED
@@ -540,6 +543,7 @@ private constructor(
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
@@ -681,6 +685,7 @@ private constructor(
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
@@ -822,6 +827,7 @@ private constructor(
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
@@ -1300,6 +1306,13 @@ private constructor(
      */
     fun storageProfileMismatch(): Optional<StorageProfileMismatchErrorDetails> =
         Optional.ofNullable(storageProfileMismatch)
+
+    /**
+     * Deleting a user profile removed it from the Workspace, and a user profile can't be attached
+     * to that Workspace again. Create a new Workspace for the user profile.
+     */
+    fun userProfileCleared(): Optional<UserProfileClearedErrorDetails> =
+        Optional.ofNullable(userProfileCleared)
 
     /**
      * Some of the request's changes may have been saved and others not. Send the same request again
@@ -1913,6 +1926,8 @@ private constructor(
 
     fun isStorageProfileMismatch(): Boolean = storageProfileMismatch != null
 
+    fun isUserProfileCleared(): Boolean = userProfileCleared != null
+
     fun isChangeOutcomeUnknown(): Boolean = changeOutcomeUnknown != null
 
     fun isStorageAttachedDuringArchive(): Boolean = storageAttachedDuringArchive != null
@@ -2462,6 +2477,13 @@ private constructor(
      */
     fun asStorageProfileMismatch(): StorageProfileMismatchErrorDetails =
         storageProfileMismatch.getOrThrow("storageProfileMismatch")
+
+    /**
+     * Deleting a user profile removed it from the Workspace, and a user profile can't be attached
+     * to that Workspace again. Create a new Workspace for the user profile.
+     */
+    fun asUserProfileCleared(): UserProfileClearedErrorDetails =
+        userProfileCleared.getOrThrow("userProfileCleared")
 
     /**
      * Some of the request's changes may have been saved and others not. Send the same request again
@@ -3091,6 +3113,7 @@ private constructor(
                 visitor.visitWorkspaceCreatedIncomplete(workspaceCreatedIncomplete)
             storageProfileMismatch != null ->
                 visitor.visitStorageProfileMismatch(storageProfileMismatch)
+            userProfileCleared != null -> visitor.visitUserProfileCleared(userProfileCleared)
             changeOutcomeUnknown != null -> visitor.visitChangeOutcomeUnknown(changeOutcomeUnknown)
             storageAttachedDuringArchive != null ->
                 visitor.visitStorageAttachedDuringArchive(storageAttachedDuringArchive)
@@ -3299,6 +3322,7 @@ private constructor(
             externalKeyChanged != null -> externalKeyChanged.validate()
             workspaceCreatedIncomplete != null -> workspaceCreatedIncomplete.validate()
             storageProfileMismatch != null -> storageProfileMismatch.validate()
+            userProfileCleared != null -> userProfileCleared.validate()
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validate()
             storageAttachedDuringArchive != null -> storageAttachedDuringArchive.validate()
             workspaceMemberLimitExceeded != null -> workspaceMemberLimitExceeded.validate()
@@ -3465,6 +3489,7 @@ private constructor(
             externalKeyChanged != null -> externalKeyChanged.validity()
             workspaceCreatedIncomplete != null -> workspaceCreatedIncomplete.validity()
             storageProfileMismatch != null -> storageProfileMismatch.validity()
+            userProfileCleared != null -> userProfileCleared.validity()
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validity()
             storageAttachedDuringArchive != null -> storageAttachedDuringArchive.validity()
             workspaceMemberLimitExceeded != null -> workspaceMemberLimitExceeded.validity()
@@ -3617,6 +3642,7 @@ private constructor(
             externalKeyChanged == other.externalKeyChanged &&
             workspaceCreatedIncomplete == other.workspaceCreatedIncomplete &&
             storageProfileMismatch == other.storageProfileMismatch &&
+            userProfileCleared == other.userProfileCleared &&
             changeOutcomeUnknown == other.changeOutcomeUnknown &&
             storageAttachedDuringArchive == other.storageAttachedDuringArchive &&
             workspaceMemberLimitExceeded == other.workspaceMemberLimitExceeded &&
@@ -3758,6 +3784,7 @@ private constructor(
             externalKeyChanged,
             workspaceCreatedIncomplete,
             storageProfileMismatch,
+            userProfileCleared,
             changeOutcomeUnknown,
             storageAttachedDuringArchive,
             workspaceMemberLimitExceeded,
@@ -3947,6 +3974,7 @@ private constructor(
                 "ErrorDetails{workspaceCreatedIncomplete=$workspaceCreatedIncomplete}"
             storageProfileMismatch != null ->
                 "ErrorDetails{storageProfileMismatch=$storageProfileMismatch}"
+            userProfileCleared != null -> "ErrorDetails{userProfileCleared=$userProfileCleared}"
             changeOutcomeUnknown != null ->
                 "ErrorDetails{changeOutcomeUnknown=$changeOutcomeUnknown}"
             storageAttachedDuringArchive != null ->
@@ -4609,6 +4637,14 @@ private constructor(
         @JvmStatic
         fun ofStorageProfileMismatch(field: String) =
             ofStorageProfileMismatch(StorageProfileMismatchErrorDetails.of(field))
+
+        /**
+         * Deleting a user profile removed it from the Workspace, and a user profile can't be
+         * attached to that Workspace again. Create a new Workspace for the user profile.
+         */
+        @JvmStatic
+        fun ofUserProfileCleared(userProfileCleared: UserProfileClearedErrorDetails) =
+            ErrorDetails(userProfileCleared = userProfileCleared)
 
         /**
          * Some of the request's changes may have been saved and others not. Send the same request
@@ -5782,6 +5818,12 @@ private constructor(
         ): T
 
         /**
+         * Deleting a user profile removed it from the Workspace, and a user profile can't be
+         * attached to that Workspace again. Create a new Workspace for the user profile.
+         */
+        fun visitUserProfileCleared(userProfileCleared: UserProfileClearedErrorDetails): T
+
+        /**
          * Some of the request's changes may have been saved and others not. Send the same request
          * again to finish it; changes already saved aren't repeated.
          */
@@ -6764,6 +6806,11 @@ private constructor(
                         ?.let { ErrorDetails(storageProfileMismatch = it, _json = json) }
                         ?: ErrorDetails(_json = json)
                 }
+                "user_profile_cleared" -> {
+                    return tryDeserialize(node, jacksonTypeRef<UserProfileClearedErrorDetails>())
+                        ?.let { ErrorDetails(userProfileCleared = it, _json = json) }
+                        ?: ErrorDetails(_json = json)
+                }
                 "change_outcome_unknown" -> {
                     return tryDeserialize(node, jacksonTypeRef<ChangeOutcomeUnknownErrorDetails>())
                         ?.let { ErrorDetails(changeOutcomeUnknown = it, _json = json) }
@@ -7439,6 +7486,7 @@ private constructor(
                     generator.writeObject(value.workspaceCreatedIncomplete)
                 value.storageProfileMismatch != null ->
                     generator.writeObject(value.storageProfileMismatch)
+                value.userProfileCleared != null -> generator.writeObject(value.userProfileCleared)
                 value.changeOutcomeUnknown != null ->
                     generator.writeObject(value.changeOutcomeUnknown)
                 value.storageAttachedDuringArchive != null ->
@@ -7781,6 +7829,8 @@ private constructor(
             @JvmField
             val STORAGE_PROFILE_MISMATCH = ErrorCode(JsonField.of("storage_profile_mismatch"))
 
+            @JvmField val USER_PROFILE_CLEARED = ErrorCode(JsonField.of("user_profile_cleared"))
+
             @JvmField val CHANGE_OUTCOME_UNKNOWN = ErrorCode(JsonField.of("change_outcome_unknown"))
 
             @JvmField
@@ -8073,6 +8123,7 @@ private constructor(
                     "external_key_changed" -> EXTERNAL_KEY_CHANGED
                     "workspace_created_incomplete" -> WORKSPACE_CREATED_INCOMPLETE
                     "storage_profile_mismatch" -> STORAGE_PROFILE_MISMATCH
+                    "user_profile_cleared" -> USER_PROFILE_CLEARED
                     "change_outcome_unknown" -> CHANGE_OUTCOME_UNKNOWN
                     "storage_attached_during_archive" -> STORAGE_ATTACHED_DURING_ARCHIVE
                     "workspace_member_limit_exceeded" -> WORKSPACE_MEMBER_LIMIT_EXCEEDED
@@ -8225,6 +8276,7 @@ private constructor(
             EXTERNAL_KEY_CHANGED,
             WORKSPACE_CREATED_INCOMPLETE,
             STORAGE_PROFILE_MISMATCH,
+            USER_PROFILE_CLEARED,
             CHANGE_OUTCOME_UNKNOWN,
             STORAGE_ATTACHED_DURING_ARCHIVE,
             WORKSPACE_MEMBER_LIMIT_EXCEEDED,
@@ -8373,6 +8425,7 @@ private constructor(
             EXTERNAL_KEY_CHANGED,
             WORKSPACE_CREATED_INCOMPLETE,
             STORAGE_PROFILE_MISMATCH,
+            USER_PROFILE_CLEARED,
             CHANGE_OUTCOME_UNKNOWN,
             STORAGE_ATTACHED_DURING_ARCHIVE,
             WORKSPACE_MEMBER_LIMIT_EXCEEDED,
@@ -8527,6 +8580,7 @@ private constructor(
                 EXTERNAL_KEY_CHANGED -> Value.EXTERNAL_KEY_CHANGED
                 WORKSPACE_CREATED_INCOMPLETE -> Value.WORKSPACE_CREATED_INCOMPLETE
                 STORAGE_PROFILE_MISMATCH -> Value.STORAGE_PROFILE_MISMATCH
+                USER_PROFILE_CLEARED -> Value.USER_PROFILE_CLEARED
                 CHANGE_OUTCOME_UNKNOWN -> Value.CHANGE_OUTCOME_UNKNOWN
                 STORAGE_ATTACHED_DURING_ARCHIVE -> Value.STORAGE_ATTACHED_DURING_ARCHIVE
                 WORKSPACE_MEMBER_LIMIT_EXCEEDED -> Value.WORKSPACE_MEMBER_LIMIT_EXCEEDED
@@ -8685,6 +8739,7 @@ private constructor(
                 EXTERNAL_KEY_CHANGED -> Known.EXTERNAL_KEY_CHANGED
                 WORKSPACE_CREATED_INCOMPLETE -> Known.WORKSPACE_CREATED_INCOMPLETE
                 STORAGE_PROFILE_MISMATCH -> Known.STORAGE_PROFILE_MISMATCH
+                USER_PROFILE_CLEARED -> Known.USER_PROFILE_CLEARED
                 CHANGE_OUTCOME_UNKNOWN -> Known.CHANGE_OUTCOME_UNKNOWN
                 STORAGE_ATTACHED_DURING_ARCHIVE -> Known.STORAGE_ATTACHED_DURING_ARCHIVE
                 WORKSPACE_MEMBER_LIMIT_EXCEEDED -> Known.WORKSPACE_MEMBER_LIMIT_EXCEEDED

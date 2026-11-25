@@ -130,6 +130,7 @@ interface WorkspaceService {
      *   com.anthropic.models.beta.organization.externalstorage.BetaStorageVerificationFailedException
      * @throws
      *   com.anthropic.models.beta.organization.workspaces.BetaTranscriptsStorageRequiredException
+     * @throws com.anthropic.models.organization.workspaces.UserProfileClearedException
      * @throws com.anthropic.models.userprofiles.UserProfileNotFoundException
      * @throws com.anthropic.models.organization.workspaces.WorkspacePolicyViolationException
      * @throws com.anthropic.models.SandboxEgressRestrictedException

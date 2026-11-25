@@ -157,6 +157,7 @@ import com.anthropic.models.organization.users.CannotRemoveLastMemberException
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchException
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveException
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchException
+import com.anthropic.models.organization.workspaces.UserProfileClearedException
 import com.anthropic.models.organization.workspaces.WorkspaceCreatedIncompleteException
 import com.anthropic.models.organization.workspaces.WorkspaceMemberLimitExceededException
 import com.anthropic.models.organization.workspaces.WorkspacePolicyViolationException
@@ -686,6 +687,10 @@ private val errorCodeExceptions:
         (400 to "unsupported_region") to
             { headers, body ->
                 BetaUnsupportedRegionException.builder().headers(headers).body(body).build()
+            },
+        (400 to "user_profile_cleared") to
+            { headers, body ->
+                UserProfileClearedException.builder().headers(headers).body(body).build()
             },
         (400 to "user_profile_not_found") to
             { headers, body ->

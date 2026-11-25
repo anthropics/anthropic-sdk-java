@@ -116,6 +116,7 @@ import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetail
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchErrorDetails
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveErrorDetails
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchErrorDetails
+import com.anthropic.models.organization.workspaces.UserProfileClearedErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspaceCreatedIncompleteErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspaceMemberLimitExceededErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspacePolicyField
@@ -1912,6 +1913,31 @@ internal class ErrorDetailsTest {
         val jsonMapper = jsonMapper()
         val errorDetails =
             ErrorDetails.ofStorageProfileMismatch(StorageProfileMismatchErrorDetails.of("field"))
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofUserProfileCleared() {
+        val userProfileCleared = UserProfileClearedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofUserProfileCleared(userProfileCleared)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("userProfileCleared" to Optional.of(userProfileCleared)))
+    }
+
+    @Test
+    fun ofUserProfileClearedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofUserProfileCleared(UserProfileClearedErrorDetails.builder().build())
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -4171,6 +4197,7 @@ internal class ErrorDetailsTest {
                 "externalKeyChanged" to errorDetails.externalKeyChanged(),
                 "workspaceCreatedIncomplete" to errorDetails.workspaceCreatedIncomplete(),
                 "storageProfileMismatch" to errorDetails.storageProfileMismatch(),
+                "userProfileCleared" to errorDetails.userProfileCleared(),
                 "changeOutcomeUnknown" to errorDetails.changeOutcomeUnknown(),
                 "storageAttachedDuringArchive" to errorDetails.storageAttachedDuringArchive(),
                 "workspaceMemberLimitExceeded" to errorDetails.workspaceMemberLimitExceeded(),
