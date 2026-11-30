@@ -8,10 +8,13 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription
 import com.fasterxml.jackson.annotation.JsonTypeName
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.PropertyNamingStrategy
+import com.fasterxml.jackson.databind.annotation.JsonNaming
 import com.fasterxml.jackson.databind.node.ObjectNode
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
 import java.util.Optional
+import java.util.concurrent.atomic.AtomicInteger
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatNoException
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -1576,6 +1579,34 @@ internal class StructuredOutputsTest {
         // Use the `_inputSchema()` accessor instead. Check that the value is not null or missing.
         assertThat(tool._inputSchema())
             .isNotInstanceOfAny(JsonMissing::class.java, JsonNull::class.java)
+    }
+
+    /** The schema generator creates these only while it derives a schema from a class. */
+    class CountingNamingStrategy : PropertyNamingStrategy() {
+        init {
+            created.incrementAndGet()
+        }
+
+        companion object {
+            val created = AtomicInteger()
+        }
+    }
+
+    @Test
+    fun toolFromClassDerivesTheSchemaOnce() {
+        @Suppress("unused")
+        @JsonClassDescription("Something about X")
+        @JsonNaming(CountingNamingStrategy::class)
+        class X(val s: String)
+
+        val first = toolFromClass(X::class.java)
+        val createdByFirst = CountingNamingStrategy.created.get()
+        val second = toolFromClass(X::class.java)
+
+        assertThat(first.description()).contains("Something about X")
+        assertThat(second).isEqualTo(first)
+        assertThat(createdByFirst).isPositive()
+        assertThat(CountingNamingStrategy.created).hasValue(createdByFirst)
     }
 
     @Test
