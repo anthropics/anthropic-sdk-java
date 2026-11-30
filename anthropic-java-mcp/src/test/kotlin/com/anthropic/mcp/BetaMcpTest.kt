@@ -20,7 +20,7 @@ internal class BetaMcpTest {
 
     private fun baseBuilder(): MessageCreateParams.Builder =
         MessageCreateParams.builder()
-            .model(Model.CLAUDE_SONNET_4_5)
+            .model(Model.CLAUDE_SONNET_5_5)
             .maxTokens(1000)
             .addUserMessage("hello")
 

@@ -70,6 +70,8 @@ import com.anthropic.models.beta.organization.BetaApprovalRequiredException
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableException
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleException
+import com.anthropic.models.beta.organization.BetaReportPageTooLargeException
+import com.anthropic.models.beta.organization.BetaTooManyReportGroupsException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededException
@@ -134,6 +136,7 @@ import com.anthropic.models.messages.ThreadNotFoundException
 import com.anthropic.models.messages.ThreadUnsupportedRequestException
 import com.anthropic.models.messages.ToolNameConflictException
 import com.anthropic.models.messages.ToolReferenceUnresolvedException
+import com.anthropic.models.organization.ApiKeyRequesterUnconfirmedException
 import com.anthropic.models.organization.ChangeOutcomeUnknownException
 import com.anthropic.models.organization.ConcurrentMembershipChangeException
 import com.anthropic.models.organization.OrgMemberLimitExceededException
@@ -154,6 +157,7 @@ import com.anthropic.models.organization.users.CannotRemoveLastMemberException
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchException
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveException
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchException
+import com.anthropic.models.organization.workspaces.UserProfileClearedException
 import com.anthropic.models.organization.workspaces.WorkspaceCreatedIncompleteException
 import com.anthropic.models.organization.workspaces.WorkspaceMemberLimitExceededException
 import com.anthropic.models.organization.workspaces.WorkspacePolicyViolationException
@@ -566,6 +570,10 @@ private val errorCodeExceptions:
             { headers, body ->
                 BetaRegionNotSupportedException.builder().headers(headers).body(body).build()
             },
+        (400 to "report_page_too_large") to
+            { headers, body ->
+                BetaReportPageTooLargeException.builder().headers(headers).body(body).build()
+            },
         (400 to "request_body_encoding_invalid") to
             { headers, body ->
                 RequestBodyEncodingInvalidException.builder().headers(headers).body(body).build()
@@ -653,6 +661,10 @@ private val errorCodeExceptions:
             { headers, body ->
                 ThreadUnsupportedRequestException.builder().headers(headers).body(body).build()
             },
+        (400 to "too_many_report_groups") to
+            { headers, body ->
+                BetaTooManyReportGroupsException.builder().headers(headers).body(body).build()
+            },
         (400 to "tool_name_conflict") to
             { headers, body ->
                 ToolNameConflictException.builder().headers(headers).body(body).build()
@@ -675,6 +687,10 @@ private val errorCodeExceptions:
         (400 to "unsupported_region") to
             { headers, body ->
                 BetaUnsupportedRegionException.builder().headers(headers).body(body).build()
+            },
+        (400 to "user_profile_cleared") to
+            { headers, body ->
+                UserProfileClearedException.builder().headers(headers).body(body).build()
             },
         (400 to "user_profile_not_found") to
             { headers, body ->
@@ -713,6 +729,10 @@ private val errorCodeExceptions:
                     .headers(headers)
                     .body(body)
                     .build()
+            },
+        (403 to "api_key_requester_unconfirmed") to
+            { headers, body ->
+                ApiKeyRequesterUnconfirmedException.builder().headers(headers).body(body).build()
             },
         (403 to "api_key_scope_missing") to
             { headers, body ->

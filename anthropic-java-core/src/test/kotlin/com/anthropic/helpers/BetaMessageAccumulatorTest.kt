@@ -556,7 +556,7 @@ internal class BetaMessageAccumulatorTest {
         val message = accumulator.message()
 
         assertThat(message.id()).isEqualTo("message-id")
-        assertThat(message.model()).isEqualTo(Model.CLAUDE_SONNET_4_5)
+        assertThat(message.model()).isEqualTo(Model.CLAUDE_SONNET_5_5)
 
         assertThat(message.content()).isEmpty()
 
@@ -584,7 +584,7 @@ internal class BetaMessageAccumulatorTest {
         val message = accumulator.message()
 
         assertThat(message.id()).isEqualTo("message-id")
-        assertThat(message.model()).isEqualTo(Model.CLAUDE_SONNET_4_5)
+        assertThat(message.model()).isEqualTo(Model.CLAUDE_SONNET_5_5)
 
         assertThat(message.content()).isEmpty()
 
@@ -763,7 +763,7 @@ internal class BetaMessageAccumulatorTest {
                     .message(
                         BetaMessage.builder()
                             .id("message-id")
-                            .model(Model.CLAUDE_SONNET_4_5)
+                            .model(Model.CLAUDE_SONNET_5_5)
                             .content(listOf())
                             .usage(usage(INPUT_TOKENS))
                             .stopDetails(NOT_SET)
@@ -1493,7 +1493,7 @@ internal class BetaMessageAccumulatorTest {
         // should reflect the serving model, matching the relabeled non-streaming message.
         accumulator.accumulate(messageStartEvent())
         accumulator.accumulate(
-            fallbackContentBlockStartEvent(0L, Model.CLAUDE_SONNET_4_5, Model.CLAUDE_HAIKU_4_5)
+            fallbackContentBlockStartEvent(0L, Model.CLAUDE_SONNET_5_5, Model.CLAUDE_HAIKU_4_5)
         )
         accumulator.accumulate(contentBlockStopEvent(0L))
         accumulator.accumulate(
@@ -1507,7 +1507,7 @@ internal class BetaMessageAccumulatorTest {
         assertThat(message.model()).isEqualTo(Model.CLAUDE_HAIKU_4_5)
 
         assertThat(content.size).isEqualTo(1)
-        assertThat(content[0].asFallback().from().model()).isEqualTo(Model.CLAUDE_SONNET_4_5)
+        assertThat(content[0].asFallback().from().model()).isEqualTo(Model.CLAUDE_SONNET_5_5)
         assertThat(content[0].asFallback().to().model()).isEqualTo(Model.CLAUDE_HAIKU_4_5)
     }
 
@@ -1630,7 +1630,7 @@ internal class BetaMessageAccumulatorTest {
 
         // FALLBACK CONTENT BLOCK EVENTS
         assertThatNoException().isThrownBy {
-            fallbackContentBlockStartEvent(1L, Model.CLAUDE_SONNET_4_5, Model.CLAUDE_HAIKU_4_5)
+            fallbackContentBlockStartEvent(1L, Model.CLAUDE_SONNET_5_5, Model.CLAUDE_HAIKU_4_5)
         }
 
         // COMMON CONTENT BLOCK STOP EVENT
@@ -1649,7 +1649,7 @@ internal class BetaMessageAccumulatorTest {
                 .message(
                     BetaMessage.builder()
                         .id("message-id")
-                        .model(Model.CLAUDE_SONNET_4_5)
+                        .model(Model.CLAUDE_SONNET_5_5)
                         .content(listOf())
                         .usage(usage(INPUT_TOKENS))
                         // `stopReason()` and `stopSequence()` must be set explicitly or an error

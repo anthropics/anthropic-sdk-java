@@ -104,20 +104,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
         @JvmField
         val CLAUDE_OPUS_4_5_20251101 = Model(JsonField.of("claude-opus-4-5-20251101"))
 
-        /** High-performance model for agents and coding */
-        @Deprecated(
-            "Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        @JvmField
-        val CLAUDE_SONNET_4_5 = Model(JsonField.of("claude-sonnet-4-5"))
-
-        /** High-performance model for agents and coding */
-        @Deprecated(
-            "Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        @JvmField
-        val CLAUDE_SONNET_4_5_20250929 = Model(JsonField.of("claude-sonnet-4-5-20250929"))
-
         @JvmStatic
         fun of(value: String): Model =
             // Intern known values so `==` works
@@ -142,8 +128,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
                 "claude-haiku-4-5-20251001" -> CLAUDE_HAIKU_4_5_20251001
                 "claude-opus-4-5" -> CLAUDE_OPUS_4_5
                 "claude-opus-4-5-20251101" -> CLAUDE_OPUS_4_5_20251101
-                "claude-sonnet-4-5" -> CLAUDE_SONNET_4_5
-                "claude-sonnet-4-5-20250929" -> CLAUDE_SONNET_4_5_20250929
                 else -> Model(JsonField.of(value))
             }
 
@@ -211,16 +195,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
         )
         /** Powerful intelligence for long-running agents and coding */
         CLAUDE_OPUS_4_5_20251101,
-        @Deprecated(
-            "Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        /** High-performance model for agents and coding */
-        CLAUDE_SONNET_4_5,
-        @Deprecated(
-            "Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        /** High-performance model for agents and coding */
-        CLAUDE_SONNET_4_5_20250929,
     }
 
     /**
@@ -289,16 +263,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
         )
         /** Powerful intelligence for long-running agents and coding */
         CLAUDE_OPUS_4_5_20251101,
-        @Deprecated(
-            "Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        /** High-performance model for agents and coding */
-        CLAUDE_SONNET_4_5,
-        @Deprecated(
-            "Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        /** High-performance model for agents and coding */
-        CLAUDE_SONNET_4_5_20250929,
         /** An enum member indicating that [Model] was instantiated with an unknown value. */
         _UNKNOWN,
     }
@@ -332,8 +296,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
             CLAUDE_HAIKU_4_5_20251001 -> Value.CLAUDE_HAIKU_4_5_20251001
             CLAUDE_OPUS_4_5 -> Value.CLAUDE_OPUS_4_5
             CLAUDE_OPUS_4_5_20251101 -> Value.CLAUDE_OPUS_4_5_20251101
-            CLAUDE_SONNET_4_5 -> Value.CLAUDE_SONNET_4_5
-            CLAUDE_SONNET_4_5_20250929 -> Value.CLAUDE_SONNET_4_5_20250929
             else -> Value._UNKNOWN
         }
 
@@ -367,8 +329,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
             CLAUDE_HAIKU_4_5_20251001 -> Known.CLAUDE_HAIKU_4_5_20251001
             CLAUDE_OPUS_4_5 -> Known.CLAUDE_OPUS_4_5
             CLAUDE_OPUS_4_5_20251101 -> Known.CLAUDE_OPUS_4_5_20251101
-            CLAUDE_SONNET_4_5 -> Known.CLAUDE_SONNET_4_5
-            CLAUDE_SONNET_4_5_20250929 -> Known.CLAUDE_SONNET_4_5_20250929
             else -> throw AnthropicInvalidDataException("Unknown Model: $value")
         }
 

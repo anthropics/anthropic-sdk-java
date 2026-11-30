@@ -94,6 +94,7 @@ interface WorkspaceService {
      * @throws com.anthropic.models.organization.externalkeys.ExternalKeyValidationTimedOutException
      * @throws com.anthropic.models.organization.workspaces.KeyProfileMismatchException
      * @throws com.anthropic.models.organization.workspaces.StorageProfileMismatchException
+     * @throws com.anthropic.models.organization.workspaces.UserProfileClearedException
      * @throws com.anthropic.models.userprofiles.UserProfileNotFoundException
      * @throws com.anthropic.models.organization.workspaces.WorkspacePolicyViolationException
      * @throws com.anthropic.models.SandboxEgressRestrictedException

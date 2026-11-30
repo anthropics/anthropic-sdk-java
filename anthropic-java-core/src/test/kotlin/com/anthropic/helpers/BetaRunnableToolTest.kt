@@ -49,7 +49,7 @@ internal class BetaRunnableToolTest {
 
     private fun paramsBuilder() =
         MessageCreateParams.builder()
-            .model(Model.CLAUDE_SONNET_4_5)
+            .model(Model.CLAUDE_SONNET_5_5)
             .maxTokens(1000)
             .addUserMessage("What is the weather in San Francisco?")
 }

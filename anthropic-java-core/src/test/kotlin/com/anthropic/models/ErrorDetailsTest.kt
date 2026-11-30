@@ -26,6 +26,8 @@ import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
+import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
+import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededErrorDetails
@@ -93,6 +95,7 @@ import com.anthropic.models.messages.ThreadUnsupportedFeatureName
 import com.anthropic.models.messages.ThreadUnsupportedRequestErrorDetails
 import com.anthropic.models.messages.ToolNameConflictErrorDetails
 import com.anthropic.models.messages.ToolReferenceUnresolvedErrorDetails
+import com.anthropic.models.organization.ApiKeyRequesterUnconfirmedErrorDetails
 import com.anthropic.models.organization.ChangeOutcomeUnknownErrorDetails
 import com.anthropic.models.organization.ConcurrentMembershipChangeErrorDetails
 import com.anthropic.models.organization.OrgMemberLimitExceededErrorDetails
@@ -113,6 +116,7 @@ import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetail
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchErrorDetails
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveErrorDetails
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchErrorDetails
+import com.anthropic.models.organization.workspaces.UserProfileClearedErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspaceCreatedIncompleteErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspaceMemberLimitExceededErrorDetails
 import com.anthropic.models.organization.workspaces.WorkspacePolicyField
@@ -1358,6 +1362,35 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofApiKeyRequesterUnconfirmed() {
+        val apiKeyRequesterUnconfirmed = ApiKeyRequesterUnconfirmedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofApiKeyRequesterUnconfirmed(apiKeyRequesterUnconfirmed)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("apiKeyRequesterUnconfirmed" to Optional.of(apiKeyRequesterUnconfirmed))
+            )
+    }
+
+    @Test
+    fun ofApiKeyRequesterUnconfirmedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofApiKeyRequesterUnconfirmed(
+                ApiKeyRequesterUnconfirmedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofSandboxEgressRestricted() {
         val sandboxEgressRestricted = SandboxEgressRestrictedErrorDetails.builder().build()
 
@@ -1880,6 +1913,31 @@ internal class ErrorDetailsTest {
         val jsonMapper = jsonMapper()
         val errorDetails =
             ErrorDetails.ofStorageProfileMismatch(StorageProfileMismatchErrorDetails.of("field"))
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofUserProfileCleared() {
+        val userProfileCleared = UserProfileClearedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofUserProfileCleared(userProfileCleared)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("userProfileCleared" to Optional.of(userProfileCleared)))
+    }
+
+    @Test
+    fun ofUserProfileClearedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofUserProfileCleared(UserProfileClearedErrorDetails.builder().build())
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -3250,6 +3308,58 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofReportPageTooLarge() {
+        val reportPageTooLarge = BetaReportPageTooLargeErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofReportPageTooLarge(reportPageTooLarge)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("reportPageTooLarge" to Optional.of(reportPageTooLarge)))
+    }
+
+    @Test
+    fun ofReportPageTooLargeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofReportPageTooLarge(BetaReportPageTooLargeErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTooManyReportGroups() {
+        val tooManyReportGroups = BetaTooManyReportGroupsErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTooManyReportGroups(tooManyReportGroups)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tooManyReportGroups" to Optional.of(tooManyReportGroups)))
+    }
+
+    @Test
+    fun ofTooManyReportGroupsRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTooManyReportGroups(
+                BetaTooManyReportGroupsErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofSpendLimitsAdminApiWritesNotEnabled() {
         val spendLimitsAdminApiWritesNotEnabled =
             BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails.builder().build()
@@ -4066,6 +4176,7 @@ internal class ErrorDetailsTest {
                 "cmekContextUnavailable" to errorDetails.cmekContextUnavailable(),
                 "orgApiKeyLimitExceeded" to errorDetails.orgApiKeyLimitExceeded(),
                 "workspaceApiKeyLimitExceeded" to errorDetails.workspaceApiKeyLimitExceeded(),
+                "apiKeyRequesterUnconfirmed" to errorDetails.apiKeyRequesterUnconfirmed(),
                 "sandboxEgressRestricted" to errorDetails.sandboxEgressRestricted(),
                 "userProfileNotFound" to errorDetails.userProfileNotFound(),
                 "externalKeyInWorkspacePolicy" to errorDetails.externalKeyInWorkspacePolicy(),
@@ -4086,6 +4197,7 @@ internal class ErrorDetailsTest {
                 "externalKeyChanged" to errorDetails.externalKeyChanged(),
                 "workspaceCreatedIncomplete" to errorDetails.workspaceCreatedIncomplete(),
                 "storageProfileMismatch" to errorDetails.storageProfileMismatch(),
+                "userProfileCleared" to errorDetails.userProfileCleared(),
                 "changeOutcomeUnknown" to errorDetails.changeOutcomeUnknown(),
                 "storageAttachedDuringArchive" to errorDetails.storageAttachedDuringArchive(),
                 "workspaceMemberLimitExceeded" to errorDetails.workspaceMemberLimitExceeded(),
@@ -4136,6 +4248,8 @@ internal class ErrorDetailsTest {
                 "storageProfileStillRequired" to errorDetails.storageProfileStillRequired(),
                 "storageChangedConcurrently" to errorDetails.storageChangedConcurrently(),
                 "workspaceChangedConcurrently" to errorDetails.workspaceChangedConcurrently(),
+                "reportPageTooLarge" to errorDetails.reportPageTooLarge(),
+                "tooManyReportGroups" to errorDetails.tooManyReportGroups(),
                 "spendLimitsAdminApiWritesNotEnabled" to
                     errorDetails.spendLimitsAdminApiWritesNotEnabled(),
                 "unsupportedCharset" to errorDetails.unsupportedCharset(),

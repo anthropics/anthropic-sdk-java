@@ -50,7 +50,7 @@ internal class BetaToolRunnerTest {
     private val clientOptions = ClientOptions.builder().httpClient(FakeHttpClient()).build()
     private val initialMessageParams =
         MessageCreateParams.builder()
-            .model(Model.CLAUDE_SONNET_4_5)
+            .model(Model.CLAUDE_SONNET_5_5)
             .maxTokens(1000)
             .addUserMessage("What is the weather in San Francisco?")
             // NOTE: In tests, identify tools with their snake-case names (e.g., "get_weather").
@@ -1308,7 +1308,7 @@ internal class BetaToolRunnerTest {
         val locations = mutableListOf<String>()
         val messageParams =
             MessageCreateParams.builder()
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .maxTokens(1000)
                 .addUserMessage("What is the weather in San Francisco?")
                 .addTool(
@@ -1398,7 +1398,7 @@ internal class BetaToolRunnerTest {
                 .build()
         val messageParams =
             MessageCreateParams.builder()
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .maxTokens(1000)
                 .addUserMessage("What is the weather in San Francisco?")
                 .addTool(
@@ -2324,7 +2324,7 @@ internal class BetaToolRunnerTest {
                 )
                 .addContent(
                     BetaFallbackBlock.builder()
-                        .from(BetaFallbackInfo.builder().model(Model.CLAUDE_SONNET_4_5).build())
+                        .from(BetaFallbackInfo.builder().model(Model.CLAUDE_SONNET_5_5).build())
                         .to(BetaFallbackInfo.builder().model(Model.CLAUDE_HAIKU_4_5).build())
                         .trigger(BetaFallbackRefusalTrigger.builder().category(null).build())
                         .build()
@@ -3963,7 +3963,7 @@ internal class BetaToolRunnerTest {
     private fun betaMessageBuilder() =
         BetaMessage.builder()
             .id("id")
-            .model(Model.CLAUDE_SONNET_4_5)
+            .model(Model.CLAUDE_SONNET_5_5)
             .container(null)
             .diagnostics(null)
             .stopDetails(null)

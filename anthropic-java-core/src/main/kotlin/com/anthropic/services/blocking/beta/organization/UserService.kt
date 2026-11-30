@@ -104,6 +104,7 @@ interface UserService {
      * Remove a member from the organization.
      *
      * @throws com.anthropic.models.organization.users.CannotRemoveLastMemberException
+     * @throws com.anthropic.models.organization.ApiKeyRequesterUnconfirmedException
      * @throws com.anthropic.models.SandboxEgressRestrictedException
      * @throws com.anthropic.models.organization.ConcurrentMembershipChangeException
      */
