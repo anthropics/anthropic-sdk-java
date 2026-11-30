@@ -147,7 +147,7 @@ internal class StructuredMessageCreateParamsTest {
         val builder =
             MessageCreateParams.builder()
                 .maxTokens(1024)
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .addUserMessage("test")
                 .outputConfig(X::class.java)
                 .build()
@@ -170,7 +170,7 @@ internal class StructuredMessageCreateParamsTest {
         val params =
             MessageCreateParams.builder()
                 .maxTokens(1024)
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .addUserMessage("test")
                 .outputConfig(structuredOutputConfig)
                 .build()
@@ -196,7 +196,7 @@ internal class StructuredMessageCreateParamsTest {
         val params =
             MessageCreateParams.builder()
                 .maxTokens(1024)
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .addUserMessage("test")
                 .outputConfig(
                     OUTPUT_CONFIG_WITH_FORMAT.toBuilder().effort(OutputConfig.Effort.LOW).build()
@@ -213,7 +213,7 @@ internal class StructuredMessageCreateParamsTest {
         val params =
             MessageCreateParams.builder()
                 .maxTokens(1024)
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .addUserMessage("test")
                 .outputConfig(OUTPUT_CONFIG_WITH_EFFORT)
                 .outputConfig(X::class.java)
@@ -231,7 +231,7 @@ internal class StructuredMessageCreateParamsTest {
         val params =
             MessageCreateParams.builder()
                 .maxTokens(1024)
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .addUserMessage("test")
                 .outputConfig(X::class.java)
                 .outputConfig(OUTPUT_CONFIG_WITH_EFFORT)
@@ -249,7 +249,7 @@ internal class StructuredMessageCreateParamsTest {
         val params =
             MessageCreateParams.builder()
                 .maxTokens(1024)
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .addUserMessage("test")
                 .outputConfig(
                     OUTPUT_CONFIG_WITH_FORMAT.toBuilder().effort(OutputConfig.Effort.LOW).build()
@@ -268,7 +268,7 @@ internal class StructuredMessageCreateParamsTest {
         val params =
             MessageCreateParams.builder()
                 .maxTokens(1024)
-                .model(Model.CLAUDE_SONNET_4_5)
+                .model(Model.CLAUDE_SONNET_5_5)
                 .addUserMessage("test")
                 .outputConfig(X::class.java)
                 .outputConfig(OUTPUT_CONFIG_WITH_FORMAT)

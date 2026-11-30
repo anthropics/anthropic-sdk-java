@@ -27,7 +27,7 @@ import org.mockito.kotlin.verify
  */
 internal class StructuredMessageCreateParamsTest {
     companion object {
-        private val MODEL = Model.CLAUDE_SONNET_4_5
+        private val MODEL = Model.CLAUDE_SONNET_5_5
         private val OUTPUT_CONFIG_WITH_EFFORT =
             BetaOutputConfig.builder()
                 .effort(BetaOutputConfig.Effort.HIGH)
