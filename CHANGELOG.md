@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.15.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.14.0...v3.15.0) (2026-11-30)
+
+### Features
+
+* **api:** add api_key_requester_unconfirmed error code to the Admin API
+* **api:** add error codes for cost report size limits
+* **api:** add the user_profile_cleared error code to workspace updates
+
+
+### Bug Fixes
+
+* **internal:** keep large union deserializers within the JVM method size limit
+
+
+### Chores
+
+* **api:** remove retired Claude Sonnet 4.5 models
+* **docs:** clarify which speed needs the fast mode beta header
+* **docs:** explain the compliance review policy category values
+
 ## [3.14.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.13.0...v3.14.0) (2026-11-24)
 
 ### Features
