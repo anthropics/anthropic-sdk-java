@@ -6354,1011 +6354,1754 @@ private constructor(
 
             when (errorCode) {
                 "available_tools_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<AvailableToolsLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(availableToolsLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeAvailableToolsLimitExceeded(node, json)
                 }
                 "claude_code_key_creator_not_member" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ClaudeCodeKeyCreatorNotMemberErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(claudeCodeKeyCreatorNotMember = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeClaudeCodeKeyCreatorNotMember(node, json)
                 }
                 "claude_code_version_too_old" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ClaudeCodeVersionTooOldErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(claudeCodeVersionTooOld = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeClaudeCodeVersionTooOld(node, json)
                 }
                 "cmek_key_disabled" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CmekKeyDisabledErrorDetails>())
-                        ?.let { ErrorDetails(cmekKeyDisabled = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCmekKeyDisabled(node, json)
                 }
                 "cmek_key_network_blocked" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CmekKeyNetworkBlockedErrorDetails>())
-                        ?.let { ErrorDetails(cmekKeyNetworkBlocked = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCmekKeyNetworkBlocked(node, json)
                 }
                 "compaction_block_ambiguous" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionBlockAmbiguousErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionBlockAmbiguous = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionBlockAmbiguous(node, json)
                 }
                 "compaction_block_misplaced" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionBlockMisplacedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionBlockMisplaced = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionBlockMisplaced(node, json)
                 }
                 "compaction_content_mismatch" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionContentMismatchErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionContentMismatch = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionContentMismatch(node, json)
                 }
                 "compaction_incomplete_turn" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionIncompleteTurnErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionIncompleteTurn = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionIncompleteTurn(node, json)
                 }
                 "compaction_nothing_to_summarize" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionNothingToSummarizeErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionNothingToSummarize = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionNothingToSummarize(node, json)
                 }
                 "compaction_signature_invalid" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionSignatureInvalidErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionSignatureInvalid = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionSignatureInvalid(node, json)
                 }
                 "compaction_too_many_tool_references" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionTooManyToolReferencesErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionTooManyToolReferences = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionTooManyToolReferences(node, json)
                 }
                 "compaction_tool_changes_mismatch" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CompactionToolChangesMismatchErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(compactionToolChangesMismatch = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionToolChangesMismatch(node, json)
                 }
                 "image_dimensions_too_large" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ImageDimensionsTooLargeErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(imageDimensionsTooLarge = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeImageDimensionsTooLarge(node, json)
                 }
                 "organization_on_hold" -> {
-                    return tryDeserialize(node, jacksonTypeRef<OrganizationOnHoldErrorDetails>())
-                        ?.let { ErrorDetails(organizationOnHold = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeOrganizationOnHold(node, json)
                 }
                 "request_body_encoding_invalid" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<RequestBodyEncodingInvalidErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(requestBodyEncodingInvalid = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRequestBodyEncodingInvalid(node, json)
                 }
                 "request_body_encoding_unsupported" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<RequestBodyEncodingUnsupportedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(requestBodyEncodingUnsupported = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRequestBodyEncodingUnsupported(node, json)
                 }
                 "thread_already_continued" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ThreadAlreadyContinuedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(threadAlreadyContinued = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeThreadAlreadyContinued(node, json)
                 }
                 "thread_continue_in_flight" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ThreadContinueInFlightErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(threadContinueInFlight = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeThreadContinueInFlight(node, json)
                 }
                 "thread_fingerprint_mismatch" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ThreadFingerprintMismatchErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(threadFingerprintMismatch = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeThreadFingerprintMismatch(node, json)
                 }
                 "thread_unsupported_request" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ThreadUnsupportedRequestErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(threadUnsupportedRequest = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeThreadUnsupportedRequest(node, json)
                 }
                 "tool_name_conflict" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ToolNameConflictErrorDetails>())
-                        ?.let { ErrorDetails(toolNameConflict = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeToolNameConflict(node, json)
                 }
                 "tool_reference_unresolved" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ToolReferenceUnresolvedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(toolReferenceUnresolved = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeToolReferenceUnresolved(node, json)
                 }
                 "user_profile_required" -> {
-                    return tryDeserialize(node, jacksonTypeRef<UserProfileRequiredErrorDetails>())
-                        ?.let { ErrorDetails(userProfileRequired = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeUserProfileRequired(node, json)
                 }
                 "linked_organization_billing_unavailable" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<LinkedOrganizationBillingUnavailableErrorDetails>(),
-                        )
-                        ?.let {
-                            ErrorDetails(linkedOrganizationBillingUnavailable = it, _json = json)
-                        } ?: ErrorDetails(_json = json)
+                    return deserializeLinkedOrganizationBillingUnavailable(node, json)
                 }
                 "linked_organization_spend_limit_reached" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<LinkedOrganizationSpendLimitReachedErrorDetails>(),
-                        )
-                        ?.let {
-                            ErrorDetails(linkedOrganizationSpendLimitReached = it, _json = json)
-                        } ?: ErrorDetails(_json = json)
+                    return deserializeLinkedOrganizationSpendLimitReached(node, json)
                 }
                 "user_profile_billing_not_authorized" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<UserProfileBillingNotAuthorizedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(userProfileBillingNotAuthorized = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeUserProfileBillingNotAuthorized(node, json)
                 }
                 "user_profile_not_billable" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<UserProfileNotBillableErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(userProfileNotBillable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeUserProfileNotBillable(node, json)
                 }
                 "thread_not_found" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ThreadNotFoundErrorDetails>())?.let {
-                        ErrorDetails(threadNotFound = it, _json = json)
-                    } ?: ErrorDetails(_json = json)
+                    return deserializeThreadNotFound(node, json)
                 }
                 "skill_read_blocked_undecryptable" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<SkillReadBlockedUndecryptableErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(skillReadBlockedUndecryptable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeSkillReadBlockedUndecryptable(node, json)
                 }
                 "request_body_too_large_after_decoding" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<RequestBodyTooLargeAfterDecodingErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(requestBodyTooLargeAfterDecoding = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRequestBodyTooLargeAfterDecoding(node, json)
                 }
                 "contract_spend_limit_reached" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ContractSpendLimitReachedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(contractSpendLimitReached = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeContractSpendLimitReached(node, json)
                 }
                 "enforced_spend_limit_reached" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<EnforcedSpendLimitReachedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(enforcedSpendLimitReached = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeEnforcedSpendLimitReached(node, json)
                 }
                 "ramp_limit_exceeded" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RampLimitExceededErrorDetails>())
-                        ?.let { ErrorDetails(rampLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRampLimitExceeded(node, json)
                 }
                 "cmek_key_unreachable" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CmekKeyUnreachableErrorDetails>())
-                        ?.let { ErrorDetails(cmekKeyUnreachable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCmekKeyUnreachable(node, json)
                 }
                 "compaction_unavailable" -> {
-                    return tryDeserialize(node, jacksonTypeRef<CompactionUnavailableErrorDetails>())
-                        ?.let { ErrorDetails(compactionUnavailable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCompactionUnavailable(node, json)
                 }
                 "workspace_human_review_disabled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<WorkspaceHumanReviewDisabledErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(workspaceHumanReviewDisabled = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeWorkspaceHumanReviewDisabled(node, json)
                 }
                 "storage_quota_exceeded" -> {
-                    return tryDeserialize(node, jacksonTypeRef<StorageQuotaExceededErrorDetails>())
-                        ?.let { ErrorDetails(storageQuotaExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageQuotaExceeded(node, json)
                 }
                 "file_not_downloadable" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FileNotDownloadableErrorDetails>())
-                        ?.let { ErrorDetails(fileNotDownloadable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeFileNotDownloadable(node, json)
                 }
                 "file_expired" -> {
-                    return tryDeserialize(node, jacksonTypeRef<FileExpiredErrorDetails>())?.let {
-                        ErrorDetails(fileExpired = it, _json = json)
-                    } ?: ErrorDetails(_json = json)
+                    return deserializeFileExpired(node, json)
                 }
                 "cmek_context_unavailable" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CmekContextUnavailableErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cmekContextUnavailable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCmekContextUnavailable(node, json)
                 }
                 "org_api_key_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<OrgApiKeyLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(orgApiKeyLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeOrgApiKeyLimitExceeded(node, json)
                 }
                 "workspace_api_key_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<WorkspaceApiKeyLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(workspaceApiKeyLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeWorkspaceApiKeyLimitExceeded(node, json)
                 }
                 "api_key_requester_unconfirmed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ApiKeyRequesterUnconfirmedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(apiKeyRequesterUnconfirmed = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeApiKeyRequesterUnconfirmed(node, json)
                 }
                 "sandbox_egress_restricted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<SandboxEgressRestrictedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(sandboxEgressRestricted = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeSandboxEgressRestricted(node, json)
                 }
                 "user_profile_not_found" -> {
-                    return tryDeserialize(node, jacksonTypeRef<UserProfileNotFoundErrorDetails>())
-                        ?.let { ErrorDetails(userProfileNotFound = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeUserProfileNotFound(node, json)
                 }
                 "external_key_in_workspace_policy" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ExternalKeyInWorkspacePolicyErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalKeyInWorkspacePolicy = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalKeyInWorkspacePolicy(node, json)
                 }
                 "already_member" -> {
-                    return tryDeserialize(node, jacksonTypeRef<AlreadyMemberErrorDetails>())?.let {
-                        ErrorDetails(alreadyMember = it, _json = json)
-                    } ?: ErrorDetails(_json = json)
+                    return deserializeAlreadyMember(node, json)
                 }
                 "cannot_invite_emails_with_unverified_domains" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CannotInviteEmailsWithUnverifiedDomainsErrorDetails>(),
-                        )
-                        ?.let {
-                            ErrorDetails(cannotInviteEmailsWithUnverifiedDomains = it, _json = json)
-                        } ?: ErrorDetails(_json = json)
+                    return deserializeCannotInviteEmailsWithUnverifiedDomains(node, json)
                 }
                 "email_domain_not_allowed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<EmailDomainNotAllowedErrorDetails>())
-                        ?.let { ErrorDetails(emailDomainNotAllowed = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeEmailDomainNotAllowed(node, json)
                 }
                 "invite_already_exists" -> {
-                    return tryDeserialize(node, jacksonTypeRef<InviteAlreadyExistsErrorDetails>())
-                        ?.let { ErrorDetails(inviteAlreadyExists = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeInviteAlreadyExists(node, json)
                 }
                 "org_member_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<OrgMemberLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(orgMemberLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeOrgMemberLimitExceeded(node, json)
                 }
                 "rbac_group_grants_owner_access" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<RbacGroupGrantsOwnerAccessErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(rbacGroupGrantsOwnerAccess = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRbacGroupGrantsOwnerAccess(node, json)
                 }
                 "rbac_group_owner_access_unconfirmed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<RbacGroupOwnerAccessUnconfirmedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(rbacGroupOwnerAccessUnconfirmed = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRbacGroupOwnerAccessUnconfirmed(node, json)
                 }
                 "cannot_remove_last_member" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<CannotRemoveLastMemberErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cannotRemoveLastMember = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCannotRemoveLastMember(node, json)
                 }
                 "concurrent_membership_change" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ConcurrentMembershipChangeErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(concurrentMembershipChange = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeConcurrentMembershipChange(node, json)
                 }
                 "external_key_validation_failed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ExternalKeyValidationFailedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalKeyValidationFailed = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalKeyValidationFailed(node, json)
                 }
                 "external_key_validation_timed_out" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ExternalKeyValidationTimedOutErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalKeyValidationTimedOut = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalKeyValidationTimedOut(node, json)
                 }
                 "key_profile_mismatch" -> {
-                    return tryDeserialize(node, jacksonTypeRef<KeyProfileMismatchErrorDetails>())
-                        ?.let { ErrorDetails(keyProfileMismatch = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeKeyProfileMismatch(node, json)
                 }
                 "workspace_policy_violation" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<WorkspacePolicyViolationErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(workspacePolicyViolation = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeWorkspacePolicyViolation(node, json)
                 }
                 "external_key_changed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ExternalKeyChangedErrorDetails>())
-                        ?.let { ErrorDetails(externalKeyChanged = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalKeyChanged(node, json)
                 }
                 "workspace_created_incomplete" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<WorkspaceCreatedIncompleteErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(workspaceCreatedIncomplete = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeWorkspaceCreatedIncomplete(node, json)
                 }
                 "storage_profile_mismatch" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<StorageProfileMismatchErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageProfileMismatch = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageProfileMismatch(node, json)
                 }
                 "user_profile_cleared" -> {
-                    return tryDeserialize(node, jacksonTypeRef<UserProfileClearedErrorDetails>())
-                        ?.let { ErrorDetails(userProfileCleared = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeUserProfileCleared(node, json)
                 }
                 "change_outcome_unknown" -> {
-                    return tryDeserialize(node, jacksonTypeRef<ChangeOutcomeUnknownErrorDetails>())
-                        ?.let { ErrorDetails(changeOutcomeUnknown = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeChangeOutcomeUnknown(node, json)
                 }
                 "storage_attached_during_archive" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<StorageAttachedDuringArchiveErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageAttachedDuringArchive = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageAttachedDuringArchive(node, json)
                 }
                 "workspace_member_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<WorkspaceMemberLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(workspaceMemberLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeWorkspaceMemberLimitExceeded(node, json)
                 }
                 "organization_type_not_supported" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<OrganizationTypeNotSupportedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(organizationTypeNotSupported = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeOrganizationTypeNotSupported(node, json)
                 }
                 "parent_organization_required" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<ParentOrganizationRequiredErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(parentOrganizationRequired = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeParentOrganizationRequired(node, json)
                 }
                 "rbac_role_not_found" -> {
-                    return tryDeserialize(node, jacksonTypeRef<RbacRoleNotFoundErrorDetails>())
-                        ?.let { ErrorDetails(rbacRoleNotFound = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRbacRoleNotFound(node, json)
                 }
                 "environment_create_disabled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaEnvironmentCreateDisabledErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(environmentCreateDisabled = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeEnvironmentCreateDisabled(node, json)
                 }
                 "environment_archived" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaEnvironmentArchivedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(environmentArchived = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeEnvironmentArchived(node, json)
                 }
                 "invalid_config_type_change" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaInvalidConfigTypeChangeErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(invalidConfigTypeChange = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeInvalidConfigTypeChange(node, json)
                 }
                 "environment_update_disabled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaEnvironmentUpdateDisabledErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(environmentUpdateDisabled = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeEnvironmentUpdateDisabled(node, json)
                 }
                 "heartbeat_precondition_failed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaHeartbeatPreconditionFailedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(heartbeatPreconditionFailed = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeHeartbeatPreconditionFailed(node, json)
                 }
                 "invalid_metadata" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaInvalidMetadataErrorDetails>())
-                        ?.let { ErrorDetails(invalidMetadata = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeInvalidMetadata(node, json)
                 }
                 "grant_required" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaGrantRequiredErrorDetails>())
-                        ?.let { ErrorDetails(grantRequired = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeGrantRequired(node, json)
                 }
                 "organization_not_eligible" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaOrganizationNotEligibleErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(organizationNotEligible = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeOrganizationNotEligible(node, json)
                 }
                 "provider_not_allowed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaProviderNotAllowedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(providerNotAllowed = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeProviderNotAllowed(node, json)
                 }
                 "unsupported_region" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaUnsupportedRegionErrorDetails>())
-                        ?.let { ErrorDetails(unsupportedRegion = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeUnsupportedRegion(node, json)
                 }
                 "storage_already_registered" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaStorageAlreadyRegisteredErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageAlreadyRegistered = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageAlreadyRegistered(node, json)
                 }
                 "authorization_check_unavailable" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaAuthorizationCheckUnavailableErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(authorizationCheckUnavailable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeAuthorizationCheckUnavailable(node, json)
                 }
                 "invalid_storage_arn" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaInvalidStorageArnErrorDetails>())
-                        ?.let { ErrorDetails(invalidStorageArn = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeInvalidStorageArn(node, json)
                 }
                 "external_storage_in_use" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaExternalStorageInUseErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalStorageInUse = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalStorageInUse(node, json)
                 }
                 "external_storage_in_workspace_policy" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaExternalStorageInWorkspacePolicyErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalStorageInWorkspacePolicy = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalStorageInWorkspacePolicy(node, json)
                 }
                 "storage_verification_failed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaStorageVerificationFailedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageVerificationFailed = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageVerificationFailed(node, json)
                 }
                 "cmek_not_approved" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaCmekNotApprovedErrorDetails>())
-                        ?.let { ErrorDetails(cmekNotApproved = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCmekNotApproved(node, json)
                 }
                 "external_key_not_found" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaExternalKeyNotFoundErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalKeyNotFound = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalKeyNotFound(node, json)
                 }
                 "external_key_provider_mismatch" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaExternalKeyProviderMismatchErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalKeyProviderMismatch = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalKeyProviderMismatch(node, json)
                 }
                 "gcp_project_not_verified" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaGcpProjectNotVerifiedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(gcpProjectNotVerified = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeGcpProjectNotVerified(node, json)
                 }
                 "region_not_supported" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaRegionNotSupportedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(regionNotSupported = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRegionNotSupported(node, json)
                 }
                 "storage_not_approved" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaStorageNotApprovedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageNotApproved = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageNotApproved(node, json)
                 }
                 "gcp_project_controlled_by_another_organization" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<
-                                BetaGcpProjectControlledByAnotherOrganizationErrorDetails
-                            >(),
-                        )
-                        ?.let {
-                            ErrorDetails(
-                                gcpProjectControlledByAnotherOrganization = it,
-                                _json = json,
-                            )
-                        } ?: ErrorDetails(_json = json)
+                    return deserializeGcpProjectControlledByAnotherOrganization(node, json)
                 }
                 "storage_in_use" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaStorageInUseErrorDetails>())
-                        ?.let { ErrorDetails(storageInUse = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageInUse(node, json)
                 }
                 "cannot_sign_out_primary_owner" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaCannotSignOutPrimaryOwnerErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cannotSignOutPrimaryOwner = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCannotSignOutPrimaryOwner(node, json)
                 }
                 "cannot_sign_out_self" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaCannotSignOutSelfErrorDetails>())
-                        ?.let { ErrorDetails(cannotSignOutSelf = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCannotSignOutSelf(node, json)
                 }
                 "organization_not_enrolled_in_beta" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaOrganizationNotEnrolledInBetaErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(organizationNotEnrolledInBeta = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeOrganizationNotEnrolledInBeta(node, json)
                 }
                 "cannot_sign_out_managed_member" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaCannotSignOutManagedMemberErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cannotSignOutManagedMember = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCannotSignOutManagedMember(node, json)
                 }
                 "cannot_sign_out_membership_admin" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaCannotSignOutMembershipAdminErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cannotSignOutMembershipAdmin = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCannotSignOutMembershipAdmin(node, json)
                 }
                 "cannot_sign_out_owner" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaCannotSignOutOwnerErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cannotSignOutOwner = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCannotSignOutOwner(node, json)
                 }
                 "cannot_sign_out_privileged_member" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaCannotSignOutPrivilegedMemberErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cannotSignOutPrivilegedMember = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCannotSignOutPrivilegedMember(node, json)
                 }
                 "approval_required" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaApprovalRequiredErrorDetails>())
-                        ?.let { ErrorDetails(approvalRequired = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeApprovalRequired(node, json)
                 }
                 "external_storage_not_available" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaExternalStorageNotAvailableErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(externalStorageNotAvailable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeExternalStorageNotAvailable(node, json)
                 }
                 "human_review_not_available" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaHumanReviewNotAvailableErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(humanReviewNotAvailable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeHumanReviewNotAvailable(node, json)
                 }
                 "human_review_on_with_external_storage" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaHumanReviewOnWithExternalStorageErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(humanReviewOnWithExternalStorage = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeHumanReviewOnWithExternalStorage(node, json)
                 }
                 "storage_not_attachable" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaStorageNotAttachableErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageNotAttachable = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageNotAttachable(node, json)
                 }
                 "transcripts_storage_required" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaTranscriptsStorageRequiredErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(transcriptsStorageRequired = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeTranscriptsStorageRequired(node, json)
                 }
                 "storage_attach_limit_reached" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaStorageAttachLimitReachedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageAttachLimitReached = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageAttachLimitReached(node, json)
                 }
                 "storage_profile_still_required" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaStorageProfileStillRequiredErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageProfileStillRequired = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageProfileStillRequired(node, json)
                 }
                 "storage_changed_concurrently" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaStorageChangedConcurrentlyErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(storageChangedConcurrently = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeStorageChangedConcurrently(node, json)
                 }
                 "workspace_changed_concurrently" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWorkspaceChangedConcurrentlyErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(workspaceChangedConcurrently = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeWorkspaceChangedConcurrently(node, json)
                 }
                 "report_page_too_large" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaReportPageTooLargeErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(reportPageTooLarge = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeReportPageTooLarge(node, json)
                 }
                 "too_many_report_groups" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaTooManyReportGroupsErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(tooManyReportGroups = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeTooManyReportGroups(node, json)
                 }
                 "spend_limits_admin_api_writes_not_enabled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails>(),
-                        )
-                        ?.let {
-                            ErrorDetails(spendLimitsAdminApiWritesNotEnabled = it, _json = json)
-                        } ?: ErrorDetails(_json = json)
+                    return deserializeSpendLimitsAdminApiWritesNotEnabled(node, json)
                 }
                 "unsupported_charset" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaUnsupportedCharsetErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(unsupportedCharset = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeUnsupportedCharset(node, json)
                 }
                 "plugin_name_taken" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaPluginNameTakenErrorDetails>())
-                        ?.let { ErrorDetails(pluginNameTaken = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializePluginNameTaken(node, json)
                 }
                 "skill_name_taken" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaSkillNameTakenErrorDetails>())
-                        ?.let { ErrorDetails(skillNameTaken = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeSkillNameTaken(node, json)
                 }
                 "registration_pending" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaRegistrationPendingErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(registrationPending = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRegistrationPending(node, json)
                 }
                 "scan_failed" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaScanFailedErrorDetails>())?.let {
-                        ErrorDetails(scanFailed = it, _json = json)
-                    } ?: ErrorDetails(_json = json)
+                    return deserializeScanFailed(node, json)
                 }
                 "scan_pending" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaScanPendingErrorDetails>())
-                        ?.let { ErrorDetails(scanPending = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeScanPending(node, json)
                 }
                 "request_body_timeout" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaRequestBodyTimeoutErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(requestBodyTimeout = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRequestBodyTimeout(node, json)
                 }
                 "settings_document_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaSettingsDocumentLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(settingsDocumentLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeSettingsDocumentLimitExceeded(node, json)
                 }
                 "settings_history_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaSettingsHistoryLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(settingsHistoryLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeSettingsHistoryLimitExceeded(node, json)
                 }
                 "cmek_feature_unsupported" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaCmekFeatureUnsupportedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(cmekFeatureUnsupported = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeCmekFeatureUnsupported(node, json)
                 }
                 "rbac_group_managed_settings_not_found" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaRbacGroupManagedSettingsNotFoundErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(rbacGroupManagedSettingsNotFound = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRbacGroupManagedSettingsNotFound(node, json)
                 }
                 "rbac_group_order_limit_exceeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaRbacGroupOrderLimitExceededErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(rbacGroupOrderLimitExceeded = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRbacGroupOrderLimitExceeded(node, json)
                 }
                 "rbac_group_not_found" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaRbacGroupNotFoundErrorDetails>())
-                        ?.let { ErrorDetails(rbacGroupNotFound = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeRbacGroupNotFound(node, json)
                 }
                 "slack_channel_set_up_settings_refused" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaSlackChannelSetUpSettingsRefusedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(slackChannelSetUpSettingsRefused = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeSlackChannelSetUpSettingsRefused(node, json)
                 }
                 "api_key_scope_missing" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaApiKeyScopeMissingErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(apiKeyScopeMissing = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeApiKeyScopeMissing(node, json)
                 }
                 "claude_tag_writes_not_enabled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaClaudeTagWritesNotEnabledErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(claudeTagWritesNotEnabled = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeClaudeTagWritesNotEnabled(node, json)
                 }
                 "compliance_configuration_restricted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaComplianceConfigurationRestrictedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(complianceConfigurationRestricted = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeComplianceConfigurationRestricted(node, json)
                 }
                 "organization_level_scoped_api_key_required" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaOrganizationLevelScopedApiKeyRequiredErrorDetails>(),
-                        )
-                        ?.let {
-                            ErrorDetails(organizationLevelScopedApiKeyRequired = it, _json = json)
-                        } ?: ErrorDetails(_json = json)
+                    return deserializeOrganizationLevelScopedApiKeyRequired(node, json)
                 }
                 "environment_not_found" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaEnvironmentNotFoundErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(environmentNotFound = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeEnvironmentNotFound(node, json)
                 }
                 "slack_channel_set_up_environment_not_found" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails>(),
-                        )
-                        ?.let {
-                            ErrorDetails(slackChannelSetUpEnvironmentNotFound = it, _json = json)
-                        } ?: ErrorDetails(_json = json)
+                    return deserializeSlackChannelSetUpEnvironmentNotFound(node, json)
                 }
                 "slack_channel_set_up_settings_conflict" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaSlackChannelSetUpSettingsConflictErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(slackChannelSetUpSettingsConflict = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeSlackChannelSetUpSettingsConflict(node, json)
                 }
                 "bundle_attachment_not_supported" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaBundleAttachmentNotSupportedErrorDetails>(),
-                        )
-                        ?.let { ErrorDetails(bundleAttachmentNotSupported = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeBundleAttachmentNotSupported(node, json)
                 }
                 "bundle_on_call" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaBundleOnCallErrorDetails>())
-                        ?.let { ErrorDetails(bundleOnCall = it, _json = json) }
-                        ?: ErrorDetails(_json = json)
+                    return deserializeBundleOnCall(node, json)
                 }
             }
 
             return ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAvailableToolsLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<AvailableToolsLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(availableToolsLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeClaudeCodeKeyCreatorNotMember(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ClaudeCodeKeyCreatorNotMemberErrorDetails>())
+                ?.let { ErrorDetails(claudeCodeKeyCreatorNotMember = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeClaudeCodeVersionTooOld(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ClaudeCodeVersionTooOldErrorDetails>())
+                ?.let { ErrorDetails(claudeCodeVersionTooOld = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekKeyDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CmekKeyDisabledErrorDetails>())?.let {
+                ErrorDetails(cmekKeyDisabled = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekKeyNetworkBlocked(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CmekKeyNetworkBlockedErrorDetails>())?.let {
+                ErrorDetails(cmekKeyNetworkBlocked = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionBlockAmbiguous(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionBlockAmbiguousErrorDetails>())
+                ?.let { ErrorDetails(compactionBlockAmbiguous = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionBlockMisplaced(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionBlockMisplacedErrorDetails>())
+                ?.let { ErrorDetails(compactionBlockMisplaced = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionContentMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionContentMismatchErrorDetails>())
+                ?.let { ErrorDetails(compactionContentMismatch = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionIncompleteTurn(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionIncompleteTurnErrorDetails>())
+                ?.let { ErrorDetails(compactionIncompleteTurn = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionNothingToSummarize(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionNothingToSummarizeErrorDetails>())
+                ?.let { ErrorDetails(compactionNothingToSummarize = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionSignatureInvalid(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionSignatureInvalidErrorDetails>())
+                ?.let { ErrorDetails(compactionSignatureInvalid = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionTooManyToolReferences(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<CompactionTooManyToolReferencesErrorDetails>(),
+                )
+                ?.let { ErrorDetails(compactionTooManyToolReferences = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionToolChangesMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionToolChangesMismatchErrorDetails>())
+                ?.let { ErrorDetails(compactionToolChangesMismatch = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeImageDimensionsTooLarge(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ImageDimensionsTooLargeErrorDetails>())
+                ?.let { ErrorDetails(imageDimensionsTooLarge = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationOnHold(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrganizationOnHoldErrorDetails>())?.let {
+                ErrorDetails(organizationOnHold = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRequestBodyEncodingInvalid(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<RequestBodyEncodingInvalidErrorDetails>())
+                ?.let { ErrorDetails(requestBodyEncodingInvalid = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRequestBodyEncodingUnsupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<RequestBodyEncodingUnsupportedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(requestBodyEncodingUnsupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeThreadAlreadyContinued(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ThreadAlreadyContinuedErrorDetails>())?.let {
+                ErrorDetails(threadAlreadyContinued = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeThreadContinueInFlight(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ThreadContinueInFlightErrorDetails>())?.let {
+                ErrorDetails(threadContinueInFlight = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeThreadFingerprintMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ThreadFingerprintMismatchErrorDetails>())
+                ?.let { ErrorDetails(threadFingerprintMismatch = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeThreadUnsupportedRequest(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ThreadUnsupportedRequestErrorDetails>())
+                ?.let { ErrorDetails(threadUnsupportedRequest = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeToolNameConflict(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ToolNameConflictErrorDetails>())?.let {
+                ErrorDetails(toolNameConflict = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeToolReferenceUnresolved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ToolReferenceUnresolvedErrorDetails>())
+                ?.let { ErrorDetails(toolReferenceUnresolved = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<UserProfileRequiredErrorDetails>())?.let {
+                ErrorDetails(userProfileRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeLinkedOrganizationBillingUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<LinkedOrganizationBillingUnavailableErrorDetails>(),
+                )
+                ?.let { ErrorDetails(linkedOrganizationBillingUnavailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeLinkedOrganizationSpendLimitReached(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<LinkedOrganizationSpendLimitReachedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(linkedOrganizationSpendLimitReached = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileBillingNotAuthorized(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<UserProfileBillingNotAuthorizedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(userProfileBillingNotAuthorized = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileNotBillable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<UserProfileNotBillableErrorDetails>())?.let {
+                ErrorDetails(userProfileNotBillable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeThreadNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ThreadNotFoundErrorDetails>())?.let {
+                ErrorDetails(threadNotFound = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSkillReadBlockedUndecryptable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<SkillReadBlockedUndecryptableErrorDetails>())
+                ?.let { ErrorDetails(skillReadBlockedUndecryptable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRequestBodyTooLargeAfterDecoding(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<RequestBodyTooLargeAfterDecodingErrorDetails>(),
+                )
+                ?.let { ErrorDetails(requestBodyTooLargeAfterDecoding = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeContractSpendLimitReached(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ContractSpendLimitReachedErrorDetails>())
+                ?.let { ErrorDetails(contractSpendLimitReached = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnforcedSpendLimitReached(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<EnforcedSpendLimitReachedErrorDetails>())
+                ?.let { ErrorDetails(enforcedSpendLimitReached = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRampLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<RampLimitExceededErrorDetails>())?.let {
+                ErrorDetails(rampLimitExceeded = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekKeyUnreachable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CmekKeyUnreachableErrorDetails>())?.let {
+                ErrorDetails(cmekKeyUnreachable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCompactionUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CompactionUnavailableErrorDetails>())?.let {
+                ErrorDetails(compactionUnavailable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkspaceHumanReviewDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<WorkspaceHumanReviewDisabledErrorDetails>())
+                ?.let { ErrorDetails(workspaceHumanReviewDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageQuotaExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<StorageQuotaExceededErrorDetails>())?.let {
+                ErrorDetails(storageQuotaExceeded = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeFileNotDownloadable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<FileNotDownloadableErrorDetails>())?.let {
+                ErrorDetails(fileNotDownloadable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeFileExpired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<FileExpiredErrorDetails>())?.let {
+                ErrorDetails(fileExpired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekContextUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CmekContextUnavailableErrorDetails>())?.let {
+                ErrorDetails(cmekContextUnavailable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrgApiKeyLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrgApiKeyLimitExceededErrorDetails>())?.let {
+                ErrorDetails(orgApiKeyLimitExceeded = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkspaceApiKeyLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<WorkspaceApiKeyLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(workspaceApiKeyLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeApiKeyRequesterUnconfirmed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ApiKeyRequesterUnconfirmedErrorDetails>())
+                ?.let { ErrorDetails(apiKeyRequesterUnconfirmed = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSandboxEgressRestricted(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<SandboxEgressRestrictedErrorDetails>())
+                ?.let { ErrorDetails(sandboxEgressRestricted = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<UserProfileNotFoundErrorDetails>())?.let {
+                ErrorDetails(userProfileNotFound = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyInWorkspacePolicy(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ExternalKeyInWorkspacePolicyErrorDetails>())
+                ?.let { ErrorDetails(externalKeyInWorkspacePolicy = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAlreadyMember(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<AlreadyMemberErrorDetails>())?.let {
+                ErrorDetails(alreadyMember = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotInviteEmailsWithUnverifiedDomains(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<CannotInviteEmailsWithUnverifiedDomainsErrorDetails>(),
+                )
+                ?.let { ErrorDetails(cannotInviteEmailsWithUnverifiedDomains = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEmailDomainNotAllowed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<EmailDomainNotAllowedErrorDetails>())?.let {
+                ErrorDetails(emailDomainNotAllowed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeInviteAlreadyExists(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<InviteAlreadyExistsErrorDetails>())?.let {
+                ErrorDetails(inviteAlreadyExists = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrgMemberLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrgMemberLimitExceededErrorDetails>())?.let {
+                ErrorDetails(orgMemberLimitExceeded = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRbacGroupGrantsOwnerAccess(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<RbacGroupGrantsOwnerAccessErrorDetails>())
+                ?.let { ErrorDetails(rbacGroupGrantsOwnerAccess = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRbacGroupOwnerAccessUnconfirmed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<RbacGroupOwnerAccessUnconfirmedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(rbacGroupOwnerAccessUnconfirmed = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotRemoveLastMember(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CannotRemoveLastMemberErrorDetails>())?.let {
+                ErrorDetails(cannotRemoveLastMember = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConcurrentMembershipChange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ConcurrentMembershipChangeErrorDetails>())
+                ?.let { ErrorDetails(concurrentMembershipChange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyValidationFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ExternalKeyValidationFailedErrorDetails>())
+                ?.let { ErrorDetails(externalKeyValidationFailed = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyValidationTimedOut(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ExternalKeyValidationTimedOutErrorDetails>())
+                ?.let { ErrorDetails(externalKeyValidationTimedOut = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeKeyProfileMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<KeyProfileMismatchErrorDetails>())?.let {
+                ErrorDetails(keyProfileMismatch = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkspacePolicyViolation(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<WorkspacePolicyViolationErrorDetails>())
+                ?.let { ErrorDetails(workspacePolicyViolation = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyChanged(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ExternalKeyChangedErrorDetails>())?.let {
+                ErrorDetails(externalKeyChanged = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkspaceCreatedIncomplete(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<WorkspaceCreatedIncompleteErrorDetails>())
+                ?.let { ErrorDetails(workspaceCreatedIncomplete = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageProfileMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<StorageProfileMismatchErrorDetails>())?.let {
+                ErrorDetails(storageProfileMismatch = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileCleared(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<UserProfileClearedErrorDetails>())?.let {
+                ErrorDetails(userProfileCleared = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeChangeOutcomeUnknown(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ChangeOutcomeUnknownErrorDetails>())?.let {
+                ErrorDetails(changeOutcomeUnknown = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageAttachedDuringArchive(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<StorageAttachedDuringArchiveErrorDetails>())
+                ?.let { ErrorDetails(storageAttachedDuringArchive = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkspaceMemberLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<WorkspaceMemberLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(workspaceMemberLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationTypeNotSupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrganizationTypeNotSupportedErrorDetails>())
+                ?.let { ErrorDetails(organizationTypeNotSupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeParentOrganizationRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ParentOrganizationRequiredErrorDetails>())
+                ?.let { ErrorDetails(parentOrganizationRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRbacRoleNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<RbacRoleNotFoundErrorDetails>())?.let {
+                ErrorDetails(rbacRoleNotFound = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentCreateDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaEnvironmentCreateDisabledErrorDetails>())
+                ?.let { ErrorDetails(environmentCreateDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaEnvironmentArchivedErrorDetails>())
+                ?.let { ErrorDetails(environmentArchived = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeInvalidConfigTypeChange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaInvalidConfigTypeChangeErrorDetails>())
+                ?.let { ErrorDetails(invalidConfigTypeChange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentUpdateDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaEnvironmentUpdateDisabledErrorDetails>())
+                ?.let { ErrorDetails(environmentUpdateDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeHeartbeatPreconditionFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaHeartbeatPreconditionFailedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(heartbeatPreconditionFailed = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeInvalidMetadata(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaInvalidMetadataErrorDetails>())?.let {
+                ErrorDetails(invalidMetadata = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeGrantRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaGrantRequiredErrorDetails>())?.let {
+                ErrorDetails(grantRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationNotEligible(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaOrganizationNotEligibleErrorDetails>())
+                ?.let { ErrorDetails(organizationNotEligible = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeProviderNotAllowed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaProviderNotAllowedErrorDetails>())?.let {
+                ErrorDetails(providerNotAllowed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUnsupportedRegion(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaUnsupportedRegionErrorDetails>())?.let {
+                ErrorDetails(unsupportedRegion = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageAlreadyRegistered(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageAlreadyRegisteredErrorDetails>())
+                ?.let { ErrorDetails(storageAlreadyRegistered = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAuthorizationCheckUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaAuthorizationCheckUnavailableErrorDetails>(),
+                )
+                ?.let { ErrorDetails(authorizationCheckUnavailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeInvalidStorageArn(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaInvalidStorageArnErrorDetails>())?.let {
+                ErrorDetails(invalidStorageArn = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalStorageInUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaExternalStorageInUseErrorDetails>())
+                ?.let { ErrorDetails(externalStorageInUse = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalStorageInWorkspacePolicy(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaExternalStorageInWorkspacePolicyErrorDetails>(),
+                )
+                ?.let { ErrorDetails(externalStorageInWorkspacePolicy = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageVerificationFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageVerificationFailedErrorDetails>())
+                ?.let { ErrorDetails(storageVerificationFailed = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekNotApproved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotApprovedErrorDetails>())?.let {
+                ErrorDetails(cmekNotApproved = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaExternalKeyNotFoundErrorDetails>())
+                ?.let { ErrorDetails(externalKeyNotFound = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyProviderMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaExternalKeyProviderMismatchErrorDetails>(),
+                )
+                ?.let { ErrorDetails(externalKeyProviderMismatch = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeGcpProjectNotVerified(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaGcpProjectNotVerifiedErrorDetails>())
+                ?.let { ErrorDetails(gcpProjectNotVerified = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRegionNotSupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRegionNotSupportedErrorDetails>())?.let {
+                ErrorDetails(regionNotSupported = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageNotApproved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageNotApprovedErrorDetails>())?.let {
+                ErrorDetails(storageNotApproved = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeGcpProjectControlledByAnotherOrganization(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaGcpProjectControlledByAnotherOrganizationErrorDetails>(),
+                )
+                ?.let { ErrorDetails(gcpProjectControlledByAnotherOrganization = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageInUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageInUseErrorDetails>())?.let {
+                ErrorDetails(storageInUse = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotSignOutPrimaryOwner(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCannotSignOutPrimaryOwnerErrorDetails>())
+                ?.let { ErrorDetails(cannotSignOutPrimaryOwner = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotSignOutSelf(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCannotSignOutSelfErrorDetails>())?.let {
+                ErrorDetails(cannotSignOutSelf = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationNotEnrolledInBeta(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaOrganizationNotEnrolledInBetaErrorDetails>(),
+                )
+                ?.let { ErrorDetails(organizationNotEnrolledInBeta = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotSignOutManagedMember(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaCannotSignOutManagedMemberErrorDetails>(),
+                )
+                ?.let { ErrorDetails(cannotSignOutManagedMember = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotSignOutMembershipAdmin(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaCannotSignOutMembershipAdminErrorDetails>(),
+                )
+                ?.let { ErrorDetails(cannotSignOutMembershipAdmin = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotSignOutOwner(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCannotSignOutOwnerErrorDetails>())?.let {
+                ErrorDetails(cannotSignOutOwner = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCannotSignOutPrivilegedMember(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaCannotSignOutPrivilegedMemberErrorDetails>(),
+                )
+                ?.let { ErrorDetails(cannotSignOutPrivilegedMember = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeApprovalRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaApprovalRequiredErrorDetails>())?.let {
+                ErrorDetails(approvalRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalStorageNotAvailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaExternalStorageNotAvailableErrorDetails>(),
+                )
+                ?.let { ErrorDetails(externalStorageNotAvailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeHumanReviewNotAvailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaHumanReviewNotAvailableErrorDetails>())
+                ?.let { ErrorDetails(humanReviewNotAvailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeHumanReviewOnWithExternalStorage(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaHumanReviewOnWithExternalStorageErrorDetails>(),
+                )
+                ?.let { ErrorDetails(humanReviewOnWithExternalStorage = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageNotAttachable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageNotAttachableErrorDetails>())
+                ?.let { ErrorDetails(storageNotAttachable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTranscriptsStorageRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaTranscriptsStorageRequiredErrorDetails>(),
+                )
+                ?.let { ErrorDetails(transcriptsStorageRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageAttachLimitReached(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageAttachLimitReachedErrorDetails>())
+                ?.let { ErrorDetails(storageAttachLimitReached = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageProfileStillRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaStorageProfileStillRequiredErrorDetails>(),
+                )
+                ?.let { ErrorDetails(storageProfileStillRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageChangedConcurrently(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaStorageChangedConcurrentlyErrorDetails>(),
+                )
+                ?.let { ErrorDetails(storageChangedConcurrently = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkspaceChangedConcurrently(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWorkspaceChangedConcurrentlyErrorDetails>(),
+                )
+                ?.let { ErrorDetails(workspaceChangedConcurrently = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeReportPageTooLarge(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaReportPageTooLargeErrorDetails>())?.let {
+                ErrorDetails(reportPageTooLarge = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTooManyReportGroups(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTooManyReportGroupsErrorDetails>())
+                ?.let { ErrorDetails(tooManyReportGroups = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSpendLimitsAdminApiWritesNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails>(),
+                )
+                ?.let { ErrorDetails(spendLimitsAdminApiWritesNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUnsupportedCharset(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaUnsupportedCharsetErrorDetails>())?.let {
+                ErrorDetails(unsupportedCharset = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializePluginNameTaken(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaPluginNameTakenErrorDetails>())?.let {
+                ErrorDetails(pluginNameTaken = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSkillNameTaken(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaSkillNameTakenErrorDetails>())?.let {
+                ErrorDetails(skillNameTaken = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRegistrationPending(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRegistrationPendingErrorDetails>())
+                ?.let { ErrorDetails(registrationPending = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeScanFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaScanFailedErrorDetails>())?.let {
+                ErrorDetails(scanFailed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeScanPending(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaScanPendingErrorDetails>())?.let {
+                ErrorDetails(scanPending = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRequestBodyTimeout(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRequestBodyTimeoutErrorDetails>())?.let {
+                ErrorDetails(requestBodyTimeout = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSettingsDocumentLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaSettingsDocumentLimitExceededErrorDetails>(),
+                )
+                ?.let { ErrorDetails(settingsDocumentLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSettingsHistoryLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaSettingsHistoryLimitExceededErrorDetails>(),
+                )
+                ?.let { ErrorDetails(settingsHistoryLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekFeatureUnsupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekFeatureUnsupportedErrorDetails>())
+                ?.let { ErrorDetails(cmekFeatureUnsupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRbacGroupManagedSettingsNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaRbacGroupManagedSettingsNotFoundErrorDetails>(),
+                )
+                ?.let { ErrorDetails(rbacGroupManagedSettingsNotFound = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRbacGroupOrderLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaRbacGroupOrderLimitExceededErrorDetails>(),
+                )
+                ?.let { ErrorDetails(rbacGroupOrderLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRbacGroupNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRbacGroupNotFoundErrorDetails>())?.let {
+                ErrorDetails(rbacGroupNotFound = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSlackChannelSetUpSettingsRefused(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaSlackChannelSetUpSettingsRefusedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(slackChannelSetUpSettingsRefused = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeApiKeyScopeMissing(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaApiKeyScopeMissingErrorDetails>())?.let {
+                ErrorDetails(apiKeyScopeMissing = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeClaudeTagWritesNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaClaudeTagWritesNotEnabledErrorDetails>())
+                ?.let { ErrorDetails(claudeTagWritesNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeComplianceConfigurationRestricted(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaComplianceConfigurationRestrictedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(complianceConfigurationRestricted = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationLevelScopedApiKeyRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaOrganizationLevelScopedApiKeyRequiredErrorDetails>(),
+                )
+                ?.let { ErrorDetails(organizationLevelScopedApiKeyRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaEnvironmentNotFoundErrorDetails>())
+                ?.let { ErrorDetails(environmentNotFound = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSlackChannelSetUpEnvironmentNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails>(),
+                )
+                ?.let { ErrorDetails(slackChannelSetUpEnvironmentNotFound = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSlackChannelSetUpSettingsConflict(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaSlackChannelSetUpSettingsConflictErrorDetails>(),
+                )
+                ?.let { ErrorDetails(slackChannelSetUpSettingsConflict = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeBundleAttachmentNotSupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaBundleAttachmentNotSupportedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(bundleAttachmentNotSupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeBundleOnCall(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaBundleOnCallErrorDetails>())?.let {
+                ErrorDetails(bundleOnCall = it, _json = json)
+            } ?: ErrorDetails(_json = json)
         }
     }
 
