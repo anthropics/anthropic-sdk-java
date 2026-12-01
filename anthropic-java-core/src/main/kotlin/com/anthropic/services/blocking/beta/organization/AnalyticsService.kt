@@ -7,6 +7,7 @@ import com.anthropic.services.blocking.beta.organization.analytics.ConnectorServ
 import com.anthropic.services.blocking.beta.organization.analytics.CostReportService
 import com.anthropic.services.blocking.beta.organization.analytics.CostService
 import com.anthropic.services.blocking.beta.organization.analytics.PluginService
+import com.anthropic.services.blocking.beta.organization.analytics.ProjectService
 import com.anthropic.services.blocking.beta.organization.analytics.SkillService
 import com.anthropic.services.blocking.beta.organization.analytics.SummaryService
 import com.anthropic.services.blocking.beta.organization.analytics.UsageReportService
@@ -35,6 +36,8 @@ interface AnalyticsService {
     fun users(): UserService
 
     fun apps(): AppService
+
+    fun projects(): ProjectService
 
     fun connectors(): ConnectorService
 
@@ -71,6 +74,8 @@ interface AnalyticsService {
         fun users(): UserService.WithRawResponse
 
         fun apps(): AppService.WithRawResponse
+
+        fun projects(): ProjectService.WithRawResponse
 
         fun connectors(): ConnectorService.WithRawResponse
 

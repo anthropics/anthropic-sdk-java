@@ -68,6 +68,7 @@ open module com.anthropic.core {
     exports com.anthropic.models.beta.organization.analytics.cost;
     exports com.anthropic.models.beta.organization.analytics.costreport;
     exports com.anthropic.models.beta.organization.analytics.plugins;
+    exports com.anthropic.models.beta.organization.analytics.projects;
     exports com.anthropic.models.beta.organization.analytics.skills;
     exports com.anthropic.models.beta.organization.analytics.summaries;
     exports com.anthropic.models.beta.organization.analytics.usage;

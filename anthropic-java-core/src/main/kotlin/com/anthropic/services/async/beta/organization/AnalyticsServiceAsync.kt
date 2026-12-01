@@ -7,6 +7,7 @@ import com.anthropic.services.async.beta.organization.analytics.ConnectorService
 import com.anthropic.services.async.beta.organization.analytics.CostReportServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.CostServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.PluginServiceAsync
+import com.anthropic.services.async.beta.organization.analytics.ProjectServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.SkillServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.SummaryServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.UsageReportServiceAsync
@@ -35,6 +36,8 @@ interface AnalyticsServiceAsync {
     fun users(): UserServiceAsync
 
     fun apps(): AppServiceAsync
+
+    fun projects(): ProjectServiceAsync
 
     fun connectors(): ConnectorServiceAsync
 
@@ -75,6 +78,8 @@ interface AnalyticsServiceAsync {
         fun users(): UserServiceAsync.WithRawResponse
 
         fun apps(): AppServiceAsync.WithRawResponse
+
+        fun projects(): ProjectServiceAsync.WithRawResponse
 
         fun connectors(): ConnectorServiceAsync.WithRawResponse
 
