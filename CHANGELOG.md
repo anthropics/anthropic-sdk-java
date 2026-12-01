@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.16.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.15.0...v3.16.0) (2026-12-01)
+
+### Features
+
+* **api:** add support for Claude Managed Agents on Amazon Bedrock
+* **api:** add the storage_not_ready error code
+
+
+### Performance Improvements
+
+* **client:** derive the JSON schema of an output or tool class only once
+
 ## [3.15.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.14.0...v3.15.0) (2026-11-30)
 
 ### Features
