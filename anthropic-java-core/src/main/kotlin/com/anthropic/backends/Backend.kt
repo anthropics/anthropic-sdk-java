@@ -44,6 +44,21 @@ interface Backend {
     }
 
     /**
+     * Prepares the request as the one-argument [prepareRequest] does, for a backend that also needs
+     * the [qualifiers] of the request's operation. This is the method the client calls.
+     *
+     * The [qualifiers] are the pairs that tell apart operations with the same method and path. They
+     * are not part of the request and are never sent.
+     *
+     * The default implementation ignores the [qualifiers] and calls the one-argument
+     * [prepareRequest], so a backend with no use for them overrides only that method. A backend
+     * that overrides this method overrides that one as well, because a client from a version
+     * without this method calls it.
+     */
+    fun prepareRequest(request: HttpRequest, qualifiers: Map<String, String>): HttpRequest =
+        prepareRequest(request)
+
+    /**
      * Authorizes the given request and returns the new authorized request. The URL of the request
      * will be resolved fully _before_ this method is called.
      *

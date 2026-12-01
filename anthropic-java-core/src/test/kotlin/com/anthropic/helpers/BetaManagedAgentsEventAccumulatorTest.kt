@@ -3,17 +3,33 @@ package com.anthropic.helpers
 import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.models.beta.bedrock.sessions.events.BetaManagedAgentsStreamBedrockSessionEvents
+import com.anthropic.models.beta.bedrock.sessions.threads.BetaManagedAgentsStreamBedrockSessionThreadEvents
 import com.anthropic.models.beta.sessions.BetaManagedAgentsDeltaContent
 import com.anthropic.models.beta.sessions.BetaManagedAgentsDeltaEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsStreamSessionEvents
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsTextBlock
+import com.anthropic.models.beta.sessions.threads.BetaManagedAgentsStreamSessionThreadEvents
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 
 internal class BetaManagedAgentsEventAccumulatorTest {
+
+    enum class Stream(
+        internal val accumulate: (BetaManagedAgentsEventAccumulator, String) -> Unit
+    ) {
+        SESSION(decoding<BetaManagedAgentsStreamSessionEvents> { accumulate(it) }),
+        SESSION_THREAD(decoding<BetaManagedAgentsStreamSessionThreadEvents> { accumulate(it) }),
+        BEDROCK_SESSION(decoding<BetaManagedAgentsStreamBedrockSessionEvents> { accumulate(it) }),
+        BEDROCK_SESSION_THREAD(
+            decoding<BetaManagedAgentsStreamBedrockSessionThreadEvents> { accumulate(it) }
+        ),
+    }
 
     private val jsonMapper = jsonMapper()
 
@@ -39,6 +55,12 @@ internal class BetaManagedAgentsEventAccumulatorTest {
         accumulator: BetaManagedAgentsEventAccumulator,
         vararg events: BetaManagedAgentsStreamSessionEvents,
     ) = events.forEach(accumulator::accumulate)
+
+    private fun feed(
+        accumulator: BetaManagedAgentsEventAccumulator,
+        stream: Stream,
+        vararg events: String,
+    ) = events.forEach { stream.accumulate(accumulator, it) }
 
     @Test
     fun startOpensEmptyPreview() {
@@ -369,6 +391,44 @@ internal class BetaManagedAgentsEventAccumulatorTest {
         assertThat(accumulator.agentMessages()).isEmpty()
     }
 
+    @ParameterizedTest
+    @EnumSource
+    fun everyStreamFoldsPreviewsAndIgnoresOtherEvents(stream: Stream) {
+        val accumulator = BetaManagedAgentsEventAccumulator.create()
+
+        feed(
+            accumulator,
+            stream,
+            """{"type":"event_start","event":{"type":"agent.message","id":"evt_1"}}""",
+            """{"type":"event_delta","event_id":"evt_1","delta":{"type":"content_delta","index":0,"content":{"type":"text","text":"Hel"}}}""",
+            """{"type":"agent.tool_result","id":"evt_2","tool_use_id":"evt_0","content":[{"type":"text","text":"ok"}],"is_error":false,"processed_at":"2024-01-01T00:00:00Z"}""",
+            """{"type":"future.event","id":"evt_3"}""",
+            """{"type":"event_delta","event_id":"evt_1","delta":{"type":"content_delta","index":0,"content":{"type":"text","text":"lo"}}}""",
+        )
+
+        assertThat(accumulator.agentMessages().keys).containsExactly("evt_1")
+        assertThat(accumulator.agentMessageText("evt_1")).contains("Hello")
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    fun everyStreamReconcilesAndDiscardsPreviews(stream: Stream) {
+        val accumulator = BetaManagedAgentsEventAccumulator.create()
+
+        feed(
+            accumulator,
+            stream,
+            """{"type":"event_start","event":{"type":"agent.message","id":"evt_1"}}""",
+            """{"type":"event_delta","event_id":"evt_1","delta":{"type":"content_delta","index":0,"content":{"type":"text","text":"partial"}}}""",
+            """{"type":"agent.message","id":"evt_1","processed_at":"2024-01-01T00:00:00Z","content":[{"type":"text","text":"complete"}]}""",
+            """{"type":"event_start","event":{"type":"agent.message","id":"evt_2"}}""",
+            """{"type":"span.model_request_end","id":"sevt_2","model_request_start_id":"sevt_1","is_error":true,"processed_at":"2024-01-01T00:00:00Z"}""",
+        )
+
+        assertThat(accumulator.agentMessages().keys).containsExactly("evt_1")
+        assertThat(accumulator.agentMessageText("evt_1")).contains("complete")
+    }
+
     @Test
     fun multiplePreviews() {
         val accumulator = BetaManagedAgentsEventAccumulator.create()
@@ -410,4 +470,11 @@ internal class BetaManagedAgentsEventAccumulatorTest {
         assertThat(accumulator.agentMessageText("evt_1")).isEmpty()
         assertThat(accumulator.agentMessages()).isEmpty()
     }
+}
+
+private inline fun <reified T : Any> decoding(
+    crossinline call: BetaManagedAgentsEventAccumulator.(T) -> T
+): (BetaManagedAgentsEventAccumulator, String) -> Unit = { accumulator, json ->
+    val event = jsonMapper().readValue(json, jacksonTypeRef<T>())
+    assertThat(accumulator.call(event)).isSameAs(event)
 }

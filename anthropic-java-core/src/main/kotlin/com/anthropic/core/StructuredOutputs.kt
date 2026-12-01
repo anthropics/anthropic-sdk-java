@@ -205,7 +205,13 @@ internal fun toolFromClass(
  * thrown and any recorded validation errors can be inspected at leisure by the tests.
  */
 @JvmSynthetic
-internal fun extractSchema(type: Class<*>): ObjectNode {
+internal fun extractSchema(type: Class<*>): ObjectNode =
+    // Callers change the node they get: `extractFunctionInfo` removes its "description".
+    schemaCache.computeIfAbsent(type, ::generateSchema).deepCopy()
+
+private val schemaCache = ConcurrentHashMap<Class<*>, ObjectNode>()
+
+private fun generateSchema(type: Class<*>): ObjectNode {
     val configBuilder =
         SchemaGeneratorConfigBuilder(
                 com.github.victools.jsonschema.generator.SchemaVersion.DRAFT_2020_12,

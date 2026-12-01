@@ -192,7 +192,7 @@ internal class FoundryBackendTest {
         // Request does not contain any path segments.
         val request = createRequest("""{"model":"$MODEL_ID"}""")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Request missing all path segments")
     }
@@ -203,14 +203,14 @@ internal class FoundryBackendTest {
         // Request does not contain a "v1" path segment.
         val request1 = createRequest("""{"model":"$MODEL_ID"}""", "d1", "messages")
 
-        assertThatThrownBy { backend.prepareRequest(request1) }
+        assertThatThrownBy { backend.prepareRequest(request1, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Expected first 'v1'")
 
         // Request contains a "v1" path segment, but not in first place.
         val request2 = createRequest("""{"model":"$MODEL_ID"}""", "messages", "v1")
 
-        assertThatThrownBy { backend.prepareRequest(request2) }
+        assertThatThrownBy { backend.prepareRequest(request2, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Expected first 'v1'")
     }
@@ -221,7 +221,7 @@ internal class FoundryBackendTest {
         // Request does not contain a "messages" or other service path segment.
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Missing service name")
     }
@@ -231,7 +231,7 @@ internal class FoundryBackendTest {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "not-messages")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicException::class.java)
             .hasMessageStartingWith("Service is not supported for Foundry: not-messages")
     }
@@ -241,7 +241,7 @@ internal class FoundryBackendTest {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "complete")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicException::class.java)
             .hasMessageStartingWith("Service is not supported for Foundry: complete")
     }
@@ -251,7 +251,7 @@ internal class FoundryBackendTest {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "batches")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicException::class.java)
             .hasMessageStartingWith("Batch API is not supported")
     }
@@ -261,8 +261,8 @@ internal class FoundryBackendTest {
         // `prepareRequest` only validates the request, so a second call leaves it unchanged.
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages")
-        val once = backend.prepareRequest(request)
-        val twice = backend.prepareRequest(once)
+        val once = backend.prepareRequest(request, emptyMap())
+        val twice = backend.prepareRequest(once, emptyMap())
 
         assertThat(twice.pathSegments).isEqualTo(once.pathSegments)
         assertThat(twice.headers).isEqualTo(once.headers)
@@ -278,7 +278,7 @@ internal class FoundryBackendTest {
                 .putHeader("anthropic-version", "2024-01-01")
                 .build()
 
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
 
         assertThat(preparedRequest.headers.values("anthropic-version"))
             .containsExactly("2024-01-01")
@@ -295,7 +295,7 @@ internal class FoundryBackendTest {
                 "messages",
                 "count_tokens",
             )
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
 
         assertThat(preparedRequest.pathSegments).containsExactly("v1", "messages", "count_tokens")
     }
@@ -304,7 +304,7 @@ internal class FoundryBackendTest {
     fun prepareRequestMessages() {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
 
         assertThat(preparedRequest.pathSegments).containsExactly("v1", "messages")
     }
@@ -313,7 +313,7 @@ internal class FoundryBackendTest {
     fun prepareRequestSkills() {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "skills")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
 
         assertThat(preparedRequest.pathSegments).containsExactly("v1", "skills")
     }
@@ -322,7 +322,7 @@ internal class FoundryBackendTest {
     fun prepareRequestFiles() {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "files")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
 
         assertThat(preparedRequest.pathSegments).containsExactly("v1", "files")
     }
@@ -333,7 +333,7 @@ internal class FoundryBackendTest {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest(null, *pathSegments.toTypedArray())
 
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
 
         assertThat(preparedRequest.pathSegments).containsExactlyElementsOf(pathSegments)
     }

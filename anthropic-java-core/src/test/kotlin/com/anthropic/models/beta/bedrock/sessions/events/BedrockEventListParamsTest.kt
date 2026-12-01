@@ -1,0 +1,120 @@
+package com.anthropic.models.beta.bedrock.sessions.events
+
+import com.anthropic.core.http.Headers
+import com.anthropic.core.http.QueryParams
+import com.anthropic.models.beta.AnthropicBeta
+import java.time.OffsetDateTime
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+
+internal class BedrockEventListParamsTest {
+
+    @Test
+    fun create() {
+        BedrockEventListParams.builder()
+            .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
+            .createdAtGt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+            .createdAtGte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+            .createdAtLt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+            .createdAtLte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+            .limit(0)
+            .order(BedrockEventListParams.Order.ASC)
+            .page("page")
+            .addType(BetaManagedAgentsBedrockSessionEventType.USER_MESSAGE)
+            .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+            .build()
+    }
+
+    @Test
+    fun pathParams() {
+        val params =
+            BedrockEventListParams.builder().sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7").build()
+
+        assertThat(params._pathParam(0)).isEqualTo("sesn_011CZkZAtmR3yMPDzynEDxu7")
+        // out-of-bound path param
+        assertThat(params._pathParam(1)).isEqualTo("")
+    }
+
+    @Test
+    fun headers() {
+        val params =
+            BedrockEventListParams.builder()
+                .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
+                .createdAtGt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdAtGte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdAtLt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdAtLte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .limit(0)
+                .order(BedrockEventListParams.Order.ASC)
+                .page("page")
+                .addType(BetaManagedAgentsBedrockSessionEventType.USER_MESSAGE)
+                .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                .build()
+
+        val headers = params._headers()
+
+        assertThat(headers)
+            .isEqualTo(
+                Headers.builder()
+                    .put(
+                        "anthropic-beta",
+                        listOf("computer-use-2024-10-22", "managed-agents-2026-04-01")
+                            .joinToString(","),
+                    )
+                    .build()
+            )
+    }
+
+    @Test
+    fun headersWithoutOptionalFields() {
+        val params =
+            BedrockEventListParams.builder().sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7").build()
+
+        val headers = params._headers()
+
+        assertThat(headers).isEqualTo(Headers.builder().build())
+    }
+
+    @Test
+    fun queryParams() {
+        val params =
+            BedrockEventListParams.builder()
+                .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
+                .createdAtGt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdAtGte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdAtLt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .createdAtLte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .limit(0)
+                .order(BedrockEventListParams.Order.ASC)
+                .page("page")
+                .addType(BetaManagedAgentsBedrockSessionEventType.USER_MESSAGE)
+                .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                .build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams)
+            .isEqualTo(
+                QueryParams.builder()
+                    .put("created_at[gt]", "2019-12-27T18:11:19.117Z")
+                    .put("created_at[gte]", "2019-12-27T18:11:19.117Z")
+                    .put("created_at[lt]", "2019-12-27T18:11:19.117Z")
+                    .put("created_at[lte]", "2019-12-27T18:11:19.117Z")
+                    .put("limit", "0")
+                    .put("order", "asc")
+                    .put("page", "page")
+                    .put("types[]", "user.message")
+                    .build()
+            )
+    }
+
+    @Test
+    fun queryParamsWithoutOptionalFields() {
+        val params =
+            BedrockEventListParams.builder().sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7").build()
+
+        val queryParams = params._queryParams()
+
+        assertThat(queryParams).isEqualTo(QueryParams.builder().build())
+    }
+}

@@ -2,6 +2,7 @@ package com.anthropic.services.async
 
 import com.anthropic.core.ClientOptions
 import com.anthropic.services.async.beta.AgentServiceAsync
+import com.anthropic.services.async.beta.BedrockServiceAsync
 import com.anthropic.services.async.beta.ComplianceServiceAsync
 import com.anthropic.services.async.beta.DeploymentRunServiceAsync
 import com.anthropic.services.async.beta.DeploymentServiceAsync
@@ -73,6 +74,8 @@ interface BetaServiceAsync {
 
     fun organization(): OrganizationServiceAsync
 
+    fun bedrock(): BedrockServiceAsync
+
     /** A view of [BetaServiceAsync] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
 
@@ -121,5 +124,7 @@ interface BetaServiceAsync {
         fun compliance(): ComplianceServiceAsync.WithRawResponse
 
         fun organization(): OrganizationServiceAsync.WithRawResponse
+
+        fun bedrock(): BedrockServiceAsync.WithRawResponse
     }
 }

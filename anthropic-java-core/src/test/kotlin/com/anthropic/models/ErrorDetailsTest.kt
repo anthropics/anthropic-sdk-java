@@ -1147,6 +1147,31 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofStorageNotReady() {
+        val storageNotReady = StorageNotReadyErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofStorageNotReady(storageNotReady)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("storageNotReady" to Optional.of(storageNotReady)))
+    }
+
+    @Test
+    fun ofStorageNotReadyRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofStorageNotReady(StorageNotReadyErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofCompactionUnavailable() {
         val compactionUnavailable = CompactionUnavailableErrorDetails.builder().build()
 
@@ -4168,6 +4193,7 @@ internal class ErrorDetailsTest {
                 "enforcedSpendLimitReached" to errorDetails.enforcedSpendLimitReached(),
                 "rampLimitExceeded" to errorDetails.rampLimitExceeded(),
                 "cmekKeyUnreachable" to errorDetails.cmekKeyUnreachable(),
+                "storageNotReady" to errorDetails.storageNotReady(),
                 "compactionUnavailable" to errorDetails.compactionUnavailable(),
                 "workspaceHumanReviewDisabled" to errorDetails.workspaceHumanReviewDisabled(),
                 "storageQuotaExceeded" to errorDetails.storageQuotaExceeded(),

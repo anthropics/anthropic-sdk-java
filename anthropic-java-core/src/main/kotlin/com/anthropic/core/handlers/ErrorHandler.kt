@@ -47,6 +47,7 @@ import com.anthropic.models.RequestBodyEncodingInvalidException
 import com.anthropic.models.RequestBodyEncodingUnsupportedException
 import com.anthropic.models.RequestBodyTooLargeAfterDecodingException
 import com.anthropic.models.SandboxEgressRestrictedException
+import com.anthropic.models.StorageNotReadyException
 import com.anthropic.models.WorkspaceHumanReviewDisabledException
 import com.anthropic.models.beta.BetaCmekNotApprovedException
 import com.anthropic.models.beta.BetaExternalKeyNotFoundException
@@ -957,6 +958,10 @@ private val errorCodeExceptions:
         (503 to "registration_pending") to
             { headers, body ->
                 BetaRegistrationPendingException.builder().headers(headers).body(body).build()
+            },
+        (503 to "storage_not_ready") to
+            { headers, body ->
+                StorageNotReadyException.builder().headers(headers).body(body).build()
             },
         (503 to "workspace_created_incomplete") to
             { headers, body ->

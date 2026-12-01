@@ -2,6 +2,7 @@ package com.anthropic.services.blocking
 
 import com.anthropic.core.ClientOptions
 import com.anthropic.services.blocking.beta.AgentService
+import com.anthropic.services.blocking.beta.BedrockService
 import com.anthropic.services.blocking.beta.ComplianceService
 import com.anthropic.services.blocking.beta.DeploymentRunService
 import com.anthropic.services.blocking.beta.DeploymentService
@@ -73,6 +74,8 @@ interface BetaService {
 
     fun organization(): OrganizationService
 
+    fun bedrock(): BedrockService
+
     /** A view of [BetaService] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
 
@@ -121,5 +124,7 @@ interface BetaService {
         fun compliance(): ComplianceService.WithRawResponse
 
         fun organization(): OrganizationService.WithRawResponse
+
+        fun bedrock(): BedrockService.WithRawResponse
     }
 }

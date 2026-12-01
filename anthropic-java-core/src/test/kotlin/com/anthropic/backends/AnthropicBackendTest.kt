@@ -86,7 +86,7 @@ internal class AnthropicBackendTest {
         val request =
             createRequest().toBuilder().putHeader("anthropic-version", "2024-01-01").build()
 
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
 
         assertThat(preparedRequest.headers.values("anthropic-version"))
             .containsExactly("2024-01-01")

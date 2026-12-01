@@ -82,6 +82,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.RampLimitExceededException
      * @throws com.anthropic.models.CmekKeyUnreachableException
+     * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
      */
     fun create(params: MessageCreateParams): CompletableFuture<BetaMessage> =
@@ -163,6 +164,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.RampLimitExceededException
      * @throws com.anthropic.models.CmekKeyUnreachableException
+     * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
      */
     fun createStreaming(
