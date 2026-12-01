@@ -11,6 +11,7 @@ import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.ProxyAuthenticator
+import com.anthropic.core.http.withRequestPath
 import com.anthropic.errors.AnthropicIoException
 import java.io.IOException
 import java.io.InputStream
@@ -125,7 +126,9 @@ private constructor(
         val call = newCall(preparedRequest, requestOptions)
 
         return try {
-            prepareResponse(call.execute().toHttpResponse(call))
+            val response = call.execute()
+            prepareResponse(response.toHttpResponse(call))
+                .withRequestPath(response.request.url.encodedPath)
         } catch (e: IOException) {
             throw call.toIoException(e)
         } finally {
@@ -149,6 +152,7 @@ private constructor(
                     val preparedResponse =
                         try {
                             prepareResponse(response.toHttpResponse(call))
+                                .withRequestPath(response.request.url.encodedPath)
                         } catch (e: IOException) {
                             onFailure(call, e)
                             return

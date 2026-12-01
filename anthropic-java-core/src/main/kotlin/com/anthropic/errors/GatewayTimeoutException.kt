@@ -33,6 +33,7 @@ protected constructor(statusCode: Int, headers: Headers, body: JsonValue, cause:
         private var headers: Headers? = null
         private var body: JsonValue? = null
         private var cause: Throwable? = null
+        private var path: String? = null
 
         @JvmSynthetic
         internal fun from(gatewayTimeoutException: GatewayTimeoutException) = apply {
@@ -40,6 +41,7 @@ protected constructor(statusCode: Int, headers: Headers, body: JsonValue, cause:
             headers = gatewayTimeoutException.headers()
             body = gatewayTimeoutException.body()
             cause = gatewayTimeoutException.cause
+            path = gatewayTimeoutException.path
         }
 
         override fun statusCode(statusCode: Int) = apply { this.statusCode = statusCode }
@@ -52,6 +54,8 @@ protected constructor(statusCode: Int, headers: Headers, body: JsonValue, cause:
 
         /** Alias for calling [Builder.cause] with `cause.orElse(null)`. */
         override fun cause(cause: Optional<Throwable>) = cause(cause.getOrNull())
+
+        @JvmSynthetic internal override fun path(path: String?) = apply { this.path = path }
 
         /**
          * Returns an immutable instance of [GatewayTimeoutException].
@@ -68,10 +72,11 @@ protected constructor(statusCode: Int, headers: Headers, body: JsonValue, cause:
          */
         override fun build(): GatewayTimeoutException =
             GatewayTimeoutException(
-                statusCode,
-                checkRequired("headers", headers),
-                checkRequired("body", body),
-                cause,
-            )
+                    statusCode,
+                    checkRequired("headers", headers),
+                    checkRequired("body", body),
+                    cause,
+                )
+                .also { it.path = path }
     }
 }

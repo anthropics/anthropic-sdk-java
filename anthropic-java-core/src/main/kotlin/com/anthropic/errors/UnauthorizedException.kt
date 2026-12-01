@@ -2,8 +2,8 @@ package com.anthropic.errors
 
 import com.anthropic.core.JsonValue
 import com.anthropic.core.checkRequired
+import com.anthropic.core.handlers.errorMessage
 import com.anthropic.core.http.Headers
-import com.anthropic.core.jsonMapper
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
@@ -12,11 +12,7 @@ protected constructor(
     private val headers: Headers,
     private val body: JsonValue,
     cause: Throwable?,
-) :
-    AnthropicServiceException(
-        "401: ${if (body.isMissing()) "Unknown" else jsonMapper().writeValueAsString(body)}",
-        cause,
-    ) {
+) : AnthropicServiceException(errorMessage(401, headers, body, null), cause) {
 
     override fun statusCode(): Int = 401
 
@@ -46,12 +42,14 @@ protected constructor(
         private var headers: Headers? = null
         private var body: JsonValue? = null
         private var cause: Throwable? = null
+        private var path: String? = null
 
         @JvmSynthetic
         internal fun from(unauthorizedException: UnauthorizedException) = apply {
             headers = unauthorizedException.headers
             body = unauthorizedException.body
             cause = unauthorizedException.cause
+            path = unauthorizedException.path
         }
 
         open fun headers(headers: Headers) = apply { this.headers = headers }
@@ -62,6 +60,8 @@ protected constructor(
 
         /** Alias for calling [Builder.cause] with `cause.orElse(null)`. */
         open fun cause(cause: Optional<Throwable>) = cause(cause.getOrNull())
+
+        @JvmSynthetic internal open fun path(path: String?) = apply { this.path = path }
 
         /**
          * Returns an immutable instance of [UnauthorizedException].
@@ -78,9 +78,10 @@ protected constructor(
          */
         open fun build(): UnauthorizedException =
             UnauthorizedException(
-                checkRequired("headers", headers),
-                checkRequired("body", body),
-                cause,
-            )
+                    checkRequired("headers", headers),
+                    checkRequired("body", body),
+                    cause,
+                )
+                .also { it.path = path }
     }
 }

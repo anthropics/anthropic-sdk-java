@@ -54,12 +54,14 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
         private var headers: Headers? = null
         private var body: JsonValue? = null
         private var cause: Throwable? = null
+        private var path: String? = null
 
         @JvmSynthetic
         internal fun from(emailDomainNotAllowedException: EmailDomainNotAllowedException) = apply {
             headers = emailDomainNotAllowedException.headers()
             body = emailDomainNotAllowedException.body()
             cause = emailDomainNotAllowedException.cause
+            path = emailDomainNotAllowedException.path
         }
 
         override fun headers(headers: Headers) = apply { this.headers = headers }
@@ -70,6 +72,8 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
 
         /** Alias for calling [Builder.cause] with `cause.orElse(null)`. */
         override fun cause(cause: Optional<Throwable>) = cause(cause.getOrNull())
+
+        @JvmSynthetic internal override fun path(path: String?) = apply { this.path = path }
 
         /**
          * Returns an immutable instance of [EmailDomainNotAllowedException].
@@ -86,9 +90,10 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
          */
         override fun build(): EmailDomainNotAllowedException =
             EmailDomainNotAllowedException(
-                checkRequired("headers", headers),
-                checkRequired("body", body),
-                cause,
-            )
+                    checkRequired("headers", headers),
+                    checkRequired("body", body),
+                    cause,
+                )
+                .also { it.path = path }
     }
 }
