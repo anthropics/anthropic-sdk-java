@@ -62,6 +62,10 @@ import software.amazon.eventstream.MessageDecoder
  * [Builder.awsCredentials] (or [Builder.apiKey]) and [Builder.region] should an alternative method
  * of resolution be required.
  *
+ * The Managed Agents API of Amazon Bedrock is under `beta().bedrock()` of the client. Its requests
+ * are sent to `https://bedrock.<region>.amazonaws.com/anthropic`, unless [Builder.baseUrl] or
+ * `withOptions()` of the client has set another base URL, which then gets every request.
+ *
  * See the Amazon Bedrock and AWS documentation for details on how to configure AWS credentials.
  */
 class BedrockBackend
@@ -178,7 +182,25 @@ private constructor(
 
     override fun openTelemetryPlatform(): Optional<String> = Optional.of("bedrock")
 
-    override fun prepareRequest(request: HttpRequest): HttpRequest {
+    override fun prepareRequest(request: HttpRequest): HttpRequest =
+        prepareRequest(request, emptyMap())
+
+    override fun prepareRequest(
+        request: HttpRequest,
+        qualifiers: Map<String, String>,
+    ): HttpRequest {
+        // Only the methods under `beta().bedrock()` have this qualifier.
+        if (qualifiers["bedrock"] == "true") {
+            return request
+                .toBuilder()
+                .baseUrl(
+                    if (baseUrlOverride == null && request.baseUrl == baseUrl())
+                        "https://bedrock.$region.amazonaws.com/anthropic"
+                    else request.baseUrl
+                )
+                .build()
+        }
+
         val pathSegments = request.pathSegments
 
         if (pathSegments.isEmpty()) {
@@ -290,14 +312,11 @@ private constructor(
                 .method(SdkHttpMethod.fromValue(request.method.toString()))
                 .apply {
                     // For the signature, copy the content type header from the body if the request
-                    // object has no content type header. If there is no content type header, die.
-                    // There needs to be one, otherwise the "sign()" call later will add a
-                    // "content-type" header with a "null" value and crash "replaceAllHeaders". It
-                    // is better to provide a meaningful error earlier in the execution.
+                    // object has no content type header. A request without a body needs none.
                     if (request.headers.values(HEADER_CONTENT_TYPE).isEmpty()) {
                         if (request.body().getOrNull()?.contentType() != null) {
                             appendHeader(HEADER_CONTENT_TYPE, request.body().get().contentType())
-                        } else {
+                        } else if (request.body().isPresent) {
                             throw AnthropicInvalidDataException(
                                 "No content type in request headers or body."
                             )

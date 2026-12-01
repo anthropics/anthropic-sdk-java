@@ -345,7 +345,7 @@ internal class AwsBackendTest {
                 .build()
 
         val request = createRequest()
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.headers.values("anthropic-workspace-id")).containsExactly(WORKSPACE_ID)
     }
@@ -550,7 +550,7 @@ internal class AwsBackendTest {
 
         // The client's "anthropic-version" passes through, and a user-supplied workspace ID (e.g.
         // set by an interceptor) wins over the backend's default.
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.headers.values("anthropic-version")).containsExactly("2024-01-01")
         assertThat(prepared.headers.values("anthropic-workspace-id"))
@@ -665,7 +665,7 @@ internal class AwsBackendTest {
                 .build()
 
         val request = createRequest()
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.headers.names()).doesNotContain("anthropic-workspace-id")
     }

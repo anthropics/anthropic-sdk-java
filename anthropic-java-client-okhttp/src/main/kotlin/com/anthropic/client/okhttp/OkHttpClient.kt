@@ -116,7 +116,7 @@ private constructor(
             }
 
     override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
-        val preparedRequest = prepareRequest(request)
+        val preparedRequest = prepareRequest(request, requestOptions)
         val call = newCall(preparedRequest, requestOptions)
 
         return try {
@@ -132,7 +132,7 @@ private constructor(
         request: HttpRequest,
         requestOptions: RequestOptions,
     ): CompletableFuture<HttpResponse> {
-        val preparedRequest = prepareRequest(request)
+        val preparedRequest = prepareRequest(request, requestOptions)
         val future = CompletableFuture<HttpResponse>()
 
         val call = newCall(preparedRequest, requestOptions)
@@ -194,8 +194,8 @@ private constructor(
             throw e
         }
 
-    private fun prepareRequest(request: HttpRequest): HttpRequest {
-        val preparedRequest = backend.prepareRequest(request)
+    private fun prepareRequest(request: HttpRequest, requestOptions: RequestOptions): HttpRequest {
+        val preparedRequest = backend.prepareRequest(request, requestOptions.qualifiers.orEmpty())
         val resolvedRequest = preparedRequest.resolveUrl()
         val authorizedRequest = backend.authorizeRequest(resolvedRequest)
 

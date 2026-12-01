@@ -128,6 +128,35 @@ internal class OkHttpClientTest {
     }
 
     @Test
+    fun executeAndExecuteAsync_whenTheBackendOverridesOnlyOneArgumentPrepareRequest_callIt() {
+        stubFor(get(anyUrl()).willReturn(ok()))
+        val client =
+            OkHttpClient.builder()
+                .backend(
+                    object : Backend {
+                        override fun baseUrl(): String = baseUrl
+
+                        override fun prepareRequest(request: HttpRequest): HttpRequest =
+                            request.toBuilder().addPathSegment("prepared").build()
+
+                        override fun close() {}
+                    }
+                )
+                .build()
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl(baseUrl)
+                .addPathSegment("original")
+                .build()
+
+        client.execute(request).close()
+        client.executeAsync(request).get().close()
+
+        verify(2, getRequestedFor(urlEqualTo("/original/prepared")))
+    }
+
+    @Test
     fun executeAsync_whenFutureCancelled_cancelsUnderlyingCall() {
         stubFor(post(urlPathEqualTo("/something")).willReturn(ok()))
         val responseFuture =

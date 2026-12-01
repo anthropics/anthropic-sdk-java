@@ -393,7 +393,7 @@ internal class GoogleCloudBackendTest {
             }
         val backend = builder.fromEnv().build()
 
-        val request = backend.authorizeRequest(backend.prepareRequest(createRequest()))
+        val request = backend.authorizeRequest(backend.prepareRequest(createRequest(), emptyMap()))
 
         assertThat(request.headers.names()).doesNotContain("X-Api-Key")
         assertThat(request.headers.names()).doesNotContain("x-api-key")
@@ -550,7 +550,7 @@ internal class GoogleCloudBackendTest {
     @Test
     fun prepareRequestAddsNoWorkspaceIdHeader() {
         val backend = createBackendWithTokenSupplier()
-        val prepared = backend.prepareRequest(createRequest())
+        val prepared = backend.prepareRequest(createRequest(), emptyMap())
 
         // The workspace ID travels in the derived base URL path, never as a header.
         assertThat(prepared.headers.names()).doesNotContain("anthropic-workspace-id")
@@ -566,7 +566,7 @@ internal class GoogleCloudBackendTest {
                 .putHeader("anthropic-workspace-id", "user-ws")
                 .build()
 
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.headers.values("anthropic-version")).containsExactly("2024-01-01")
         assertThat(prepared.headers.values("anthropic-workspace-id")).containsExactly("user-ws")
@@ -599,7 +599,8 @@ internal class GoogleCloudBackendTest {
     @Test
     fun organizationRouteUsesOrganizationBaseUrl() {
         val backend = createBackendWithTokenSupplier()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url()).isEqualTo(ORGANIZATION_BASE_URL + ORGANIZATION_PATH)
         assertThat(backend.authorizeRequest(prepared).headers.values("Authorization"))
@@ -614,7 +615,8 @@ internal class GoogleCloudBackendTest {
                 .project(PROJECT)
                 .workspaceId(WORKSPACE_ID)
                 .build()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url())
             .isEqualTo(
@@ -630,16 +632,16 @@ internal class GoogleCloudBackendTest {
         val collection = request.replaceAllPathSegments("v1", "user_profiles").build()
         val item = request.replaceAllPathSegments("v1", "user_profiles", USER_PROFILE_ID).build()
 
-        assertThat(backend.prepareRequest(collection).url())
+        assertThat(backend.prepareRequest(collection, emptyMap()).url())
             .isEqualTo(ORGANIZATION_BASE_URL + USER_PROFILES_PATH)
-        assertThat(backend.prepareRequest(item).url())
+        assertThat(backend.prepareRequest(item, emptyMap()).url())
             .isEqualTo("$ORGANIZATION_BASE_URL$USER_PROFILES_PATH/$USER_PROFILE_ID")
     }
 
     @Test
     fun workspaceRouteKeepsWorkspaceBaseUrl() {
         val backend = createBackendWithTokenSupplier()
-        val prepared = backend.prepareRequest(createRequest(backend.baseUrl()))
+        val prepared = backend.prepareRequest(createRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url()).isEqualTo("$WORKSPACE_BASE_URL/v1/messages")
     }
@@ -651,9 +653,9 @@ internal class GoogleCloudBackendTest {
         val bare = request.replaceAllPathSegments("v1", "organizations").build()
         val sibling = request.replaceAllPathSegments("v1", "organizations_other", "x").build()
 
-        assertThat(backend.prepareRequest(bare).url())
+        assertThat(backend.prepareRequest(bare, emptyMap()).url())
             .isEqualTo("$WORKSPACE_BASE_URL/v1/organizations")
-        assertThat(backend.prepareRequest(sibling).url())
+        assertThat(backend.prepareRequest(sibling, emptyMap()).url())
             .isEqualTo("$WORKSPACE_BASE_URL/v1/organizations_other/x")
     }
 
@@ -664,16 +666,17 @@ internal class GoogleCloudBackendTest {
         val sibling = request.replaceAllPathSegments("v1", "user_profiles_other").build()
         val nested = request.replaceAllPathSegments("v1", "user_profiles_other", "x").build()
 
-        assertThat(backend.prepareRequest(sibling).url())
+        assertThat(backend.prepareRequest(sibling, emptyMap()).url())
             .isEqualTo("$WORKSPACE_BASE_URL/v1/user_profiles_other")
-        assertThat(backend.prepareRequest(nested).url())
+        assertThat(backend.prepareRequest(nested, emptyMap()).url())
             .isEqualTo("$WORKSPACE_BASE_URL/v1/user_profiles_other/x")
     }
 
     @Test
     fun organizationRouteWithoutWorkspaceId() {
         val backend = createBackendWithoutWorkspaceId()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url()).isEqualTo(ORGANIZATION_BASE_URL + ORGANIZATION_PATH)
     }
@@ -687,7 +690,7 @@ internal class GoogleCloudBackendTest {
                 .replaceAllPathSegments("v1", "user_profiles")
                 .build()
 
-        assertThat(backend.prepareRequest(request).url())
+        assertThat(backend.prepareRequest(request, emptyMap()).url())
             .isEqualTo(ORGANIZATION_BASE_URL + USER_PROFILES_PATH)
     }
 
@@ -695,7 +698,7 @@ internal class GoogleCloudBackendTest {
     fun workspaceRouteWithoutWorkspaceIdThrows() {
         val backend = createBackendWithoutWorkspaceId()
 
-        assertThatThrownBy { backend.prepareRequest(createRequest(backend.baseUrl())) }
+        assertThatThrownBy { backend.prepareRequest(createRequest(backend.baseUrl()), emptyMap()) }
             .isExactlyInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("workspaceId")
             .hasMessageContaining(ENV_WORKSPACE_ID)
@@ -707,7 +710,8 @@ internal class GoogleCloudBackendTest {
         Mockito.`when`(saCredentials.projectId).thenReturn("sa-project")
 
         val backend = mockBuilder(adc = saCredentials).location(LOCATION).fromEnv().build()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url())
             .isEqualTo(
@@ -720,9 +724,13 @@ internal class GoogleCloudBackendTest {
     fun baseUrlOverrideTakesEveryRoute() {
         val backend = createBackendWithTokenSupplier().toBuilder().baseUrl(CUSTOM_BASE_URL).build()
 
-        assertThat(backend.prepareRequest(createOrganizationRequest(backend.baseUrl())).url())
+        assertThat(
+                backend
+                    .prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
+                    .url()
+            )
             .isEqualTo(CUSTOM_BASE_URL + ORGANIZATION_PATH)
-        assertThat(backend.prepareRequest(createRequest(backend.baseUrl())).url())
+        assertThat(backend.prepareRequest(createRequest(backend.baseUrl()), emptyMap()).url())
             .isEqualTo("$CUSTOM_BASE_URL/v1/messages")
     }
 
@@ -730,7 +738,8 @@ internal class GoogleCloudBackendTest {
     fun baseUrlOverrideEqualToDerivedTakesEveryRoute() {
         val backend =
             createBackendWithTokenSupplier().toBuilder().baseUrl(WORKSPACE_BASE_URL).build()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url()).isEqualTo(WORKSPACE_BASE_URL + ORGANIZATION_PATH)
     }
@@ -747,7 +756,8 @@ internal class GoogleCloudBackendTest {
                 .bearerTokenSupplier(TOKEN_SUPPLIER)
                 .fromEnv()
                 .build()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url()).isEqualTo("https://env.example.com$ORGANIZATION_PATH")
     }
@@ -760,16 +770,21 @@ internal class GoogleCloudBackendTest {
                 .baseUrl(CUSTOM_BASE_URL)
                 .build()
 
-        assertThat(backend.prepareRequest(createOrganizationRequest(backend.baseUrl())).url())
+        assertThat(
+                backend
+                    .prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
+                    .url()
+            )
             .isEqualTo(CUSTOM_BASE_URL + ORGANIZATION_PATH)
-        assertThat(backend.prepareRequest(createRequest(backend.baseUrl())).url())
+        assertThat(backend.prepareRequest(createRequest(backend.baseUrl()), emptyMap()).url())
             .isEqualTo("$CUSTOM_BASE_URL/v1/messages")
     }
 
     @Test
     fun requestBaseUrlTakesEveryRoute() {
         val backend = createBackendWithTokenSupplier()
-        val prepared = backend.prepareRequest(createOrganizationRequest(CUSTOM_BASE_URL))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(CUSTOM_BASE_URL), emptyMap())
 
         assertThat(prepared.url()).isEqualTo(CUSTOM_BASE_URL + ORGANIZATION_PATH)
     }
@@ -777,7 +792,8 @@ internal class GoogleCloudBackendTest {
     @Test
     fun toBuilderKeepsRouting() {
         val backend = createBackendWithTokenSupplier().toBuilder().location("europe-west4").build()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url())
             .isEqualTo(
@@ -797,7 +813,8 @@ internal class GoogleCloudBackendTest {
                 .build()
                 .toBuilder()
                 .build()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url()).isEqualTo(CUSTOM_BASE_URL + ORGANIZATION_PATH)
     }
@@ -811,7 +828,8 @@ internal class GoogleCloudBackendTest {
                 .build()
                 .toBuilder()
                 .build()
-        val prepared = backend.prepareRequest(createOrganizationRequest(backend.baseUrl()))
+        val prepared =
+            backend.prepareRequest(createOrganizationRequest(backend.baseUrl()), emptyMap())
 
         assertThat(prepared.url()).isEqualTo(CUSTOM_BASE_URL + ORGANIZATION_PATH)
     }
@@ -1037,7 +1055,7 @@ internal class GoogleCloudBackendTest {
     @Test
     fun skipAuthNoWorkspaceIdHeader() {
         val backend = GoogleCloudBackend.builder().skipAuth(true).baseUrl(CUSTOM_BASE_URL).build()
-        val prepared = backend.prepareRequest(createRequest())
+        val prepared = backend.prepareRequest(createRequest(), emptyMap())
 
         assertThat(prepared.headers.names()).doesNotContain("anthropic-workspace-id")
     }

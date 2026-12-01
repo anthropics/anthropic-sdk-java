@@ -420,7 +420,7 @@ internal class BedrockMantleBackendTest {
         val request =
             createRequest().toBuilder().putHeader("anthropic-version", "2024-01-01").build()
 
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.headers.values("anthropic-version")).containsExactly("2024-01-01")
     }
@@ -435,7 +435,7 @@ internal class BedrockMantleBackendTest {
         val backend =
             BedrockMantleBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
 
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.headers.names()).doesNotContain(HEADER_USER_PROFILE_ID)
         assertThat(bodyToJson(jsonMapper(), prepared.body().getOrNull()))
@@ -448,7 +448,7 @@ internal class BedrockMantleBackendTest {
             BedrockMantleBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
         val request = apiRequest("""{"model":"claude"}""", "v1", "messages").build()
 
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.body().get()).isSameAs(request.body().get())
     }
@@ -459,7 +459,7 @@ internal class BedrockMantleBackendTest {
         val backend =
             BedrockMantleBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
 
-        val prepared = backend.prepareRequest(request)
+        val prepared = backend.prepareRequest(request, emptyMap())
 
         assertThat(prepared.headers.values(HEADER_USER_PROFILE_ID)).containsExactly(USER_PROFILE_ID)
         assertThat(prepared.body().get()).isSameAs(request.body().get())

@@ -2,17 +2,23 @@ package com.anthropic.helpers
 
 import com.anthropic.core.JsonMissing
 import com.anthropic.core.JsonValue
+import com.anthropic.models.beta.bedrock.sessions.events.BetaManagedAgentsStreamBedrockSessionEvents
+import com.anthropic.models.beta.bedrock.sessions.threads.BetaManagedAgentsStreamBedrockSessionThreadEvents
+import com.anthropic.models.beta.sessions.BetaManagedAgentsDeltaEvent
+import com.anthropic.models.beta.sessions.BetaManagedAgentsStartEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMessageEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsStreamSessionEvents
+import com.anthropic.models.beta.sessions.threads.BetaManagedAgentsStreamSessionThreadEvents
 import java.util.Collections
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Folds `event_start` / `event_delta` preview events from a session stream into per-event-id
- * `agent.message` snapshots. Deltas are lossy previews; the buffered `agent.message` event is
- * canonical and replaces the preview. `span.model_request_end` discards open previews; reconciled
- * canonical messages survive.
+ * Folds `event_start` / `event_delta` preview events from a session or thread stream into
+ * per-event-id `agent.message` snapshots. Deltas are lossy previews; the buffered `agent.message`
+ * event is canonical and replaces the preview. `span.model_request_end` discards open previews;
+ * reconciled canonical messages survive. The stream can come from the Claude API or from Amazon
+ * Bedrock.
  *
  * Not thread-safe, like the other helpers in this package.
  */
@@ -33,69 +39,60 @@ class BetaManagedAgentsEventAccumulator private constructor() {
     fun accumulate(
         event: BetaManagedAgentsStreamSessionEvents
     ): BetaManagedAgentsStreamSessionEvents {
-        event.eventStart().getOrNull()?.let { start ->
-            // `agent.thinking` previews are start-only today; only `agent.message` accumulates.
-            val preview = start.event().agentMessage().getOrNull() ?: return event
-            // Seed only when absent: a duplicate `event_start` must not clobber accumulated
-            // preview content or a reconciled canonical message.
-            if (agentMessages.containsKey(preview.id())) {
-                return event
-            }
-            agentMessages[preview.id()] =
-                BetaManagedAgentsAgentMessageEvent.builder()
-                    .id(preview.id())
-                    .content(listOf())
-                    .processedAt(JsonMissing.of())
-                    .build()
-            return event
-        }
-
-        event.eventDelta().getOrNull()?.let { delta ->
-            val message = agentMessages[delta.eventId()] ?: return event
-            // A present `processed_at` marks the canonical event: straggler deltas
-            // must not append onto canonical content.
-            if (!message._processedAt().isMissing()) {
-                return event
-            }
-            val fragment = delta.delta()
-            if (fragment._type() != JsonValue.from("content_delta")) {
-                return event
-            }
-            val fragmentText = fragment.content()._text().asString().getOrNull() ?: return event
-            val content = message.content().toMutableList()
-            val index = fragment.index().getOrNull() ?: 0L
-            when {
-                index < 0L || index > content.size -> return event
-                index == content.size.toLong() ->
-                    content.add(
-                        BetaManagedAgentsAgentMessageEvent.Content.ofText(fragment.content())
-                    )
-                else -> {
-                    val i = index.toInt()
-                    // Only text entries grow by delta; a `redacted` one cannot be merged.
-                    val existing = content[i].text().getOrNull() ?: return event
-                    val existingText = existing._text().asString().getOrNull() ?: return event
-                    content[i] =
-                        BetaManagedAgentsAgentMessageEvent.Content.ofText(
-                            existing.toBuilder().text(existingText + fragmentText).build()
-                        )
-                }
-            }
-            agentMessages[delta.eventId()] = message.toBuilder().content(content).build()
-            return event
-        }
-
-        event.agentMessage().getOrNull()?.let { message ->
-            agentMessages[message.id()] = message
-            return event
-        }
-
+        event.eventStart().getOrNull()?.let(::openPreview)
+        event.eventDelta().getOrNull()?.let(::applyDelta)
+        event.agentMessage().getOrNull()?.let(::reconcile)
         if (event.isSpanModelRequestEnd()) {
-            // No buffered events are coming for open previews; canonical messages
-            // (present `processed_at`) were delivered and survive.
-            agentMessages.values.removeIf { it._processedAt().isMissing() }
+            discardOpenPreviews()
         }
+        return event
+    }
 
+    /**
+     * Accumulates one event streamed from a session thread and returns it unchanged. The rules are
+     * those of the overload for [BetaManagedAgentsStreamSessionEvents].
+     */
+    fun accumulate(
+        event: BetaManagedAgentsStreamSessionThreadEvents
+    ): BetaManagedAgentsStreamSessionThreadEvents {
+        event.eventStart().getOrNull()?.let(::openPreview)
+        event.eventDelta().getOrNull()?.let(::applyDelta)
+        event.agentMessage().getOrNull()?.let(::reconcile)
+        if (event.isSpanModelRequestEnd()) {
+            discardOpenPreviews()
+        }
+        return event
+    }
+
+    /**
+     * Accumulates one event streamed from a session on Amazon Bedrock and returns it unchanged. The
+     * rules are those of the overload for [BetaManagedAgentsStreamSessionEvents].
+     */
+    fun accumulate(
+        event: BetaManagedAgentsStreamBedrockSessionEvents
+    ): BetaManagedAgentsStreamBedrockSessionEvents {
+        event.eventStart().getOrNull()?.let(::openPreview)
+        event.eventDelta().getOrNull()?.let(::applyDelta)
+        event.agentMessage().getOrNull()?.let(::reconcile)
+        if (event.isSpanModelRequestEnd()) {
+            discardOpenPreviews()
+        }
+        return event
+    }
+
+    /**
+     * Accumulates one event streamed from a session thread on Amazon Bedrock and returns it
+     * unchanged. The rules are those of the overload for [BetaManagedAgentsStreamSessionEvents].
+     */
+    fun accumulate(
+        event: BetaManagedAgentsStreamBedrockSessionThreadEvents
+    ): BetaManagedAgentsStreamBedrockSessionThreadEvents {
+        event.eventStart().getOrNull()?.let(::openPreview)
+        event.eventDelta().getOrNull()?.let(::applyDelta)
+        event.agentMessage().getOrNull()?.let(::reconcile)
+        if (event.isSpanModelRequestEnd()) {
+            discardOpenPreviews()
+        }
         return event
     }
 
@@ -112,4 +109,62 @@ class BetaManagedAgentsEventAccumulator private constructor() {
         Optional.ofNullable(agentMessages[eventId]).map { message ->
             message.content().mapNotNull { it.text().getOrNull()?.text() }.joinToString("")
         }
+
+    private fun openPreview(start: BetaManagedAgentsStartEvent) {
+        // `agent.thinking` previews are start-only today; only `agent.message` accumulates.
+        val preview = start.event().agentMessage().getOrNull() ?: return
+        // Seed only when absent: a duplicate `event_start` must not clobber accumulated
+        // preview content or a reconciled canonical message.
+        if (agentMessages.containsKey(preview.id())) {
+            return
+        }
+        agentMessages[preview.id()] =
+            BetaManagedAgentsAgentMessageEvent.builder()
+                .id(preview.id())
+                .content(listOf())
+                .processedAt(JsonMissing.of())
+                .build()
+    }
+
+    private fun applyDelta(delta: BetaManagedAgentsDeltaEvent) {
+        val message = agentMessages[delta.eventId()] ?: return
+        // A present `processed_at` marks the canonical event: straggler deltas
+        // must not append onto canonical content.
+        if (!message._processedAt().isMissing()) {
+            return
+        }
+        val fragment = delta.delta()
+        if (fragment._type() != JsonValue.from("content_delta")) {
+            return
+        }
+        val fragmentText = fragment.content()._text().asString().getOrNull() ?: return
+        val content = message.content().toMutableList()
+        val index = fragment.index().getOrNull() ?: 0L
+        when {
+            index < 0L || index > content.size -> return
+            index == content.size.toLong() ->
+                content.add(BetaManagedAgentsAgentMessageEvent.Content.ofText(fragment.content()))
+            else -> {
+                val i = index.toInt()
+                // Only text entries grow by delta; a `redacted` one cannot be merged.
+                val existing = content[i].text().getOrNull() ?: return
+                val existingText = existing._text().asString().getOrNull() ?: return
+                content[i] =
+                    BetaManagedAgentsAgentMessageEvent.Content.ofText(
+                        existing.toBuilder().text(existingText + fragmentText).build()
+                    )
+            }
+        }
+        agentMessages[delta.eventId()] = message.toBuilder().content(content).build()
+    }
+
+    private fun reconcile(message: BetaManagedAgentsAgentMessageEvent) {
+        agentMessages[message.id()] = message
+    }
+
+    private fun discardOpenPreviews() {
+        // No buffered events are coming for open previews; canonical messages
+        // (present `processed_at`) were delivered and survive.
+        agentMessages.values.removeIf { it._processedAt().isMissing() }
+    }
 }

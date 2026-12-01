@@ -3,6 +3,8 @@ package com.anthropic.services.async
 import com.anthropic.core.ClientOptions
 import com.anthropic.services.async.beta.AgentServiceAsync
 import com.anthropic.services.async.beta.AgentServiceAsyncImpl
+import com.anthropic.services.async.beta.BedrockServiceAsync
+import com.anthropic.services.async.beta.BedrockServiceAsyncImpl
 import com.anthropic.services.async.beta.ComplianceServiceAsync
 import com.anthropic.services.async.beta.ComplianceServiceAsyncImpl
 import com.anthropic.services.async.beta.DeploymentRunServiceAsync
@@ -92,6 +94,8 @@ class BetaServiceAsyncImpl internal constructor(private val clientOptions: Clien
         OrganizationServiceAsyncImpl(clientOptions)
     }
 
+    private val bedrock: BedrockServiceAsync by lazy { BedrockServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): BetaServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): BetaServiceAsync =
@@ -135,6 +139,8 @@ class BetaServiceAsyncImpl internal constructor(private val clientOptions: Clien
     override fun compliance(): ComplianceServiceAsync = compliance
 
     override fun organization(): OrganizationServiceAsync = organization
+
+    override fun bedrock(): BedrockServiceAsync = bedrock
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BetaServiceAsync.WithRawResponse {
@@ -207,6 +213,10 @@ class BetaServiceAsyncImpl internal constructor(private val clientOptions: Clien
             OrganizationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val bedrock: BedrockServiceAsync.WithRawResponse by lazy {
+            BedrockServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): BetaServiceAsync.WithRawResponse =
@@ -252,5 +262,7 @@ class BetaServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun compliance(): ComplianceServiceAsync.WithRawResponse = compliance
 
         override fun organization(): OrganizationServiceAsync.WithRawResponse = organization
+
+        override fun bedrock(): BedrockServiceAsync.WithRawResponse = bedrock
     }
 }

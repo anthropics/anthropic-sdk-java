@@ -31,7 +31,7 @@ internal class UserProfilesTest {
         var prepared: HttpRequest? = null
 
         override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
-            prepared = backend.prepareRequest(request)
+            prepared = backend.prepareRequest(request, emptyMap())
             throw Stopped()
         }
 

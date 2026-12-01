@@ -1,5 +1,8 @@
 package com.anthropic.bedrock.backends
 
+import com.anthropic.backends.Backend
+import com.anthropic.client.AnthropicClient
+import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.client.okhttp.OkHttpClient
 import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpMethod
@@ -11,6 +14,7 @@ import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.models.beta.messages.MessageCreateParams
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
@@ -28,6 +32,10 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URI
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Base64
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
@@ -49,6 +57,13 @@ import org.mockito.Mockito
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.AwsSessionCredentials
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider
+import software.amazon.awssdk.http.ContentStreamProvider
+import software.amazon.awssdk.http.SdkHttpMethod
+import software.amazon.awssdk.http.SdkHttpRequest
+import software.amazon.awssdk.http.auth.aws.signer.AwsV4HttpSigner
+import software.amazon.awssdk.http.auth.spi.signer.HttpSigner
+import software.amazon.awssdk.http.auth.spi.signer.SignRequest
+import software.amazon.awssdk.identity.spi.AwsCredentialsIdentity
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain
 import software.amazon.eventstream.HeaderValue
@@ -409,7 +424,7 @@ internal class BedrockBackendTest {
         val request = createRequest(null, "v1", "messages")
 
         assertThat(request.body()).isEmpty
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Request has no body")
     }
@@ -421,7 +436,7 @@ internal class BedrockBackendTest {
         val request = createRequest("{}", "v1", "messages")
 
         assertThat(request.body()).isPresent
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("No model found in body")
     }
@@ -433,7 +448,7 @@ internal class BedrockBackendTest {
         // Request does not contain any path segments.
         val request = createRequest("""{"model":"$MODEL_ID"}""")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Request missing all path segments")
     }
@@ -446,7 +461,7 @@ internal class BedrockBackendTest {
         // suggests it has already been through the "prepareRequest" function.
         val request = createRequest("""{}""", "model", MODEL_ID)
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(IllegalArgumentException::class.java)
             .hasMessageStartingWith("Request already prepared")
     }
@@ -458,14 +473,14 @@ internal class BedrockBackendTest {
         // Request does not contain a "v1" path segment.
         val request1 = createRequest("""{"model":"$MODEL_ID"}""", "d1", "messages")
 
-        assertThatThrownBy { backend.prepareRequest(request1) }
+        assertThatThrownBy { backend.prepareRequest(request1, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Expected first 'v1'")
 
         // Request contains a "v1" path segment, but not in first place.
         val request2 = createRequest("""{"model":"$MODEL_ID"}""", "messages", "v1")
 
-        assertThatThrownBy { backend.prepareRequest(request2) }
+        assertThatThrownBy { backend.prepareRequest(request2, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Expected first 'v1'")
     }
@@ -477,7 +492,7 @@ internal class BedrockBackendTest {
         // Request does not contain a "messages" path segment.
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("Missing service name")
     }
@@ -488,7 +503,7 @@ internal class BedrockBackendTest {
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "not-messages")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicException::class.java)
             .hasMessageStartingWith("Service is not supported for Bedrock: not-messages")
     }
@@ -499,7 +514,7 @@ internal class BedrockBackendTest {
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "complete")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicException::class.java)
             .hasMessageStartingWith("Service is not supported for Bedrock: complete")
     }
@@ -510,7 +525,7 @@ internal class BedrockBackendTest {
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "batches")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicException::class.java)
             .hasMessageStartingWith("Batch API is not supported")
     }
@@ -521,7 +536,7 @@ internal class BedrockBackendTest {
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "count_tokens")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(AnthropicException::class.java)
             .hasMessageStartingWith("Token counting is not supported")
     }
@@ -532,7 +547,7 @@ internal class BedrockBackendTest {
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "new_endpoint")
 
-        assertThatNoException().isThrownBy { backend.prepareRequest(request) }
+        assertThatNoException().isThrownBy { backend.prepareRequest(request, emptyMap()) }
     }
 
     @Test
@@ -540,7 +555,7 @@ internal class BedrockBackendTest {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val pathSegments = preparedRequest.pathSegments
 
         // Path segments: "/model/<MODEL_ID>/invoke"
@@ -563,7 +578,7 @@ internal class BedrockBackendTest {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID", "stream":true}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val pathSegments = preparedRequest.pathSegments
 
         // Path segments: "/model/<MODEL_ID>/invoke-with-response-stream"
@@ -587,7 +602,7 @@ internal class BedrockBackendTest {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID", "stream":false}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val pathSegments = preparedRequest.pathSegments
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
@@ -608,7 +623,7 @@ internal class BedrockBackendTest {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$model"}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val pathSegments = preparedRequest.pathSegments
 
         assertThat(pathSegments.size).isEqualTo(3)
@@ -624,7 +639,7 @@ internal class BedrockBackendTest {
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$model"}""", "v1", "messages")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(IllegalStateException::class.java)
             .hasMessageStartingWith("Path segment \"$model\" is a dot-segment")
     }
@@ -636,7 +651,7 @@ internal class BedrockBackendTest {
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$model"}""", "v1", "messages")
 
-        assertThatThrownBy { backend.prepareRequest(request) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
             .isExactlyInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("must be non-empty")
     }
@@ -646,7 +661,7 @@ internal class BedrockBackendTest {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(preparedRequest.headers.values("anthropic-version")).isEmpty()
@@ -662,7 +677,7 @@ internal class BedrockBackendTest {
                 .toBuilder()
                 .putHeader("anthropic-version", "2024-01-02")
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(preparedRequest.headers.values("anthropic-version")).isEmpty()
@@ -678,10 +693,135 @@ internal class BedrockBackendTest {
                 .toBuilder()
                 .removeHeaders("anthropic-version")
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json!!.has("anthropic_version")).isFalse()
+    }
+
+    @Test
+    fun managedAgentsRequestIsSignedForTheManagedAgentsHost() {
+        val request = authorizedRequest(sigV4Backend()) { it.beta().bedrock().agents().list() }
+
+        assertThat(request.baseUrl)
+            .isEqualTo("https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents")
+        assertThat(request.headers.values("Host"))
+            .containsExactly("bedrock.us-east-1.amazonaws.com")
+        assertThat(request.headers.values("Authorization").single())
+            .startsWith("AWS4-HMAC-SHA256")
+            .contains("/us-east-1/bedrock/aws4_request")
+    }
+
+    @Test
+    fun managedAgentsRequestSignatureCoversThePrefixedPath() {
+        val request = authorizedRequest(sigV4Backend()) { it.beta().bedrock().agents().list() }
+
+        assertThat(request.headers.values("Authorization").single())
+            .isEqualTo(
+                sigV4Authorization(
+                    request,
+                    "https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents",
+                )
+            )
+    }
+
+    @Test
+    fun managedAgentsRequestCarriesAnApiKeyAsABearerToken() {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+
+        val request = authorizedRequest(backend) { it.beta().bedrock().agents().list() }
+
+        assertThat(request.baseUrl)
+            .isEqualTo("https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents")
+        assertThat(request.headers.values("Authorization")).containsExactly("Bearer $API_KEY")
+    }
+
+    @Test
+    fun managedAgentsRequestKeepsABaseUrlSetWithOptions() {
+        val request =
+            authorizedRequest(sigV4Backend()) { client ->
+                val proxied = client.withOptions { it.baseUrl("https://bedrock.example.com") }
+                proxied.beta().bedrock().agents().list()
+            }
+
+        assertThat(request.baseUrl).isEqualTo("https://bedrock.example.com/v1/agents")
+    }
+
+    @Test
+    fun managedAgentsRequestKeepsABaseUrlSetOnTheBackend() {
+        val backend =
+            BedrockBackend.builder()
+                .apiKey(API_KEY)
+                .region(Region.US_EAST_1)
+                .baseUrl("https://bedrock.example.com")
+                .build()
+
+        val request = authorizedRequest(backend) { it.beta().bedrock().agents().list() }
+
+        assertThat(request.baseUrl).isEqualTo("https://bedrock.example.com/v1/agents")
+    }
+
+    @Test
+    fun managedAgentsRequestDoesNotDoubleAPrefixInABaseUrlSetWithOptions() {
+        val request =
+            authorizedRequest(sigV4Backend()) { client ->
+                val proxied =
+                    client.withOptions {
+                        it.baseUrl("https://bedrock.us-east-1.amazonaws.com/anthropic")
+                    }
+                proxied.beta().bedrock().agents().list()
+            }
+
+        assertThat(request.baseUrl)
+            .isEqualTo("https://bedrock.us-east-1.amazonaws.com/anthropic/v1/agents")
+    }
+
+    @Test
+    fun managedAgentsRequestIsRoutedByItsQualifiersAlone() {
+        val request = createRequest(null, "v1", "agents")
+
+        val preparedRequest =
+            sigV4Backend().prepareRequest(request, mapOf("beta" to "true", "bedrock" to "true"))
+
+        assertThat(preparedRequest.baseUrl)
+            .isEqualTo("https://bedrock.us-east-1.amazonaws.com/anthropic")
+    }
+
+    @Test
+    fun prepareRequestWithOneArgumentPreparesAsWithNoQualifiers() {
+        val backend = sigV4Backend()
+        val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages")
+
+        val preparedRequest = backend.prepareRequest(request)
+
+        val expectedRequest = backend.prepareRequest(request, emptyMap())
+        assertThat(preparedRequest.pathSegments).containsExactly("model", MODEL_ID, "invoke")
+        assertThat(preparedRequest.pathSegments).isEqualTo(expectedRequest.pathSegments)
+        assertThat(preparedRequest.headers).isEqualTo(expectedRequest.headers)
+        assertThat(bodyToJson(jsonMapper(), preparedRequest.body().getOrNull()))
+            .isEqualTo(bodyToJson(jsonMapper(), expectedRequest.body().getOrNull()))
+    }
+
+    @Test
+    fun betaMessagesRequestKeepsTheRuntimeHost() {
+        val params =
+            MessageCreateParams.builder()
+                .model(MODEL_ID)
+                .maxTokens(1)
+                .addUserMessage("hello")
+                .build()
+
+        val request = authorizedRequest(sigV4Backend()) { it.beta().messages().create(params) }
+
+        assertThat(request.baseUrl)
+            .isEqualTo("https://bedrock-runtime.us-east-1.amazonaws.com/model/$MODEL_ID/invoke")
+    }
+
+    @Test
+    fun firstPartyAgentsRequestIsNotSupported() {
+        assertThatThrownBy { authorizedRequest(sigV4Backend()) { it.beta().agents().list() } }
+            .isExactlyInstanceOf(AnthropicException::class.java)
+            .hasMessage("Service is not supported for Bedrock: agents.")
     }
 
     @Test
@@ -689,7 +829,7 @@ internal class BedrockBackendTest {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         // Only check that there is no header and no property in the body
@@ -711,7 +851,7 @@ internal class BedrockBackendTest {
                 .toBuilder()
                 .putHeader("anthropic-beta", "b1")
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json).isNotNull()
@@ -737,7 +877,7 @@ internal class BedrockBackendTest {
                 .putHeader("anthropic-beta", "b2")
                 .putHeader("anthropic-beta", "b2") // Deliberate duplicate
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json).isNotNull()
@@ -769,7 +909,7 @@ internal class BedrockBackendTest {
                 .putHeader("anthropic-beta", "b2")
                 .putHeader("anthropic-beta", "b5")
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json).isNotNull()
@@ -804,7 +944,7 @@ internal class BedrockBackendTest {
                 .putHeader("anthropic-beta", "b1,b2")
                 .putHeader("anthropic-beta", "b3")
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json).isNotNull()
@@ -827,7 +967,7 @@ internal class BedrockBackendTest {
                 "v1",
                 "messages",
             )
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json).isNotNull()
@@ -848,7 +988,7 @@ internal class BedrockBackendTest {
                 .putHeader("anthropic-beta", " b1 , b2 ,, ")
                 .putHeader("anthropic-beta", "b3 ")
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json).isNotNull()
@@ -869,7 +1009,7 @@ internal class BedrockBackendTest {
                 .toBuilder()
                 .putHeader("anthropic-user-profile-id", "uprof_1")
                 .build()
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(preparedRequest.headers.values("anthropic-user-profile-id")).isEmpty()
@@ -881,7 +1021,7 @@ internal class BedrockBackendTest {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages")
-        val preparedRequest = backend.prepareRequest(request)
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
         val json = bodyToJson(jsonMapper(), preparedRequest.body().getOrNull())
 
         assertThat(json!!.has("user_profile_id")).isFalse()
@@ -1060,7 +1200,7 @@ internal class BedrockBackendTest {
     }
 
     @Test
-    fun authorizeRequestNoBodyNoContentType() {
+    fun authorizeRequestBodyWithoutContentType() {
         initEnv()
         val backend = BedrockBackend.builder().withoutApiKeyEnvVar().fromEnv().build()
         val request =
@@ -1070,12 +1210,13 @@ internal class BedrockBackendTest {
                 .addPathSegment("path-1")
                 .putQueryParam("param-1", "param-value-1")
                 .putHeader("X-Test", "header-value-a")
+                .body(Mockito.mock(HttpRequestBody::class.java))
                 .build()
 
         // Only test the content type; the rest should be the same as the main
-        // test of signing. If the request does not have a body and the request
-        // does not have a content type, then no content type can be inferred.
-        // This should be a fatal condition.
+        // test of signing. If the request has a body and neither of them has a
+        // content type, then no content type can be inferred. This should be a
+        // fatal condition.
         assertThatThrownBy { backend.authorizeRequest(request) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
             .hasMessageStartingWith("No content type")
@@ -1103,6 +1244,25 @@ internal class BedrockBackendTest {
         assertThat(authorizedRequest.headers.values("Authorization").size).isEqualTo(1)
         assertThat(authorizedRequest.headers.values("Authorization")[0])
             .isEqualTo("Bearer $API_KEY")
+    }
+
+    @Test
+    fun prepareResponseReturnsServerSentEventsAsTheyAre() {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+        val response =
+            object : HttpResponse {
+                override fun statusCode(): Int = 200
+
+                override fun headers(): Headers =
+                    Headers.builder().put("content-type", "text/event-stream").build()
+
+                override fun body(): InputStream = ByteArrayInputStream(ByteArray(0))
+
+                override fun close() {}
+            }
+
+        assertThat(backend.prepareResponse(response)).isSameAs(response)
+        backend.close()
     }
 
     @Test
@@ -1424,6 +1584,73 @@ internal class BedrockBackendTest {
         Mockito.doReturn(null).`when`(builder).getEnv(ENV_API_KEY)
 
         return builder
+    }
+
+    private fun sigV4Backend(): BedrockBackend =
+        BedrockBackend.builder()
+            .awsCredentials(AwsBasicCredentials.create(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY))
+            .region(Region.US_EAST_1)
+            .build()
+
+    private class Captured : RuntimeException()
+
+    /** Keeps the request that [backend] authorized, and fails the call before it is sent. */
+    private class CapturingBackend(private val backend: Backend) : Backend by backend {
+        var authorized: HttpRequest? = null
+
+        override fun authorizeRequest(request: HttpRequest): HttpRequest {
+            authorized = backend.authorizeRequest(request)
+            throw Captured()
+        }
+    }
+
+    /** The request that a client of [backend] authorizes for [call]. */
+    private fun authorizedRequest(backend: Backend, call: (AnthropicClient) -> Unit): HttpRequest {
+        val capturing = CapturingBackend(backend)
+        val client = AnthropicOkHttpClient.builder().backend(capturing).maxRetries(0).build()
+
+        try {
+            call(client)
+        } catch (_: Captured) {} finally {
+            client.close()
+        }
+
+        return capturing.authorized!!
+    }
+
+    /** The `Authorization` header of bodyless [request] when signed for [url] at its own time. */
+    private fun sigV4Authorization(request: HttpRequest, url: String): String {
+        val signedAt =
+            DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
+                .withZone(ZoneOffset.UTC)
+                .parse(request.headers.values("X-Amz-Date").single(), Instant::from)
+        val headersAddedBySigning =
+            setOf("authorization", "host", "x-amz-content-sha256", "x-amz-date")
+        val unsignedRequest =
+            SdkHttpRequest.builder()
+                .uri(URI.create(url))
+                .method(SdkHttpMethod.fromValue(request.method.toString()))
+                .apply {
+                    request.headers.names().forEach { name ->
+                        if (name.lowercase() !in headersAddedBySigning) {
+                            request.headers.values(name).forEach { appendHeader(name, it) }
+                        }
+                    }
+                }
+                .build()
+
+        return AwsV4HttpSigner.create()
+            .sign { r: SignRequest.Builder<AwsCredentialsIdentity?> ->
+                r.identity(AwsCredentialsIdentity.create(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY))
+                    .request(unsignedRequest)
+                    .payload(ContentStreamProvider.fromByteArray(ByteArray(0)))
+                    .putProperty(AwsV4HttpSigner.SERVICE_SIGNING_NAME, "bedrock")
+                    .putProperty(AwsV4HttpSigner.REGION_NAME, AWS_REGION)
+                    .putProperty(HttpSigner.SIGNING_CLOCK, Clock.fixed(signedAt, ZoneOffset.UTC))
+            }
+            .request()
+            .firstMatchingHeader("Authorization")
+            .get()
     }
 
     @Suppress("unused") private fun hasRegionInEnvironment() = hasRegionInEnvironment
