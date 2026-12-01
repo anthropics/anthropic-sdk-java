@@ -2,8 +2,10 @@ package com.anthropic.client.okhttp
 
 import com.anthropic.backends.Backend
 import com.anthropic.core.RequestOptions
+import com.anthropic.core.Timeout
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
+import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.errors.AnthropicIoException
 import com.github.tomakehurst.wiremock.client.WireMock.*
@@ -14,10 +16,14 @@ import java.io.DataInputStream
 import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStream
+import java.net.ConnectException
 import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URI
+import java.time.Duration
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
@@ -30,8 +36,12 @@ import kotlin.concurrent.thread
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.RepeatedTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
+import org.junit.jupiter.api.assertTimeoutPreemptively
 import org.junit.jupiter.api.parallel.ResourceLock
 
 @WireMockTest
@@ -78,6 +88,229 @@ internal class OkHttpClientTest {
                 urlEqualTo("/%20%22%23%25%2F%3C%3E%3F%5B%5C%5D%5E%60%7B%7C%7D%C3%A9/$charsToKeep")
             )
         )
+    }
+
+    @Test
+    fun whenTheConnectionIsRefused_namesTheHostAndTheInnermostCause() {
+        Socket().use { neverListens ->
+            neverListens.bind(InetSocketAddress("127.0.0.1", 0))
+            val host = "127.0.0.1:${neverListens.localPort}"
+            val request =
+                HttpRequest.builder().method(HttpMethod.GET).baseUrl("http://$host").build()
+            val message =
+                "Connection to $host failed: java.net.ConnectException: Connection refused"
+
+            assertThatThrownBy { httpClient.execute(request) }
+                .isInstanceOf(AnthropicIoException::class.java)
+                .hasMessageStartingWith(message)
+                .hasCauseInstanceOf(ConnectException::class.java)
+            assertThatThrownBy { httpClient.executeAsync(request).get(10, TimeUnit.SECONDS) }
+                .cause()
+                .isInstanceOf(AnthropicIoException::class.java)
+                .hasMessageStartingWith(message)
+                .hasCauseInstanceOf(ConnectException::class.java)
+        }
+    }
+
+    @TestFactory
+    fun execute_whenTheConnectionFails_namesOnlyTheHostAndPortOfTheUrl(): List<DynamicTest> =
+        listOf(
+                "https://user:password@example.com" to "example.com",
+                "https://example.com:443" to "example.com",
+                "https://example.com:8443" to "example.com:8443",
+                "http://[::1]:8080" to "[::1]:8080",
+                "http://under_score:8080" to "under_score:8080",
+            )
+            .map { (baseUrl, host) ->
+                dynamicTest(baseUrl) {
+                    Socket().use { neverListens ->
+                        neverListens.bind(InetSocketAddress("127.0.0.1", 0))
+                        // The request goes to a proxy that refuses it, so it never leaves the
+                        // machine.
+                        val refusingProxy = Proxy(Proxy.Type.HTTP, neverListens.localSocketAddress)
+                        val request =
+                            HttpRequest.builder()
+                                .method(HttpMethod.GET)
+                                .baseUrl(baseUrl)
+                                .addPathSegment("path")
+                                .putQueryParam("key", "value")
+                                .build()
+
+                        assertThatThrownBy {
+                                httpClient.toBuilder().proxy(refusingProxy).build().execute(request)
+                            }
+                            .hasMessageStartingWith(
+                                "Connection to $host failed: java.net.ConnectException"
+                            )
+                    }
+                }
+            }
+
+    @TestFactory
+    fun execute_whenATimeoutRunsOut_namesTheHostAndOnlyTheRequestTimeout(): List<DynamicTest> =
+        listOf(
+                // The read timeout defaults to the request timeout, and then either can run out
+                // first.
+                Timeout.builder().request(Duration.ofMillis(100)).read(Duration.ofMinutes(1)) to
+                    "timed out after 0.1s",
+                Timeout.builder().request(Duration.ofSeconds(1)).read(Duration.ofMinutes(1)) to
+                    "timed out after 1s",
+                Timeout.builder().read(Duration.ofMillis(100)) to "timed out",
+            )
+            .map { (timeout, outcome) ->
+                dynamicTest(outcome) {
+                    ServerSocket(0).use { silentServer ->
+                        val host = "127.0.0.1:${silentServer.localPort}"
+                        val request =
+                            HttpRequest.builder()
+                                .method(HttpMethod.GET)
+                                .baseUrl("http://$host")
+                                .build()
+                        val requestOptions =
+                            RequestOptions.builder().timeout(timeout.build()).build()
+
+                        assertThatThrownBy { httpClient.execute(request, requestOptions) }
+                            .isInstanceOf(AnthropicIoException::class.java)
+                            .hasMessage("Request to $host $outcome")
+                    }
+                }
+            }
+
+    @Test
+    fun execute_whenTheThreadIsInterrupted_doesNotSayThatTheRequestTimedOut() {
+        ServerSocket(0).use { silentServer ->
+            val host = "127.0.0.1:${silentServer.localPort}"
+            val request =
+                HttpRequest.builder().method(HttpMethod.GET).baseUrl("http://$host").build()
+
+            assertThatThrownBy {
+                    Thread.currentThread().interrupt()
+                    try {
+                        httpClient.execute(request)
+                    } finally {
+                        Thread.interrupted()
+                    }
+                }
+                .isInstanceOf(AnthropicIoException::class.java)
+                .hasMessageStartingWith("Connection to $host failed: ")
+        }
+    }
+
+    @Test
+    fun whenTheRequestBodyFailsToProduceItsContent_doesNotBlameTheConnection() {
+        val thrownByTheBody = IOException("Stream closed")
+        val body = requestBody { throw thrownByTheBody }
+        val request =
+            HttpRequest.builder().method(HttpMethod.POST).baseUrl(baseUrl).body(body).build()
+
+        assertThatThrownBy { httpClient.execute(request) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .hasMessage("Request failed")
+            .cause()
+            .isSameAs(thrownByTheBody)
+        assertThatThrownBy { httpClient.executeAsync(request).get(10, TimeUnit.SECONDS) }
+            .cause()
+            .isInstanceOf(AnthropicIoException::class.java)
+            .hasMessage("Request failed")
+            .cause()
+            .isSameAs(thrownByTheBody)
+    }
+
+    @Test
+    fun execute_whenWritingTheRequestBodyToTheConnectionTimesOut_saysThatTheRequestTimedOut() {
+        ServerSocket(0).use { silentServer ->
+            val host = "127.0.0.1:${silentServer.localPort}"
+            val endlessBody = requestBody { outputStream ->
+                while (true) outputStream.write(ByteArray(65536))
+            }
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl("http://$host")
+                    .body(endlessBody)
+                    .build()
+            val writeTimeout = Timeout.builder().write(Duration.ofMillis(100)).build()
+
+            assertThatThrownBy {
+                    httpClient.execute(
+                        request,
+                        RequestOptions.builder().timeout(writeTimeout).build(),
+                    )
+                }
+                .isInstanceOf(AnthropicIoException::class.java)
+                .hasMessage("Request to $host timed out")
+        }
+    }
+
+    @TestFactory
+    fun executeAsync_printsTheTextOfTheInnermostCauseOnlyIfItIsAnIOException(
+        wmRuntimeInfo: WireMockRuntimeInfo
+    ): List<DynamicTest> =
+        listOf(
+                IOException("Write failed", IllegalStateException("made-up-secret")) to
+                    "java.lang.IllegalStateException",
+                // OkHttp reports this one as an `IOException` that quotes and suppresses it.
+                IllegalStateException("made-up-secret") to "java.lang.IllegalStateException",
+                IOException("Write failed").apply { addSuppressed(IOException("Close failed")) } to
+                    "java.io.IOException: Write failed",
+            )
+            .map { (thrownWhileConnecting, cause) ->
+                dynamicTest("$thrownWhileConnecting prints $cause") {
+                    stubFor(get(anyUrl()).willReturn(status(407)))
+                    val httpClient =
+                        httpClient
+                            .toBuilder()
+                            .proxy(
+                                Proxy(
+                                    Proxy.Type.HTTP,
+                                    InetSocketAddress("127.0.0.1", wmRuntimeInfo.httpPort),
+                                )
+                            )
+                            .proxyAuthenticator { _, _, _ -> throw thrownWhileConnecting }
+                            .build()
+                    val request =
+                        HttpRequest.builder()
+                            .method(HttpMethod.GET)
+                            .baseUrl("http://example.com")
+                            .build()
+
+                    assertThatThrownBy {
+                            httpClient.executeAsync(request).get(10, TimeUnit.SECONDS)
+                        }
+                        .cause()
+                        .isInstanceOf(AnthropicIoException::class.java)
+                        .hasMessage("Connection to example.com failed: $cause")
+                }
+            }
+
+    @Test
+    fun whenTheCausesFormALoop_namesTheLastCauseBeforeTheLoop(wmRuntimeInfo: WireMockRuntimeInfo) {
+        stubFor(get(anyUrl()).willReturn(status(407)))
+        val thrownWhileConnecting = IOException("Write failed")
+        val lastBeforeTheLoop = IOException("Close failed")
+        thrownWhileConnecting.initCause(lastBeforeTheLoop)
+        lastBeforeTheLoop.initCause(thrownWhileConnecting)
+        val httpClient =
+            httpClient
+                .toBuilder()
+                .proxy(
+                    Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", wmRuntimeInfo.httpPort))
+                )
+                .proxyAuthenticator { _, _, _ -> throw thrownWhileConnecting }
+                .build()
+        val request =
+            HttpRequest.builder().method(HttpMethod.GET).baseUrl("http://example.com").build()
+        val message = "Connection to example.com failed: java.io.IOException: Close failed"
+
+        assertTimeoutPreemptively(Duration.ofSeconds(10)) {
+            assertThatThrownBy { httpClient.execute(request) }
+                .isInstanceOf(AnthropicIoException::class.java)
+                .hasMessage(message)
+            assertThatThrownBy { httpClient.executeAsync(request).get() }
+                .cause()
+                .isInstanceOf(AnthropicIoException::class.java)
+                .hasMessage(message)
+        }
     }
 
     @Test
@@ -534,3 +767,16 @@ internal class OkHttpClientTest {
         }
     }
 }
+
+private fun requestBody(write: (OutputStream) -> Unit): HttpRequestBody =
+    object : HttpRequestBody {
+        override fun writeTo(outputStream: OutputStream) = write(outputStream)
+
+        override fun contentType(): String? = null
+
+        override fun contentLength(): Long = -1
+
+        override fun repeatable(): Boolean = true
+
+        override fun close() {}
+    }

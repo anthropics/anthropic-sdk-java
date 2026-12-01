@@ -14,9 +14,14 @@ import com.anthropic.core.http.ProxyAuthenticator
 import com.anthropic.errors.AnthropicIoException
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.io.OutputStream
+import java.math.BigDecimal
 import java.net.Proxy
+import java.net.SocketTimeoutException
 import java.time.Duration
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.Optional
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
@@ -122,7 +127,7 @@ private constructor(
         return try {
             prepareResponse(call.execute().toHttpResponse(call))
         } catch (e: IOException) {
-            throw AnthropicIoException("Request failed", e)
+            throw call.toIoException(e)
         } finally {
             preparedRequest.body().getOrNull()?.close()
         }
@@ -159,7 +164,7 @@ private constructor(
                 }
 
                 override fun onFailure(call: Call, e: IOException) {
-                    future.completeExceptionally(AnthropicIoException("Request failed", e))
+                    future.completeExceptionally(call.toIoException(e))
                 }
             }
         )
@@ -472,8 +477,42 @@ private fun HttpRequestBody.toRequestBody(): RequestBody {
 
         override fun isOneShot(): Boolean = !repeatable()
 
-        override fun writeTo(sink: BufferedSink) = writeTo(sink.outputStream())
+        override fun writeTo(sink: BufferedSink) {
+            val outputStream = RequestBodyOutputStream(sink.outputStream())
+            try {
+                writeTo(outputStream)
+            } catch (e: IOException) {
+                throw if (outputStream.failed) e else RequestBodyException(e)
+            }
+        }
     }
+}
+
+/** A failure of the request body itself, as opposed to the connection it was being written to. */
+private class RequestBodyException(override val cause: IOException) : IOException(cause)
+
+private class RequestBodyOutputStream(private val delegate: OutputStream) : OutputStream() {
+
+    var failed = false
+        private set
+
+    override fun write(b: Int) = trackFailure { delegate.write(b) }
+
+    override fun write(b: ByteArray, off: Int, len: Int) = trackFailure {
+        delegate.write(b, off, len)
+    }
+
+    override fun flush() = trackFailure { delegate.flush() }
+
+    override fun close() = trackFailure { delegate.close() }
+
+    private inline fun trackFailure(write: () -> Unit) =
+        try {
+            write()
+        } catch (e: IOException) {
+            failed = true
+            throw e
+        }
 }
 
 private fun Request.toHttpRequest(): HttpRequest {
@@ -595,6 +634,38 @@ private class ResponseBodyInputStream(private val body: ResponseBody, private va
             body.close()
         }
     }
+}
+
+private fun Call.toIoException(e: IOException): AnthropicIoException {
+    if (e is RequestBodyException) {
+        return AnthropicIoException("Request failed", e.cause)
+    }
+    val url = request().url
+    val hostName = if (':' in url.host) "[${url.host}]" else url.host
+    val host =
+        if (url.port == HttpUrl.defaultPort(url.scheme)) hostName else "$hostName:${url.port}"
+    val message =
+        when {
+            // OkHttp doesn't say whether the connect, read or write timeout ran out.
+            e is SocketTimeoutException -> "Request to $host timed out"
+            // OkHttp cancels a call whose own timeout ran out, but not one whose thread was
+            // interrupted.
+            e is InterruptedIOException && isCanceled() -> {
+                val seconds = BigDecimal.valueOf(timeout().timeoutNanos(), 9).stripTrailingZeros()
+                "Request to $host timed out after ${seconds.toPlainString()}s"
+            }
+            else -> {
+                val seen = Collections.newSetFromMap(IdentityHashMap<Throwable, Boolean>())
+                val rootCause =
+                    generateSequence<Throwable>(e) { it.cause }.takeWhile(seen::add).last()
+                // During an async call, OkHttp reports an exception of another type as an
+                // `IOException` that quotes and suppresses it.
+                val failure = rootCause.suppressed.firstOrNull { it !is IOException } ?: rootCause
+                // The text of an exception that isn't an `IOException` can quote the request.
+                "Connection to $host failed: ${if (failure is IOException) failure else failure.javaClass.name}"
+            }
+        }
+    return AnthropicIoException(message, e)
 }
 
 private fun okhttp3.Headers.toHeaders(): Headers {
