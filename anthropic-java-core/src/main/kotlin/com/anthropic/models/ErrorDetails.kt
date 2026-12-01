@@ -1131,8 +1131,8 @@ private constructor(
         Optional.ofNullable(cmekKeyUnreachable)
 
     /**
-     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few
-     * minutes.
+     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
+     * minute.
      */
     fun storageNotReady(): Optional<StorageNotReadyErrorDetails> =
         Optional.ofNullable(storageNotReady)
@@ -2309,8 +2309,8 @@ private constructor(
         cmekKeyUnreachable.getOrThrow("cmekKeyUnreachable")
 
     /**
-     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few
-     * minutes.
+     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
+     * minute.
      */
     fun asStorageNotReady(): StorageNotReadyErrorDetails =
         storageNotReady.getOrThrow("storageNotReady")
@@ -4410,7 +4410,7 @@ private constructor(
 
         /**
          * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-         * few minutes.
+         * minute.
          */
         @JvmStatic
         fun ofStorageNotReady(storageNotReady: StorageNotReadyErrorDetails) =
@@ -5657,7 +5657,7 @@ private constructor(
 
         /**
          * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-         * few minutes.
+         * minute.
          */
         fun visitStorageNotReady(storageNotReady: StorageNotReadyErrorDetails): T
 

@@ -12,8 +12,7 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few
- * minutes.
+ * This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
  */
 class StorageNotReadyException
 private constructor(statusCode: Int, headers: Headers, body: JsonValue, cause: Throwable?) :
