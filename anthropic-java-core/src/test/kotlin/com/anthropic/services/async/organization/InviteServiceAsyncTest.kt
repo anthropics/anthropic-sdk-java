@@ -24,7 +24,7 @@ internal class InviteServiceAsyncTest {
         val organizationInviteFuture =
             inviteServiceAsync.create(
                 InviteCreateParams.builder()
-                    .email("user@emaildomain.com")
+                    .email("user@example.com")
                     .role(InviteCreateParams.Role.USER)
                     .addRbacGroupId("string")
                     .build()

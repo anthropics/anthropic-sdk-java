@@ -12,13 +12,13 @@ internal class BetaAnalyticsReportUserActorTest {
         val betaAnalyticsReportUserActor =
             BetaAnalyticsReportUserActor.builder()
                 .deleted(false)
-                .emailAddress("user@emaildomain.com")
+                .emailAddress("user@example.com")
                 .name("Jane Doe")
                 .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                 .build()
 
         assertThat(betaAnalyticsReportUserActor.deleted()).isEqualTo(false)
-        assertThat(betaAnalyticsReportUserActor.emailAddress()).contains("user@emaildomain.com")
+        assertThat(betaAnalyticsReportUserActor.emailAddress()).contains("user@example.com")
         assertThat(betaAnalyticsReportUserActor.name()).contains("Jane Doe")
         assertThat(betaAnalyticsReportUserActor.userId()).isEqualTo("user_01WxYzAbCdEfGhJkMnPqRsTu")
     }
@@ -29,7 +29,7 @@ internal class BetaAnalyticsReportUserActorTest {
         val betaAnalyticsReportUserActor =
             BetaAnalyticsReportUserActor.builder()
                 .deleted(false)
-                .emailAddress("user@emaildomain.com")
+                .emailAddress("user@example.com")
                 .name("Jane Doe")
                 .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                 .build()

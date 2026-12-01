@@ -13,14 +13,14 @@ internal class RbacGroupMemberTest {
         val rbacGroupMember =
             RbacGroupMember.builder()
                 .createdAt(OffsetDateTime.parse("2024-10-30T23:58:27.427722Z"))
-                .email("user@emaildomain.com")
+                .email("user@example.com")
                 .rbacGroupId("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
                 .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                 .build()
 
         assertThat(rbacGroupMember.createdAt())
             .isEqualTo(OffsetDateTime.parse("2024-10-30T23:58:27.427722Z"))
-        assertThat(rbacGroupMember.email()).isEqualTo("user@emaildomain.com")
+        assertThat(rbacGroupMember.email()).isEqualTo("user@example.com")
         assertThat(rbacGroupMember.rbacGroupId()).isEqualTo("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
         assertThat(rbacGroupMember.userId()).isEqualTo("user_01WxYzAbCdEfGhJkMnPqRsTu")
     }
@@ -31,7 +31,7 @@ internal class RbacGroupMemberTest {
         val rbacGroupMember =
             RbacGroupMember.builder()
                 .createdAt(OffsetDateTime.parse("2024-10-30T23:58:27.427722Z"))
-                .email("user@emaildomain.com")
+                .email("user@example.com")
                 .rbacGroupId("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
                 .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                 .build()
