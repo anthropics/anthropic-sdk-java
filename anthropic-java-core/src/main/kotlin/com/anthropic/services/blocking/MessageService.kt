@@ -75,6 +75,7 @@ interface MessageService {
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.RampLimitExceededException
      * @throws com.anthropic.models.CmekKeyUnreachableException
+     * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
      */
     fun create(params: MessageCreateParams): Message = create(params, RequestOptions.none())
@@ -152,6 +153,7 @@ interface MessageService {
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.RampLimitExceededException
      * @throws com.anthropic.models.CmekKeyUnreachableException
+     * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
      */
     @MustBeClosed

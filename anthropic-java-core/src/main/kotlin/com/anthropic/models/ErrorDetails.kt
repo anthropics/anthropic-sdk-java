@@ -189,6 +189,7 @@ private constructor(
     private val enforcedSpendLimitReached: EnforcedSpendLimitReachedErrorDetails? = null,
     private val rampLimitExceeded: RampLimitExceededErrorDetails? = null,
     private val cmekKeyUnreachable: CmekKeyUnreachableErrorDetails? = null,
+    private val storageNotReady: StorageNotReadyErrorDetails? = null,
     private val compactionUnavailable: CompactionUnavailableErrorDetails? = null,
     private val workspaceHumanReviewDisabled: WorkspaceHumanReviewDisabledErrorDetails? = null,
     private val storageQuotaExceeded: StorageQuotaExceededErrorDetails? = null,
@@ -361,6 +362,7 @@ private constructor(
             enforcedSpendLimitReached != null -> ErrorCode.ENFORCED_SPEND_LIMIT_REACHED
             rampLimitExceeded != null -> ErrorCode.RAMP_LIMIT_EXCEEDED
             cmekKeyUnreachable != null -> ErrorCode.CMEK_KEY_UNREACHABLE
+            storageNotReady != null -> ErrorCode.STORAGE_NOT_READY
             compactionUnavailable != null -> ErrorCode.COMPACTION_UNAVAILABLE
             workspaceHumanReviewDisabled != null -> ErrorCode.WORKSPACE_HUMAN_REVIEW_DISABLED
             storageQuotaExceeded != null -> ErrorCode.STORAGE_QUOTA_EXCEEDED
@@ -515,6 +517,7 @@ private constructor(
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
@@ -657,6 +660,7 @@ private constructor(
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
@@ -799,6 +803,7 @@ private constructor(
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
@@ -1124,6 +1129,13 @@ private constructor(
      */
     fun cmekKeyUnreachable(): Optional<CmekKeyUnreachableErrorDetails> =
         Optional.ofNullable(cmekKeyUnreachable)
+
+    /**
+     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few
+     * minutes.
+     */
+    fun storageNotReady(): Optional<StorageNotReadyErrorDetails> =
+        Optional.ofNullable(storageNotReady)
 
     /** The compaction could not be completed for a transient server reason. Retry the request. */
     fun compactionUnavailable(): Optional<CompactionUnavailableErrorDetails> =
@@ -1869,6 +1881,8 @@ private constructor(
 
     fun isCmekKeyUnreachable(): Boolean = cmekKeyUnreachable != null
 
+    fun isStorageNotReady(): Boolean = storageNotReady != null
+
     fun isCompactionUnavailable(): Boolean = compactionUnavailable != null
 
     fun isWorkspaceHumanReviewDisabled(): Boolean = workspaceHumanReviewDisabled != null
@@ -2293,6 +2307,13 @@ private constructor(
      */
     fun asCmekKeyUnreachable(): CmekKeyUnreachableErrorDetails =
         cmekKeyUnreachable.getOrThrow("cmekKeyUnreachable")
+
+    /**
+     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few
+     * minutes.
+     */
+    fun asStorageNotReady(): StorageNotReadyErrorDetails =
+        storageNotReady.getOrThrow("storageNotReady")
 
     /** The compaction could not be completed for a transient server reason. Retry the request. */
     fun asCompactionUnavailable(): CompactionUnavailableErrorDetails =
@@ -3063,6 +3084,7 @@ private constructor(
                 visitor.visitEnforcedSpendLimitReached(enforcedSpendLimitReached)
             rampLimitExceeded != null -> visitor.visitRampLimitExceeded(rampLimitExceeded)
             cmekKeyUnreachable != null -> visitor.visitCmekKeyUnreachable(cmekKeyUnreachable)
+            storageNotReady != null -> visitor.visitStorageNotReady(storageNotReady)
             compactionUnavailable != null ->
                 visitor.visitCompactionUnavailable(compactionUnavailable)
             workspaceHumanReviewDisabled != null ->
@@ -3293,6 +3315,7 @@ private constructor(
             enforcedSpendLimitReached != null -> enforcedSpendLimitReached.validate()
             rampLimitExceeded != null -> rampLimitExceeded.validate()
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validate()
+            storageNotReady != null -> storageNotReady.validate()
             compactionUnavailable != null -> compactionUnavailable.validate()
             workspaceHumanReviewDisabled != null -> workspaceHumanReviewDisabled.validate()
             storageQuotaExceeded != null -> storageQuotaExceeded.validate()
@@ -3460,6 +3483,7 @@ private constructor(
             enforcedSpendLimitReached != null -> enforcedSpendLimitReached.validity()
             rampLimitExceeded != null -> rampLimitExceeded.validity()
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validity()
+            storageNotReady != null -> storageNotReady.validity()
             compactionUnavailable != null -> compactionUnavailable.validity()
             workspaceHumanReviewDisabled != null -> workspaceHumanReviewDisabled.validity()
             storageQuotaExceeded != null -> storageQuotaExceeded.validity()
@@ -3613,6 +3637,7 @@ private constructor(
             enforcedSpendLimitReached == other.enforcedSpendLimitReached &&
             rampLimitExceeded == other.rampLimitExceeded &&
             cmekKeyUnreachable == other.cmekKeyUnreachable &&
+            storageNotReady == other.storageNotReady &&
             compactionUnavailable == other.compactionUnavailable &&
             workspaceHumanReviewDisabled == other.workspaceHumanReviewDisabled &&
             storageQuotaExceeded == other.storageQuotaExceeded &&
@@ -3756,6 +3781,7 @@ private constructor(
             enforcedSpendLimitReached,
             rampLimitExceeded,
             cmekKeyUnreachable,
+            storageNotReady,
             compactionUnavailable,
             workspaceHumanReviewDisabled,
             storageQuotaExceeded,
@@ -3925,6 +3951,7 @@ private constructor(
                 "ErrorDetails{enforcedSpendLimitReached=$enforcedSpendLimitReached}"
             rampLimitExceeded != null -> "ErrorDetails{rampLimitExceeded=$rampLimitExceeded}"
             cmekKeyUnreachable != null -> "ErrorDetails{cmekKeyUnreachable=$cmekKeyUnreachable}"
+            storageNotReady != null -> "ErrorDetails{storageNotReady=$storageNotReady}"
             compactionUnavailable != null ->
                 "ErrorDetails{compactionUnavailable=$compactionUnavailable}"
             workspaceHumanReviewDisabled != null ->
@@ -4380,6 +4407,14 @@ private constructor(
         @JvmStatic
         fun ofCmekKeyUnreachable(cmekKeyUnreachable: CmekKeyUnreachableErrorDetails) =
             ErrorDetails(cmekKeyUnreachable = cmekKeyUnreachable)
+
+        /**
+         * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
+         * few minutes.
+         */
+        @JvmStatic
+        fun ofStorageNotReady(storageNotReady: StorageNotReadyErrorDetails) =
+            ErrorDetails(storageNotReady = storageNotReady)
 
         /**
          * The compaction could not be completed for a transient server reason. Retry the request.
@@ -5621,6 +5656,12 @@ private constructor(
         fun visitCmekKeyUnreachable(cmekKeyUnreachable: CmekKeyUnreachableErrorDetails): T
 
         /**
+         * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
+         * few minutes.
+         */
+        fun visitStorageNotReady(storageNotReady: StorageNotReadyErrorDetails): T
+
+        /**
          * The compaction could not be completed for a transient server reason. Retry the request.
          */
         fun visitCompactionUnavailable(compactionUnavailable: CompactionUnavailableErrorDetails): T
@@ -6458,6 +6499,9 @@ private constructor(
                 "cmek_key_unreachable" -> {
                     return deserializeCmekKeyUnreachable(node, json)
                 }
+                "storage_not_ready" -> {
+                    return deserializeStorageNotReady(node, json)
+                }
                 "compaction_unavailable" -> {
                     return deserializeCompactionUnavailable(node, json)
                 }
@@ -7099,6 +7143,15 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<CmekKeyUnreachableErrorDetails>())?.let {
                 ErrorDetails(cmekKeyUnreachable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageNotReady(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<StorageNotReadyErrorDetails>())?.let {
+                ErrorDetails(storageNotReady = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
 
@@ -8177,6 +8230,7 @@ private constructor(
                     generator.writeObject(value.enforcedSpendLimitReached)
                 value.rampLimitExceeded != null -> generator.writeObject(value.rampLimitExceeded)
                 value.cmekKeyUnreachable != null -> generator.writeObject(value.cmekKeyUnreachable)
+                value.storageNotReady != null -> generator.writeObject(value.storageNotReady)
                 value.compactionUnavailable != null ->
                     generator.writeObject(value.compactionUnavailable)
                 value.workspaceHumanReviewDisabled != null ->
@@ -8485,6 +8539,8 @@ private constructor(
             @JvmField val RAMP_LIMIT_EXCEEDED = ErrorCode(JsonField.of("ramp_limit_exceeded"))
 
             @JvmField val CMEK_KEY_UNREACHABLE = ErrorCode(JsonField.of("cmek_key_unreachable"))
+
+            @JvmField val STORAGE_NOT_READY = ErrorCode(JsonField.of("storage_not_ready"))
 
             @JvmField val COMPACTION_UNAVAILABLE = ErrorCode(JsonField.of("compaction_unavailable"))
 
@@ -8837,6 +8893,7 @@ private constructor(
                     "enforced_spend_limit_reached" -> ENFORCED_SPEND_LIMIT_REACHED
                     "ramp_limit_exceeded" -> RAMP_LIMIT_EXCEEDED
                     "cmek_key_unreachable" -> CMEK_KEY_UNREACHABLE
+                    "storage_not_ready" -> STORAGE_NOT_READY
                     "compaction_unavailable" -> COMPACTION_UNAVAILABLE
                     "workspace_human_review_disabled" -> WORKSPACE_HUMAN_REVIEW_DISABLED
                     "storage_quota_exceeded" -> STORAGE_QUOTA_EXCEEDED
@@ -8991,6 +9048,7 @@ private constructor(
             ENFORCED_SPEND_LIMIT_REACHED,
             RAMP_LIMIT_EXCEEDED,
             CMEK_KEY_UNREACHABLE,
+            STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
             WORKSPACE_HUMAN_REVIEW_DISABLED,
             STORAGE_QUOTA_EXCEEDED,
@@ -9140,6 +9198,7 @@ private constructor(
             ENFORCED_SPEND_LIMIT_REACHED,
             RAMP_LIMIT_EXCEEDED,
             CMEK_KEY_UNREACHABLE,
+            STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
             WORKSPACE_HUMAN_REVIEW_DISABLED,
             STORAGE_QUOTA_EXCEEDED,
@@ -9294,6 +9353,7 @@ private constructor(
                 ENFORCED_SPEND_LIMIT_REACHED -> Value.ENFORCED_SPEND_LIMIT_REACHED
                 RAMP_LIMIT_EXCEEDED -> Value.RAMP_LIMIT_EXCEEDED
                 CMEK_KEY_UNREACHABLE -> Value.CMEK_KEY_UNREACHABLE
+                STORAGE_NOT_READY -> Value.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Value.COMPACTION_UNAVAILABLE
                 WORKSPACE_HUMAN_REVIEW_DISABLED -> Value.WORKSPACE_HUMAN_REVIEW_DISABLED
                 STORAGE_QUOTA_EXCEEDED -> Value.STORAGE_QUOTA_EXCEEDED
@@ -9453,6 +9513,7 @@ private constructor(
                 ENFORCED_SPEND_LIMIT_REACHED -> Known.ENFORCED_SPEND_LIMIT_REACHED
                 RAMP_LIMIT_EXCEEDED -> Known.RAMP_LIMIT_EXCEEDED
                 CMEK_KEY_UNREACHABLE -> Known.CMEK_KEY_UNREACHABLE
+                STORAGE_NOT_READY -> Known.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Known.COMPACTION_UNAVAILABLE
                 WORKSPACE_HUMAN_REVIEW_DISABLED -> Known.WORKSPACE_HUMAN_REVIEW_DISABLED
                 STORAGE_QUOTA_EXCEEDED -> Known.STORAGE_QUOTA_EXCEEDED
