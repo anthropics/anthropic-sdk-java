@@ -763,5 +763,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsGitHubRepositoryResourceParams{type=$type, url=$url, authorizationToken=$authorizationToken, checkout=$checkout, mountPath=$mountPath, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsGitHubRepositoryResourceParams{type=$type, url=$url, authorizationToken=REDACTED, checkout=$checkout, mountPath=$mountPath, additionalProperties=$additionalProperties}"
 }

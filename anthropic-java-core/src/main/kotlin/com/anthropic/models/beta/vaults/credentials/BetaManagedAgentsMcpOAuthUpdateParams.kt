@@ -323,5 +323,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsMcpOAuthUpdateParams{type=$type, accessToken=$accessToken, expiresAt=$expiresAt, refresh=$refresh, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsMcpOAuthUpdateParams{type=$type, accessToken=REDACTED, expiresAt=$expiresAt, refresh=$refresh, additionalProperties=$additionalProperties}"
 }

@@ -233,5 +233,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsTokenEndpointAuthBasicParam{clientSecret=$clientSecret, type=$type, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsTokenEndpointAuthBasicParam{clientSecret=REDACTED, type=$type, additionalProperties=$additionalProperties}"
 }

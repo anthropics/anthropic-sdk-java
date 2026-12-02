@@ -211,5 +211,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsStaticBearerUpdateParams{type=$type, token=$token, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsStaticBearerUpdateParams{type=$type, token=REDACTED, additionalProperties=$additionalProperties}"
 }
