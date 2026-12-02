@@ -8,12 +8,20 @@ import com.fasterxml.jackson.databind.DeserializationContext
 import com.fasterxml.jackson.databind.JavaType
 import com.fasterxml.jackson.databind.JsonDeserializer
 import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.ObjectReader
 import com.fasterxml.jackson.databind.deser.ContextualDeserializer
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer
+import com.fasterxml.jackson.databind.type.TypeFactory
+import java.lang.reflect.Type
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.KClass
 
 abstract class BaseDeserializer<T : Any>(type: KClass<T>) :
     StdDeserializer<T>(type.java), ContextualDeserializer {
+
+    // Jackson resolves a `TypeReference` through a bounded cache that all threads contend for.
+    private val javaTypes = ConcurrentHashMap<Type, JavaType>()
 
     override fun createContextual(
         context: DeserializationContext,
@@ -26,11 +34,7 @@ abstract class BaseDeserializer<T : Any>(type: KClass<T>) :
     protected abstract fun ObjectCodec.deserialize(node: JsonNode): T
 
     protected fun <T> ObjectCodec.tryDeserialize(node: JsonNode, type: TypeReference<T>): T? =
-        try {
-            readValue(treeAsTokens(node), type)
-        } catch (e: Exception) {
-            null
-        }
+        tryDeserialize(node, javaTypes.getOrPut(type.type) { typeFactory().constructType(type) })
 
     protected fun <T> ObjectCodec.tryDeserialize(node: JsonNode, type: JavaType): T? =
         try {
@@ -38,4 +42,7 @@ abstract class BaseDeserializer<T : Any>(type: KClass<T>) :
         } catch (e: Exception) {
             null
         }
+
+    private fun ObjectCodec.typeFactory(): TypeFactory =
+        if (this is ObjectReader) typeFactory else (this as ObjectMapper).typeFactory
 }
