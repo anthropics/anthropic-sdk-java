@@ -53,6 +53,7 @@ interface MessageService {
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
      * @throws com.anthropic.models.OrganizationOnHoldException
+     * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
      * @throws com.anthropic.models.messages.ThreadAlreadyContinuedException
@@ -131,6 +132,7 @@ interface MessageService {
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
      * @throws com.anthropic.models.OrganizationOnHoldException
+     * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
      * @throws com.anthropic.models.messages.ThreadAlreadyContinuedException
@@ -205,6 +207,7 @@ interface MessageService {
      * @throws com.anthropic.models.messages.CompactionSignatureInvalidException
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.OrganizationOnHoldException
+     * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
      * @throws com.anthropic.models.messages.ToolNameConflictException

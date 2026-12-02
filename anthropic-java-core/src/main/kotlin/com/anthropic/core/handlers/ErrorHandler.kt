@@ -43,6 +43,7 @@ import com.anthropic.models.LinkedOrganizationBillingUnavailableException
 import com.anthropic.models.LinkedOrganizationSpendLimitReachedException
 import com.anthropic.models.OrganizationOnHoldException
 import com.anthropic.models.OrganizationTypeNotSupportedException
+import com.anthropic.models.OrganizationUrlFetchDisabledException
 import com.anthropic.models.ParentOrganizationRequiredException
 import com.anthropic.models.RampLimitExceededException
 import com.anthropic.models.RequestBodyEncodingInvalidException
@@ -763,6 +764,14 @@ private val errorCodeExceptions:
         (400 to "organization_type_not_supported") to
             { headers, body, path ->
                 OrganizationTypeNotSupportedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "organization_url_fetch_disabled") to
+            { headers, body, path ->
+                OrganizationUrlFetchDisabledException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

@@ -163,6 +163,7 @@ private constructor(
     private val compactionToolChangesMismatch: CompactionToolChangesMismatchErrorDetails? = null,
     private val imageDimensionsTooLarge: ImageDimensionsTooLargeErrorDetails? = null,
     private val organizationOnHold: OrganizationOnHoldErrorDetails? = null,
+    private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
     private val requestBodyEncodingUnsupported: RequestBodyEncodingUnsupportedErrorDetails? = null,
     private val threadAlreadyContinued: ThreadAlreadyContinuedErrorDetails? = null,
@@ -339,6 +340,7 @@ private constructor(
             compactionToolChangesMismatch != null -> ErrorCode.COMPACTION_TOOL_CHANGES_MISMATCH
             imageDimensionsTooLarge != null -> ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE
             organizationOnHold != null -> ErrorCode.ORGANIZATION_ON_HOLD
+            organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
             requestBodyEncodingUnsupported != null -> ErrorCode.REQUEST_BODY_ENCODING_UNSUPPORTED
             threadAlreadyContinued != null -> ErrorCode.THREAD_ALREADY_CONTINUED
@@ -497,6 +499,7 @@ private constructor(
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
@@ -640,6 +643,7 @@ private constructor(
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
@@ -783,6 +787,7 @@ private constructor(
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
@@ -997,6 +1002,13 @@ private constructor(
      */
     fun organizationOnHold(): Optional<OrganizationOnHoldErrorDetails> =
         Optional.ofNullable(organizationOnHold)
+
+    /**
+     * Anthropic has turned off URL image and document sources, the `web_fetch` tool and
+     * `mcp_servers` for the organization, so the request cannot use them.
+     */
+    fun organizationUrlFetchDisabled(): Optional<OrganizationUrlFetchDisabledErrorDetails> =
+        Optional.ofNullable(organizationUrlFetchDisabled)
 
     /** The request body is not valid for its `Content-Encoding`. */
     fun requestBodyEncodingInvalid(): Optional<RequestBodyEncodingInvalidErrorDetails> =
@@ -1839,6 +1851,8 @@ private constructor(
 
     fun isOrganizationOnHold(): Boolean = organizationOnHold != null
 
+    fun isOrganizationUrlFetchDisabled(): Boolean = organizationUrlFetchDisabled != null
+
     fun isRequestBodyEncodingInvalid(): Boolean = requestBodyEncodingInvalid != null
 
     fun isRequestBodyEncodingUnsupported(): Boolean = requestBodyEncodingUnsupported != null
@@ -2177,6 +2191,13 @@ private constructor(
      */
     fun asOrganizationOnHold(): OrganizationOnHoldErrorDetails =
         organizationOnHold.getOrThrow("organizationOnHold")
+
+    /**
+     * Anthropic has turned off URL image and document sources, the `web_fetch` tool and
+     * `mcp_servers` for the organization, so the request cannot use them.
+     */
+    fun asOrganizationUrlFetchDisabled(): OrganizationUrlFetchDisabledErrorDetails =
+        organizationUrlFetchDisabled.getOrThrow("organizationUrlFetchDisabled")
 
     /** The request body is not valid for its `Content-Encoding`. */
     fun asRequestBodyEncodingInvalid(): RequestBodyEncodingInvalidErrorDetails =
@@ -3045,6 +3066,8 @@ private constructor(
             imageDimensionsTooLarge != null ->
                 visitor.visitImageDimensionsTooLarge(imageDimensionsTooLarge)
             organizationOnHold != null -> visitor.visitOrganizationOnHold(organizationOnHold)
+            organizationUrlFetchDisabled != null ->
+                visitor.visitOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
             requestBodyEncodingInvalid != null ->
                 visitor.visitRequestBodyEncodingInvalid(requestBodyEncodingInvalid)
             requestBodyEncodingUnsupported != null ->
@@ -3293,6 +3316,7 @@ private constructor(
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validate()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validate()
             organizationOnHold != null -> organizationOnHold.validate()
+            organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
             requestBodyEncodingUnsupported != null -> requestBodyEncodingUnsupported.validate()
             threadAlreadyContinued != null -> threadAlreadyContinued.validate()
@@ -3461,6 +3485,7 @@ private constructor(
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validity()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validity()
             organizationOnHold != null -> organizationOnHold.validity()
+            organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
             requestBodyEncodingUnsupported != null -> requestBodyEncodingUnsupported.validity()
             threadAlreadyContinued != null -> threadAlreadyContinued.validity()
@@ -3617,6 +3642,7 @@ private constructor(
             compactionToolChangesMismatch == other.compactionToolChangesMismatch &&
             imageDimensionsTooLarge == other.imageDimensionsTooLarge &&
             organizationOnHold == other.organizationOnHold &&
+            organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
             requestBodyEncodingUnsupported == other.requestBodyEncodingUnsupported &&
             threadAlreadyContinued == other.threadAlreadyContinued &&
@@ -3761,6 +3787,7 @@ private constructor(
             compactionToolChangesMismatch,
             imageDimensionsTooLarge,
             organizationOnHold,
+            organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
             requestBodyEncodingUnsupported,
             threadAlreadyContinued,
@@ -3916,6 +3943,8 @@ private constructor(
             imageDimensionsTooLarge != null ->
                 "ErrorDetails{imageDimensionsTooLarge=$imageDimensionsTooLarge}"
             organizationOnHold != null -> "ErrorDetails{organizationOnHold=$organizationOnHold}"
+            organizationUrlFetchDisabled != null ->
+                "ErrorDetails{organizationUrlFetchDisabled=$organizationUrlFetchDisabled}"
             requestBodyEncodingInvalid != null ->
                 "ErrorDetails{requestBodyEncodingInvalid=$requestBodyEncodingInvalid}"
             requestBodyEncodingUnsupported != null ->
@@ -4240,6 +4269,15 @@ private constructor(
         @JvmStatic
         fun ofOrganizationOnHold(organizationOnHold: OrganizationOnHoldErrorDetails) =
             ErrorDetails(organizationOnHold = organizationOnHold)
+
+        /**
+         * Anthropic has turned off URL image and document sources, the `web_fetch` tool and
+         * `mcp_servers` for the organization, so the request cannot use them.
+         */
+        @JvmStatic
+        fun ofOrganizationUrlFetchDisabled(
+            organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails
+        ) = ErrorDetails(organizationUrlFetchDisabled = organizationUrlFetchDisabled)
 
         /** The request body is not valid for its `Content-Encoding`. */
         @JvmStatic
@@ -5513,6 +5551,14 @@ private constructor(
          */
         fun visitOrganizationOnHold(organizationOnHold: OrganizationOnHoldErrorDetails): T
 
+        /**
+         * Anthropic has turned off URL image and document sources, the `web_fetch` tool and
+         * `mcp_servers` for the organization, so the request cannot use them.
+         */
+        fun visitOrganizationUrlFetchDisabled(
+            organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails
+        ): T
+
         /** The request body is not valid for its `Content-Encoding`. */
         fun visitRequestBodyEncodingInvalid(
             requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails
@@ -6439,6 +6485,9 @@ private constructor(
                 "organization_on_hold" -> {
                     return deserializeOrganizationOnHold(node, json)
                 }
+                "organization_url_fetch_disabled" -> {
+                    return deserializeOrganizationUrlFetchDisabled(node, json)
+                }
                 "request_body_encoding_invalid" -> {
                     return deserializeRequestBodyEncodingInvalid(node, json)
                 }
@@ -6949,6 +6998,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<OrganizationOnHoldErrorDetails>())?.let {
                 ErrorDetails(organizationOnHold = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationUrlFetchDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrganizationUrlFetchDisabledErrorDetails>())
+                ?.let { ErrorDetails(organizationUrlFetchDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeRequestBodyEncodingInvalid(
@@ -8194,6 +8252,8 @@ private constructor(
                 value.imageDimensionsTooLarge != null ->
                     generator.writeObject(value.imageDimensionsTooLarge)
                 value.organizationOnHold != null -> generator.writeObject(value.organizationOnHold)
+                value.organizationUrlFetchDisabled != null ->
+                    generator.writeObject(value.organizationUrlFetchDisabled)
                 value.requestBodyEncodingInvalid != null ->
                     generator.writeObject(value.requestBodyEncodingInvalid)
                 value.requestBodyEncodingUnsupported != null ->
@@ -8475,6 +8535,10 @@ private constructor(
             val IMAGE_DIMENSIONS_TOO_LARGE = ErrorCode(JsonField.of("image_dimensions_too_large"))
 
             @JvmField val ORGANIZATION_ON_HOLD = ErrorCode(JsonField.of("organization_on_hold"))
+
+            @JvmField
+            val ORGANIZATION_URL_FETCH_DISABLED =
+                ErrorCode(JsonField.of("organization_url_fetch_disabled"))
 
             @JvmField
             val REQUEST_BODY_ENCODING_INVALID =
@@ -8871,6 +8935,7 @@ private constructor(
                     "compaction_tool_changes_mismatch" -> COMPACTION_TOOL_CHANGES_MISMATCH
                     "image_dimensions_too_large" -> IMAGE_DIMENSIONS_TOO_LARGE
                     "organization_on_hold" -> ORGANIZATION_ON_HOLD
+                    "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
                     "request_body_encoding_unsupported" -> REQUEST_BODY_ENCODING_UNSUPPORTED
                     "thread_already_continued" -> THREAD_ALREADY_CONTINUED
@@ -9028,6 +9093,7 @@ private constructor(
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
             ORGANIZATION_ON_HOLD,
+            ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
             REQUEST_BODY_ENCODING_UNSUPPORTED,
             THREAD_ALREADY_CONTINUED,
@@ -9178,6 +9244,7 @@ private constructor(
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
             ORGANIZATION_ON_HOLD,
+            ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
             REQUEST_BODY_ENCODING_UNSUPPORTED,
             THREAD_ALREADY_CONTINUED,
@@ -9331,6 +9398,7 @@ private constructor(
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Value.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Value.IMAGE_DIMENSIONS_TOO_LARGE
                 ORGANIZATION_ON_HOLD -> Value.ORGANIZATION_ON_HOLD
+                ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
                 REQUEST_BODY_ENCODING_UNSUPPORTED -> Value.REQUEST_BODY_ENCODING_UNSUPPORTED
                 THREAD_ALREADY_CONTINUED -> Value.THREAD_ALREADY_CONTINUED
@@ -9491,6 +9559,7 @@ private constructor(
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Known.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Known.IMAGE_DIMENSIONS_TOO_LARGE
                 ORGANIZATION_ON_HOLD -> Known.ORGANIZATION_ON_HOLD
+                ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID
                 REQUEST_BODY_ENCODING_UNSUPPORTED -> Known.REQUEST_BODY_ENCODING_UNSUPPORTED
                 THREAD_ALREADY_CONTINUED -> Known.THREAD_ALREADY_CONTINUED
