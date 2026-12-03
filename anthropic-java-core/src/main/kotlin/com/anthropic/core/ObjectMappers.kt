@@ -143,11 +143,12 @@ private class LenientOffsetDateTimeDeserializer :
 
     companion object {
 
+        // Ordered by how common each form is, because every failed attempt throws.
         private val DATE_TIME_FORMATTERS =
             listOf(
+                DateTimeFormatter.ISO_ZONED_DATE_TIME,
                 DateTimeFormatter.ISO_LOCAL_DATE_TIME,
                 DateTimeFormatter.ISO_LOCAL_DATE,
-                DateTimeFormatter.ISO_ZONED_DATE_TIME,
             )
     }
 
