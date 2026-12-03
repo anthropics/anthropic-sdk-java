@@ -84,8 +84,8 @@ private constructor(
     fun id(): String = id.getRequired("id")
 
     /**
-     * For a message, who sent it. Null when no sender was recorded. New types can appear, so accept
-     * a type that you don't know.
+     * For a message, who it is attributed to. Null when no sender was recorded. New types can
+     * appear, so accept a type that you don't know.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -320,8 +320,8 @@ private constructor(
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
-         * For a message, who sent it. Null when no sender was recorded. New types can appear, so
-         * accept a type that you don't know.
+         * For a message, who it is attributed to. Null when no sender was recorded. New types can
+         * appear, so accept a type that you don't know.
          */
         fun actor(actor: BetaComplianceReviewActor?) = actor(JsonField.ofNullable(actor))
 

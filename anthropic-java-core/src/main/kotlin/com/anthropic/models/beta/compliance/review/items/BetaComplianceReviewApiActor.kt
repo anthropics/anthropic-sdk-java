@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
 
-/** An API key. */
+/** An API key, when the message is attributed to no user or service account. */
 class BetaComplianceReviewApiActor
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
