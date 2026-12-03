@@ -41,3 +41,24 @@
 The generator writes the rest of this file. Rules for reviewing this
 repository's hand-written code go in this section, and a change anywhere else in
 the file belongs in the generator.
+
+### Report these as Important, as well as functional bugs
+
+- An `HttpResponse` that a client, backend or interceptor neither returns nor
+  closes on a path that retries or throws
+- A request or response body that code reads and then also sends or returns,
+  with no `buffered()` first
+- A public function that derives a JSON schema from a `Class` and has no
+  `JsonSchemaLocalValidation` parameter, or has one that is not the last
+  parameter or does not default to `JsonSchemaLocalValidation.YES`
+- A new entry in `config/detekt/baseline-*.xml` for code the diff adds
+- A field read by name out of a `JsonValue` (through `_json()`, `asObject()` or
+  `JsonValue.from(model)`) when a generated accessor returns it
+
+### Don't report these
+
+- A test that uses `@Isolated` where `CLAUDE.md`'s Tests section asks for a
+  `@ResourceLock`
+- A warning on `System.err` that does not check the log level
+- A helper that uses the default `jsonMapper()`, not the client's `jsonMapper`
+  option
