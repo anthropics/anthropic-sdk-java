@@ -142,10 +142,8 @@ private constructor(
     fun name(): String = name.getRequired("name")
 
     /**
-     * Org-level role. A federation rule may only be created or retargeted to grant `org:admin`
-     * scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to
-     * `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the
-     * Console.
+     * Org-level role. A token with `org:admin` scope can do only what the service account's roles
+     * allow. Rules granting `org:admin` are managed in the Console.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -438,10 +436,8 @@ private constructor(
         fun name(name: JsonField<String>) = apply { this.name = name }
 
         /**
-         * Org-level role. A federation rule may only be created or retargeted to grant `org:admin`
-         * scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to
-         * `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the
-         * Console.
+         * Org-level role. A token with `org:admin` scope can do only what the service account's
+         * roles allow. Rules granting `org:admin` are managed in the Console.
          */
         fun organizationRole(organizationRole: OrganizationRole) =
             organizationRole(JsonField.of(organizationRole))
@@ -620,10 +616,8 @@ private constructor(
             (if (updatedByActorId.asKnown().isPresent) 1 else 0)
 
     /**
-     * Org-level role. A federation rule may only be created or retargeted to grant `org:admin`
-     * scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to
-     * `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the
-     * Console.
+     * Org-level role. A token with `org:admin` scope can do only what the service account's roles
+     * allow. Rules granting `org:admin` are managed in the Console.
      */
     class OrganizationRole private constructor(private val value: JsonField<String>) : Enum {
 
