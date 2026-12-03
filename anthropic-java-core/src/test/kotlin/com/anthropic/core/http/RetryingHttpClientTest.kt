@@ -13,10 +13,10 @@ import com.github.tomakehurst.wiremock.client.WireMock.post
 import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.resetAllScenarios
 import com.github.tomakehurst.wiremock.client.WireMock.serviceUnavailable
+import com.github.tomakehurst.wiremock.client.WireMock.status
 import com.github.tomakehurst.wiremock.client.WireMock.stubFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.verify
-import com.github.tomakehurst.wiremock.http.Fault
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo
 import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import com.github.tomakehurst.wiremock.stubbing.Scenario
@@ -549,7 +549,8 @@ internal class RetryingHttpClientTest {
     fun execute_withRepeatableBodyAndFailedAttempts_closesBodyOnceAfterLastAttempt(async: Boolean) {
         stubFor(
             post(urlPathEqualTo("/something"))
-                .willReturn(serviceUnavailable().withFault(Fault.CONNECTION_RESET_BY_PEER))
+                // Nothing listens on port 1, so following the redirect fails each attempt.
+                .willReturn(status(307).withHeader("Location", "http://localhost:1/"))
         )
         val sleeper = RecordingSleeper()
         val retryingClient = retryingHttpClientBuilder(sleeper).maxRetries(2).build()

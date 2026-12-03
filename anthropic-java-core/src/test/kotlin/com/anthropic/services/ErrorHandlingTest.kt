@@ -87,6 +87,7 @@ internal class ErrorHandlingTest {
         client =
             AnthropicOkHttpClient.builder()
                 .baseUrl(wmRuntimeInfo.httpBaseUrl)
+                .maxRetries(0)
                 .apiKey("my-anthropic-api-key")
                 .build()
     }
