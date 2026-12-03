@@ -1,5 +1,47 @@
 # Changelog
 
+## [3.17.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.16.0...v3.17.0) (2026-12-03)
+
+### Features
+
+* **api:** add the beta analytics list of projects in the new projects experience
+* **api:** add the organization_url_fetch_disabled error code
+
+
+### Bug Fixes
+
+* **client:** hide secret values in toString()
+
+  A property that the API marks as sensitive now prints `REDACTED` in `toString()`. Read its value with the getter.
+
+* **client:** name the host, cause and timeout in connection error messages
+* **client:** use the API's error message, not the whole response body, as the error message
+
+  The message also shows the path of the request that was sent. On a client that changes the path after the SDK builds the request, such as a client for Amazon Bedrock or Vertex AI, that is the path that was called.
+
+
+### Performance Improvements
+
+* **client:** parse timestamps without throwing exceptions first
+* **client:** speed up decoding of streamed events and other unions
+* **client:** speed up decoding of unions with many variants
+
+
+### Chores
+
+* **docs:** clarify what a federation rule's match must contain
+* **docs:** update example request bodies
+* **docs:** use example.com in example email addresses
+* **internal:** add this repository's review rules
+* **tests:** check the path in the errors of the Bedrock and Vertex backends
+
+
+### Documentation
+
+* **api:** clarify that max_tokens applies to each model call
+* **api:** clarify when SCIM-provisioned RBAC groups can be changed
+* **api:** say to retry storage_not_ready in a minute
+
 ## [3.16.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.15.0...v3.16.0) (2026-12-01)
 
 ### Features
