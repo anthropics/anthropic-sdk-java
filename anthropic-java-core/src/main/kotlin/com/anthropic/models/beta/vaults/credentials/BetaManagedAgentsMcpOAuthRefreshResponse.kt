@@ -806,5 +806,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsMcpOAuthRefreshResponse{clientId=$clientId, tokenEndpoint=$tokenEndpoint, tokenEndpointAuth=$tokenEndpointAuth, resource=$resource, scope=$scope, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsMcpOAuthRefreshResponse{clientId=$clientId, tokenEndpoint=REDACTED, tokenEndpointAuth=$tokenEndpointAuth, resource=$resource, scope=$scope, additionalProperties=$additionalProperties}"
 }

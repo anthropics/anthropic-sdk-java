@@ -399,5 +399,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsEnvironmentVariableCreateParams{networking=$networking, secretName=$secretName, secretValue=$secretValue, type=$type, injectionLocation=$injectionLocation, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsEnvironmentVariableCreateParams{networking=$networking, secretName=$secretName, secretValue=REDACTED, type=$type, injectionLocation=$injectionLocation, additionalProperties=$additionalProperties}"
 }

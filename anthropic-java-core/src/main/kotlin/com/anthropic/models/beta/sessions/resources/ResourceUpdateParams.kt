@@ -554,7 +554,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{authorizationToken=$authorizationToken, additionalProperties=$additionalProperties}"
+            "Body{authorizationToken=REDACTED, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

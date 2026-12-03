@@ -141,7 +141,9 @@ private constructor(
         }
 
         logHeaders(response.headers())
-        return LoggingHttpResponse(response)
+        return LoggingHttpResponse(response).let { logged ->
+            response.requestPath()?.let(logged::withRequestPath) ?: logged
+        }
     }
 
     private fun logFailure(error: Throwable, took: Duration) {

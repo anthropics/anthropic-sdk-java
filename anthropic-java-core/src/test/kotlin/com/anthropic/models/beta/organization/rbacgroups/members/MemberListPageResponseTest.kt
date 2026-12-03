@@ -15,7 +15,7 @@ internal class MemberListPageResponseTest {
                 .addData(
                     BetaRbacGroupMember.builder()
                         .createdAt(OffsetDateTime.parse("2024-10-30T23:58:27.427722Z"))
-                        .email("user@emaildomain.com")
+                        .email("user@example.com")
                         .rbacGroupId("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
                         .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                         .build()
@@ -28,7 +28,7 @@ internal class MemberListPageResponseTest {
             .containsExactly(
                 BetaRbacGroupMember.builder()
                     .createdAt(OffsetDateTime.parse("2024-10-30T23:58:27.427722Z"))
-                    .email("user@emaildomain.com")
+                    .email("user@example.com")
                     .rbacGroupId("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
                     .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                     .build()
@@ -46,7 +46,7 @@ internal class MemberListPageResponseTest {
                 .addData(
                     BetaRbacGroupMember.builder()
                         .createdAt(OffsetDateTime.parse("2024-10-30T23:58:27.427722Z"))
-                        .email("user@emaildomain.com")
+                        .email("user@example.com")
                         .rbacGroupId("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
                         .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                         .build()

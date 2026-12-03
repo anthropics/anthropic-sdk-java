@@ -1,5 +1,7 @@
 package com.anthropic.vertex.backends
 
+import com.anthropic.client.AnthropicClient
+import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.bodyToJson
@@ -7,6 +9,8 @@ import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.errors.AnthropicServiceException
+import com.anthropic.models.messages.MessageCreateParams
 import com.fasterxml.jackson.databind.node.ObjectNode
 import com.google.auth.oauth2.AccessToken
 import com.google.auth.oauth2.GoogleCredentials
@@ -37,6 +41,10 @@ internal class VertexBackendTest {
         private const val GC_REGION = "us-central1"
         private const val CUSTOM_BASE_URL = "https://vertex.example.com"
         private const val ANTHROPIC_VERSION = "2024-01-01"
+        private const val MODEL_PATH =
+            "/v1/projects/$GC_PROJECT/locations/$GC_REGION/publishers/anthropic/models/$MODEL_ID"
+        private const val OVERLOADED =
+            """{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"""
     }
 
     @Test
@@ -616,6 +624,72 @@ internal class VertexBackendTest {
         assertThat(headers.names()).contains("Authorization")
         assertThat(headers.values("Authorization").size).isEqualTo(1)
         assertThat(headers.values("Authorization")[0]).isEqualTo("Bearer $ACCESS_TOKEN")
+    }
+
+    @Test
+    fun errorOfFailedResponseShowsThePathThatWasSent() {
+        withResponse("$MODEL_PATH:rawPredict", 529, "application/json", OVERLOADED) { client ->
+            assertThatThrownBy { client.messages().create(messageParams()) }
+                .isInstanceOf(AnthropicServiceException::class.java)
+                .hasMessageContaining("path: $MODEL_PATH:rawPredict")
+        }
+    }
+
+    @Test
+    fun errorOfStreamErrorEventShowsThePathThatWasSent() {
+        withResponse(
+            "$MODEL_PATH:streamRawPredict",
+            200,
+            "text/event-stream",
+            "event: error\ndata: $OVERLOADED\n\n",
+        ) { client ->
+            assertThatThrownBy {
+                    client.messages().createStreaming(messageParams()).use {
+                        it.stream().forEach {}
+                    }
+                }
+                .isInstanceOf(AnthropicServiceException::class.java)
+                .hasMessageContaining("path: $MODEL_PATH:streamRawPredict")
+        }
+    }
+
+    private fun messageParams(): MessageCreateParams =
+        MessageCreateParams.builder().model(MODEL_ID).maxTokens(1).addUserMessage("hello").build()
+
+    /** Runs [block] with a client whose backend sends to a local server that answers [path]. */
+    private fun withResponse(
+        path: String,
+        status: Int,
+        contentType: String,
+        body: String,
+        block: (AnthropicClient) -> Unit,
+    ) {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext(path) { exchange ->
+            exchange.responseHeaders.add("Content-Type", contentType)
+            exchange.sendResponseHeaders(status, 0)
+            exchange.responseBody.use { it.write(body.toByteArray()) }
+        }
+        server.start()
+        val client =
+            AnthropicOkHttpClient.builder()
+                .backend(
+                    VertexBackend.builder()
+                        .googleCredentials(createCredentials())
+                        .project(GC_PROJECT)
+                        .region(GC_REGION)
+                        .baseUrl("http://127.0.0.1:${server.address.port}")
+                        .build()
+                )
+                .maxRetries(0)
+                .build()
+
+        try {
+            block(client)
+        } finally {
+            client.close()
+            server.stop(0)
+        }
     }
 
     private fun parseJson(jsonData: String): ObjectNode =

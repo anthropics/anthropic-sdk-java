@@ -56,7 +56,7 @@ internal class SlackWorkspaceServiceTest {
                             .enabled(true)
                             .environmentId("x")
                             .guestPolicy(BetaClaudeTagGuestPolicyAllow.builder().build())
-                            .instructions("instructions")
+                            .instructions("Keep replies short.")
                             .model("x")
                             .replyMode(BetaClaudeTagReplyModeAutomatic.builder().build())
                             .build()

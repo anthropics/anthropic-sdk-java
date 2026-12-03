@@ -14,8 +14,11 @@ import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
-import com.anthropic.models.beta.messages.MessageCreateParams
+import com.anthropic.errors.AnthropicServiceException
+import com.anthropic.models.beta.messages.MessageCreateParams as BetaMessageCreateParams
+import com.anthropic.models.messages.MessageCreateParams
 import com.fasterxml.jackson.databind.node.ObjectNode
+import com.sun.net.httpserver.HttpServer
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -29,6 +32,7 @@ import java.io.SequenceInputStream
 import java.lang.System.clearProperty
 import java.lang.System.setProperty
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URI
@@ -87,6 +91,7 @@ internal class BedrockBackendTest {
         private const val TEXT_DELTA =
             """{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello"}}"""
         private const val MESSAGE_STOP = """{"type":"message_stop"}"""
+        private const val THROTTLED = """{"message":"Too many requests"}"""
 
         // The names of the system properties recognised by AWS when resolving
         // credentials. The AWS SDK does not provide public constants for these
@@ -805,7 +810,7 @@ internal class BedrockBackendTest {
     @Test
     fun betaMessagesRequestKeepsTheRuntimeHost() {
         val params =
-            MessageCreateParams.builder()
+            BetaMessageCreateParams.builder()
                 .model(MODEL_ID)
                 .maxTokens(1)
                 .addUserMessage("hello")
@@ -1493,6 +1498,51 @@ internal class BedrockBackendTest {
             )
     }
 
+    @Test
+    fun errorOfFailedResponseShowsThePathThatWasSent() {
+        withResponse(
+            "/model/$MODEL_ID/invoke",
+            429,
+            mapOf("Content-Type" to "application/json"),
+            THROTTLED.toByteArray(),
+        ) { client ->
+            assertThatThrownBy { client.messages().create(messageParams()) }
+                .isInstanceOf(AnthropicServiceException::class.java)
+                .hasMessageContaining("path: /model/$MODEL_ID/invoke")
+        }
+    }
+
+    @Test
+    fun errorOfStreamErrorEventShowsThePathThatWasSent() {
+        val exception =
+            Message(
+                mapOf(
+                    ":message-type" to HeaderValue.fromString("exception"),
+                    ":exception-type" to HeaderValue.fromString("throttlingException"),
+                    ":content-type" to HeaderValue.fromString("application/json"),
+                ),
+                THROTTLED.toByteArray(),
+            )
+
+        withResponse(
+            "/model/$MODEL_ID/invoke-with-response-stream",
+            200,
+            mapOf(
+                "Content-Type" to "application/vnd.amazon.eventstream",
+                "X-Amzn-Bedrock-Content-Type" to "application/json",
+            ),
+            encode(exception),
+        ) { client ->
+            assertThatThrownBy {
+                    client.messages().createStreaming(messageParams()).use {
+                        it.stream().forEach {}
+                    }
+                }
+                .isInstanceOf(AnthropicServiceException::class.java)
+                .hasMessageContaining("path: /model/$MODEL_ID/invoke-with-response-stream")
+        }
+    }
+
     /**
      * Initializes the environment to simulate the presence of AWS authentication and region values
      * that can be resolved into the credentials of the backend.
@@ -1616,6 +1666,46 @@ internal class BedrockBackendTest {
         }
 
         return capturing.authorized!!
+    }
+
+    private fun messageParams(): MessageCreateParams =
+        MessageCreateParams.builder().model(MODEL_ID).maxTokens(1).addUserMessage("hello").build()
+
+    /** Runs [block] with a client whose backend sends to a local server that answers [path]. */
+    private fun withResponse(
+        path: String,
+        status: Int,
+        headers: Map<String, String>,
+        body: ByteArray,
+        block: (AnthropicClient) -> Unit,
+    ) {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext(path) { exchange ->
+            headers.forEach(exchange.responseHeaders::add)
+            exchange.sendResponseHeaders(status, 0)
+            exchange.responseBody.use { it.write(body) }
+        }
+        server.start()
+        val client =
+            AnthropicOkHttpClient.builder()
+                .backend(
+                    BedrockBackend.builder()
+                        .awsCredentials(
+                            AwsBasicCredentials.create(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)
+                        )
+                        .region(Region.US_EAST_1)
+                        .baseUrl("http://127.0.0.1:${server.address.port}")
+                        .build()
+                )
+                .maxRetries(0)
+                .build()
+
+        try {
+            block(client)
+        } finally {
+            client.close()
+            server.stop(0)
+        }
     }
 
     /** The `Authorization` header of bodyless [request] when signed for [url] at its own time. */

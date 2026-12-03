@@ -8,6 +8,8 @@ import com.anthropic.core.JsonValue
 import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
+import com.anthropic.core.http.requestPath
+import com.anthropic.core.jsonMapper
 import com.anthropic.core.valueAt
 import com.anthropic.errors.AnthropicServiceException
 import com.anthropic.errors.BadRequestException
@@ -41,6 +43,7 @@ import com.anthropic.models.LinkedOrganizationBillingUnavailableException
 import com.anthropic.models.LinkedOrganizationSpendLimitReachedException
 import com.anthropic.models.OrganizationOnHoldException
 import com.anthropic.models.OrganizationTypeNotSupportedException
+import com.anthropic.models.OrganizationUrlFetchDisabledException
 import com.anthropic.models.ParentOrganizationRequiredException
 import com.anthropic.models.RampLimitExceededException
 import com.anthropic.models.RequestBodyEncodingInvalidException
@@ -167,6 +170,9 @@ import com.anthropic.models.userprofiles.UserProfileBillingNotAuthorizedExceptio
 import com.anthropic.models.userprofiles.UserProfileNotBillableException
 import com.anthropic.models.userprofiles.UserProfileNotFoundException
 import com.anthropic.models.userprofiles.UserProfileRequiredException
+import com.fasterxml.jackson.core.JsonGenerator
+import com.fasterxml.jackson.core.util.DefaultIndenter
+import com.fasterxml.jackson.core.util.DefaultPrettyPrinter
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
@@ -209,766 +215,1231 @@ internal fun errorHandler(errorBodyHandler: Handler<JsonValue>): Handler<HttpRes
                     val errorCode =
                         body.valueAt<String>("error", "details", "error_code").getOrNull()
                     errorCodeExceptions[statusCode to errorCode]?.let {
-                        throw it(response.headers(), body)
+                        throw it(response.headers(), body, response.requestPath())
                     }
                     when (statusCode) {
                         400 ->
                             throw BadRequestException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         401 ->
                             throw UnauthorizedException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         402 ->
                             throw PaymentRequiredException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         403 ->
                             throw PermissionDeniedException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         404 ->
                             throw NotFoundException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         408 ->
                             throw RequestTimeoutException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         409 ->
                             throw ConflictException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         412 ->
                             throw PreconditionFailedException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         413 ->
                             throw ContentTooLargeException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         422 ->
                             throw UnprocessableEntityException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         429 ->
                             throw RateLimitException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         431 ->
                             throw RequestHeaderFieldsTooLargeException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         499 ->
                             throw ClientClosedRequestException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         501 ->
                             throw NotImplementedException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         503 ->
                             throw ServiceUnavailableException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         504 ->
                             throw GatewayTimeoutException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         529 ->
                             throw OverloadedException.builder()
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         in 500..599 ->
                             throw InternalServerException.builder()
                                 .statusCode(statusCode)
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                         else ->
                             throw UnexpectedStatusCodeException.builder()
                                 .statusCode(statusCode)
                                 .headers(response.headers())
                                 .body(body)
+                                .path(response.requestPath())
                                 .build()
                     }
                 }
             }
     }
 
+@JvmSynthetic
+internal fun errorMessage(
+    statusCode: Int,
+    headers: Headers,
+    body: JsonValue,
+    path: String?,
+): String {
+    val plainText =
+        firstNotEmpty(
+            body.valueAt<String>("error", "message").getOrNull(),
+            body.asString().getOrNull(),
+        )
+    val text = plainText ?: if (body.isMissing()) null else jsonMapper().writeValueAsString(body)
+    val message =
+        when {
+            text == null -> "$statusCode status code (no body)"
+            statusCode >= 400 -> "$statusCode $text"
+            else -> text
+        }
+    val items =
+        listOfNotNull(
+            firstNotEmpty(body.valueAt<String>("error", "details", "error_code").getOrNull())?.let {
+                "error_code: $it"
+            },
+            firstNotEmpty(
+                    headers.values("request-id").firstOrNull(),
+                    body.valueAt<String>("request_id").getOrNull(),
+                )
+                ?.let { "request_id: $it" },
+            path?.let { "path: $it" },
+            firstNotEmpty(body.valueAt<String>("error", "type").getOrNull())?.let { "type: $it" },
+        )
+    val brackets = if (items.isEmpty()) "" else " (${items.joinToString()})"
+    val details =
+        body
+            .valueAt<JsonValue>("error", "details")
+            .getOrNull()
+            ?.takeIf {
+                plainText != null &&
+                    it.asObject()
+                        .map { properties -> properties.keys.any { name -> name != "error_code" } }
+                        .orElse(!it.isNull())
+            }
+            ?.let { "\n\n" + jsonMapper().writer(DetailsPrettyPrinter()).writeValueAsString(it) }
+            .orEmpty()
+    return "$message$brackets$details"
+}
+
+private fun firstNotEmpty(vararg values: String?): String? =
+    values.firstOrNull { !it.isNullOrEmpty() }
+
 private val errorCodeExceptions:
-    Map<Pair<Int, String?>, (Headers, JsonValue) -> AnthropicServiceException> =
+    Map<Pair<Int, String?>, (Headers, JsonValue, String?) -> AnthropicServiceException> =
     mapOf(
         (400 to "already_member") to
-            { headers, body ->
-                AlreadyMemberException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                AlreadyMemberException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "approval_required") to
-            { headers, body ->
-                BetaApprovalRequiredException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaApprovalRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "available_tools_limit_exceeded") to
-            { headers, body ->
-                AvailableToolsLimitExceededException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                AvailableToolsLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "bundle_attachment_not_supported") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaBundleAttachmentNotSupportedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "bundle_on_call") to
-            { headers, body ->
-                BetaBundleOnCallException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaBundleOnCallException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "cannot_invite_emails_with_unverified_domains") to
-            { headers, body ->
+            { headers, body, path ->
                 CannotInviteEmailsWithUnverifiedDomainsException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "cannot_remove_last_member") to
-            { headers, body ->
-                CannotRemoveLastMemberException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CannotRemoveLastMemberException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "cannot_sign_out_primary_owner") to
-            { headers, body ->
-                BetaCannotSignOutPrimaryOwnerException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaCannotSignOutPrimaryOwnerException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "cannot_sign_out_self") to
-            { headers, body ->
-                BetaCannotSignOutSelfException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaCannotSignOutSelfException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "claude_code_key_creator_not_member") to
-            { headers, body ->
-                ClaudeCodeKeyCreatorNotMemberException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ClaudeCodeKeyCreatorNotMemberException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "claude_code_version_too_old") to
-            { headers, body ->
-                ClaudeCodeVersionTooOldException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ClaudeCodeVersionTooOldException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "cmek_feature_unsupported") to
-            { headers, body ->
-                BetaCmekFeatureUnsupportedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaCmekFeatureUnsupportedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "cmek_key_disabled") to
-            { headers, body ->
-                CmekKeyDisabledException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CmekKeyDisabledException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "cmek_key_network_blocked") to
-            { headers, body ->
-                CmekKeyNetworkBlockedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CmekKeyNetworkBlockedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "cmek_not_approved") to
-            { headers, body ->
-                BetaCmekNotApprovedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaCmekNotApprovedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "compaction_block_ambiguous") to
-            { headers, body ->
-                CompactionBlockAmbiguousException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionBlockAmbiguousException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "compaction_block_misplaced") to
-            { headers, body ->
-                CompactionBlockMisplacedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionBlockMisplacedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "compaction_content_mismatch") to
-            { headers, body ->
-                CompactionContentMismatchException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionContentMismatchException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "compaction_incomplete_turn") to
-            { headers, body ->
-                CompactionIncompleteTurnException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionIncompleteTurnException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "compaction_nothing_to_summarize") to
-            { headers, body ->
-                CompactionNothingToSummarizeException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionNothingToSummarizeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "compaction_signature_invalid") to
-            { headers, body ->
-                CompactionSignatureInvalidException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionSignatureInvalidException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "compaction_too_many_tool_references") to
-            { headers, body ->
+            { headers, body, path ->
                 CompactionTooManyToolReferencesException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "compaction_tool_changes_mismatch") to
-            { headers, body ->
-                CompactionToolChangesMismatchException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionToolChangesMismatchException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "email_domain_not_allowed") to
-            { headers, body ->
-                EmailDomainNotAllowedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                EmailDomainNotAllowedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "environment_archived") to
-            { headers, body ->
-                BetaEnvironmentArchivedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaEnvironmentArchivedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "external_key_in_workspace_policy") to
-            { headers, body ->
-                ExternalKeyInWorkspacePolicyException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ExternalKeyInWorkspacePolicyException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "external_key_not_found") to
-            { headers, body ->
-                BetaExternalKeyNotFoundException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaExternalKeyNotFoundException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "external_key_provider_mismatch") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaExternalKeyProviderMismatchException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "external_key_validation_failed") to
-            { headers, body ->
-                ExternalKeyValidationFailedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ExternalKeyValidationFailedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "external_key_validation_timed_out") to
-            { headers, body ->
-                ExternalKeyValidationTimedOutException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ExternalKeyValidationTimedOutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "external_storage_in_use") to
-            { headers, body ->
-                BetaExternalStorageInUseException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaExternalStorageInUseException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "external_storage_in_workspace_policy") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaExternalStorageInWorkspacePolicyException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "external_storage_not_available") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaExternalStorageNotAvailableException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "file_not_downloadable") to
-            { headers, body ->
-                FileNotDownloadableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                FileNotDownloadableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "gcp_project_not_verified") to
-            { headers, body ->
-                BetaGcpProjectNotVerifiedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaGcpProjectNotVerifiedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "grant_required") to
-            { headers, body ->
-                BetaGrantRequiredException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaGrantRequiredException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "human_review_not_available") to
-            { headers, body ->
-                BetaHumanReviewNotAvailableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaHumanReviewNotAvailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "human_review_on_with_external_storage") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaHumanReviewOnWithExternalStorageException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "image_dimensions_too_large") to
-            { headers, body ->
-                ImageDimensionsTooLargeException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ImageDimensionsTooLargeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "invalid_config_type_change") to
-            { headers, body ->
-                BetaInvalidConfigTypeChangeException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaInvalidConfigTypeChangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "invalid_metadata") to
-            { headers, body ->
-                BetaInvalidMetadataException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaInvalidMetadataException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "invalid_storage_arn") to
-            { headers, body ->
-                BetaInvalidStorageArnException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaInvalidStorageArnException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "invite_already_exists") to
-            { headers, body ->
-                InviteAlreadyExistsException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                InviteAlreadyExistsException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "key_profile_mismatch") to
-            { headers, body ->
-                KeyProfileMismatchException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                KeyProfileMismatchException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "org_api_key_limit_exceeded") to
-            { headers, body ->
-                OrgApiKeyLimitExceededException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                OrgApiKeyLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "org_member_limit_exceeded") to
-            { headers, body ->
-                OrgMemberLimitExceededException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                OrgMemberLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "organization_not_eligible") to
-            { headers, body ->
-                BetaOrganizationNotEligibleException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaOrganizationNotEligibleException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "organization_not_enrolled_in_beta") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaOrganizationNotEnrolledInBetaException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "organization_on_hold") to
-            { headers, body ->
-                OrganizationOnHoldException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                OrganizationOnHoldException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "organization_type_not_supported") to
-            { headers, body ->
-                OrganizationTypeNotSupportedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                OrganizationTypeNotSupportedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "organization_url_fetch_disabled") to
+            { headers, body, path ->
+                OrganizationUrlFetchDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "parent_organization_required") to
-            { headers, body ->
-                ParentOrganizationRequiredException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ParentOrganizationRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "provider_not_allowed") to
-            { headers, body ->
-                BetaProviderNotAllowedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaProviderNotAllowedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "rbac_group_grants_owner_access") to
-            { headers, body ->
-                RbacGroupGrantsOwnerAccessException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                RbacGroupGrantsOwnerAccessException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "rbac_group_order_limit_exceeded") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaRbacGroupOrderLimitExceededException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "rbac_group_owner_access_unconfirmed") to
-            { headers, body ->
+            { headers, body, path ->
                 RbacGroupOwnerAccessUnconfirmedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "region_not_supported") to
-            { headers, body ->
-                BetaRegionNotSupportedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaRegionNotSupportedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "report_page_too_large") to
-            { headers, body ->
-                BetaReportPageTooLargeException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaReportPageTooLargeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "request_body_encoding_invalid") to
-            { headers, body ->
-                RequestBodyEncodingInvalidException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                RequestBodyEncodingInvalidException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "request_body_encoding_unsupported") to
-            { headers, body ->
+            { headers, body, path ->
                 RequestBodyEncodingUnsupportedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "request_body_timeout") to
-            { headers, body ->
-                BetaRequestBodyTimeoutException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaRequestBodyTimeoutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "scan_failed") to
-            { headers, body ->
-                BetaScanFailedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaScanFailedException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "settings_document_limit_exceeded") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaSettingsDocumentLimitExceededException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "settings_history_limit_exceeded") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaSettingsHistoryLimitExceededException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "slack_channel_set_up_settings_refused") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaSlackChannelSetUpSettingsRefusedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "storage_attach_limit_reached") to
-            { headers, body ->
-                BetaStorageAttachLimitReachedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaStorageAttachLimitReachedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "storage_not_approved") to
-            { headers, body ->
-                BetaStorageNotApprovedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaStorageNotApprovedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "storage_not_attachable") to
-            { headers, body ->
-                BetaStorageNotAttachableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaStorageNotAttachableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "storage_profile_mismatch") to
-            { headers, body ->
-                StorageProfileMismatchException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                StorageProfileMismatchException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "storage_profile_still_required") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaStorageProfileStillRequiredException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "storage_quota_exceeded") to
-            { headers, body ->
-                StorageQuotaExceededException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                StorageQuotaExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "storage_verification_failed") to
-            { headers, body ->
-                BetaStorageVerificationFailedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaStorageVerificationFailedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "thread_already_continued") to
-            { headers, body ->
-                ThreadAlreadyContinuedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ThreadAlreadyContinuedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "thread_continue_in_flight") to
-            { headers, body ->
-                ThreadContinueInFlightException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ThreadContinueInFlightException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "thread_fingerprint_mismatch") to
-            { headers, body ->
-                ThreadFingerprintMismatchException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ThreadFingerprintMismatchException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "thread_unsupported_request") to
-            { headers, body ->
-                ThreadUnsupportedRequestException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ThreadUnsupportedRequestException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "too_many_report_groups") to
-            { headers, body ->
-                BetaTooManyReportGroupsException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaTooManyReportGroupsException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "tool_name_conflict") to
-            { headers, body ->
-                ToolNameConflictException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ToolNameConflictException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "tool_reference_unresolved") to
-            { headers, body ->
-                ToolReferenceUnresolvedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ToolReferenceUnresolvedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "transcripts_storage_required") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaTranscriptsStorageRequiredException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (400 to "unsupported_charset") to
-            { headers, body ->
-                BetaUnsupportedCharsetException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaUnsupportedCharsetException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "unsupported_region") to
-            { headers, body ->
-                BetaUnsupportedRegionException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaUnsupportedRegionException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "user_profile_cleared") to
-            { headers, body ->
-                UserProfileClearedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                UserProfileClearedException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "user_profile_not_found") to
-            { headers, body ->
-                UserProfileNotFoundException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                UserProfileNotFoundException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "user_profile_required") to
-            { headers, body ->
-                UserProfileRequiredException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                UserProfileRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "workspace_api_key_limit_exceeded") to
-            { headers, body ->
-                WorkspaceApiKeyLimitExceededException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                WorkspaceApiKeyLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "workspace_human_review_disabled") to
-            { headers, body ->
-                WorkspaceHumanReviewDisabledException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                WorkspaceHumanReviewDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "workspace_member_limit_exceeded") to
-            { headers, body ->
-                WorkspaceMemberLimitExceededException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                WorkspaceMemberLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "workspace_policy_violation") to
-            { headers, body ->
-                WorkspacePolicyViolationException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                WorkspacePolicyViolationException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (402 to "linked_organization_billing_unavailable") to
-            { headers, body ->
+            { headers, body, path ->
                 LinkedOrganizationBillingUnavailableException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (402 to "linked_organization_spend_limit_reached") to
-            { headers, body ->
+            { headers, body, path ->
                 LinkedOrganizationSpendLimitReachedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "api_key_requester_unconfirmed") to
-            { headers, body ->
-                ApiKeyRequesterUnconfirmedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ApiKeyRequesterUnconfirmedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (403 to "api_key_scope_missing") to
-            { headers, body ->
-                BetaApiKeyScopeMissingException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaApiKeyScopeMissingException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (403 to "cannot_sign_out_managed_member") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaCannotSignOutManagedMemberException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "cannot_sign_out_membership_admin") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaCannotSignOutMembershipAdminException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "cannot_sign_out_owner") to
-            { headers, body ->
-                BetaCannotSignOutOwnerException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaCannotSignOutOwnerException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (403 to "cannot_sign_out_privileged_member") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaCannotSignOutPrivilegedMemberException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "claude_tag_writes_not_enabled") to
-            { headers, body ->
-                BetaClaudeTagWritesNotEnabledException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaClaudeTagWritesNotEnabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (403 to "compliance_configuration_restricted") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaComplianceConfigurationRestrictedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "environment_create_disabled") to
-            { headers, body ->
-                BetaEnvironmentCreateDisabledException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaEnvironmentCreateDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (403 to "environment_update_disabled") to
-            { headers, body ->
-                BetaEnvironmentUpdateDisabledException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaEnvironmentUpdateDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (403 to "organization_level_scoped_api_key_required") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaOrganizationLevelScopedApiKeyRequiredException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "sandbox_egress_restricted") to
-            { headers, body ->
-                SandboxEgressRestrictedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                SandboxEgressRestrictedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (403 to "spend_limits_admin_api_writes_not_enabled") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaSpendLimitsAdminApiWritesNotEnabledException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "user_profile_billing_not_authorized") to
-            { headers, body ->
+            { headers, body, path ->
                 UserProfileBillingNotAuthorizedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (403 to "user_profile_not_billable") to
-            { headers, body ->
-                UserProfileNotBillableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                UserProfileNotBillableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (404 to "environment_not_found") to
-            { headers, body ->
-                BetaEnvironmentNotFoundException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaEnvironmentNotFoundException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (404 to "file_expired") to
-            { headers, body ->
-                FileExpiredException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                FileExpiredException.builder().headers(headers).body(body).path(path).build()
             },
         (404 to "rbac_group_managed_settings_not_found") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaRbacGroupManagedSettingsNotFoundException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (404 to "rbac_group_not_found") to
-            { headers, body ->
-                BetaRbacGroupNotFoundException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaRbacGroupNotFoundException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (404 to "rbac_role_not_found") to
-            { headers, body ->
-                RbacRoleNotFoundException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                RbacRoleNotFoundException.builder().headers(headers).body(body).path(path).build()
             },
         (404 to "slack_channel_set_up_environment_not_found") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaSlackChannelSetUpEnvironmentNotFoundException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (404 to "thread_not_found") to
-            { headers, body ->
-                ThreadNotFoundException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ThreadNotFoundException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "concurrent_membership_change") to
-            { headers, body ->
-                ConcurrentMembershipChangeException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ConcurrentMembershipChangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (409 to "external_key_changed") to
-            { headers, body ->
-                ExternalKeyChangedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ExternalKeyChangedException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "gcp_project_controlled_by_another_organization") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaGcpProjectControlledByAnotherOrganizationException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (409 to "plugin_name_taken") to
-            { headers, body ->
-                BetaPluginNameTakenException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaPluginNameTakenException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (409 to "scan_pending") to
-            { headers, body ->
-                BetaScanPendingException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaScanPendingException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "skill_name_taken") to
-            { headers, body ->
-                BetaSkillNameTakenException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaSkillNameTakenException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "skill_read_blocked_undecryptable") to
-            { headers, body ->
-                SkillReadBlockedUndecryptableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                SkillReadBlockedUndecryptableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (409 to "slack_channel_set_up_settings_conflict") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaSlackChannelSetUpSettingsConflictException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (409 to "storage_already_registered") to
-            { headers, body ->
-                BetaStorageAlreadyRegisteredException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaStorageAlreadyRegisteredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (409 to "storage_attached_during_archive") to
-            { headers, body ->
-                StorageAttachedDuringArchiveException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                StorageAttachedDuringArchiveException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (409 to "storage_changed_concurrently") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaStorageChangedConcurrentlyException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (409 to "storage_in_use") to
-            { headers, body ->
-                BetaStorageInUseException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaStorageInUseException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "workspace_changed_concurrently") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaWorkspaceChangedConcurrentlyException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (412 to "heartbeat_precondition_failed") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaHeartbeatPreconditionFailedException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (413 to "request_body_too_large_after_decoding") to
-            { headers, body ->
+            { headers, body, path ->
                 RequestBodyTooLargeAfterDecodingException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (429 to "contract_spend_limit_reached") to
-            { headers, body ->
-                ContractSpendLimitReachedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ContractSpendLimitReachedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (429 to "enforced_spend_limit_reached") to
-            { headers, body ->
-                EnforcedSpendLimitReachedException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                EnforcedSpendLimitReachedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (429 to "ramp_limit_exceeded") to
-            { headers, body ->
-                RampLimitExceededException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                RampLimitExceededException.builder().headers(headers).body(body).path(path).build()
             },
         (503 to "authorization_check_unavailable") to
-            { headers, body ->
+            { headers, body, path ->
                 BetaAuthorizationCheckUnavailableException.builder()
                     .headers(headers)
                     .body(body)
+                    .path(path)
                     .build()
             },
         (503 to "change_outcome_unknown") to
-            { headers, body ->
-                ChangeOutcomeUnknownException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                ChangeOutcomeUnknownException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (503 to "cmek_context_unavailable") to
-            { headers, body ->
-                CmekContextUnavailableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CmekContextUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (503 to "cmek_key_unreachable") to
-            { headers, body ->
-                CmekKeyUnreachableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CmekKeyUnreachableException.builder().headers(headers).body(body).path(path).build()
             },
         (503 to "registration_pending") to
-            { headers, body ->
-                BetaRegistrationPendingException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                BetaRegistrationPendingException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (503 to "storage_not_ready") to
-            { headers, body ->
-                StorageNotReadyException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                StorageNotReadyException.builder().headers(headers).body(body).path(path).build()
             },
         (503 to "workspace_created_incomplete") to
-            { headers, body ->
-                WorkspaceCreatedIncompleteException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                WorkspaceCreatedIncompleteException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (529 to "compaction_unavailable") to
-            { headers, body ->
-                CompactionUnavailableException.builder().headers(headers).body(body).build()
+            { headers, body, path ->
+                CompactionUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
     )
+
+private class DetailsPrettyPrinter : DefaultPrettyPrinter() {
+
+    init {
+        val indenter = DefaultIndenter("  ", "\n")
+        indentObjectsWith(indenter)
+        indentArraysWith(indenter)
+    }
+
+    override fun createInstance() = DetailsPrettyPrinter()
+
+    override fun writeObjectFieldValueSeparator(g: JsonGenerator) = g.writeRaw(": ")
+}

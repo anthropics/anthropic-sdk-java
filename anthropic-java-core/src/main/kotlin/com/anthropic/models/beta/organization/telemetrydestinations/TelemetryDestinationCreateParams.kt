@@ -933,7 +933,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{endpointUrl=$endpointUrl, workspaces=$workspaces, displayName=$displayName, headers=$headers, traces=$traces, additionalProperties=$additionalProperties}"
+            "Body{endpointUrl=$endpointUrl, workspaces=$workspaces, displayName=$displayName, headers=REDACTED, traces=$traces, additionalProperties=$additionalProperties}"
     }
 
     /**

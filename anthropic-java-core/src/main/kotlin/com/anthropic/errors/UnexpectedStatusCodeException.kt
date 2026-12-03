@@ -2,8 +2,8 @@ package com.anthropic.errors
 
 import com.anthropic.core.JsonValue
 import com.anthropic.core.checkRequired
+import com.anthropic.core.handlers.errorMessage
 import com.anthropic.core.http.Headers
-import com.anthropic.core.jsonMapper
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
@@ -13,11 +13,7 @@ private constructor(
     private val headers: Headers,
     private val body: JsonValue,
     cause: Throwable?,
-) :
-    AnthropicServiceException(
-        "$statusCode: ${if (body.isMissing()) "Unknown" else jsonMapper().writeValueAsString(body)}",
-        cause,
-    ) {
+) : AnthropicServiceException(errorMessage(statusCode, headers, body, null), cause) {
 
     override fun statusCode(): Int = statusCode
 
@@ -50,6 +46,7 @@ private constructor(
         private var headers: Headers? = null
         private var body: JsonValue? = null
         private var cause: Throwable? = null
+        private var path: String? = null
 
         @JvmSynthetic
         internal fun from(unexpectedStatusCodeException: UnexpectedStatusCodeException) = apply {
@@ -57,6 +54,7 @@ private constructor(
             headers = unexpectedStatusCodeException.headers
             body = unexpectedStatusCodeException.body
             cause = unexpectedStatusCodeException.cause
+            path = unexpectedStatusCodeException.path
         }
 
         fun statusCode(statusCode: Int) = apply { this.statusCode = statusCode }
@@ -69,6 +67,8 @@ private constructor(
 
         /** Alias for calling [Builder.cause] with `cause.orElse(null)`. */
         fun cause(cause: Optional<Throwable>) = cause(cause.getOrNull())
+
+        @JvmSynthetic internal fun path(path: String?) = apply { this.path = path }
 
         /**
          * Returns an immutable instance of [UnexpectedStatusCodeException].
@@ -86,10 +86,11 @@ private constructor(
          */
         fun build(): UnexpectedStatusCodeException =
             UnexpectedStatusCodeException(
-                checkRequired("statusCode", statusCode),
-                checkRequired("headers", headers),
-                checkRequired("body", body),
-                cause,
-            )
+                    checkRequired("statusCode", statusCode),
+                    checkRequired("headers", headers),
+                    checkRequired("body", body),
+                    cause,
+                )
+                .also { it.path = path }
     }
 }

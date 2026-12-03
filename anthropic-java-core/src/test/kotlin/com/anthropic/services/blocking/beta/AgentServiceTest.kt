@@ -45,7 +45,18 @@ internal class AgentServiceTest {
                 AgentCreateParams.builder()
                     .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-                    .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                    .model(
+                        BetaManagedAgentsModelConfigParams.builder()
+                            .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                            .effort(
+                                BetaManagedAgentsModelConfigParams.Effort
+                                    .BetaManagedAgentsEffortLevel
+                                    .HIGH
+                            )
+                            .inferenceGeo("inference_geo")
+                            .speed(BetaManagedAgentsModelConfigParams.Speed.STANDARD)
+                            .build()
+                    )
                     .name("My First Agent")
                     .description("A general-purpose starter agent.")
                     .awsRoleExecutionIdentity("arn:aws:iam::228601553692:role/T")

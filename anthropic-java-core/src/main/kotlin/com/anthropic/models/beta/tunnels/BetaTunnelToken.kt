@@ -256,5 +256,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaTunnelToken{id=$id, tunnelToken=$tunnelToken, type=$type, additionalProperties=$additionalProperties}"
+        "BetaTunnelToken{id=$id, tunnelToken=REDACTED, type=$type, additionalProperties=$additionalProperties}"
 }

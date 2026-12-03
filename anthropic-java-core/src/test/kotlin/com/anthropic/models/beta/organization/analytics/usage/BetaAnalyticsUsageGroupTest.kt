@@ -22,7 +22,7 @@ internal class BetaAnalyticsUsageGroupTest {
                 .actor(
                     BetaAnalyticsReportUserActor.builder()
                         .deleted(false)
-                        .emailAddress("user@emaildomain.com")
+                        .emailAddress("user@example.com")
                         .name("Jane Doe")
                         .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                         .build()
@@ -53,7 +53,7 @@ internal class BetaAnalyticsUsageGroupTest {
                 BetaAnalyticsActor.ofUser(
                     BetaAnalyticsReportUserActor.builder()
                         .deleted(false)
-                        .emailAddress("user@emaildomain.com")
+                        .emailAddress("user@example.com")
                         .name("Jane Doe")
                         .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                         .build()
@@ -96,7 +96,7 @@ internal class BetaAnalyticsUsageGroupTest {
                 .actor(
                     BetaAnalyticsReportUserActor.builder()
                         .deleted(false)
-                        .emailAddress("user@emaildomain.com")
+                        .emailAddress("user@example.com")
                         .name("Jane Doe")
                         .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                         .build()

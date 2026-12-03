@@ -232,5 +232,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsStaticBearerAuthResponse{mcpServerUrl=$mcpServerUrl, type=$type, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsStaticBearerAuthResponse{mcpServerUrl=REDACTED, type=$type, additionalProperties=$additionalProperties}"
 }

@@ -35,7 +35,7 @@ internal class BetaAnalyticsCostItemTest {
                         .actor(
                             BetaAnalyticsReportUserActor.builder()
                                 .deleted(false)
-                                .emailAddress("user@emaildomain.com")
+                                .emailAddress("user@example.com")
                                 .name("Jane Doe")
                                 .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                                 .build()
@@ -83,7 +83,7 @@ internal class BetaAnalyticsCostItemTest {
                     .actor(
                         BetaAnalyticsReportUserActor.builder()
                             .deleted(false)
-                            .emailAddress("user@emaildomain.com")
+                            .emailAddress("user@example.com")
                             .name("Jane Doe")
                             .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                             .build()
@@ -134,7 +134,7 @@ internal class BetaAnalyticsCostItemTest {
                         .actor(
                             BetaAnalyticsReportUserActor.builder()
                                 .deleted(false)
-                                .emailAddress("user@emaildomain.com")
+                                .emailAddress("user@example.com")
                                 .name("Jane Doe")
                                 .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
                                 .build()

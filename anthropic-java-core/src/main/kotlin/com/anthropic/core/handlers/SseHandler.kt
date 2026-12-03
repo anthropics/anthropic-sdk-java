@@ -8,6 +8,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.SseMessage
 import com.anthropic.core.http.StreamResponse
 import com.anthropic.core.http.map
+import com.anthropic.core.http.requestPath
 import com.anthropic.errors.SseException
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
@@ -33,6 +34,7 @@ internal fun sseHandler(jsonMapper: JsonMapper): Handler<StreamResponse<SseMessa
                                 JsonMissing.of()
                             }
                         )
+                        .path(response.requestPath())
                         .build()
                 }
                 else -> {

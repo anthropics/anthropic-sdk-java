@@ -16,7 +16,16 @@ internal class AgentCreateParamsTest {
         AgentCreateParams.builder()
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
             .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-            .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+            .model(
+                BetaManagedAgentsModelConfigParams.builder()
+                    .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                    .effort(
+                        BetaManagedAgentsModelConfigParams.Effort.BetaManagedAgentsEffortLevel.HIGH
+                    )
+                    .inferenceGeo("inference_geo")
+                    .speed(BetaManagedAgentsModelConfigParams.Speed.STANDARD)
+                    .build()
+            )
             .name("My First Agent")
             .description("A general-purpose starter agent.")
             .awsRoleExecutionIdentity("arn:aws:iam::228601553692:role/T")
@@ -91,7 +100,17 @@ internal class AgentCreateParamsTest {
             AgentCreateParams.builder()
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-                .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                .model(
+                    BetaManagedAgentsModelConfigParams.builder()
+                        .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                        .effort(
+                            BetaManagedAgentsModelConfigParams.Effort.BetaManagedAgentsEffortLevel
+                                .HIGH
+                        )
+                        .inferenceGeo("inference_geo")
+                        .speed(BetaManagedAgentsModelConfigParams.Speed.STANDARD)
+                        .build()
+                )
                 .name("My First Agent")
                 .description("A general-purpose starter agent.")
                 .awsRoleExecutionIdentity("arn:aws:iam::228601553692:role/T")
@@ -185,7 +204,9 @@ internal class AgentCreateParamsTest {
     fun headersWithoutOptionalFields() {
         val params =
             AgentCreateParams.builder()
-                .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                .model(
+                    BetaManagedAgentsModelConfigParams.of(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                )
                 .name("My First Agent")
                 .build()
 
@@ -200,7 +221,17 @@ internal class AgentCreateParamsTest {
             AgentCreateParams.builder()
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-                .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                .model(
+                    BetaManagedAgentsModelConfigParams.builder()
+                        .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                        .effort(
+                            BetaManagedAgentsModelConfigParams.Effort.BetaManagedAgentsEffortLevel
+                                .HIGH
+                        )
+                        .inferenceGeo("inference_geo")
+                        .speed(BetaManagedAgentsModelConfigParams.Speed.STANDARD)
+                        .build()
+                )
                 .name("My First Agent")
                 .description("A general-purpose starter agent.")
                 .awsRoleExecutionIdentity("arn:aws:iam::228601553692:role/T")
@@ -279,7 +310,17 @@ internal class AgentCreateParamsTest {
 
         assertThat(body.model())
             .isEqualTo(
-                AgentCreateParams.Model.ofBetaManagedAgents(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                AgentCreateParams.Model.ofBetaManagedAgentsModelConfigParams(
+                    BetaManagedAgentsModelConfigParams.builder()
+                        .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                        .effort(
+                            BetaManagedAgentsModelConfigParams.Effort.BetaManagedAgentsEffortLevel
+                                .HIGH
+                        )
+                        .inferenceGeo("inference_geo")
+                        .speed(BetaManagedAgentsModelConfigParams.Speed.STANDARD)
+                        .build()
+                )
             )
         assertThat(body.name()).isEqualTo("My First Agent")
         assertThat(body.description()).contains("A general-purpose starter agent.")
@@ -376,7 +417,9 @@ internal class AgentCreateParamsTest {
     fun bodyWithoutOptionalFields() {
         val params =
             AgentCreateParams.builder()
-                .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                .model(
+                    BetaManagedAgentsModelConfigParams.of(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                )
                 .name("My First Agent")
                 .build()
 
@@ -384,7 +427,9 @@ internal class AgentCreateParamsTest {
 
         assertThat(body.model())
             .isEqualTo(
-                AgentCreateParams.Model.ofBetaManagedAgents(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                AgentCreateParams.Model.ofBetaManagedAgentsModelConfigParams(
+                    BetaManagedAgentsModel.CLAUDE_OPUS_5_5
+                )
             )
         assertThat(body.name()).isEqualTo("My First Agent")
     }

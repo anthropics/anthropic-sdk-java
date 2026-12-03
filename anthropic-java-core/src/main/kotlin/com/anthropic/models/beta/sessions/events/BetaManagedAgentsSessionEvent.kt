@@ -2488,408 +2488,585 @@ private constructor(
 
             when (type) {
                 "user.message" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsUserMessageEvent>())
-                        ?.let { BetaManagedAgentsSessionEvent(userMessage = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeUserMessage(node, json)
                 }
                 "user.interrupt" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsUserInterruptEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(userInterrupt = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeUserInterrupt(node, json)
                 }
                 "user.tool_confirmation" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsUserToolConfirmationEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(userToolConfirmation = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeUserToolConfirmation(node, json)
                 }
                 "user.custom_tool_result" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsUserCustomToolResultEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(userCustomToolResult = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeUserCustomToolResult(node, json)
                 }
                 "agent.custom_tool_use" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentCustomToolUseEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(agentCustomToolUse = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentCustomToolUse(node, json)
                 }
                 "agent.message" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentMessageEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(agentMessage = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentMessage(node, json)
                 }
                 "agent.thinking" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentThinkingEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(agentThinking = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentThinking(node, json)
                 }
                 "agent.mcp_tool_use" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentMcpToolUseEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(agentMcpToolUse = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentMcpToolUse(node, json)
                 }
                 "agent.mcp_tool_result" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentMcpToolResultEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(agentMcpToolResult = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentMcpToolResult(node, json)
                 }
                 "agent.tool_use" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentToolUseEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(agentToolUse = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentToolUse(node, json)
                 }
                 "agent.tool_result" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentToolResultEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(agentToolResult = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentToolResult(node, json)
                 }
                 "agent.thread_message_received" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentThreadMessageReceivedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                agentThreadMessageReceived = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentThreadMessageReceived(node, json)
                 }
                 "agent.thread_message_sent" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentThreadMessageSentEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(agentThreadMessageSent = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentThreadMessageSent(node, json)
                 }
                 "agent.thread_context_compacted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsAgentThreadContextCompactedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                agentThreadContextCompacted = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeAgentThreadContextCompacted(node, json)
                 }
                 "session.error" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionErrorEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(sessionError = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionError(node, json)
                 }
                 "session.status_rescheduled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionStatusRescheduledEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                sessionStatusRescheduled = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionStatusRescheduled(node, json)
                 }
                 "session.status_running" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionStatusRunningEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(sessionStatusRunning = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionStatusRunning(node, json)
                 }
                 "session.status_idle" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionStatusIdleEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(sessionStatusIdle = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionStatusIdle(node, json)
                 }
                 "session.status_terminated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionStatusTerminatedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                sessionStatusTerminated = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionStatusTerminated(node, json)
                 }
                 "session.thread_created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionThreadCreatedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(sessionThreadCreated = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionThreadCreated(node, json)
                 }
                 "span.outcome_evaluation_start" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSpanOutcomeEvaluationStartEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                spanOutcomeEvaluationStart = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSpanOutcomeEvaluationStart(node, json)
                 }
                 "span.outcome_evaluation_end" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSpanOutcomeEvaluationEndEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                spanOutcomeEvaluationEnd = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSpanOutcomeEvaluationEnd(node, json)
                 }
                 "span.model_request_start" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSpanModelRequestStartEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(spanModelRequestStart = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSpanModelRequestStart(node, json)
                 }
                 "span.model_request_end" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSpanModelRequestEndEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(spanModelRequestEnd = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSpanModelRequestEnd(node, json)
                 }
                 "span.outcome_evaluation_ongoing" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSpanOutcomeEvaluationOngoingEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                spanOutcomeEvaluationOngoing = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSpanOutcomeEvaluationOngoing(node, json)
                 }
                 "user.define_outcome" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsUserDefineOutcomeEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(userDefineOutcome = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeUserDefineOutcome(node, json)
                 }
                 "session.deleted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionDeletedEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(sessionDeleted = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionDeleted(node, json)
                 }
                 "session.thread_status_running" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionThreadStatusRunningEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                sessionThreadStatusRunning = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionThreadStatusRunning(node, json)
                 }
                 "session.thread_status_idle" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionThreadStatusIdleEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                sessionThreadStatusIdle = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionThreadStatusIdle(node, json)
                 }
                 "session.thread_status_terminated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionThreadStatusTerminatedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                sessionThreadStatusTerminated = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionThreadStatusTerminated(node, json)
                 }
                 "user.tool_result" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsUserToolResultEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(userToolResult = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeUserToolResult(node, json)
                 }
                 "session.thread_status_rescheduled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionThreadStatusRescheduledEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                sessionThreadStatusRescheduled = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionThreadStatusRescheduled(node, json)
                 }
                 "session.updated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionUpdatedEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(sessionUpdated = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionUpdated(node, json)
                 }
                 "system.message" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSystemMessageEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(systemMessage = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSystemMessage(node, json)
                 }
                 "session.usage" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsSessionUsageEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(sessionUsage = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeSessionUsage(node, json)
                 }
                 "workflow_run.created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsWorkflowRunCreatedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(workflowRunCreated = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeWorkflowRunCreated(node, json)
                 }
                 "workflow_run.status_ended" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsWorkflowRunStatusEndedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(workflowRunStatusEnded = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeWorkflowRunStatusEnded(node, json)
                 }
                 "workflow_run.phase_started" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsWorkflowRunPhaseStartedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                workflowRunPhaseStarted = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeWorkflowRunPhaseStarted(node, json)
                 }
                 "workflow_run.phase_ended" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsWorkflowRunPhaseEndedEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(workflowRunPhaseEnded = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeWorkflowRunPhaseEnded(node, json)
                 }
                 "workflow_run.status_running" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsWorkflowRunStatusRunningEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(
-                                workflowRunStatusRunning = it,
-                                _json = json,
-                            )
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeWorkflowRunStatusRunning(node, json)
                 }
                 "workflow_run.status_idle" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsWorkflowRunStatusIdleEvent>(),
-                        )
-                        ?.let {
-                            BetaManagedAgentsSessionEvent(workflowRunStatusIdle = it, _json = json)
-                        } ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeWorkflowRunStatusIdle(node, json)
                 }
                 "workflow_run.error" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaManagedAgentsWorkflowRunErrorEvent>(),
-                        )
-                        ?.let { BetaManagedAgentsSessionEvent(workflowRunError = it, _json = json) }
-                        ?: BetaManagedAgentsSessionEvent(_json = json)
+                    return deserializeWorkflowRunError(node, json)
                 }
             }
 
             return BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserMessage(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsUserMessageEvent>())?.let {
+                BetaManagedAgentsSessionEvent(userMessage = it, _json = json)
+            } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserInterrupt(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsUserInterruptEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(userInterrupt = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserToolConfirmation(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsUserToolConfirmationEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(userToolConfirmation = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserCustomToolResult(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsUserCustomToolResultEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(userCustomToolResult = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentCustomToolUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentCustomToolUseEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(agentCustomToolUse = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentMessage(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentMessageEvent>())?.let {
+                BetaManagedAgentsSessionEvent(agentMessage = it, _json = json)
+            } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentThinking(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentThinkingEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(agentThinking = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentMcpToolUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentMcpToolUseEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(agentMcpToolUse = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentMcpToolResult(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentMcpToolResultEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(agentMcpToolResult = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentToolUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentToolUseEvent>())?.let {
+                BetaManagedAgentsSessionEvent(agentToolUse = it, _json = json)
+            } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentToolResult(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentToolResultEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(agentToolResult = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentThreadMessageReceived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsAgentThreadMessageReceivedEvent>(),
+                )
+                ?.let {
+                    BetaManagedAgentsSessionEvent(agentThreadMessageReceived = it, _json = json)
+                } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentThreadMessageSent(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsAgentThreadMessageSentEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(agentThreadMessageSent = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentThreadContextCompacted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsAgentThreadContextCompactedEvent>(),
+                )
+                ?.let {
+                    BetaManagedAgentsSessionEvent(agentThreadContextCompacted = it, _json = json)
+                } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionError(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsSessionErrorEvent>())?.let {
+                BetaManagedAgentsSessionEvent(sessionError = it, _json = json)
+            } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusRescheduled(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionStatusRescheduledEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(sessionStatusRescheduled = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusRunning(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionStatusRunningEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(sessionStatusRunning = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusIdle(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsSessionStatusIdleEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(sessionStatusIdle = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusTerminated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionStatusTerminatedEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(sessionStatusTerminated = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionThreadCreatedEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(sessionThreadCreated = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSpanOutcomeEvaluationStart(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSpanOutcomeEvaluationStartEvent>(),
+                )
+                ?.let {
+                    BetaManagedAgentsSessionEvent(spanOutcomeEvaluationStart = it, _json = json)
+                } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSpanOutcomeEvaluationEnd(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSpanOutcomeEvaluationEndEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(spanOutcomeEvaluationEnd = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSpanModelRequestStart(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSpanModelRequestStartEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(spanModelRequestStart = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSpanModelRequestEnd(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsSpanModelRequestEndEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(spanModelRequestEnd = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSpanOutcomeEvaluationOngoing(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSpanOutcomeEvaluationOngoingEvent>(),
+                )
+                ?.let {
+                    BetaManagedAgentsSessionEvent(spanOutcomeEvaluationOngoing = it, _json = json)
+                } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserDefineOutcome(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsUserDefineOutcomeEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(userDefineOutcome = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsSessionDeletedEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(sessionDeleted = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadStatusRunning(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionThreadStatusRunningEvent>(),
+                )
+                ?.let {
+                    BetaManagedAgentsSessionEvent(sessionThreadStatusRunning = it, _json = json)
+                } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadStatusIdle(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionThreadStatusIdleEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(sessionThreadStatusIdle = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadStatusTerminated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionThreadStatusTerminatedEvent>(),
+                )
+                ?.let {
+                    BetaManagedAgentsSessionEvent(sessionThreadStatusTerminated = it, _json = json)
+                } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserToolResult(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsUserToolResultEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(userToolResult = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadStatusRescheduled(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsSessionThreadStatusRescheduledEvent>(),
+                )
+                ?.let {
+                    BetaManagedAgentsSessionEvent(sessionThreadStatusRescheduled = it, _json = json)
+                } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionUpdated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsSessionUpdatedEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(sessionUpdated = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSystemMessage(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsSystemMessageEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(systemMessage = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionUsage(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsSessionUsageEvent>())?.let {
+                BetaManagedAgentsSessionEvent(sessionUsage = it, _json = json)
+            } ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkflowRunCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsWorkflowRunCreatedEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(workflowRunCreated = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkflowRunStatusEnded(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsWorkflowRunStatusEndedEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(workflowRunStatusEnded = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkflowRunPhaseStarted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsWorkflowRunPhaseStartedEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(workflowRunPhaseStarted = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkflowRunPhaseEnded(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsWorkflowRunPhaseEndedEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(workflowRunPhaseEnded = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkflowRunStatusRunning(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsWorkflowRunStatusRunningEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(workflowRunStatusRunning = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkflowRunStatusIdle(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaManagedAgentsWorkflowRunStatusIdleEvent>(),
+                )
+                ?.let { BetaManagedAgentsSessionEvent(workflowRunStatusIdle = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeWorkflowRunError(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaManagedAgentsSessionEvent {
+            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsWorkflowRunErrorEvent>())
+                ?.let { BetaManagedAgentsSessionEvent(workflowRunError = it, _json = json) }
+                ?: BetaManagedAgentsSessionEvent(_json = json)
         }
     }
 

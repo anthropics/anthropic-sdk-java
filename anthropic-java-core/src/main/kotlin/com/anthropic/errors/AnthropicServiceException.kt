@@ -1,6 +1,7 @@
 package com.anthropic.errors
 
 import com.anthropic.core.JsonValue
+import com.anthropic.core.handlers.errorMessage
 import com.anthropic.core.http.Headers
 import com.anthropic.core.valueAt
 import com.anthropic.models.ErrorDetails
@@ -30,6 +31,11 @@ protected constructor(message: String, cause: Throwable? = null) :
         Optional.ofNullable(headers().values("anthropic-workspace-id").firstOrNull())
 
     abstract fun body(): JsonValue
+
+    @get:JvmSynthetic @set:JvmSynthetic internal var path: String? = null
+
+    override val message: String?
+        get() = path?.let { errorMessage(statusCode(), headers(), body(), it) } ?: super.message
 
     /**
      * A human-readable explanation of the error. Its wording can change, so don't match on it.

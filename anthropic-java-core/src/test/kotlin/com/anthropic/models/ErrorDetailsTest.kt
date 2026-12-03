@@ -570,6 +570,36 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofOrganizationUrlFetchDisabled() {
+        val organizationUrlFetchDisabled =
+            OrganizationUrlFetchDisabledErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("organizationUrlFetchDisabled" to Optional.of(organizationUrlFetchDisabled))
+            )
+    }
+
+    @Test
+    fun ofOrganizationUrlFetchDisabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofOrganizationUrlFetchDisabled(
+                OrganizationUrlFetchDisabledErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofRequestBodyEncodingInvalid() {
         val requestBodyEncodingInvalid = RequestBodyEncodingInvalidErrorDetails.builder().build()
 
@@ -4170,6 +4200,7 @@ internal class ErrorDetailsTest {
                 "compactionToolChangesMismatch" to errorDetails.compactionToolChangesMismatch(),
                 "imageDimensionsTooLarge" to errorDetails.imageDimensionsTooLarge(),
                 "organizationOnHold" to errorDetails.organizationOnHold(),
+                "organizationUrlFetchDisabled" to errorDetails.organizationUrlFetchDisabled(),
                 "requestBodyEncodingInvalid" to errorDetails.requestBodyEncodingInvalid(),
                 "requestBodyEncodingUnsupported" to errorDetails.requestBodyEncodingUnsupported(),
                 "threadAlreadyContinued" to errorDetails.threadAlreadyContinued(),

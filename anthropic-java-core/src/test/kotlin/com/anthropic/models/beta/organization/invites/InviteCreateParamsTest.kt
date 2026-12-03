@@ -9,7 +9,7 @@ internal class InviteCreateParamsTest {
     @Test
     fun create() {
         InviteCreateParams.builder()
-            .email("user@emaildomain.com")
+            .email("user@example.com")
             .role(InviteCreateParams.Role.USER)
             .addRbacGroupId("string")
             .build()
@@ -19,14 +19,14 @@ internal class InviteCreateParamsTest {
     fun body() {
         val params =
             InviteCreateParams.builder()
-                .email("user@emaildomain.com")
+                .email("user@example.com")
                 .role(InviteCreateParams.Role.USER)
                 .addRbacGroupId("string")
                 .build()
 
         val body = params._body()
 
-        assertThat(body.email()).isEqualTo("user@emaildomain.com")
+        assertThat(body.email()).isEqualTo("user@example.com")
         assertThat(body.role()).isEqualTo(InviteCreateParams.Role.USER)
         assertThat(body.rbacGroupIds().getOrNull()).containsExactly("string")
     }
@@ -35,13 +35,13 @@ internal class InviteCreateParamsTest {
     fun bodyWithoutOptionalFields() {
         val params =
             InviteCreateParams.builder()
-                .email("user@emaildomain.com")
+                .email("user@example.com")
                 .role(InviteCreateParams.Role.USER)
                 .build()
 
         val body = params._body()
 
-        assertThat(body.email()).isEqualTo("user@emaildomain.com")
+        assertThat(body.email()).isEqualTo("user@example.com")
         assertThat(body.role()).isEqualTo(InviteCreateParams.Role.USER)
     }
 }

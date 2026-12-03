@@ -13,6 +13,8 @@ import com.anthropic.services.blocking.beta.organization.analytics.CostService
 import com.anthropic.services.blocking.beta.organization.analytics.CostServiceImpl
 import com.anthropic.services.blocking.beta.organization.analytics.PluginService
 import com.anthropic.services.blocking.beta.organization.analytics.PluginServiceImpl
+import com.anthropic.services.blocking.beta.organization.analytics.ProjectService
+import com.anthropic.services.blocking.beta.organization.analytics.ProjectServiceImpl
 import com.anthropic.services.blocking.beta.organization.analytics.SkillService
 import com.anthropic.services.blocking.beta.organization.analytics.SkillServiceImpl
 import com.anthropic.services.blocking.beta.organization.analytics.SummaryService
@@ -41,6 +43,8 @@ class AnalyticsServiceImpl internal constructor(private val clientOptions: Clien
     private val users: UserService by lazy { UserServiceImpl(clientOptions) }
 
     private val apps: AppService by lazy { AppServiceImpl(clientOptions) }
+
+    private val projects: ProjectService by lazy { ProjectServiceImpl(clientOptions) }
 
     private val connectors: ConnectorService by lazy { ConnectorServiceImpl(clientOptions) }
 
@@ -77,6 +81,8 @@ class AnalyticsServiceImpl internal constructor(private val clientOptions: Clien
 
     override fun apps(): AppService = apps
 
+    override fun projects(): ProjectService = projects
+
     override fun connectors(): ConnectorService = connectors
 
     override fun plugins(): PluginService = plugins
@@ -110,6 +116,10 @@ class AnalyticsServiceImpl internal constructor(private val clientOptions: Clien
 
         private val apps: AppService.WithRawResponse by lazy {
             AppServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val projects: ProjectService.WithRawResponse by lazy {
+            ProjectServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val connectors: ConnectorService.WithRawResponse by lazy {
@@ -164,6 +174,8 @@ class AnalyticsServiceImpl internal constructor(private val clientOptions: Clien
         override fun users(): UserService.WithRawResponse = users
 
         override fun apps(): AppService.WithRawResponse = apps
+
+        override fun projects(): ProjectService.WithRawResponse = projects
 
         override fun connectors(): ConnectorService.WithRawResponse = connectors
 

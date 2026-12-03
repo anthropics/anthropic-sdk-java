@@ -12,7 +12,7 @@ internal class TunnelCreateParamsTest {
         TunnelCreateParams.builder()
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
             .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-            .displayName("x")
+            .displayName("Internal MCP servers")
             .build()
     }
 
@@ -22,7 +22,7 @@ internal class TunnelCreateParamsTest {
             TunnelCreateParams.builder()
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-                .displayName("x")
+                .displayName("Internal MCP servers")
                 .build()
 
         val headers = params._headers()
@@ -55,12 +55,12 @@ internal class TunnelCreateParamsTest {
             TunnelCreateParams.builder()
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-                .displayName("x")
+                .displayName("Internal MCP servers")
                 .build()
 
         val body = params._body()
 
-        assertThat(body.displayName()).contains("x")
+        assertThat(body.displayName()).contains("Internal MCP servers")
     }
 
     @Test

@@ -23,7 +23,7 @@ internal class InviteServiceTest {
         val betaOrganizationInvite =
             inviteService.create(
                 InviteCreateParams.builder()
-                    .email("user@emaildomain.com")
+                    .email("user@example.com")
                     .role(InviteCreateParams.Role.USER)
                     .addRbacGroupId("string")
                     .build()

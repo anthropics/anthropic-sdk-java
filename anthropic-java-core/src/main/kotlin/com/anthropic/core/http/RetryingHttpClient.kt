@@ -49,14 +49,16 @@ private constructor(
                 }
 
                 if (!isRetryable(modifiedRequest)) {
-                    return httpClient.execute(modifiedRequest, requestOptions)
+                    return httpClient
+                        .execute(modifiedRequest, requestOptions)
+                        .withRequestPath(request)
                 }
 
                 val response =
                     try {
                         val response = httpClient.execute(modifiedRequest, requestOptions)
                         if (++retries > maxRetries || !shouldRetry(response)) {
-                            return response
+                            return response.withRequestPath(request)
                         }
 
                         response
@@ -143,9 +145,9 @@ private constructor(
                 .thenCompose(Function.identity())
         }
 
-        return executeWithRetries(modifiedRequest, requestOptions).whenComplete { _, _ ->
-            request.body().getOrNull()?.close()
-        }
+        return executeWithRetries(modifiedRequest, requestOptions)
+            .thenApply { it.withRequestPath(request) }
+            .whenComplete { _, _ -> request.body().getOrNull()?.close() }
     }
 
     override fun close() {

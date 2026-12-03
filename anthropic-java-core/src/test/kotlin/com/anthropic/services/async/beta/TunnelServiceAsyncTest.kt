@@ -32,7 +32,7 @@ internal class TunnelServiceAsyncTest {
                 TunnelCreateParams.builder()
                     .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
-                    .displayName("x")
+                    .displayName("Internal MCP servers")
                     .build()
             )
 

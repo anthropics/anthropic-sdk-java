@@ -13,6 +13,8 @@ import com.anthropic.services.async.beta.organization.analytics.CostServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.CostServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.analytics.PluginServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.PluginServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.analytics.ProjectServiceAsync
+import com.anthropic.services.async.beta.organization.analytics.ProjectServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.analytics.SkillServiceAsync
 import com.anthropic.services.async.beta.organization.analytics.SkillServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.analytics.SummaryServiceAsync
@@ -41,6 +43,8 @@ class AnalyticsServiceAsyncImpl internal constructor(private val clientOptions: 
     private val users: UserServiceAsync by lazy { UserServiceAsyncImpl(clientOptions) }
 
     private val apps: AppServiceAsync by lazy { AppServiceAsyncImpl(clientOptions) }
+
+    private val projects: ProjectServiceAsync by lazy { ProjectServiceAsyncImpl(clientOptions) }
 
     private val connectors: ConnectorServiceAsync by lazy {
         ConnectorServiceAsyncImpl(clientOptions)
@@ -83,6 +87,8 @@ class AnalyticsServiceAsyncImpl internal constructor(private val clientOptions: 
 
     override fun apps(): AppServiceAsync = apps
 
+    override fun projects(): ProjectServiceAsync = projects
+
     override fun connectors(): ConnectorServiceAsync = connectors
 
     override fun plugins(): PluginServiceAsync = plugins
@@ -116,6 +122,10 @@ class AnalyticsServiceAsyncImpl internal constructor(private val clientOptions: 
 
         private val apps: AppServiceAsync.WithRawResponse by lazy {
             AppServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val projects: ProjectServiceAsync.WithRawResponse by lazy {
+            ProjectServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val connectors: ConnectorServiceAsync.WithRawResponse by lazy {
@@ -170,6 +180,8 @@ class AnalyticsServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun users(): UserServiceAsync.WithRawResponse = users
 
         override fun apps(): AppServiceAsync.WithRawResponse = apps
+
+        override fun projects(): ProjectServiceAsync.WithRawResponse = projects
 
         override fun connectors(): ConnectorServiceAsync.WithRawResponse = connectors
 

@@ -1769,405 +1769,664 @@ private constructor(
 
             when (type) {
                 "session.created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionCreatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionCreated(node, json)
                 }
                 "session.pending" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionPendingEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionPending = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionPending(node, json)
                 }
                 "session.running" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionRunningEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionRunning = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionRunning(node, json)
                 }
                 "session.idled" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionIdledEventData>())
-                        ?.let { BetaWebhookEventData(sessionIdled = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionIdled(node, json)
                 }
                 "session.requires_action" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionRequiresActionEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionRequiresAction = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionRequiresAction(node, json)
                 }
                 "session.archived" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionArchivedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionArchived = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionArchived(node, json)
                 }
                 "session.deleted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionDeletedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionDeleted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionDeleted(node, json)
                 }
                 "session.status_rescheduled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionStatusRescheduledEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionStatusRescheduled = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionStatusRescheduled(node, json)
                 }
                 "session.status_run_started" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionStatusRunStartedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionStatusRunStarted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionStatusRunStarted(node, json)
                 }
                 "session.status_idled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionStatusIdledEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionStatusIdled = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionStatusIdled(node, json)
                 }
                 "session.status_terminated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionStatusTerminatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionStatusTerminated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionStatusTerminated(node, json)
                 }
                 "session.thread_created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionThreadCreatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionThreadCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionThreadCreated(node, json)
                 }
                 "session.thread_idled" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionThreadIdledEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionThreadIdled = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionThreadIdled(node, json)
                 }
                 "session.thread_terminated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionThreadTerminatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionThreadTerminated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionThreadTerminated(node, json)
                 }
                 "session.outcome_evaluation_ended" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionOutcomeEvaluationEndedEventData>(),
-                        )
-                        ?.let {
-                            BetaWebhookEventData(sessionOutcomeEvaluationEnded = it, _json = json)
-                        } ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionOutcomeEvaluationEnded(node, json)
                 }
                 "vault.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookVaultCreatedEventData>())
-                        ?.let { BetaWebhookEventData(vaultCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeVaultCreated(node, json)
                 }
                 "vault.archived" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookVaultArchivedEventData>())
-                        ?.let { BetaWebhookEventData(vaultArchived = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeVaultArchived(node, json)
                 }
                 "vault.deleted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookVaultDeletedEventData>())
-                        ?.let { BetaWebhookEventData(vaultDeleted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeVaultDeleted(node, json)
                 }
                 "vault_credential.created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookVaultCredentialCreatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(vaultCredentialCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeVaultCredentialCreated(node, json)
                 }
                 "vault_credential.archived" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookVaultCredentialArchivedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(vaultCredentialArchived = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeVaultCredentialArchived(node, json)
                 }
                 "vault_credential.deleted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookVaultCredentialDeletedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(vaultCredentialDeleted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeVaultCredentialDeleted(node, json)
                 }
                 "vault_credential.refresh_failed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookVaultCredentialRefreshFailedEventData>(),
-                        )
-                        ?.let {
-                            BetaWebhookEventData(vaultCredentialRefreshFailed = it, _json = json)
-                        } ?: BetaWebhookEventData(_json = json)
+                    return deserializeVaultCredentialRefreshFailed(node, json)
                 }
                 "session.updated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionUpdatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionUpdated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionUpdated(node, json)
                 }
                 "agent.created" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentCreatedEventData>())
-                        ?.let { BetaWebhookEventData(agentCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeAgentCreated(node, json)
                 }
                 "agent.archived" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentArchivedEventData>())
-                        ?.let { BetaWebhookEventData(agentArchived = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeAgentArchived(node, json)
                 }
                 "agent.deleted" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentDeletedEventData>())
-                        ?.let { BetaWebhookEventData(agentDeleted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeAgentDeleted(node, json)
                 }
                 "deployment.paused" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentPausedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentPaused = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentPaused(node, json)
                 }
                 "deployment_run.failed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentRunFailedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentRunFailed = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentRunFailed(node, json)
                 }
                 "deployment.created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentCreatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentCreated(node, json)
                 }
                 "deployment.updated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentUpdatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentUpdated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentUpdated(node, json)
                 }
                 "deployment.unpaused" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentUnpausedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentUnpaused = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentUnpaused(node, json)
                 }
                 "agent.updated" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentUpdatedEventData>())
-                        ?.let { BetaWebhookEventData(agentUpdated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeAgentUpdated(node, json)
                 }
                 "deployment.archived" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentArchivedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentArchived = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentArchived(node, json)
                 }
                 "deployment_run.started" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentRunStartedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentRunStarted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentRunStarted(node, json)
                 }
                 "deployment.deleted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentDeletedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentDeleted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentDeleted(node, json)
                 }
                 "deployment_run.succeeded" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookDeploymentRunSucceededEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(deploymentRunSucceeded = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeDeploymentRunSucceeded(node, json)
                 }
                 "environment.created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookEnvironmentCreatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(environmentCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeEnvironmentCreated(node, json)
                 }
                 "environment.updated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookEnvironmentUpdatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(environmentUpdated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeEnvironmentUpdated(node, json)
                 }
                 "environment.archived" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookEnvironmentArchivedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(environmentArchived = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeEnvironmentArchived(node, json)
                 }
                 "environment.deleted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookEnvironmentDeletedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(environmentDeleted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeEnvironmentDeleted(node, json)
                 }
                 "memory_store.created" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookMemoryStoreCreatedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(memoryStoreCreated = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeMemoryStoreCreated(node, json)
                 }
                 "memory_store.archived" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookMemoryStoreArchivedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(memoryStoreArchived = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeMemoryStoreArchived(node, json)
                 }
                 "memory_store.deleted" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookMemoryStoreDeletedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(memoryStoreDeleted = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeMemoryStoreDeleted(node, json)
                 }
                 "session.budget_reached" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookSessionBudgetReachedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(sessionBudgetReached = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeSessionBudgetReached(node, json)
                 }
                 "user_profile.enforcement_action_opened" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookUserProfileEnforcementActionOpenedEventData>(),
-                        )
-                        ?.let {
-                            BetaWebhookEventData(
-                                userProfileEnforcementActionOpened = it,
-                                _json = json,
-                            )
-                        } ?: BetaWebhookEventData(_json = json)
+                    return deserializeUserProfileEnforcementActionOpened(node, json)
                 }
                 "user_profile.enforcement_action_resolved" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<
-                                BetaWebhookUserProfileEnforcementActionResolvedEventData
-                            >(),
-                        )
-                        ?.let {
-                            BetaWebhookEventData(
-                                userProfileEnforcementActionResolved = it,
-                                _json = json,
-                            )
-                        } ?: BetaWebhookEventData(_json = json)
+                    return deserializeUserProfileEnforcementActionResolved(node, json)
                 }
                 "user_profile.program_status_updated" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookUserProfileProgramStatusUpdatedEventData>(),
-                        )
-                        ?.let {
-                            BetaWebhookEventData(userProfileProgramStatusUpdated = it, _json = json)
-                        } ?: BetaWebhookEventData(_json = json)
+                    return deserializeUserProfileProgramStatusUpdated(node, json)
                 }
                 "external_key.failed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookExternalKeyFailedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(externalKeyFailed = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeExternalKeyFailed(node, json)
                 }
                 "external_key.recovered" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookExternalKeyRecoveredEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(externalKeyRecovered = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeExternalKeyRecovered(node, json)
                 }
                 "external_storage.failed" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookExternalStorageFailedEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(externalStorageFailed = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeExternalStorageFailed(node, json)
                 }
                 "external_storage.recovered" -> {
-                    return tryDeserialize(
-                            node,
-                            jacksonTypeRef<BetaWebhookExternalStorageRecoveredEventData>(),
-                        )
-                        ?.let { BetaWebhookEventData(externalStorageRecovered = it, _json = json) }
-                        ?: BetaWebhookEventData(_json = json)
+                    return deserializeExternalStorageRecovered(node, json)
                 }
             }
 
             return BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionCreatedEventData>())?.let {
+                BetaWebhookEventData(sessionCreated = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionPending(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionPendingEventData>())?.let {
+                BetaWebhookEventData(sessionPending = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionRunning(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionRunningEventData>())?.let {
+                BetaWebhookEventData(sessionRunning = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionIdled(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionIdledEventData>())?.let {
+                BetaWebhookEventData(sessionIdled = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionRequiresAction(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionRequiresActionEventData>())
+                ?.let { BetaWebhookEventData(sessionRequiresAction = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionArchivedEventData>())
+                ?.let { BetaWebhookEventData(sessionArchived = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionDeletedEventData>())?.let {
+                BetaWebhookEventData(sessionDeleted = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusRescheduled(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookSessionStatusRescheduledEventData>(),
+                )
+                ?.let { BetaWebhookEventData(sessionStatusRescheduled = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusRunStarted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookSessionStatusRunStartedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(sessionStatusRunStarted = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusIdled(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionStatusIdledEventData>())
+                ?.let { BetaWebhookEventData(sessionStatusIdled = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionStatusTerminated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookSessionStatusTerminatedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(sessionStatusTerminated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionThreadCreatedEventData>())
+                ?.let { BetaWebhookEventData(sessionThreadCreated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadIdled(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionThreadIdledEventData>())
+                ?.let { BetaWebhookEventData(sessionThreadIdled = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionThreadTerminated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookSessionThreadTerminatedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(sessionThreadTerminated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionOutcomeEvaluationEnded(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookSessionOutcomeEvaluationEndedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(sessionOutcomeEvaluationEnded = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeVaultCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookVaultCreatedEventData>())?.let {
+                BetaWebhookEventData(vaultCreated = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeVaultArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookVaultArchivedEventData>())?.let {
+                BetaWebhookEventData(vaultArchived = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeVaultDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookVaultDeletedEventData>())?.let {
+                BetaWebhookEventData(vaultDeleted = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeVaultCredentialCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookVaultCredentialCreatedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(vaultCredentialCreated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeVaultCredentialArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookVaultCredentialArchivedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(vaultCredentialArchived = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeVaultCredentialDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookVaultCredentialDeletedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(vaultCredentialDeleted = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeVaultCredentialRefreshFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookVaultCredentialRefreshFailedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(vaultCredentialRefreshFailed = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionUpdated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionUpdatedEventData>())?.let {
+                BetaWebhookEventData(sessionUpdated = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentCreatedEventData>())?.let {
+                BetaWebhookEventData(agentCreated = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentArchivedEventData>())?.let {
+                BetaWebhookEventData(agentArchived = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentDeletedEventData>())?.let {
+                BetaWebhookEventData(agentDeleted = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentPaused(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentPausedEventData>())
+                ?.let { BetaWebhookEventData(deploymentPaused = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentRunFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentRunFailedEventData>())
+                ?.let { BetaWebhookEventData(deploymentRunFailed = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentCreatedEventData>())
+                ?.let { BetaWebhookEventData(deploymentCreated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentUpdated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentUpdatedEventData>())
+                ?.let { BetaWebhookEventData(deploymentUpdated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentUnpaused(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentUnpausedEventData>())
+                ?.let { BetaWebhookEventData(deploymentUnpaused = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeAgentUpdated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookAgentUpdatedEventData>())?.let {
+                BetaWebhookEventData(agentUpdated = it, _json = json)
+            } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentArchivedEventData>())
+                ?.let { BetaWebhookEventData(deploymentArchived = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentRunStarted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentRunStartedEventData>())
+                ?.let { BetaWebhookEventData(deploymentRunStarted = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookDeploymentDeletedEventData>())
+                ?.let { BetaWebhookEventData(deploymentDeleted = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDeploymentRunSucceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookDeploymentRunSucceededEventData>(),
+                )
+                ?.let { BetaWebhookEventData(deploymentRunSucceeded = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookEnvironmentCreatedEventData>())
+                ?.let { BetaWebhookEventData(environmentCreated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentUpdated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookEnvironmentUpdatedEventData>())
+                ?.let { BetaWebhookEventData(environmentUpdated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookEnvironmentArchivedEventData>())
+                ?.let { BetaWebhookEventData(environmentArchived = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEnvironmentDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookEnvironmentDeletedEventData>())
+                ?.let { BetaWebhookEventData(environmentDeleted = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMemoryStoreCreated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookMemoryStoreCreatedEventData>())
+                ?.let { BetaWebhookEventData(memoryStoreCreated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMemoryStoreArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookMemoryStoreArchivedEventData>())
+                ?.let { BetaWebhookEventData(memoryStoreArchived = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMemoryStoreDeleted(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookMemoryStoreDeletedEventData>())
+                ?.let { BetaWebhookEventData(memoryStoreDeleted = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSessionBudgetReached(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookSessionBudgetReachedEventData>())
+                ?.let { BetaWebhookEventData(sessionBudgetReached = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileEnforcementActionOpened(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookUserProfileEnforcementActionOpenedEventData>(),
+                )
+                ?.let {
+                    BetaWebhookEventData(userProfileEnforcementActionOpened = it, _json = json)
+                } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileEnforcementActionResolved(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookUserProfileEnforcementActionResolvedEventData>(),
+                )
+                ?.let {
+                    BetaWebhookEventData(userProfileEnforcementActionResolved = it, _json = json)
+                } ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUserProfileProgramStatusUpdated(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookUserProfileProgramStatusUpdatedEventData>(),
+                )
+                ?.let { BetaWebhookEventData(userProfileProgramStatusUpdated = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookExternalKeyFailedEventData>())
+                ?.let { BetaWebhookEventData(externalKeyFailed = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalKeyRecovered(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookExternalKeyRecoveredEventData>())
+                ?.let { BetaWebhookEventData(externalKeyRecovered = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalStorageFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(node, jacksonTypeRef<BetaWebhookExternalStorageFailedEventData>())
+                ?.let { BetaWebhookEventData(externalStorageFailed = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeExternalStorageRecovered(
+            node: JsonNode,
+            json: JsonValue,
+        ): BetaWebhookEventData {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaWebhookExternalStorageRecoveredEventData>(),
+                )
+                ?.let { BetaWebhookEventData(externalStorageRecovered = it, _json = json) }
+                ?: BetaWebhookEventData(_json = json)
         }
     }
 

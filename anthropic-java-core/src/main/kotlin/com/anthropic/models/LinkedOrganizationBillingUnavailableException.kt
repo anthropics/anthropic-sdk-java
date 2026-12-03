@@ -58,6 +58,7 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
         private var headers: Headers? = null
         private var body: JsonValue? = null
         private var cause: Throwable? = null
+        private var path: String? = null
 
         @JvmSynthetic
         internal fun from(
@@ -67,6 +68,7 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
             headers = linkedOrganizationBillingUnavailableException.headers()
             body = linkedOrganizationBillingUnavailableException.body()
             cause = linkedOrganizationBillingUnavailableException.cause
+            path = linkedOrganizationBillingUnavailableException.path
         }
 
         override fun headers(headers: Headers) = apply { this.headers = headers }
@@ -77,6 +79,8 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
 
         /** Alias for calling [Builder.cause] with `cause.orElse(null)`. */
         override fun cause(cause: Optional<Throwable>) = cause(cause.getOrNull())
+
+        @JvmSynthetic internal override fun path(path: String?) = apply { this.path = path }
 
         /**
          * Returns an immutable instance of [LinkedOrganizationBillingUnavailableException].
@@ -93,9 +97,10 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
          */
         override fun build(): LinkedOrganizationBillingUnavailableException =
             LinkedOrganizationBillingUnavailableException(
-                checkRequired("headers", headers),
-                checkRequired("body", body),
-                cause,
-            )
+                    checkRequired("headers", headers),
+                    checkRequired("body", body),
+                    cause,
+                )
+                .also { it.path = path }
     }
 }

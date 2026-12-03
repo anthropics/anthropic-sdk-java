@@ -20,7 +20,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Update an RBAC Group's name. Groups provisioned by an identity provider (source type `"scim"`)
- * cannot be modified via the API while an organization in the tenant uses SCIM provisioning.
+ * cannot be modified via the API.
  *
  * The RBAC Groups API is available to Claude Enterprise organizations only.
  */

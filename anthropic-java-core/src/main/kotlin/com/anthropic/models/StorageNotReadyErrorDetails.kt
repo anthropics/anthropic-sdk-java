@@ -12,8 +12,7 @@ import java.util.Collections
 import java.util.Objects
 
 /**
- * This workspace isn't ready yet: it's still being connected to its storage. Try again in a few
- * minutes.
+ * This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
  */
 class StorageNotReadyErrorDetails
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

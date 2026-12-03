@@ -55,6 +55,7 @@ private constructor(statusCode: Int, headers: Headers, body: JsonValue, cause: T
         private var headers: Headers? = null
         private var body: JsonValue? = null
         private var cause: Throwable? = null
+        private var path: String? = null
 
         @JvmSynthetic
         internal fun from(cmekContextUnavailableException: CmekContextUnavailableException) =
@@ -63,6 +64,7 @@ private constructor(statusCode: Int, headers: Headers, body: JsonValue, cause: T
                 headers = cmekContextUnavailableException.headers()
                 body = cmekContextUnavailableException.body()
                 cause = cmekContextUnavailableException.cause
+                path = cmekContextUnavailableException.path
             }
 
         override fun statusCode(statusCode: Int) = apply { this.statusCode = statusCode }
@@ -75,6 +77,8 @@ private constructor(statusCode: Int, headers: Headers, body: JsonValue, cause: T
 
         /** Alias for calling [Builder.cause] with `cause.orElse(null)`. */
         override fun cause(cause: Optional<Throwable>) = cause(cause.getOrNull())
+
+        @JvmSynthetic internal override fun path(path: String?) = apply { this.path = path }
 
         /**
          * Returns an immutable instance of [CmekContextUnavailableException].
@@ -91,10 +95,11 @@ private constructor(statusCode: Int, headers: Headers, body: JsonValue, cause: T
          */
         override fun build(): CmekContextUnavailableException =
             CmekContextUnavailableException(
-                statusCode,
-                checkRequired("headers", headers),
-                checkRequired("body", body),
-                cause,
-            )
+                    statusCode,
+                    checkRequired("headers", headers),
+                    checkRequired("body", body),
+                    cause,
+                )
+                .also { it.path = path }
     }
 }
