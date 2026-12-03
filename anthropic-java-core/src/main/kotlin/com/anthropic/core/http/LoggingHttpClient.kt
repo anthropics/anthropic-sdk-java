@@ -97,7 +97,7 @@ private constructor(
 
         System.err.println(
             buildString {
-                append("--> ${request.method} ${request.url()}")
+                append("--> ${request.method} ${request.url().withoutUserInfo()}")
                 request.body().getOrNull()?.let {
                     val length = it.contentLength()
                     append(if (length >= 0) " ($length-byte body)" else " (unknown-length body)")
