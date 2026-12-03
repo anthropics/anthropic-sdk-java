@@ -714,7 +714,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{enabledEvents=$enabledEvents, url=$url, description=$description, name=$name, additionalProperties=$additionalProperties}"
+            "Body{enabledEvents=$enabledEvents, url=REDACTED, description=$description, name=$name, additionalProperties=$additionalProperties}"
     }
 
     class EnabledEvent private constructor(private val value: JsonField<String>) : Enum {

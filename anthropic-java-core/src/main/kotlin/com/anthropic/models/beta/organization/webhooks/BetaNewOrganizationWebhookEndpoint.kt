@@ -802,5 +802,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaNewOrganizationWebhookEndpoint{id=$id, createdAt=$createdAt, description=$description, disabledReason=$disabledReason, enabledEvents=$enabledEvents, name=$name, signingSecret=REDACTED, state=$state, updatedAt=$updatedAt, url=$url, additionalProperties=$additionalProperties}"
+        "BetaNewOrganizationWebhookEndpoint{id=$id, createdAt=$createdAt, description=$description, disabledReason=$disabledReason, enabledEvents=$enabledEvents, name=$name, signingSecret=REDACTED, state=$state, updatedAt=$updatedAt, url=REDACTED, additionalProperties=$additionalProperties}"
 }

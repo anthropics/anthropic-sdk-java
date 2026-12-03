@@ -263,5 +263,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "UserProfileActionUrl{expiresAt=$expiresAt, type=$type, url=$url, additionalProperties=$additionalProperties}"
+        "UserProfileActionUrl{expiresAt=$expiresAt, type=$type, url=REDACTED, additionalProperties=$additionalProperties}"
 }

@@ -198,5 +198,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaOrganizationWebhookEndpointSigningSecret{signingSecret=$signingSecret, additionalProperties=$additionalProperties}"
+        "BetaOrganizationWebhookEndpointSigningSecret{signingSecret=REDACTED, additionalProperties=$additionalProperties}"
 }
