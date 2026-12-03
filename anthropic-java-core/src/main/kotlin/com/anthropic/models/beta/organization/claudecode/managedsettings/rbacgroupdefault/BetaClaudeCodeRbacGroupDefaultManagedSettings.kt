@@ -36,9 +36,9 @@ private constructor(
     ) : this(settings, type, updatedAt, mutableMapOf())
 
     /**
-     * The default settings document, or `null` if none are set or the stored document is damaged
-     * and can no longer be read. To tell these apart, `updated_at` is `null` only when none are
-     * set. Replacing a damaged document fixes this.
+     * The default settings document, or `null` if none are set or the document can no longer be
+     * read. To tell these apart, `updated_at` is `null` only when none are set. An unreadable
+     * document stays `null` until it is replaced.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -131,9 +131,9 @@ private constructor(
         }
 
         /**
-         * The default settings document, or `null` if none are set or the stored document is
-         * damaged and can no longer be read. To tell these apart, `updated_at` is `null` only when
-         * none are set. Replacing a damaged document fixes this.
+         * The default settings document, or `null` if none are set or the document can no longer be
+         * read. To tell these apart, `updated_at` is `null` only when none are set. An unreadable
+         * document stays `null` until it is replaced.
          */
         fun settings(settings: Settings?) = settings(JsonField.ofNullable(settings))
 
@@ -269,9 +269,9 @@ private constructor(
             (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     /**
-     * The default settings document, or `null` if none are set or the stored document is damaged
-     * and can no longer be read. To tell these apart, `updated_at` is `null` only when none are
-     * set. Replacing a damaged document fixes this.
+     * The default settings document, or `null` if none are set or the document can no longer be
+     * read. To tell these apart, `updated_at` is `null` only when none are set. An unreadable
+     * document stays `null` until it is replaced.
      */
     class Settings
     @JsonCreator

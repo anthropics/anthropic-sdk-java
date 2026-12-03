@@ -50,8 +50,8 @@ private constructor(
 
     /**
      * The whole settings document, a JSON object of Claude Code managed settings. It replaces any
-     * stored document, or `null` clears the default settings. At most 1 MiB as the server stores
-     * it, which can be larger than the request body.
+     * stored document, or `null` clears the default settings. At most 1 MiB, measured as compact
+     * JSON with non-ASCII characters written as Unicode escapes.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -142,8 +142,8 @@ private constructor(
 
         /**
          * The whole settings document, a JSON object of Claude Code managed settings. It replaces
-         * any stored document, or `null` clears the default settings. At most 1 MiB as the server
-         * stores it, which can be larger than the request body.
+         * any stored document, or `null` clears the default settings. At most 1 MiB, measured as
+         * compact JSON with non-ASCII characters written as Unicode escapes.
          */
         fun settings(settings: Settings?) = apply { body.settings(settings) }
 
@@ -342,8 +342,8 @@ private constructor(
 
         /**
          * The whole settings document, a JSON object of Claude Code managed settings. It replaces
-         * any stored document, or `null` clears the default settings. At most 1 MiB as the server
-         * stores it, which can be larger than the request body.
+         * any stored document, or `null` clears the default settings. At most 1 MiB, measured as
+         * compact JSON with non-ASCII characters written as Unicode escapes.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -405,8 +405,8 @@ private constructor(
 
             /**
              * The whole settings document, a JSON object of Claude Code managed settings. It
-             * replaces any stored document, or `null` clears the default settings. At most 1 MiB as
-             * the server stores it, which can be larger than the request body.
+             * replaces any stored document, or `null` clears the default settings. At most 1 MiB,
+             * measured as compact JSON with non-ASCII characters written as Unicode escapes.
              */
             fun settings(settings: Settings?) = settings(JsonField.ofNullable(settings))
 
@@ -514,8 +514,8 @@ private constructor(
 
     /**
      * The whole settings document, a JSON object of Claude Code managed settings. It replaces any
-     * stored document, or `null` clears the default settings. At most 1 MiB as the server stores
-     * it, which can be larger than the request body.
+     * stored document, or `null` clears the default settings. At most 1 MiB, measured as compact
+     * JSON with non-ASCII characters written as Unicode escapes.
      */
     class Settings
     @JsonCreator

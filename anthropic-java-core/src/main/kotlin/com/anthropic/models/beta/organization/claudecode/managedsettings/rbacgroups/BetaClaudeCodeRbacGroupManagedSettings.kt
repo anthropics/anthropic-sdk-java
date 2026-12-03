@@ -77,8 +77,8 @@ private constructor(
         rbacGroupStatus.getRequired("rbac_group_status")
 
     /**
-     * The group's settings document, or `null` if the stored document is damaged and can no longer
-     * be read. Replacing it fixes this.
+     * The group's settings document, or `null` if it can no longer be read. Replacing it fixes
+     * this.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -274,8 +274,8 @@ private constructor(
             rbacGroupStatus(BetaClaudeCodeRbacGroupStatus.ofUnknown(unknown))
 
         /**
-         * The group's settings document, or `null` if the stored document is damaged and can no
-         * longer be read. Replacing it fixes this.
+         * The group's settings document, or `null` if it can no longer be read. Replacing it fixes
+         * this.
          */
         fun settings(settings: Settings?) = settings(JsonField.ofNullable(settings))
 
@@ -420,8 +420,8 @@ private constructor(
             (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     /**
-     * The group's settings document, or `null` if the stored document is damaged and can no longer
-     * be read. Replacing it fixes this.
+     * The group's settings document, or `null` if it can no longer be read. Replacing it fixes
+     * this.
      */
     class Settings
     @JsonCreator
