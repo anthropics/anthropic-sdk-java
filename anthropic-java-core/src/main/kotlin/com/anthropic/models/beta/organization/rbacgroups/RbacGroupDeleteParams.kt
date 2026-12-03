@@ -12,7 +12,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Delete an RBAC Group. Groups provisioned by an identity provider (source type `"scim"`) cannot be
- * deleted via the API while an organization in the tenant uses SCIM provisioning.
+ * deleted via the API while a directory is connected.
  *
  * The RBAC Groups API is available to Claude Enterprise organizations only.
  */
