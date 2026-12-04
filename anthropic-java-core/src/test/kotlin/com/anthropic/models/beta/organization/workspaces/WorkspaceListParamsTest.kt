@@ -17,6 +17,7 @@ internal class WorkspaceListParamsTest {
             .includeArchived(true)
             .includeDefault(true)
             .limit(1L)
+            .addUserProfileId("string")
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
             .build()
     }
@@ -31,6 +32,7 @@ internal class WorkspaceListParamsTest {
                 .includeArchived(true)
                 .includeDefault(true)
                 .limit(1L)
+                .addUserProfileId("string")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .build()
 
@@ -63,6 +65,7 @@ internal class WorkspaceListParamsTest {
                 .includeArchived(true)
                 .includeDefault(true)
                 .limit(1L)
+                .addUserProfileId("string")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .build()
 
@@ -77,6 +80,7 @@ internal class WorkspaceListParamsTest {
                     .put("include_archived", "true")
                     .put("include_default", "true")
                     .put("limit", "1")
+                    .put("user_profile_ids[]", "string")
                     .build()
             )
     }
