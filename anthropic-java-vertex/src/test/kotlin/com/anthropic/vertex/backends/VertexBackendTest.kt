@@ -9,6 +9,7 @@ import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.AnthropicServiceException
 import com.anthropic.models.messages.MessageCreateParams
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -16,6 +17,7 @@ import com.google.auth.oauth2.AccessToken
 import com.google.auth.oauth2.GoogleCredentials
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
+import java.net.SocketException
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.security.KeyPairGenerator
@@ -545,6 +547,31 @@ internal class VertexBackendTest {
 
         assertThat(preparedRequest.pathSegments.last()).isEqualTo("count-tokens:rawPredict")
         assertThat(json!!.get("model").asText()).isEmpty()
+    }
+
+    @Test
+    fun throwsIoExceptionWhenConnectionDropsFetchingCredentials() {
+        val error = SocketException("Connection reset")
+        val credentials =
+            object : GoogleCredentials() {
+                override fun refreshAccessToken(): AccessToken = throw error
+            }
+        val client =
+            AnthropicOkHttpClient.builder()
+                .backend(createBackend(credentials, GC_REGION, GC_PROJECT))
+                .maxRetries(0)
+                .build()
+
+        assertThatThrownBy { client.messages().create(messageParams()) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        assertThatThrownBy { client.async().messages().create(messageParams()).join() }
+            .cause()
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        client.close()
     }
 
     @Test

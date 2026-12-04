@@ -1,13 +1,17 @@
 package com.anthropic.bedrock.backends
 
+import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.bodyToJson
 import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
+import com.anthropic.errors.AnthropicIoException
+import com.anthropic.models.messages.MessageCreateParams
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.lang.System.clearProperty
 import java.lang.System.setProperty
+import java.net.SocketException
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatNoException
@@ -24,6 +28,7 @@ import org.mockito.Mockito
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.AwsSessionCredentials
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider
+import software.amazon.awssdk.core.exception.SdkClientException
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain
 
@@ -204,6 +209,38 @@ internal class BedrockMantleBackendTest {
         assertThat(backend.awsCredentials()).isExactlyInstanceOf(AwsSessionCredentials::class.java)
         assertThat(backend.awsCredentials().accessKeyId()).isEqualTo(AWS_ACCESS_KEY_ID)
         assertThat(backend.awsCredentials().secretAccessKey()).isEqualTo(AWS_SECRET_ACCESS_KEY)
+    }
+
+    @Test
+    fun throwsIoExceptionWhenConnectionDropsFetchingCredentials() {
+        val error = SdkClientException.create("Failed to load", SocketException("Connection reset"))
+        val backend =
+            BedrockMantleBackend.builder()
+                .awsCredentialsProvider { throw error }
+                .region(Region.EU_WEST_1)
+                .build()
+        val client = AnthropicOkHttpClient.builder().backend(backend).maxRetries(0).build()
+
+        assertThatThrownBy { client.messages().create(messageParams()) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        assertThatThrownBy { client.async().messages().create(messageParams()).join() }
+            .cause()
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        client.close()
+    }
+
+    @Test
+    fun fromEnvThrowsIoExceptionWhenConnectionDrops() {
+        val error = SdkClientException.create("Failed to load", SocketException("Connection reset"))
+
+        assertThatThrownBy { BedrockMantleBackend.builder().fromEnv { throw error } }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
     }
 
     @Test
@@ -590,6 +627,9 @@ internal class BedrockMantleBackendTest {
     @Suppress("unused") private fun hasRegionInEnvironment() = hasRegionInEnvironment
 
     @Suppress("unused") private fun hasCredentialsInEnvironment() = hasCredentialsInEnvironment
+
+    private fun messageParams(): MessageCreateParams =
+        MessageCreateParams.builder().model("model").maxTokens(1).addUserMessage("hello").build()
 
     private fun createRequest(): HttpRequest =
         HttpRequest.builder()

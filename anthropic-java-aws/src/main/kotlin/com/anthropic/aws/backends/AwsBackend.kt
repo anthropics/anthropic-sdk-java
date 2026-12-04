@@ -6,6 +6,8 @@ import com.anthropic.backends.Backend
 import com.anthropic.core.checkRequired
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.errors.AnthropicException
+import com.anthropic.errors.AnthropicIoException
+import com.anthropic.internal.credentials.fetchCredentials
 import java.util.Optional
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.AwsCredentials
@@ -99,7 +101,7 @@ private constructor(
      * will result in an error if an API key was used instead of an AWS credentials provider.
      */
     fun awsCredentials(): AwsCredentials =
-        awsCredentialsProvider?.resolveCredentials()
+        awsCredentialsProvider?.let { fetchCredentials(it::resolveCredentials) }
             ?: throw IllegalStateException("AWS credentials provider was not set.")
 
     override fun baseUrl(): String {
@@ -249,7 +251,9 @@ private constructor(
                 awsCredentialsProvider(effectiveCredentialsProvider)
 
                 try {
-                    effectiveCredentialsProvider.resolveCredentials()
+                    fetchCredentials(effectiveCredentialsProvider::resolveCredentials)
+                } catch (e: AnthropicIoException) {
+                    throw e
                 } catch (e: Exception) {
                     throw IllegalStateException(
                         "No AWS access key ID or AWS secret access key found.",

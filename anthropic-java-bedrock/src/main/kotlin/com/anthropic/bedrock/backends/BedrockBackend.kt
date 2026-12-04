@@ -11,6 +11,8 @@ import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.errors.AnthropicIoException
+import com.anthropic.internal.credentials.fetchCredentials
 import com.anthropic.internal.telemetry.traceContextHeaderNames
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.ByteArrayOutputStream
@@ -115,7 +117,7 @@ private constructor(
         // them is a simple cache read and does not add much overhead.
         @JvmName("awsCredentials")
         get() =
-            awsCredentialsProvider?.resolveCredentials()
+            awsCredentialsProvider?.let { fetchCredentials(it::resolveCredentials) }
                 ?: throw IllegalStateException("AWS credentials provider was not set.")
 
     companion object {
@@ -649,7 +651,9 @@ private constructor(
                 try {
                     // A fail-fast check to ensure that the provider and the environment are
                     // properly configured. There is no need to store the result.
-                    effectiveCredentialsProvider.resolveCredentials()
+                    fetchCredentials(effectiveCredentialsProvider::resolveCredentials)
+                } catch (e: AnthropicIoException) {
+                    throw e
                 } catch (e: Exception) {
                     throw IllegalStateException(
                         "No AWS access key ID or AWS secret access key found.",

@@ -3,6 +3,7 @@ package com.anthropic.googlecloud.backends
 import com.anthropic.backends.Backend
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
+import com.anthropic.internal.credentials.fetchCredentials
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.auth.oauth2.ServiceAccountCredentials
 import java.util.Optional
@@ -153,7 +154,7 @@ private constructor(
                 // supplier to refresh the token as necessary.
                 bearerTokenSupplier.get()
             } else if (googleCredentials != null) {
-                googleCredentials.refreshIfExpired()
+                fetchCredentials { googleCredentials.refreshIfExpired() }
                 googleCredentials.accessToken.tokenValue
             } else {
                 error("Google credentials or bearer token supplier must be set.")

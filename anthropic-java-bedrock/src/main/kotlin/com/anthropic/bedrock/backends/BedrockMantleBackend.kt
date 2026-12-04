@@ -8,6 +8,8 @@ import com.anthropic.core.http.bodyToJson
 import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
+import com.anthropic.errors.AnthropicIoException
+import com.anthropic.internal.credentials.fetchCredentials
 import com.fasterxml.jackson.core.JsonProcessingException
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
@@ -85,7 +87,7 @@ private constructor(
     }
 
     fun awsCredentials(): AwsCredentials =
-        awsCredentialsProvider?.resolveCredentials()
+        awsCredentialsProvider?.let { fetchCredentials(it::resolveCredentials) }
             ?: throw IllegalStateException("AWS credentials provider was not set.")
 
     override fun supportsMessageThreads(): Boolean = false
@@ -225,7 +227,9 @@ private constructor(
                 awsCredentialsProvider(effectiveCredentialsProvider)
 
                 try {
-                    effectiveCredentialsProvider.resolveCredentials()
+                    fetchCredentials(effectiveCredentialsProvider::resolveCredentials)
+                } catch (e: AnthropicIoException) {
+                    throw e
                 } catch (e: Exception) {
                     throw IllegalStateException(
                         "No AWS access key ID or AWS secret access key found.",

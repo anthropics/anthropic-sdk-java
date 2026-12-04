@@ -8,6 +8,7 @@ import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.internal.credentials.fetchCredentials
 import com.anthropic.vertex.backends.VertexBackend.Builder
 import com.fasterxml.jackson.databind.node.ObjectNode
 import com.google.auth.oauth2.GoogleCredentials
@@ -151,7 +152,7 @@ private constructor(
             return escapedRequest
         }
 
-        googleCredentials.refreshIfExpired()
+        fetchCredentials { googleCredentials.refreshIfExpired() }
 
         return escapedRequest
             .toBuilder()
