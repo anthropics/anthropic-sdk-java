@@ -1338,8 +1338,8 @@ private constructor(
         Optional.ofNullable(storageProfileMismatch)
 
     /**
-     * Deleting a user profile removed it from the Workspace, and a user profile can't be attached
-     * to that Workspace again. Create a new Workspace for the user profile.
+     * An earlier delete of a user profile removed it from the Workspace, and a user profile can't
+     * be attached to that Workspace again. Create a new Workspace for the user profile.
      */
     fun userProfileCleared(): Optional<UserProfileClearedErrorDetails> =
         Optional.ofNullable(userProfileCleared)
@@ -2536,8 +2536,8 @@ private constructor(
         storageProfileMismatch.getOrThrow("storageProfileMismatch")
 
     /**
-     * Deleting a user profile removed it from the Workspace, and a user profile can't be attached
-     * to that Workspace again. Create a new Workspace for the user profile.
+     * An earlier delete of a user profile removed it from the Workspace, and a user profile can't
+     * be attached to that Workspace again. Create a new Workspace for the user profile.
      */
     fun asUserProfileCleared(): UserProfileClearedErrorDetails =
         userProfileCleared.getOrThrow("userProfileCleared")
@@ -4742,8 +4742,8 @@ private constructor(
             ofStorageProfileMismatch(StorageProfileMismatchErrorDetails.of(field))
 
         /**
-         * Deleting a user profile removed it from the Workspace, and a user profile can't be
-         * attached to that Workspace again. Create a new Workspace for the user profile.
+         * An earlier delete of a user profile removed it from the Workspace, and a user profile
+         * can't be attached to that Workspace again. Create a new Workspace for the user profile.
          */
         @JvmStatic
         fun ofUserProfileCleared(userProfileCleared: UserProfileClearedErrorDetails) =
@@ -5952,8 +5952,8 @@ private constructor(
         ): T
 
         /**
-         * Deleting a user profile removed it from the Workspace, and a user profile can't be
-         * attached to that Workspace again. Create a new Workspace for the user profile.
+         * An earlier delete of a user profile removed it from the Workspace, and a user profile
+         * can't be attached to that Workspace again. Create a new Workspace for the user profile.
          */
         fun visitUserProfileCleared(userProfileCleared: UserProfileClearedErrorDetails): T
 
