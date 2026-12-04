@@ -51,6 +51,7 @@ import com.anthropic.models.beta.organization.externalstorage.BetaInvalidStorage
 import com.anthropic.models.beta.organization.externalstorage.BetaProviderNotAllowedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAlreadyRegisteredErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAttachLimitReachedErrorDetails
+import com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageChangedConcurrentlyErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredErrorDetails
@@ -3180,6 +3181,36 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofStorageCapacityReached() {
+        val storageCapacityReached =
+            BetaStorageCapacityReachedErrorDetails.of("inference_data_privacy.safeguards_storage")
+
+        val errorDetails = ErrorDetails.ofStorageCapacityReached(storageCapacityReached)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("storageCapacityReached" to Optional.of(storageCapacityReached)))
+    }
+
+    @Test
+    fun ofStorageCapacityReachedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofStorageCapacityReached(
+                BetaStorageCapacityReachedErrorDetails.of(
+                    "inference_data_privacy.safeguards_storage"
+                )
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofStorageNotAttachable() {
         val storageNotAttachable =
             BetaStorageNotAttachableErrorDetails.of("inference_data_privacy.safeguards_storage")
@@ -4299,6 +4330,7 @@ internal class ErrorDetailsTest {
                 "humanReviewNotAvailable" to errorDetails.humanReviewNotAvailable(),
                 "humanReviewOnWithExternalStorage" to
                     errorDetails.humanReviewOnWithExternalStorage(),
+                "storageCapacityReached" to errorDetails.storageCapacityReached(),
                 "storageNotAttachable" to errorDetails.storageNotAttachable(),
                 "transcriptsStorageRequired" to errorDetails.transcriptsStorageRequired(),
                 "storageAttachLimitReached" to errorDetails.storageAttachLimitReached(),

@@ -52,6 +52,8 @@ interface WorkspaceService {
      * @throws com.anthropic.models.organization.workspaces.KeyProfileMismatchException
      * @throws com.anthropic.models.beta.organization.BetaOrganizationNotEligibleException
      * @throws
+     *   com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedException
+     * @throws
      *   com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableException
      * @throws com.anthropic.models.organization.workspaces.StorageProfileMismatchException
      * @throws
@@ -121,6 +123,8 @@ interface WorkspaceService {
      * @throws com.anthropic.models.beta.organization.BetaOrganizationNotEligibleException
      * @throws
      *   com.anthropic.models.beta.organization.externalstorage.BetaStorageAttachLimitReachedException
+     * @throws
+     *   com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedException
      * @throws
      *   com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableException
      * @throws com.anthropic.models.organization.workspaces.StorageProfileMismatchException

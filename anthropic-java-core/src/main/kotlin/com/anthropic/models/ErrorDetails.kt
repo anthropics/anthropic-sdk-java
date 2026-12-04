@@ -57,6 +57,7 @@ import com.anthropic.models.beta.organization.externalstorage.BetaInvalidStorage
 import com.anthropic.models.beta.organization.externalstorage.BetaProviderNotAllowedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAlreadyRegisteredErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAttachLimitReachedErrorDetails
+import com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageChangedConcurrentlyErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredErrorDetails
@@ -273,6 +274,7 @@ private constructor(
     private val humanReviewOnWithExternalStorage:
         BetaHumanReviewOnWithExternalStorageErrorDetails? =
         null,
+    private val storageCapacityReached: BetaStorageCapacityReachedErrorDetails? = null,
     private val storageNotAttachable: BetaStorageNotAttachableErrorDetails? = null,
     private val transcriptsStorageRequired: BetaTranscriptsStorageRequiredErrorDetails? = null,
     private val storageAttachLimitReached: BetaStorageAttachLimitReachedErrorDetails? = null,
@@ -439,6 +441,7 @@ private constructor(
             humanReviewNotAvailable != null -> ErrorCode.HUMAN_REVIEW_NOT_AVAILABLE
             humanReviewOnWithExternalStorage != null ->
                 ErrorCode.HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+            storageCapacityReached != null -> ErrorCode.STORAGE_CAPACITY_REACHED
             storageNotAttachable != null -> ErrorCode.STORAGE_NOT_ATTACHABLE
             transcriptsStorageRequired != null -> ErrorCode.TRANSCRIPTS_STORAGE_REQUIRED
             storageAttachLimitReached != null -> ErrorCode.STORAGE_ATTACH_LIMIT_REACHED
@@ -591,6 +594,7 @@ private constructor(
             externalStorageNotAvailable != null -> Optional.empty()
             humanReviewNotAvailable != null -> Optional.empty()
             humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
             storageNotAttachable != null -> Optional.empty()
             transcriptsStorageRequired != null -> Optional.empty()
             storageAttachLimitReached != null -> Optional.empty()
@@ -735,6 +739,7 @@ private constructor(
             externalStorageNotAvailable != null -> Optional.empty()
             humanReviewNotAvailable != null -> Optional.empty()
             humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
             storageNotAttachable != null -> Optional.empty()
             transcriptsStorageRequired != null -> Optional.empty()
             storageAttachLimitReached != null -> Optional.empty()
@@ -879,6 +884,7 @@ private constructor(
             externalStorageNotAvailable != null -> Optional.empty()
             humanReviewNotAvailable != null -> Optional.empty()
             humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
             storageNotAttachable != null -> Optional.empty()
             transcriptsStorageRequired != null -> Optional.empty()
             storageAttachLimitReached != null -> Optional.empty()
@@ -1609,6 +1615,13 @@ private constructor(
         Optional.ofNullable(humanReviewOnWithExternalStorage)
 
     /**
+     * Anthropic has no room for this External Storage at the moment. Contact your Anthropic account
+     * team.
+     */
+    fun storageCapacityReached(): Optional<BetaStorageCapacityReachedErrorDetails> =
+        Optional.ofNullable(storageCapacityReached)
+
+    /**
      * This External Storage can't be attached to the setting named in `field`. The error's
      * `message` says why.
      */
@@ -2038,6 +2051,8 @@ private constructor(
     fun isHumanReviewNotAvailable(): Boolean = humanReviewNotAvailable != null
 
     fun isHumanReviewOnWithExternalStorage(): Boolean = humanReviewOnWithExternalStorage != null
+
+    fun isStorageCapacityReached(): Boolean = storageCapacityReached != null
 
     fun isStorageNotAttachable(): Boolean = storageNotAttachable != null
 
@@ -2797,6 +2812,13 @@ private constructor(
         humanReviewOnWithExternalStorage.getOrThrow("humanReviewOnWithExternalStorage")
 
     /**
+     * Anthropic has no room for this External Storage at the moment. Contact your Anthropic account
+     * team.
+     */
+    fun asStorageCapacityReached(): BetaStorageCapacityReachedErrorDetails =
+        storageCapacityReached.getOrThrow("storageCapacityReached")
+
+    /**
      * This External Storage can't be attached to the setting named in `field`. The error's
      * `message` says why.
      */
@@ -3226,6 +3248,8 @@ private constructor(
                 visitor.visitHumanReviewNotAvailable(humanReviewNotAvailable)
             humanReviewOnWithExternalStorage != null ->
                 visitor.visitHumanReviewOnWithExternalStorage(humanReviewOnWithExternalStorage)
+            storageCapacityReached != null ->
+                visitor.visitStorageCapacityReached(storageCapacityReached)
             storageNotAttachable != null -> visitor.visitStorageNotAttachable(storageNotAttachable)
             transcriptsStorageRequired != null ->
                 visitor.visitTranscriptsStorageRequired(transcriptsStorageRequired)
@@ -3412,6 +3436,7 @@ private constructor(
             externalStorageNotAvailable != null -> externalStorageNotAvailable.validate()
             humanReviewNotAvailable != null -> humanReviewNotAvailable.validate()
             humanReviewOnWithExternalStorage != null -> humanReviewOnWithExternalStorage.validate()
+            storageCapacityReached != null -> storageCapacityReached.validate()
             storageNotAttachable != null -> storageNotAttachable.validate()
             transcriptsStorageRequired != null -> transcriptsStorageRequired.validate()
             storageAttachLimitReached != null -> storageAttachLimitReached.validate()
@@ -3581,6 +3606,7 @@ private constructor(
             externalStorageNotAvailable != null -> externalStorageNotAvailable.validity()
             humanReviewNotAvailable != null -> humanReviewNotAvailable.validity()
             humanReviewOnWithExternalStorage != null -> humanReviewOnWithExternalStorage.validity()
+            storageCapacityReached != null -> storageCapacityReached.validity()
             storageNotAttachable != null -> storageNotAttachable.validity()
             transcriptsStorageRequired != null -> transcriptsStorageRequired.validity()
             storageAttachLimitReached != null -> storageAttachLimitReached.validity()
@@ -3736,6 +3762,7 @@ private constructor(
             externalStorageNotAvailable == other.externalStorageNotAvailable &&
             humanReviewNotAvailable == other.humanReviewNotAvailable &&
             humanReviewOnWithExternalStorage == other.humanReviewOnWithExternalStorage &&
+            storageCapacityReached == other.storageCapacityReached &&
             storageNotAttachable == other.storageNotAttachable &&
             transcriptsStorageRequired == other.transcriptsStorageRequired &&
             storageAttachLimitReached == other.storageAttachLimitReached &&
@@ -3879,6 +3906,7 @@ private constructor(
             externalStorageNotAvailable,
             humanReviewNotAvailable,
             humanReviewOnWithExternalStorage,
+            storageCapacityReached,
             storageNotAttachable,
             transcriptsStorageRequired,
             storageAttachLimitReached,
@@ -4098,6 +4126,8 @@ private constructor(
                 "ErrorDetails{humanReviewNotAvailable=$humanReviewNotAvailable}"
             humanReviewOnWithExternalStorage != null ->
                 "ErrorDetails{humanReviewOnWithExternalStorage=$humanReviewOnWithExternalStorage}"
+            storageCapacityReached != null ->
+                "ErrorDetails{storageCapacityReached=$storageCapacityReached}"
             storageNotAttachable != null ->
                 "ErrorDetails{storageNotAttachable=$storageNotAttachable}"
             transcriptsStorageRequired != null ->
@@ -5089,6 +5119,23 @@ private constructor(
         fun ofHumanReviewOnWithExternalStorage(
             humanReviewOnWithExternalStorage: BetaHumanReviewOnWithExternalStorageErrorDetails
         ) = ErrorDetails(humanReviewOnWithExternalStorage = humanReviewOnWithExternalStorage)
+
+        /**
+         * Anthropic has no room for this External Storage at the moment. Contact your Anthropic
+         * account team.
+         */
+        @JvmStatic
+        fun ofStorageCapacityReached(
+            storageCapacityReached: BetaStorageCapacityReachedErrorDetails
+        ) = ErrorDetails(storageCapacityReached = storageCapacityReached)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofStorageCapacityReached] variant
+         * is built from the given required [field].
+         */
+        @JvmStatic
+        fun ofStorageCapacityReached(field: String) =
+            ofStorageCapacityReached(BetaStorageCapacityReachedErrorDetails.of(field))
 
         /**
          * This External Storage can't be attached to the setting named in `field`. The error's
@@ -6195,6 +6242,14 @@ private constructor(
         ): T
 
         /**
+         * Anthropic has no room for this External Storage at the moment. Contact your Anthropic
+         * account team.
+         */
+        fun visitStorageCapacityReached(
+            storageCapacityReached: BetaStorageCapacityReachedErrorDetails
+        ): T
+
+        /**
          * This External Storage can't be attached to the setting named in `field`. The error's
          * `message` says why.
          */
@@ -6760,6 +6815,9 @@ private constructor(
                 }
                 "human_review_on_with_external_storage" -> {
                     return deserializeHumanReviewOnWithExternalStorage(node, json)
+                }
+                "storage_capacity_reached" -> {
+                    return deserializeStorageCapacityReached(node, json)
                 }
                 "storage_not_attachable" -> {
                     return deserializeStorageNotAttachable(node, json)
@@ -7882,6 +7940,15 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeStorageCapacityReached(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageCapacityReachedErrorDetails>())
+                ?.let { ErrorDetails(storageCapacityReached = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeStorageNotAttachable(
             node: JsonNode,
             json: JsonValue,
@@ -8413,6 +8480,8 @@ private constructor(
                     generator.writeObject(value.humanReviewNotAvailable)
                 value.humanReviewOnWithExternalStorage != null ->
                     generator.writeObject(value.humanReviewOnWithExternalStorage)
+                value.storageCapacityReached != null ->
+                    generator.writeObject(value.storageCapacityReached)
                 value.storageNotAttachable != null ->
                     generator.writeObject(value.storageNotAttachable)
                 value.transcriptsStorageRequired != null ->
@@ -8817,6 +8886,9 @@ private constructor(
             val HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE =
                 ErrorCode(JsonField.of("human_review_on_with_external_storage"))
 
+            @JvmField
+            val STORAGE_CAPACITY_REACHED = ErrorCode(JsonField.of("storage_capacity_reached"))
+
             @JvmField val STORAGE_NOT_ATTACHABLE = ErrorCode(JsonField.of("storage_not_attachable"))
 
             @JvmField
@@ -9031,6 +9103,7 @@ private constructor(
                     "external_storage_not_available" -> EXTERNAL_STORAGE_NOT_AVAILABLE
                     "human_review_not_available" -> HUMAN_REVIEW_NOT_AVAILABLE
                     "human_review_on_with_external_storage" -> HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+                    "storage_capacity_reached" -> STORAGE_CAPACITY_REACHED
                     "storage_not_attachable" -> STORAGE_NOT_ATTACHABLE
                     "transcripts_storage_required" -> TRANSCRIPTS_STORAGE_REQUIRED
                     "storage_attach_limit_reached" -> STORAGE_ATTACH_LIMIT_REACHED
@@ -9185,6 +9258,7 @@ private constructor(
             EXTERNAL_STORAGE_NOT_AVAILABLE,
             HUMAN_REVIEW_NOT_AVAILABLE,
             HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE,
+            STORAGE_CAPACITY_REACHED,
             STORAGE_NOT_ATTACHABLE,
             TRANSCRIPTS_STORAGE_REQUIRED,
             STORAGE_ATTACH_LIMIT_REACHED,
@@ -9336,6 +9410,7 @@ private constructor(
             EXTERNAL_STORAGE_NOT_AVAILABLE,
             HUMAN_REVIEW_NOT_AVAILABLE,
             HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE,
+            STORAGE_CAPACITY_REACHED,
             STORAGE_NOT_ATTACHABLE,
             TRANSCRIPTS_STORAGE_REQUIRED,
             STORAGE_ATTACH_LIMIT_REACHED,
@@ -9494,6 +9569,7 @@ private constructor(
                 EXTERNAL_STORAGE_NOT_AVAILABLE -> Value.EXTERNAL_STORAGE_NOT_AVAILABLE
                 HUMAN_REVIEW_NOT_AVAILABLE -> Value.HUMAN_REVIEW_NOT_AVAILABLE
                 HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE -> Value.HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+                STORAGE_CAPACITY_REACHED -> Value.STORAGE_CAPACITY_REACHED
                 STORAGE_NOT_ATTACHABLE -> Value.STORAGE_NOT_ATTACHABLE
                 TRANSCRIPTS_STORAGE_REQUIRED -> Value.TRANSCRIPTS_STORAGE_REQUIRED
                 STORAGE_ATTACH_LIMIT_REACHED -> Value.STORAGE_ATTACH_LIMIT_REACHED
@@ -9655,6 +9731,7 @@ private constructor(
                 EXTERNAL_STORAGE_NOT_AVAILABLE -> Known.EXTERNAL_STORAGE_NOT_AVAILABLE
                 HUMAN_REVIEW_NOT_AVAILABLE -> Known.HUMAN_REVIEW_NOT_AVAILABLE
                 HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE -> Known.HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+                STORAGE_CAPACITY_REACHED -> Known.STORAGE_CAPACITY_REACHED
                 STORAGE_NOT_ATTACHABLE -> Known.STORAGE_NOT_ATTACHABLE
                 TRANSCRIPTS_STORAGE_REQUIRED -> Known.TRANSCRIPTS_STORAGE_REQUIRED
                 STORAGE_ATTACH_LIMIT_REACHED -> Known.STORAGE_ATTACH_LIMIT_REACHED

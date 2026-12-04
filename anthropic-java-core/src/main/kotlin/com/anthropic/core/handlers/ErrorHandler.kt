@@ -98,6 +98,7 @@ import com.anthropic.models.beta.organization.externalstorage.BetaInvalidStorage
 import com.anthropic.models.beta.organization.externalstorage.BetaProviderNotAllowedException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAlreadyRegisteredException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAttachLimitReachedException
+import com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageChangedConcurrentlyException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredException
@@ -888,6 +889,14 @@ private val errorCodeExceptions:
         (400 to "storage_attach_limit_reached") to
             { headers, body, path ->
                 BetaStorageAttachLimitReachedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "storage_capacity_reached") to
+            { headers, body, path ->
+                BetaStorageCapacityReachedException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
