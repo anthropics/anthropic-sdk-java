@@ -1,20 +1,27 @@
 package com.anthropic.credentials
 
+import com.anthropic.core.JsonMissing
 import com.anthropic.core.RequestOptions
+import com.anthropic.core.auth.AccessToken
 import com.anthropic.core.http.HttpClient
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
+import com.anthropic.errors.AnthropicIoException
+import com.anthropic.errors.UnexpectedStatusCodeException
 import com.anthropic.internal.config.CachedTokenData
 import com.anthropic.internal.config.CredentialsCache
 import com.anthropic.internal.credentials.UserOAuthCredentials
+import com.fasterxml.jackson.core.JsonProcessingException
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Path
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
@@ -424,6 +431,41 @@ internal class UserOAuthCredentialsTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun refreshMode_connectionDropsThrowsIoException(async: Boolean, @TempDir tempDir: Path) {
+        val response = DroppedResponse(200)
+
+        assertThatThrownBy { refresh(response, async, tempDir) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(response.error)
+        assertThat(response.closed).isTrue()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun refreshMode_bodyIsNotJsonThrowsJacksonException(async: Boolean, @TempDir tempDir: Path) {
+        assertThatThrownBy { refresh(createResponse(200, "not json"), async, tempDir) }
+            .isInstanceOf(JsonProcessingException::class.java)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun refreshMode_connectionDropsDuringErrorBodyThrowsStatus(
+        async: Boolean,
+        @TempDir tempDir: Path,
+    ) {
+        val response = DroppedResponse(400)
+
+        assertThatThrownBy { refresh(response, async, tempDir) }
+            .isInstanceOfSatisfying(UnexpectedStatusCodeException::class.java) { e ->
+                assertThat(e.statusCode()).isEqualTo(400)
+                assertThat(e.body()).isEqualTo(JsonMissing.of())
+            }
+        assertThat(response.closed).isTrue()
+    }
+
     @Test
     fun refreshMode_2xxMissingAccessTokenThrows(@TempDir tempDir: Path) {
         val credFile = tempDir.resolve("creds.json")
@@ -581,7 +623,10 @@ internal class UserOAuthCredentialsTest {
                     stepThreadNames += "write" to Thread.currentThread().name
                 }
             }
-        val response = createResponse(200, """{"access_token": "x", "expires_in": 3600}""")
+        val response =
+            createResponse(200, """{"access_token": "x", "expires_in": 3600}""") {
+                stepThreadNames += "response body" to Thread.currentThread().name
+            }
         val client =
             object : HttpClient {
                 override fun execute(
@@ -597,15 +642,7 @@ internal class UserOAuthCredentialsTest {
                     Thread(
                             {
                                 continuationChained.join()
-                                future.complete(
-                                    object : HttpResponse by response {
-                                        override fun body(): InputStream {
-                                            stepThreadNames +=
-                                                "response body" to Thread.currentThread().name
-                                            return response.body()
-                                        }
-                                    }
-                                )
+                                future.complete(response)
                             },
                             "http-client",
                         )
@@ -677,15 +714,65 @@ internal class UserOAuthCredentialsTest {
         return outputStream.toString("UTF-8")
     }
 
-    private fun createResponse(statusCode: Int, body: String): HttpResponse {
+    private fun createResponse(
+        statusCode: Int,
+        body: String,
+        onBody: () -> Unit = {},
+    ): HttpResponse {
         return object : HttpResponse {
             override fun statusCode() = statusCode
 
             override fun headers() = com.anthropic.core.http.Headers.builder().build()
 
-            override fun body() = ByteArrayInputStream(body.toByteArray())
+            override fun body(): InputStream {
+                onBody()
+                return ByteArrayInputStream(body.toByteArray())
+            }
 
             override fun close() {}
+        }
+    }
+
+    private fun refresh(response: HttpResponse, async: Boolean, tempDir: Path): AccessToken {
+        val cache = CredentialsCache(tempDir.resolve("creds.json"), jsonMapper())
+        cache.writeRecord(
+            CachedTokenData(
+                type = "access_token",
+                accessToken = "expired",
+                expiresAt = Instant.now().minusSeconds(60).epochSecond,
+                refreshToken = "rt",
+            )
+        )
+        val creds =
+            UserOAuthCredentials(
+                credentialsCache = cache,
+                profileName = "default",
+                clientId = "client_abc",
+                httpClient = MockHttpClient { _ -> response },
+                jsonMapper = jsonMapper(),
+            )
+        try {
+            return creds.get("https://api.anthropic.com", false, async)
+        } catch (e: ExecutionException) {
+            throw checkNotNull(e.cause)
+        }
+    }
+
+    private class DroppedResponse(private val statusCode: Int) : HttpResponse {
+        val error = IOException("Connection reset")
+        var closed = false
+
+        override fun statusCode() = statusCode
+
+        override fun headers() = com.anthropic.core.http.Headers.builder().build()
+
+        override fun body(): InputStream =
+            object : InputStream() {
+                override fun read(): Int = throw error
+            }
+
+        override fun close() {
+            closed = true
         }
     }
 

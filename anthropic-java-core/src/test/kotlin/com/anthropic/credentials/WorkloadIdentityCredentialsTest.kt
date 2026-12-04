@@ -1,23 +1,29 @@
 package com.anthropic.credentials
 
+import com.anthropic.core.JsonMissing
 import com.anthropic.core.JsonValue
 import com.anthropic.core.RequestOptions
+import com.anthropic.core.auth.AccessToken
 import com.anthropic.core.auth.InMemoryIdentityTokenProvider
 import com.anthropic.core.http.HttpClient
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.jsonMapper
+import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.AnthropicServiceException
 import com.anthropic.errors.UnexpectedStatusCodeException
 import com.anthropic.internal.credentials.WorkloadIdentityCredentials
+import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.module.kotlin.readValue
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.PrintStream
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
@@ -27,6 +33,8 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.api.parallel.Resources
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 
@@ -176,6 +184,38 @@ internal class WorkloadIdentityCredentialsTest {
             }
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun throwsIoExceptionWhenConnectionDrops(async: Boolean) {
+        val response = DroppedResponse(200)
+
+        assertThatThrownBy { exchangeToken(response, async) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(response.error)
+        assertThat(response.closed).isTrue()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun throwsJacksonExceptionWhenBodyIsNotJson(async: Boolean) {
+        assertThatThrownBy { exchangeToken(createResponse(200, "not json"), async) }
+            .isInstanceOf(JsonProcessingException::class.java)
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun throwsStatusWhenConnectionDropsDuringErrorBody(async: Boolean) {
+        val response = DroppedResponse(400)
+
+        assertThatThrownBy { exchangeToken(response, async) }
+            .isInstanceOfSatisfying(UnexpectedStatusCodeException::class.java) { e ->
+                assertThat(e.statusCode()).isEqualTo(400)
+                assertThat(e.body()).isEqualTo(JsonMissing.of())
+            }
+        assertThat(response.closed).isTrue()
+    }
+
     @Test
     @ResourceLock(Resources.SYSTEM_ERR)
     fun logsHintOn401WithoutWorkspaceId() {
@@ -312,7 +352,10 @@ internal class WorkloadIdentityCredentialsTest {
         val executor = Executors.newSingleThreadExecutor { Thread(it, "executor") }
         val continuationChained = CompletableFuture<Void?>()
         val bodyThreadName = CompletableFuture<String>()
-        val response = createResponse(200, """{"access_token": "token", "expires_in": 3600}""")
+        val response =
+            createResponse(200, """{"access_token": "token", "expires_in": 3600}""") {
+                bodyThreadName.complete(Thread.currentThread().name)
+            }
         val httpClient =
             object : HttpClient {
                 override fun execute(
@@ -328,14 +371,7 @@ internal class WorkloadIdentityCredentialsTest {
                     Thread(
                             {
                                 continuationChained.join()
-                                future.complete(
-                                    object : HttpResponse by response {
-                                        override fun body(): InputStream {
-                                            bodyThreadName.complete(Thread.currentThread().name)
-                                            return response.body()
-                                        }
-                                    }
-                                )
+                                future.complete(response)
                             },
                             "http-client",
                         )
@@ -418,15 +454,61 @@ internal class WorkloadIdentityCredentialsTest {
     private fun parsedJson(json: String): JsonValue =
         jsonMapper().readValue(json, JsonValue::class.java)
 
-    private fun createResponse(statusCode: Int, body: String): HttpResponse {
+    private fun createResponse(
+        statusCode: Int,
+        body: String,
+        onBody: () -> Unit = {},
+    ): HttpResponse {
         return object : HttpResponse {
             override fun statusCode() = statusCode
 
             override fun headers() = com.anthropic.core.http.Headers.builder().build()
 
-            override fun body() = ByteArrayInputStream(body.toByteArray())
+            override fun body(): InputStream {
+                onBody()
+                return ByteArrayInputStream(body.toByteArray())
+            }
 
             override fun close() {}
+        }
+    }
+
+    private fun exchangeToken(response: HttpResponse, async: Boolean): AccessToken {
+        val credentials =
+            WorkloadIdentityCredentials(
+                identityTokenProvider = InMemoryIdentityTokenProvider("identity-jwt"),
+                federationRuleId = "fdrl_123",
+                organizationId = "org_123",
+                serviceAccountId = null,
+                workspaceId = null,
+                httpClient = MockHttpClient { response },
+                jsonMapper = jsonMapper(),
+            )
+        if (!async) {
+            return credentials.get("https://api.anthropic.com", false)
+        }
+        try {
+            return credentials.getAsync("https://api.anthropic.com", false, Runnable::run).get()
+        } catch (e: ExecutionException) {
+            throw checkNotNull(e.cause)
+        }
+    }
+
+    private class DroppedResponse(private val statusCode: Int) : HttpResponse {
+        val error = IOException("Connection reset")
+        var closed = false
+
+        override fun statusCode() = statusCode
+
+        override fun headers() = com.anthropic.core.http.Headers.builder().build()
+
+        override fun body(): InputStream =
+            object : InputStream() {
+                override fun read(): Int = throw error
+            }
+
+        override fun close() {
+            closed = true
         }
     }
 
