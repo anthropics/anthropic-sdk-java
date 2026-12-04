@@ -1,12 +1,17 @@
 package com.anthropic.core.http
 
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.errors.AnthropicIoException
 import com.fasterxml.jackson.databind.JsonNode
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.io.InputStream
+import java.io.SequenceInputStream
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 internal class HttpResponseTest {
 
@@ -25,6 +30,33 @@ internal class HttpResponseTest {
 
         assertThatThrownBy { response.json(JsonNode::class.java) }
             .isInstanceOf(AnthropicInvalidDataException::class.java)
+    }
+
+    @ParameterizedTest
+    // Jackson rethrows the stream's exception while it reads a tree, and wraps it in an array.
+    @ValueSource(classes = [JsonNode::class, Array<String>::class])
+    fun json_whenConnectionDrops_throwsIoException(clazz: Class<*>) {
+        val response = DroppedHttpResponse()
+
+        assertThatThrownBy { response.json(clazz) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(response.error)
+    }
+
+    @Test
+    fun buffered_whenConnectionDrops_throwsIoException() {
+        val response = DroppedHttpResponse()
+        val buffered = response.buffered()
+
+        assertThatThrownBy { buffered.body() }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(response.error)
+        assertThatThrownBy { buffered.json(JsonNode::class.java) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(response.error)
     }
 
     @Test
@@ -64,6 +96,24 @@ internal class HttpResponseTest {
         response.buffered().close()
 
         assertThat(response.closed).isTrue()
+    }
+
+    private class DroppedHttpResponse : HttpResponse {
+        val error = IOException("Connection reset")
+
+        override fun statusCode(): Int = 200
+
+        override fun headers(): Headers = Headers.builder().build()
+
+        override fun body(): InputStream =
+            SequenceInputStream(
+                ByteArrayInputStream("""["hello","wor""".toByteArray()),
+                object : InputStream() {
+                    override fun read(): Int = throw error
+                },
+            )
+
+        override fun close() {}
     }
 
     private class FakeHttpResponse(private val bodyText: String) : HttpResponse {

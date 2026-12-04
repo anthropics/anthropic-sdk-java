@@ -9,6 +9,7 @@ import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.errors.AnthropicException
+import com.anthropic.errors.AnthropicIoException
 import com.anthropic.models.beta.AnthropicBeta
 import com.anthropic.models.beta.messages.BetaContentBlockParam
 import com.anthropic.models.beta.messages.BetaFallbackBlockParam
@@ -26,6 +27,8 @@ import com.anthropic.models.beta.messages.BetaToolUseBlockParam
 import com.anthropic.models.beta.messages.MessageCreateParams
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -426,6 +429,34 @@ internal class BetaRefusalFallbackInterceptorTest {
 
         assertThat(response.statusCode()).isEqualTo(429)
         assertThat(httpClient.requests).hasSize(1)
+    }
+
+    @ParameterizedTest
+    @CsvSource("false, false", "false, true", "true, false", "true, true")
+    fun returnsAResponseWhoseConnectionDropsAsIs(afterFallback: Boolean, async: Boolean) {
+        val droppedBody =
+            object : InputStream() {
+                override fun read(): Int = throw IOException("Connection reset")
+            }
+        val httpClient =
+            FakeHttpClient(
+                listOfNotNull(
+                    refusal("primary-model", "credit-token").takeIf { afterFallback },
+                    Streaming(droppedBody),
+                )
+            )
+        val interceptedClient =
+            BetaRefusalFallbackInterceptor.builder()
+                .addFallback(fallback("fallback-model"))
+                .build()
+                .intercept(httpClient)
+
+        val requestOptions =
+            RequestOptions.builder().fallbackState(BetaFallbackState.create()).build()
+        val response = interceptedClient.execute(messagesRequest(), requestOptions, async)
+
+        assertThatThrownBy { response.body() }.isInstanceOf(AnthropicIoException::class.java)
+        assertThat(httpClient.issued.last().closed).isFalse()
     }
 
     @ParameterizedTest

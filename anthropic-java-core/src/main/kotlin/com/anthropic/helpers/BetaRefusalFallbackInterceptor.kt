@@ -365,7 +365,7 @@ private constructor(
         val message =
             try {
                 buffered.json(ObjectNode::class.java)
-            } catch (e: AnthropicInvalidDataException) {
+            } catch (e: AnthropicException) {
                 return buffered
             }
         // This raw check is the only thing keeping a seam off an exhausted chain's terminal
@@ -721,8 +721,8 @@ private constructor(
             } else {
                 null
             }
-        } catch (e: AnthropicInvalidDataException) {
-            // Pass unexpected response shapes (e.g. errors) through for normal handling.
+        } catch (e: AnthropicException) {
+            // Pass dropped connections and unexpected shapes through for normal handling.
             null
         }
 
