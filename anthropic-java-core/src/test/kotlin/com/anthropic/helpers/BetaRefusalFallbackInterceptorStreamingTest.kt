@@ -848,6 +848,35 @@ internal class BetaRefusalFallbackInterceptorStreamingTest {
     }
 
     @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value =
+            [
+                """{"type":"compaction_delta","content":"SUMMARY","encrypted_content":"ENC"} | false""",
+                """{"type":"compaction_delta","content":"SUMMARY","encrypted_content":"ENC"} | true""",
+                """{"type":"compaction_delta","content":null} | false""",
+                """{"type":"compaction_delta","content":null} | true""",
+            ],
+    )
+    fun compactionDeltaIsFoldedIntoReplayedBlock(delta: String, async: Boolean) {
+        val compactionRefusal =
+            messageStart() +
+                event(
+                    """{"type":"content_block_start","index":0,"content_block":{"type":"compaction","content":null}}"""
+                ) +
+                event("""{"type":"content_block_delta","index":0,"delta":$delta}""") +
+                event("""{"type":"content_block_stop","index":0}""") +
+                refusalDelta("tok_abc") +
+                event("""{"type":"message_stop"}""")
+        val httpClient = FakeHttpClient(sse(compactionRefusal), sse(STREAM_B))
+
+        consume(httpClient.intercepted(FALLBACK_MODEL), async)
+
+        assertThat(httpClient.jsonBodies[1].path("messages").path(1).path("content").toString())
+            .isEqualTo("[${delta.replace("compaction_delta", "compaction")}]")
+    }
+
+    @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun passthroughPreservesSseFieldsTheDecoderDoesNotModel(async: Boolean) {
         val wire =

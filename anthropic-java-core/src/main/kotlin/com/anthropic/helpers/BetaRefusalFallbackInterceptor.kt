@@ -1643,6 +1643,13 @@ private class FallbackStreamSplicer(
                         block.path("thinking").asText("") + delta.path("thinking").asText(""),
                     )
                 "signature_delta" -> block.put("signature", delta.path("signature").asText(""))
+                "compaction_delta" ->
+                    // A single delta carries the block's final values.
+                    for (key in listOf("content", "encrypted_content")) {
+                        if (delta.has(key)) {
+                            block.set<JsonNode>(key, delta.get(key).deepCopy())
+                        }
+                    }
                 else -> {
                     // A delta type this accumulator doesn't know (a brand-new model's, say) can't
                     // be folded into the block, so a prefill including it may not match the wire
