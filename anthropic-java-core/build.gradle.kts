@@ -77,6 +77,10 @@ dependencies {
     implementation(libs.jsonschema.module.jackson)
     implementation(libs.jsonschema.module.swagger2)
 
+    // The Jackson version forced above brings an old kotlin-reflect, which can throw an
+    // `IllegalAccessException` when two threads first use a class at the same time, so test
+    // with a newer one.
+    testRuntimeOnly(kotlin("reflect"))
     testImplementation(kotlin("test"))
     testImplementation(project(":anthropic-java-client-okhttp"))
     testImplementation(libs.checker.qual)
