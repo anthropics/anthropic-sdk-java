@@ -545,6 +545,31 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofInferenceGeoRequired() {
+        val inferenceGeoRequired = InferenceGeoRequiredErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofInferenceGeoRequired(inferenceGeoRequired)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("inferenceGeoRequired" to Optional.of(inferenceGeoRequired)))
+    }
+
+    @Test
+    fun ofInferenceGeoRequiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofInferenceGeoRequired(InferenceGeoRequiredErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofOrganizationOnHold() {
         val organizationOnHold =
             OrganizationOnHoldErrorDetails.builder().appealUrl("appeal_url").build()
@@ -4289,6 +4314,7 @@ internal class ErrorDetailsTest {
                 "compactionTooManyToolReferences" to errorDetails.compactionTooManyToolReferences(),
                 "compactionToolChangesMismatch" to errorDetails.compactionToolChangesMismatch(),
                 "imageDimensionsTooLarge" to errorDetails.imageDimensionsTooLarge(),
+                "inferenceGeoRequired" to errorDetails.inferenceGeoRequired(),
                 "organizationOnHold" to errorDetails.organizationOnHold(),
                 "organizationUrlFetchDisabled" to errorDetails.organizationUrlFetchDisabled(),
                 "requestBodyEncodingInvalid" to errorDetails.requestBodyEncodingInvalid(),

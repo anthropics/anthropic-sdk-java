@@ -61,6 +61,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionTooManyToolReferencesException
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
+     * @throws com.anthropic.models.InferenceGeoRequiredException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
@@ -144,6 +145,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionTooManyToolReferencesException
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
+     * @throws com.anthropic.models.InferenceGeoRequiredException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException

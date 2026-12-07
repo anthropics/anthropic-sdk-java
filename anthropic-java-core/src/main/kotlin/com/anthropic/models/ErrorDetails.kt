@@ -165,6 +165,7 @@ private constructor(
         null,
     private val compactionToolChangesMismatch: CompactionToolChangesMismatchErrorDetails? = null,
     private val imageDimensionsTooLarge: ImageDimensionsTooLargeErrorDetails? = null,
+    private val inferenceGeoRequired: InferenceGeoRequiredErrorDetails? = null,
     private val organizationOnHold: OrganizationOnHoldErrorDetails? = null,
     private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
@@ -345,6 +346,7 @@ private constructor(
             compactionTooManyToolReferences != null -> ErrorCode.COMPACTION_TOO_MANY_TOOL_REFERENCES
             compactionToolChangesMismatch != null -> ErrorCode.COMPACTION_TOOL_CHANGES_MISMATCH
             imageDimensionsTooLarge != null -> ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE
+            inferenceGeoRequired != null -> ErrorCode.INFERENCE_GEO_REQUIRED
             organizationOnHold != null -> ErrorCode.ORGANIZATION_ON_HOLD
             organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
@@ -507,6 +509,7 @@ private constructor(
             compactionTooManyToolReferences != null -> Optional.empty()
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -654,6 +657,7 @@ private constructor(
             compactionTooManyToolReferences != null -> Optional.empty()
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -801,6 +805,7 @@ private constructor(
             compactionTooManyToolReferences != null -> Optional.empty()
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1012,6 +1017,13 @@ private constructor(
      */
     fun imageDimensionsTooLarge(): Optional<ImageDimensionsTooLargeErrorDetails> =
         Optional.ofNullable(imageDimensionsTooLarge)
+
+    /**
+     * The request sets no `inference_geo`, and its workspace has no default inference geo that the
+     * request can use. Set `inference_geo` on the request, or set the workspace's default.
+     */
+    fun inferenceGeoRequired(): Optional<InferenceGeoRequiredErrorDetails> =
+        Optional.ofNullable(inferenceGeoRequired)
 
     /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -1883,6 +1895,8 @@ private constructor(
 
     fun isImageDimensionsTooLarge(): Boolean = imageDimensionsTooLarge != null
 
+    fun isInferenceGeoRequired(): Boolean = inferenceGeoRequired != null
+
     fun isOrganizationOnHold(): Boolean = organizationOnHold != null
 
     fun isOrganizationUrlFetchDisabled(): Boolean = organizationUrlFetchDisabled != null
@@ -2223,6 +2237,13 @@ private constructor(
      */
     fun asImageDimensionsTooLarge(): ImageDimensionsTooLargeErrorDetails =
         imageDimensionsTooLarge.getOrThrow("imageDimensionsTooLarge")
+
+    /**
+     * The request sets no `inference_geo`, and its workspace has no default inference geo that the
+     * request can use. Set `inference_geo` on the request, or set the workspace's default.
+     */
+    fun asInferenceGeoRequired(): InferenceGeoRequiredErrorDetails =
+        inferenceGeoRequired.getOrThrow("inferenceGeoRequired")
 
     /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -3121,6 +3142,7 @@ private constructor(
                 visitor.visitCompactionToolChangesMismatch(compactionToolChangesMismatch)
             imageDimensionsTooLarge != null ->
                 visitor.visitImageDimensionsTooLarge(imageDimensionsTooLarge)
+            inferenceGeoRequired != null -> visitor.visitInferenceGeoRequired(inferenceGeoRequired)
             organizationOnHold != null -> visitor.visitOrganizationOnHold(organizationOnHold)
             organizationUrlFetchDisabled != null ->
                 visitor.visitOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
@@ -3377,6 +3399,7 @@ private constructor(
             compactionTooManyToolReferences != null -> compactionTooManyToolReferences.validate()
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validate()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validate()
+            inferenceGeoRequired != null -> inferenceGeoRequired.validate()
             organizationOnHold != null -> organizationOnHold.validate()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
@@ -3549,6 +3572,7 @@ private constructor(
             compactionTooManyToolReferences != null -> compactionTooManyToolReferences.validity()
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validity()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validity()
+            inferenceGeoRequired != null -> inferenceGeoRequired.validity()
             organizationOnHold != null -> organizationOnHold.validity()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
@@ -3709,6 +3733,7 @@ private constructor(
             compactionTooManyToolReferences == other.compactionTooManyToolReferences &&
             compactionToolChangesMismatch == other.compactionToolChangesMismatch &&
             imageDimensionsTooLarge == other.imageDimensionsTooLarge &&
+            inferenceGeoRequired == other.inferenceGeoRequired &&
             organizationOnHold == other.organizationOnHold &&
             organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
@@ -3857,6 +3882,7 @@ private constructor(
             compactionTooManyToolReferences,
             compactionToolChangesMismatch,
             imageDimensionsTooLarge,
+            inferenceGeoRequired,
             organizationOnHold,
             organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
@@ -4016,6 +4042,8 @@ private constructor(
                 "ErrorDetails{compactionToolChangesMismatch=$compactionToolChangesMismatch}"
             imageDimensionsTooLarge != null ->
                 "ErrorDetails{imageDimensionsTooLarge=$imageDimensionsTooLarge}"
+            inferenceGeoRequired != null ->
+                "ErrorDetails{inferenceGeoRequired=$inferenceGeoRequired}"
             organizationOnHold != null -> "ErrorDetails{organizationOnHold=$organizationOnHold}"
             organizationUrlFetchDisabled != null ->
                 "ErrorDetails{organizationUrlFetchDisabled=$organizationUrlFetchDisabled}"
@@ -4340,6 +4368,14 @@ private constructor(
         fun ofImageDimensionsTooLarge(
             imageDimensionsTooLarge: ImageDimensionsTooLargeErrorDetails
         ) = ErrorDetails(imageDimensionsTooLarge = imageDimensionsTooLarge)
+
+        /**
+         * The request sets no `inference_geo`, and its workspace has no default inference geo that
+         * the request can use. Set `inference_geo` on the request, or set the workspace's default.
+         */
+        @JvmStatic
+        fun ofInferenceGeoRequired(inferenceGeoRequired: InferenceGeoRequiredErrorDetails) =
+            ErrorDetails(inferenceGeoRequired = inferenceGeoRequired)
 
         /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -5654,6 +5690,12 @@ private constructor(
         ): T
 
         /**
+         * The request sets no `inference_geo`, and its workspace has no default inference geo that
+         * the request can use. Set `inference_geo` on the request, or set the workspace's default.
+         */
+        fun visitInferenceGeoRequired(inferenceGeoRequired: InferenceGeoRequiredErrorDetails): T
+
+        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -6609,6 +6651,9 @@ private constructor(
                 "image_dimensions_too_large" -> {
                     return deserializeImageDimensionsTooLarge(node, json)
                 }
+                "inference_geo_required" -> {
+                    return deserializeInferenceGeoRequired(node, json)
+                }
                 "organization_on_hold" -> {
                     return deserializeOrganizationOnHold(node, json)
                 }
@@ -7125,6 +7170,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<ImageDimensionsTooLargeErrorDetails>())
                 ?.let { ErrorDetails(imageDimensionsTooLarge = it, _json = json) }
                 ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeInferenceGeoRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<InferenceGeoRequiredErrorDetails>())?.let {
+                ErrorDetails(inferenceGeoRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeOrganizationOnHold(
@@ -8417,6 +8471,8 @@ private constructor(
                     generator.writeObject(value.compactionToolChangesMismatch)
                 value.imageDimensionsTooLarge != null ->
                     generator.writeObject(value.imageDimensionsTooLarge)
+                value.inferenceGeoRequired != null ->
+                    generator.writeObject(value.inferenceGeoRequired)
                 value.organizationOnHold != null -> generator.writeObject(value.organizationOnHold)
                 value.organizationUrlFetchDisabled != null ->
                     generator.writeObject(value.organizationUrlFetchDisabled)
@@ -8705,6 +8761,8 @@ private constructor(
 
             @JvmField
             val IMAGE_DIMENSIONS_TOO_LARGE = ErrorCode(JsonField.of("image_dimensions_too_large"))
+
+            @JvmField val INFERENCE_GEO_REQUIRED = ErrorCode(JsonField.of("inference_geo_required"))
 
             @JvmField val ORGANIZATION_ON_HOLD = ErrorCode(JsonField.of("organization_on_hold"))
 
@@ -9116,6 +9174,7 @@ private constructor(
                     "compaction_too_many_tool_references" -> COMPACTION_TOO_MANY_TOOL_REFERENCES
                     "compaction_tool_changes_mismatch" -> COMPACTION_TOOL_CHANGES_MISMATCH
                     "image_dimensions_too_large" -> IMAGE_DIMENSIONS_TOO_LARGE
+                    "inference_geo_required" -> INFERENCE_GEO_REQUIRED
                     "organization_on_hold" -> ORGANIZATION_ON_HOLD
                     "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
@@ -9277,6 +9336,7 @@ private constructor(
             COMPACTION_TOO_MANY_TOOL_REFERENCES,
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
+            INFERENCE_GEO_REQUIRED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -9431,6 +9491,7 @@ private constructor(
             COMPACTION_TOO_MANY_TOOL_REFERENCES,
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
+            INFERENCE_GEO_REQUIRED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -9588,6 +9649,7 @@ private constructor(
                 COMPACTION_TOO_MANY_TOOL_REFERENCES -> Value.COMPACTION_TOO_MANY_TOOL_REFERENCES
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Value.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Value.IMAGE_DIMENSIONS_TOO_LARGE
+                INFERENCE_GEO_REQUIRED -> Value.INFERENCE_GEO_REQUIRED
                 ORGANIZATION_ON_HOLD -> Value.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
@@ -9752,6 +9814,7 @@ private constructor(
                 COMPACTION_TOO_MANY_TOOL_REFERENCES -> Known.COMPACTION_TOO_MANY_TOOL_REFERENCES
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Known.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Known.IMAGE_DIMENSIONS_TOO_LARGE
+                INFERENCE_GEO_REQUIRED -> Known.INFERENCE_GEO_REQUIRED
                 ORGANIZATION_ON_HOLD -> Known.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID

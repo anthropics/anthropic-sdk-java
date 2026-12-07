@@ -39,6 +39,7 @@ import com.anthropic.models.CmekKeyNetworkBlockedException
 import com.anthropic.models.CmekKeyUnreachableException
 import com.anthropic.models.ContractSpendLimitReachedException
 import com.anthropic.models.EnforcedSpendLimitReachedException
+import com.anthropic.models.InferenceGeoRequiredException
 import com.anthropic.models.LinkedOrganizationBillingUnavailableException
 import com.anthropic.models.LinkedOrganizationSpendLimitReachedException
 import com.anthropic.models.OrganizationOnHoldException
@@ -687,6 +688,14 @@ private val errorCodeExceptions:
         (400 to "image_dimensions_too_large") to
             { headers, body, path ->
                 ImageDimensionsTooLargeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "inference_geo_required") to
+            { headers, body, path ->
+                InferenceGeoRequiredException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
