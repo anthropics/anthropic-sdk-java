@@ -1,5 +1,78 @@
 # Changelog
 
+## [3.18.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.17.0...v3.18.0) (2026-12-07)
+
+### Features
+
+* **api:** add plugin_id to organization skills analytics
+* **api:** add policy attestations and eligibility lists to beta user profiles
+
+  The beta user profiles resource no longer sends a beta value by default and has the same fields as the generally available resource, plus policy_attestations. It keeps the enrollment URL method.
+
+  Added: policy_attestations, eligibility list methods (list, retrieve, download), programs, enforcement_status, enforcement_actions and a filter on enforcement status when listing.
+
+  Removed: trust_grants and its type, external_id and external_user_onboarded_at. Use programs, external_user_details.reference_id and external_user_details.onboarded_at.
+
+  To read or write policy_attestations, pass the beta value platform-efs-attestation-2026-11-05. Each value is an object, or null to withdraw it. The eligibility list methods send that beta value themselves. Passing user-profiles-2026-08-18 or user-profiles-2026-09-04 returns that older format, which these types do not describe.
+
+* **api:** add storage_capacity_reached error code on workspaces
+* **api:** add typed errors for the eligibility list methods
+* **api:** add user_profile_ids filter to list workspaces
+
+
+### Bug Fixes
+
+* **api:** mark more credentials and credential-bearing URLs as sensitive
+
+  Covers webhook endpoint URLs and signing secrets, the organization tunnel token, the self-hosted work secret, the Messages MCP server URL and token, and user profile URLs.
+
+* **client:** accept every known server tool name when validating a server tool use block
+* **client:** keep base URL passwords out of logs and HttpRequest.toString
+* **client:** retry when the connection drops part-way through a response
+
+  A connection that drops while a call reads the response body used to throw `AnthropicInvalidDataException` at once.
+  The request is now sent again, as after other connection errors and within `maxRetries`, and once retries run out the call throws `AnthropicIoException` with the original `IOException` as its cause, so catch that instead.
+  This can repeat a POST that already succeeded, because the response that was cut may have been a 2xx; set `maxRetries(0)` on the client builder to turn it off.
+  The request is not sent again when the response has `X-Should-Retry: false`, or for a response read through `withRawResponse()`, a stream or a binary response.
+  For a response from `withRawResponse()`, `parse()` throws `AnthropicIoException` too when the body drops.
+
+* **client:** send unknown union variants back from toParam()
+* **client:** throw AnthropicIoException when a response body read drops
+
+  When the connection dropped while the body was read, `HttpResponse.json()` threw `AnthropicInvalidDataException` and `HttpResponse.buffered()` threw an `IOException`. Both now throw `AnthropicIoException` with the original exception as its cause.
+
+* **client:** throw AnthropicIoException when the connection drops while fetching AWS or Google credentials
+
+  A connection that failed while the AWS or Google library fetched credentials threw that library's exception, or an `IllegalStateException` from `fromEnv()`. It now throws `AnthropicIoException` with the original exception as its cause, and the request is retried like after any other connection failure.
+
+  A refusal, such as bad credentials or a missing profile, throws what it did before.
+
+* **client:** throw AnthropicIoException when the connection drops while reading a token response
+
+  Token requests for Workload Identity Federation and OAuth profiles threw an `IOException`. They now throw `AnthropicIoException` with the original exception as its cause.
+
+  A token response that is cut off after an error status now throws the exception for that status and isn't retried.
+
+* **helpers:** fold compaction_delta into the replayed compaction block
+* **pagination:** auto-paging continues past an empty page while last_id is set
+
+
+### Chores
+
+* **docs:** clarify that a service account's roles limit its org:admin token
+* **docs:** clarify when a user profile can be deleted
+* **docs:** correct the availability note on the project usage endpoint
+* **docs:** reword Claude Code managed settings descriptions
+* **docs:** update telemetry destination descriptions
+* **internal:** build each request before sending it
+* **internal:** use Debian 13 and Java 21 in the dev container
+* **tests:** use the API examples' values for maps of any values in generated tests
+
+
+### Documentation
+
+* **api:** say which user a compliance review item's actor names
+
 ## [3.17.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.16.0...v3.17.0) (2026-12-03)
 
 ### Features
