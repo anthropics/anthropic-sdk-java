@@ -27,7 +27,8 @@ private constructor(
     ) : this(type, mutableMapOf())
 
     /**
-     * The kind of action. New values can appear, so accept a value that you don't know.
+     * The kind of action. `request_blocked` means that the API refused a message that the case
+     * lists. New values can appear, so accept a value that you don't know.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -88,7 +89,10 @@ private constructor(
                 betaComplianceReviewEnforcementAction.additionalProperties.toMutableMap()
         }
 
-        /** The kind of action. New values can appear, so accept a value that you don't know. */
+        /**
+         * The kind of action. `request_blocked` means that the API refused a message that the case
+         * lists. New values can appear, so accept a value that you don't know.
+         */
         fun type(type: String) = type(JsonField.of(type))
 
         /**
