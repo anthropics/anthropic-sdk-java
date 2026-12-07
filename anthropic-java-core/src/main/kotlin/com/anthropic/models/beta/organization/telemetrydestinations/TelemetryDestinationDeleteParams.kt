@@ -19,7 +19,7 @@ import kotlin.jvm.optionals.getOrNull
  * restored.
  *
  * See the
- * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health)
+ * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health)
  * to learn more about managing a destination.
  */
 class TelemetryDestinationDeleteParams

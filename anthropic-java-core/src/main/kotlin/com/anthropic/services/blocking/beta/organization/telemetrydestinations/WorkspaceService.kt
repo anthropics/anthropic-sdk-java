@@ -33,7 +33,7 @@ interface WorkspaceService {
      * list includes archived workspaces.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination)
      * to learn more about choosing the workspaces of a destination.
      */
     fun list(destinationId: String): WorkspaceListPage =
@@ -78,7 +78,7 @@ interface WorkspaceService {
      * workspaces such a destination covers, update its `workspaces`.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination)
      * to learn more about choosing the workspaces of a destination.
      */
     fun add(workspaceId: String, params: WorkspaceAddParams): BetaTelemetryDestinationWorkspace =
@@ -112,7 +112,7 @@ interface WorkspaceService {
      * `workspaces.type` is `all` doesn't have a list, so the API returns 400.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination)
      * to learn more about choosing the workspaces of a destination.
      */
     fun remove(

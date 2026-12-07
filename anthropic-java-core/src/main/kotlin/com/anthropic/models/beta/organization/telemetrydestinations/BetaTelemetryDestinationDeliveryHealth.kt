@@ -23,7 +23,7 @@ import kotlin.jvm.optionals.getOrNull
  * fields don't change `updated_at`. The values can lag behind the latest deliveries.
  *
  * See the
- * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health)
+ * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health)
  * to learn how the API delivers spans and when it disables a destination.
  */
 class BetaTelemetryDestinationDeliveryHealth
@@ -61,7 +61,7 @@ private constructor(
      * since this failure.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-errors)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-errors)
      * to learn the likely cause of each error.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -174,7 +174,7 @@ private constructor(
          * succeeded since this failure.
          *
          * See the
-         * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-errors)
+         * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-errors)
          * to learn the likely cause of each error.
          */
         fun lastError(lastError: String?) = lastError(JsonField.ofNullable(lastError))
