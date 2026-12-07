@@ -82,6 +82,12 @@ private constructor(
      */
     fun id(): String = id.getRequired("id")
 
+    /**
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun caller(): Caller = caller.getRequired("caller")
+
     @JsonProperty("input") @ExcludeMissing fun _input(): JsonValue = input
 
     /**
@@ -109,10 +115,11 @@ private constructor(
     @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
 
     /**
-     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * Returns the raw JSON value of [caller].
+     *
+     * Unlike [caller], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun caller(): Caller = caller.getRequired("caller")
+    @JsonProperty("caller") @ExcludeMissing fun _caller(): JsonField<Caller> = caller
 
     /**
      * Returns the raw JSON value of [name].
@@ -120,13 +127,6 @@ private constructor(
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<Name> = name
-
-    /**
-     * Returns the raw JSON value of [caller].
-     *
-     * Unlike [caller], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("caller") @ExcludeMissing fun _caller(): JsonField<Caller> = caller
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -321,11 +321,7 @@ private constructor(
 
         id()
         caller().validate()
-        _name().let {
-            if (it != JsonValue.from("web_search")) {
-                throw AnthropicInvalidDataException("'name' is invalid, received $it")
-            }
-        }
+        name().validate()
         _type().let {
             if (it != JsonValue.from("server_tool_use")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")

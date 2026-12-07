@@ -32,7 +32,7 @@ internal class ServerToolUseBlockTest {
             ServerToolUseBlock.builder()
                 .id("srvtoolu_c")
                 .caller(DirectCaller.builder().build())
-                .input(JsonValue.from(mapOf<String, Any>()))
+                .input(JsonValue.from(mapOf("foo" to "bar")))
                 .name(ServerToolUseBlock.Name.WEB_SEARCH)
                 .build()
 
