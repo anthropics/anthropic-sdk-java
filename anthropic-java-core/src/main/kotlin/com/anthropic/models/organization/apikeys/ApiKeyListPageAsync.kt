@@ -50,9 +50,6 @@ private constructor(
     override fun items(): List<ApiKey> = data()
 
     override fun hasNextPage(): Boolean {
-        if (items().isEmpty()) {
-            return false
-        }
         if (hasMore().getOrNull() == false) {
             return false
         }
