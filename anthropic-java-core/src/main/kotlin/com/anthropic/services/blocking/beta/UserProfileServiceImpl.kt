@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -29,6 +28,8 @@ import com.anthropic.models.beta.userprofiles.UserProfileRetrieveParams
 import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams
 import com.anthropic.services.blocking.beta.userprofiles.ActionUrlService
 import com.anthropic.services.blocking.beta.userprofiles.ActionUrlServiceImpl
+import com.anthropic.services.blocking.beta.userprofiles.EligibilityListService
+import com.anthropic.services.blocking.beta.userprofiles.EligibilityListServiceImpl
 import com.anthropic.services.blocking.beta.userprofiles.ProviderService
 import com.anthropic.services.blocking.beta.userprofiles.ProviderServiceImpl
 import java.util.function.Consumer
@@ -42,17 +43,15 @@ import kotlin.jvm.optionals.getOrNull
 class UserProfileServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     UserProfileService {
 
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "user-profiles-2026-08-18").build()
-    }
-
     private val withRawResponse: UserProfileService.WithRawResponse by lazy {
         WithRawResponseImpl(clientOptions)
     }
 
     private val actionUrls: ActionUrlService by lazy { ActionUrlServiceImpl(clientOptions) }
+
+    private val eligibilityLists: EligibilityListService by lazy {
+        EligibilityListServiceImpl(clientOptions)
+    }
 
     private val providers: ProviderService by lazy { ProviderServiceImpl(clientOptions) }
 
@@ -62,6 +61,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         UserProfileServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     override fun actionUrls(): ActionUrlService = actionUrls
+
+    override fun eligibilityLists(): EligibilityListService = eligibilityLists
 
     override fun providers(): ProviderService = providers
 
@@ -117,6 +118,10 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
             ActionUrlServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val eligibilityLists: EligibilityListService.WithRawResponse by lazy {
+            EligibilityListServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val providers: ProviderService.WithRawResponse by lazy {
             ProviderServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -129,6 +134,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
             )
 
         override fun actionUrls(): ActionUrlService.WithRawResponse = actionUrls
+
+        override fun eligibilityLists(): EligibilityListService.WithRawResponse = eligibilityLists
 
         override fun providers(): ProviderService.WithRawResponse = providers
 
@@ -144,7 +151,6 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -183,7 +189,6 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions =
@@ -220,7 +225,6 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -254,7 +258,6 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions =
@@ -298,7 +301,6 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -337,7 +339,6 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
                     .addPathSegments("enrollment_url")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)

@@ -22,6 +22,7 @@ import kotlin.jvm.optionals.getOrNull
  */
 class UserProfileListParams
 private constructor(
+    private val enforcementStatus: List<BetaUserProfileEnforcementStatus>?,
     private val limit: Int?,
     private val order: Order?,
     private val orderBy: OrderBy?,
@@ -31,6 +32,18 @@ private constructor(
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /**
+     * Return only the user profiles whose `enforcement_status` is one of these values:
+     * `unrestricted`, `pending`, `restricted` or `banned`. Repeat the parameter to match any of
+     * several. With it set, a page may hold fewer than `limit` profiles, or none, and still carry a
+     * `next_page`: the service examines a bounded number of profiles per request, and only a null
+     * `next_page` means the listing is complete. Rejected with `invalid_request_error` under the
+     * `user-profiles-2026-09-04` and earlier beta headers. Fails with `overloaded_error` when a
+     * profile's enforcement actions cannot be read for the moment.
+     */
+    fun enforcementStatus(): Optional<List<BetaUserProfileEnforcementStatus>> =
+        Optional.ofNullable(enforcementStatus)
 
     /** The maximum number of user profiles to return, from 1 to 100. Defaults to 20. */
     fun limit(): Optional<Int> = Optional.ofNullable(limit)
@@ -82,6 +95,7 @@ private constructor(
     /** A builder for [UserProfileListParams]. */
     class Builder internal constructor() {
 
+        private var enforcementStatus: MutableList<BetaUserProfileEnforcementStatus>? = null
         private var limit: Int? = null
         private var order: Order? = null
         private var orderBy: OrderBy? = null
@@ -93,6 +107,7 @@ private constructor(
 
         @JvmSynthetic
         internal fun from(userProfileListParams: UserProfileListParams) = apply {
+            enforcementStatus = userProfileListParams.enforcementStatus?.toMutableList()
             limit = userProfileListParams.limit
             order = userProfileListParams.order
             orderBy = userProfileListParams.orderBy
@@ -101,6 +116,34 @@ private constructor(
             workspaceId = userProfileListParams.workspaceId
             additionalHeaders = userProfileListParams.additionalHeaders.toBuilder()
             additionalQueryParams = userProfileListParams.additionalQueryParams.toBuilder()
+        }
+
+        /**
+         * Return only the user profiles whose `enforcement_status` is one of these values:
+         * `unrestricted`, `pending`, `restricted` or `banned`. Repeat the parameter to match any of
+         * several. With it set, a page may hold fewer than `limit` profiles, or none, and still
+         * carry a `next_page`: the service examines a bounded number of profiles per request, and
+         * only a null `next_page` means the listing is complete. Rejected with
+         * `invalid_request_error` under the `user-profiles-2026-09-04` and earlier beta headers.
+         * Fails with `overloaded_error` when a profile's enforcement actions cannot be read for the
+         * moment.
+         */
+        fun enforcementStatus(enforcementStatus: List<BetaUserProfileEnforcementStatus>?) = apply {
+            this.enforcementStatus = enforcementStatus?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.enforcementStatus] with `enforcementStatus.orElse(null)`. */
+        fun enforcementStatus(enforcementStatus: Optional<List<BetaUserProfileEnforcementStatus>>) =
+            enforcementStatus(enforcementStatus.getOrNull())
+
+        /**
+         * Adds a single [BetaUserProfileEnforcementStatus] to [Builder.enforcementStatus].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEnforcementStatus(enforcementStatus: BetaUserProfileEnforcementStatus) = apply {
+            this.enforcementStatus =
+                (this.enforcementStatus ?: mutableListOf()).apply { add(enforcementStatus) }
         }
 
         /** The maximum number of user profiles to return, from 1 to 100. Defaults to 20. */
@@ -282,6 +325,7 @@ private constructor(
          */
         fun build(): UserProfileListParams =
             UserProfileListParams(
+                enforcementStatus?.toImmutable(),
                 limit,
                 order,
                 orderBy,
@@ -298,12 +342,7 @@ private constructor(
             .apply {
                 betas?.let {
                     if (it.isNotEmpty()) {
-                        put(
-                            "anthropic-beta",
-                            it.map { it.toString() }
-                                .let { it + (listOf("user-profiles-2026-08-18") - it) }
-                                .joinToString(","),
-                        )
+                        put("anthropic-beta", it.joinToString(","))
                     }
                 }
                 workspaceId?.let { put("anthropic-workspace-id", it) }
@@ -314,6 +353,7 @@ private constructor(
     override fun _queryParams(): QueryParams =
         QueryParams.builder()
             .apply {
+                enforcementStatus?.forEach { put("enforcement_status[]", it.toString()) }
                 limit?.let { put("limit", it.toString()) }
                 order?.let { put("order", it.toString()) }
                 orderBy?.let { put("order_by", it.toString()) }
@@ -326,7 +366,7 @@ private constructor(
         SpanData(
             name = "anthropic.user_profiles.list",
             route = "/v1/user_profiles",
-            queryParams = listOf("limit", "order", "order_by", "page"),
+            queryParams = listOf("enforcement_status", "limit", "order", "order_by", "page"),
         )
 
     /** The sort direction, applied to the field that `order_by` selects. Defaults to `desc`. */
@@ -675,6 +715,7 @@ private constructor(
         }
 
         return other is UserProfileListParams &&
+            enforcementStatus == other.enforcementStatus &&
             limit == other.limit &&
             order == other.order &&
             orderBy == other.orderBy &&
@@ -687,6 +728,7 @@ private constructor(
 
     override fun hashCode(): Int =
         Objects.hash(
+            enforcementStatus,
             limit,
             order,
             orderBy,
@@ -698,5 +740,5 @@ private constructor(
         )
 
     override fun toString() =
-        "UserProfileListParams{limit=$limit, order=$order, orderBy=$orderBy, page=$page, betas=$betas, workspaceId=$workspaceId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "UserProfileListParams{enforcementStatus=$enforcementStatus, limit=$limit, order=$order, orderBy=$orderBy, page=$page, betas=$betas, workspaceId=$workspaceId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

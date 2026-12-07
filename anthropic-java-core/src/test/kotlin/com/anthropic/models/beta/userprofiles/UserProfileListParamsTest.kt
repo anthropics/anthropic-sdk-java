@@ -11,6 +11,7 @@ internal class UserProfileListParamsTest {
     @Test
     fun create() {
         UserProfileListParams.builder()
+            .addEnforcementStatus(BetaUserProfileEnforcementStatus.UNRESTRICTED)
             .limit(0)
             .order(UserProfileListParams.Order.ASC)
             .orderBy(UserProfileListParams.OrderBy.CREATED_AT)
@@ -24,6 +25,7 @@ internal class UserProfileListParamsTest {
     fun headers() {
         val params =
             UserProfileListParams.builder()
+                .addEnforcementStatus(BetaUserProfileEnforcementStatus.UNRESTRICTED)
                 .limit(0)
                 .order(UserProfileListParams.Order.ASC)
                 .orderBy(UserProfileListParams.OrderBy.CREATED_AT)
@@ -37,11 +39,7 @@ internal class UserProfileListParamsTest {
         assertThat(headers)
             .isEqualTo(
                 Headers.builder()
-                    .put(
-                        "anthropic-beta",
-                        listOf("computer-use-2024-10-22", "user-profiles-2026-08-18")
-                            .joinToString(","),
-                    )
+                    .put("anthropic-beta", listOf("computer-use-2024-10-22").joinToString(","))
                     .put("anthropic-workspace-id", "wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .build()
             )
@@ -60,6 +58,7 @@ internal class UserProfileListParamsTest {
     fun queryParams() {
         val params =
             UserProfileListParams.builder()
+                .addEnforcementStatus(BetaUserProfileEnforcementStatus.UNRESTRICTED)
                 .limit(0)
                 .order(UserProfileListParams.Order.ASC)
                 .orderBy(UserProfileListParams.OrderBy.CREATED_AT)
@@ -73,6 +72,7 @@ internal class UserProfileListParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
+                    .put("enforcement_status[]", "unrestricted")
                     .put("limit", "0")
                     .put("order", "asc")
                     .put("order_by", "created_at")

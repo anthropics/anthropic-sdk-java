@@ -128,6 +128,7 @@ open module com.anthropic.core {
     exports com.anthropic.models.beta.tunnels.certificates;
     exports com.anthropic.models.beta.userprofiles;
     exports com.anthropic.models.beta.userprofiles.actionurls;
+    exports com.anthropic.models.beta.userprofiles.eligibilitylists;
     exports com.anthropic.models.beta.userprofiles.providers.google.datacontrols;
     exports com.anthropic.models.beta.vaults;
     exports com.anthropic.models.beta.vaults.credentials;

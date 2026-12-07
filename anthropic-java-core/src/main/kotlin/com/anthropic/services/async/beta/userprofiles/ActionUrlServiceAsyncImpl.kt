@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -25,12 +24,6 @@ import kotlin.jvm.optionals.getOrNull
 
 class ActionUrlServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ActionUrlServiceAsync {
-
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "user-profiles-2026-08-18").build()
-    }
 
     private val withRawResponse: ActionUrlServiceAsync.WithRawResponse by lazy {
         WithRawResponseImpl(clientOptions)
@@ -78,7 +71,6 @@ class ActionUrlServiceAsyncImpl internal constructor(private val clientOptions: 
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
                     .addPathSegments("action_urls")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)

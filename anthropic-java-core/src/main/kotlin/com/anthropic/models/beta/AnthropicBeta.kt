@@ -226,6 +226,10 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             AnthropicBeta(JsonField.of("google-managed-data-controls-2026-09-01"))
 
         @JvmField
+        val PLATFORM_EFS_ATTESTATION_2026_11_05 =
+            AnthropicBeta(JsonField.of("platform-efs-attestation-2026-11-05"))
+
+        @JvmField
         val USER_PROFILES_BILLING_2026_10_01 =
             AnthropicBeta(JsonField.of("user-profiles-billing-2026-10-01"))
 
@@ -297,6 +301,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                     CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
                 "efs-2026-10-01" -> EFS_2026_10_01
                 "google-managed-data-controls-2026-09-01" -> GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
+                "platform-efs-attestation-2026-11-05" -> PLATFORM_EFS_ATTESTATION_2026_11_05
                 "user-profiles-billing-2026-10-01" -> USER_PROFILES_BILLING_2026_10_01
                 else -> AnthropicBeta(JsonField.of(value))
             }
@@ -382,6 +387,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         EFS_2026_10_01,
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
+        PLATFORM_EFS_ATTESTATION_2026_11_05,
         USER_PROFILES_BILLING_2026_10_01,
     }
 
@@ -468,6 +474,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         EFS_2026_10_01,
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
+        PLATFORM_EFS_ATTESTATION_2026_11_05,
         USER_PROFILES_BILLING_2026_10_01,
         /**
          * An enum member indicating that [AnthropicBeta] was instantiated with an unknown value.
@@ -548,6 +555,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                 Value.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
             EFS_2026_10_01 -> Value.EFS_2026_10_01
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Value.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
+            PLATFORM_EFS_ATTESTATION_2026_11_05 -> Value.PLATFORM_EFS_ATTESTATION_2026_11_05
             USER_PROFILES_BILLING_2026_10_01 -> Value.USER_PROFILES_BILLING_2026_10_01
             else -> Value._UNKNOWN
         }
@@ -626,6 +634,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                 Known.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
             EFS_2026_10_01 -> Known.EFS_2026_10_01
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Known.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
+            PLATFORM_EFS_ATTESTATION_2026_11_05 -> Known.PLATFORM_EFS_ATTESTATION_2026_11_05
             USER_PROFILES_BILLING_2026_10_01 -> Known.USER_PROFILES_BILLING_2026_10_01
             else -> throw AnthropicInvalidDataException("Unknown AnthropicBeta: $value")
         }

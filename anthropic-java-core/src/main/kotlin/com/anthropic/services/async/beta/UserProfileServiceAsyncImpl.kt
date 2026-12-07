@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -30,6 +29,8 @@ import com.anthropic.models.beta.userprofiles.UserProfileRetrieveParams
 import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams
 import com.anthropic.services.async.beta.userprofiles.ActionUrlServiceAsync
 import com.anthropic.services.async.beta.userprofiles.ActionUrlServiceAsyncImpl
+import com.anthropic.services.async.beta.userprofiles.EligibilityListServiceAsync
+import com.anthropic.services.async.beta.userprofiles.EligibilityListServiceAsyncImpl
 import com.anthropic.services.async.beta.userprofiles.ProviderServiceAsync
 import com.anthropic.services.async.beta.userprofiles.ProviderServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
@@ -44,18 +45,16 @@ import kotlin.jvm.optionals.getOrNull
 class UserProfileServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     UserProfileServiceAsync {
 
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "user-profiles-2026-08-18").build()
-    }
-
     private val withRawResponse: UserProfileServiceAsync.WithRawResponse by lazy {
         WithRawResponseImpl(clientOptions)
     }
 
     private val actionUrls: ActionUrlServiceAsync by lazy {
         ActionUrlServiceAsyncImpl(clientOptions)
+    }
+
+    private val eligibilityLists: EligibilityListServiceAsync by lazy {
+        EligibilityListServiceAsyncImpl(clientOptions)
     }
 
     private val providers: ProviderServiceAsync by lazy { ProviderServiceAsyncImpl(clientOptions) }
@@ -66,6 +65,8 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         UserProfileServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
 
     override fun actionUrls(): ActionUrlServiceAsync = actionUrls
+
+    override fun eligibilityLists(): EligibilityListServiceAsync = eligibilityLists
 
     override fun providers(): ProviderServiceAsync = providers
 
@@ -121,6 +122,10 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
             ActionUrlServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val eligibilityLists: EligibilityListServiceAsync.WithRawResponse by lazy {
+            EligibilityListServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val providers: ProviderServiceAsync.WithRawResponse by lazy {
             ProviderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -133,6 +138,9 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
             )
 
         override fun actionUrls(): ActionUrlServiceAsync.WithRawResponse = actionUrls
+
+        override fun eligibilityLists(): EligibilityListServiceAsync.WithRawResponse =
+            eligibilityLists
 
         override fun providers(): ProviderServiceAsync.WithRawResponse = providers
 
@@ -148,7 +156,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -195,7 +202,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions =
@@ -238,7 +244,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -278,7 +283,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions =
@@ -329,7 +333,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -374,7 +377,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
                     .addPathSegments("enrollment_url")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
