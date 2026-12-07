@@ -13,9 +13,11 @@ internal class HttpCall<T>(
 ) {
 
     /** Returns the response with its body unread. */
-    fun send(): HttpResponseFor<T> =
-        traceApiCall(client) { handle(client.execute(request, requestOptions)) }
+    fun send(): HttpResponseFor<T> = execute(handle)
 
-    /** Returns the parsed response. */
-    fun read(): T = send().parse()
+    /** Returns the parsed response. Reading the body is a part of each attempt. */
+    fun read(): T = execute { handle(it).apply { parse() } }.parse()
+
+    private fun execute(read: (HttpResponse) -> HttpResponseFor<T>): HttpResponseFor<T> =
+        traceApiCall(client) { client.execute(request, requestOptions, read) }
 }

@@ -15,16 +15,18 @@ internal class HttpCallAsync<T>(
 ) {
 
     /** Completes with the response, whose body is unread. */
-    fun send(): CompletableFuture<HttpResponseFor<T>> =
-        traceApiCallAsync(client) {
-            request
-                .thenComposeAsync(
-                    { client.executeAsync(it, requestOptions) },
-                    client.clientOptions.completionExecutor,
-                )
-                .thenApply(handle)
-        }
+    fun send(): CompletableFuture<HttpResponseFor<T>> = execute(handle)
 
-    /** Completes with the parsed response. */
-    fun read(): CompletableFuture<T> = send().thenParse()
+    /** Completes with the parsed response. Reading the body is a part of each attempt. */
+    fun read(): CompletableFuture<T> = execute { handle(it).apply { parse() } }.thenParse()
+
+    private fun execute(
+        read: (HttpResponse) -> HttpResponseFor<T>
+    ): CompletableFuture<HttpResponseFor<T>> =
+        traceApiCallAsync(client) {
+            request.thenComposeAsync(
+                { client.executeAsync(it, requestOptions, read) },
+                client.clientOptions.completionExecutor,
+            )
+        }
 }

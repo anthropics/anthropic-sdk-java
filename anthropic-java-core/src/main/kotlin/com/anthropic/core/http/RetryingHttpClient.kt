@@ -33,43 +33,35 @@ private constructor(
     private val idempotencyHeader: String?,
 ) : HttpClient {
 
-    override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
-        var modifiedRequest = keepBodyOpen(maybeAddIdempotencyHeader(request))
+    override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse =
+        execute(request, requestOptions) { it }
 
-        // Don't send the current retry count in the headers if the caller set their own value.
-        val shouldSendRetryCount =
-            !modifiedRequest.headers.names().contains("X-Stainless-Retry-Count")
-
+    @JvmSynthetic
+    override fun <T> execute(
+        request: HttpRequest,
+        requestOptions: RequestOptions,
+        read: (HttpResponse) -> T,
+    ): T {
+        val sentRequest = keepBodyOpen(maybeAddIdempotencyHeader(request))
+        val maxRetries = maxRetries(request)
         var retries = 0
 
         try {
             while (true) {
-                if (shouldSendRetryCount) {
-                    modifiedRequest = setRetryCountHeader(modifiedRequest, retries)
-                }
-
-                if (!isRetryable(modifiedRequest)) {
-                    return httpClient
-                        .execute(modifiedRequest, requestOptions)
-                        .withRequestPath(request)
-                }
-
-                val response =
-                    try {
-                        val response = httpClient.execute(modifiedRequest, requestOptions)
-                        if (++retries > maxRetries || !shouldRetry(response)) {
-                            return response.withRequestPath(request)
-                        }
-
-                        response
-                    } catch (throwable: Throwable) {
-                        if (++retries > maxRetries || !shouldRetry(throwable)) {
-                            throw throwable
-                        }
-
-                        null
+                var response: HttpResponse? = null
+                try {
+                    response =
+                        httpClient.execute(withRetryCount(sentRequest, retries), requestOptions)
+                    if (retries >= maxRetries || !shouldRetry(response)) {
+                        return read(response.withRequestPath(request))
                     }
+                } catch (throwable: Throwable) {
+                    if (retries >= maxRetries || !shouldRetry(throwable, response)) {
+                        throw throwable
+                    }
+                }
 
+                retries++
                 val backoffDuration = getRetryBackoffDuration(retries, response)
                 // All responses must be closed, so close the failed one before retrying.
                 response?.close()
@@ -83,71 +75,45 @@ private constructor(
     override fun executeAsync(
         request: HttpRequest,
         requestOptions: RequestOptions,
-    ): CompletableFuture<HttpResponse> {
-        val modifiedRequest = keepBodyOpen(maybeAddIdempotencyHeader(request))
+    ): CompletableFuture<HttpResponse> = executeAsync(request, requestOptions) { it }
 
-        // Don't send the current retry count in the headers if the caller set their own value.
-        val shouldSendRetryCount =
-            !modifiedRequest.headers.names().contains("X-Stainless-Retry-Count")
+    @JvmSynthetic
+    override fun <T> executeAsync(
+        request: HttpRequest,
+        requestOptions: RequestOptions,
+        read: (HttpResponse) -> T,
+    ): CompletableFuture<T> {
+        val sentRequest = keepBodyOpen(maybeAddIdempotencyHeader(request))
+        val maxRetries = maxRetries(request)
 
-        var retries = 0
-
-        fun executeWithRetries(
-            request: HttpRequest,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponse> {
-            val requestWithRetryCount =
-                if (shouldSendRetryCount) setRetryCountHeader(request, retries) else request
-
-            val responseFuture =
-                try {
-                    httpClient.executeAsync(requestWithRetryCount, requestOptions)
-                } catch (throwable: Throwable) {
-                    // Surface a synchronous failure through the returned future, like an
-                    // asynchronous one, so that it goes through the same retry decision below.
-                    val failedFuture = CompletableFuture<HttpResponse>()
-                    failedFuture.completeExceptionally(throwable)
-                    failedFuture
-                }
-            if (!isRetryable(requestWithRetryCount)) {
-                return responseFuture
-            }
-
-            return responseFuture
-                .handleAsync(
-                    fun(
-                        response: HttpResponse?,
-                        throwable: Throwable?,
-                    ): CompletableFuture<HttpResponse> {
-                        if (response != null) {
-                            if (++retries > maxRetries || !shouldRetry(response)) {
-                                return CompletableFuture.completedFuture(response)
-                            }
-                        } else {
-                            if (++retries > maxRetries || !shouldRetry(checkNotNull(throwable))) {
-                                val failedFuture = CompletableFuture<HttpResponse>()
-                                failedFuture.completeExceptionally(throwable)
-                                return failedFuture
-                            }
+        fun attempt(retries: Int): CompletableFuture<T> =
+            // Sent in a stage, so that a synchronous failure arrives like an asynchronous one.
+            CompletableFuture.completedFuture(withRetryCount(sentRequest, retries))
+                .thenCompose { httpClient.executeAsync(it, requestOptions) }
+                .handle { response: HttpResponse?, sendFailure: Throwable? ->
+                    try {
+                        if (response == null) {
+                            throw checkNotNull(sendFailure)
                         }
-
-                        val backoffDuration = getRetryBackoffDuration(retries, response)
-                        // All responses must be closed, so close the failed one before retrying.
-                        response?.close()
-                        return sleeper.sleepAsync(backoffDuration).thenCompose {
-                            executeWithRetries(requestWithRetryCount, requestOptions)
+                        if (retries >= maxRetries || !shouldRetry(response)) {
+                            return@handle CompletableFuture.completedFuture(
+                                read(response.withRequestPath(request))
+                            )
+                        }
+                    } catch (throwable: Throwable) {
+                        if (retries >= maxRetries || !shouldRetry(throwable, response)) {
+                            throw throwable
                         }
                     }
-                ) {
-                    // Run in the same thread.
-                    it.run()
+
+                    val backoffDuration = getRetryBackoffDuration(retries + 1, response)
+                    // All responses must be closed, so close the failed one before retrying.
+                    response?.close()
+                    sleeper.sleepAsync(backoffDuration).thenCompose { attempt(retries + 1) }
                 }
                 .thenCompose(Function.identity())
-        }
 
-        return executeWithRetries(modifiedRequest, requestOptions)
-            .thenApply { it.withRequestPath(request) }
-            .whenComplete { _, _ -> request.body().getOrNull()?.close() }
+        return attempt(retries = 0).whenComplete { _, _ -> request.body().getOrNull()?.close() }
     }
 
     override fun close() {
@@ -155,10 +121,10 @@ private constructor(
         sleeper.close()
     }
 
-    private fun isRetryable(request: HttpRequest): Boolean =
+    private fun maxRetries(request: HttpRequest): Int =
         // Some requests, such as when a request body is being streamed, cannot be retried because
         // the body data aren't available on subsequent attempts.
-        request.body().getOrNull()?.repeatable() ?: true
+        if (request.body().getOrNull()?.repeatable() ?: true) maxRetries else 0
 
     /**
      * Returns [request] with a body whose `close()` does nothing, so that [httpClient], which
@@ -185,8 +151,10 @@ private constructor(
             .build()
     }
 
-    private fun setRetryCountHeader(request: HttpRequest, retries: Int): HttpRequest =
-        request.toBuilder().replaceHeaders("X-Stainless-Retry-Count", retries.toString()).build()
+    private fun withRetryCount(request: HttpRequest, retries: Int): HttpRequest =
+        // Don't send the current retry count in the headers if the caller set their own value.
+        if (request.headers.names().contains("X-Stainless-Retry-Count")) request
+        else request.toBuilder().putHeader("X-Stainless-Retry-Count", retries.toString()).build()
 
     private fun idempotencyKey(): String = "stainless-java-retry-${UUID.randomUUID()}"
 
@@ -224,7 +192,11 @@ private constructor(
         }
     }
 
-    private fun shouldRetry(throwable: Throwable): Boolean {
+    private fun shouldRetry(throwable: Throwable, response: HttpResponse?): Boolean {
+        if (response?.headers()?.values("X-Should-Retry")?.getOrNull(0) == "false") {
+            return false
+        }
+
         // Failures from earlier stages of the future chain arrive wrapped in a CompletionException.
         var cause = throwable
         while (cause is CompletionException) cause = cause.cause ?: break

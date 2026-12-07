@@ -92,7 +92,7 @@ internal fun <T> traceApiCall(
         try {
             send(client)
         } catch (e: Throwable) {
-            client.call?.let { endApiCall(it, ApiCallOutcome.Failed(e)) }
+            client.call?.let { endApiCall(it, client.failure(e)) }
             throw e
         }
     val call = client.call ?: return response
@@ -147,7 +147,7 @@ internal fun <T> traceApiCallAsync(
         return send(client)
     }
     val fail = { error: Throwable ->
-        client.call?.let { endApiCall(it, ApiCallOutcome.Failed(unwrapFutureException(error))) }
+        client.call?.let { endApiCall(it, client.failure(unwrapFutureException(error))) }
     }
     val sent =
         try {
@@ -237,19 +237,30 @@ internal class ApiCallClient(
     var call: ApiCall? = call
         private set
 
+    /** The last response that could not be read, with the error. */
+    @Volatile private var readFailure: ApiCallOutcome? = null
+
     // Read here because an asynchronous method sends its request from another thread. It is
     // `null` for the client that emits no span.
     val parentOtelContext: Context? =
         if (tracer == null && call == null) null else Context.current()
 
-    override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
+    override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse =
+        execute(request, requestOptions) { it }
+
+    override fun <T> execute(
+        request: HttpRequest,
+        requestOptions: RequestOptions,
+        read: (HttpResponse) -> T,
+    ): T {
         val apiCallOtelContext =
             apiCallOtelContext(request, requestOptions)
-                ?: return clientOptions.httpClient.execute(request, requestOptions)
+                ?: return clientOptions.httpClient.execute(request, requestOptions, read)
         return apiCallOtelContext.makeCurrent().use {
             clientOptions.httpClient.execute(
                 request,
                 requestOptions.withApiCallOtelContext(apiCallOtelContext),
+                recordingFailure(read),
             )
         }
     }
@@ -257,15 +268,35 @@ internal class ApiCallClient(
     override fun executeAsync(
         request: HttpRequest,
         requestOptions: RequestOptions,
-    ): CompletableFuture<HttpResponse> {
+    ): CompletableFuture<HttpResponse> = executeAsync(request, requestOptions) { it }
+
+    override fun <T> executeAsync(
+        request: HttpRequest,
+        requestOptions: RequestOptions,
+        read: (HttpResponse) -> T,
+    ): CompletableFuture<T> {
         val apiCallOtelContext =
             apiCallOtelContext(request, requestOptions)
-                ?: return clientOptions.httpClient.executeAsync(request, requestOptions)
+                ?: return clientOptions.httpClient.executeAsync(request, requestOptions, read)
         return apiCallOtelContext.makeCurrent().use {
             clientOptions.httpClient.executeAsync(
                 request,
                 requestOptions.withApiCallOtelContext(apiCallOtelContext),
+                recordingFailure(read),
             )
+        }
+    }
+
+    /** What the call's span ends with when the call fails with [error]. */
+    fun failure(error: Throwable): ApiCallOutcome =
+        readFailure?.takeIf { it.error === error } ?: ApiCallOutcome(response = null, error)
+
+    private fun <T> recordingFailure(read: (HttpResponse) -> T): (HttpResponse) -> T = { response ->
+        try {
+            read(response)
+        } catch (e: Throwable) {
+            readFailure = ApiCallOutcome(response, e)
+            throw e
         }
     }
 
@@ -483,7 +514,7 @@ private class TracedHttpResponseFor<T>(
                 // Inside the try: recording catches no `Error`, and one still has to end the span.
                 response.parse().also { call.recordResponse(it) }
             } catch (e: Throwable) {
-                end(ApiCallOutcome.ParseFailed(response, e))
+                end(ApiCallOutcome(response, e))
                 throw e
             }
         if (data is StreamResponse<*>) {
@@ -502,7 +533,7 @@ private class TracedHttpResponseFor<T>(
                     as T
             return@lazy stream
         }
-        end(ApiCallOutcome.Responded(response))
+        end(ApiCallOutcome(response))
         data
     }
 
@@ -521,7 +552,7 @@ private class TracedHttpResponseFor<T>(
             // A parsed stream owns the span, and closing the response under it closes it.
             (parsed.value as? StreamResponse<*>)?.close()
         } else {
-            end(ApiCallOutcome.Responded(response))
+            end(ApiCallOutcome(response))
         }
         response.close()
     }
@@ -532,7 +563,7 @@ private class TracedHttpResponseFor<T>(
  * neither the traced response nor anything that does, so that the runtime can reclaim that one.
  */
 private fun endApiCallUnparsed(response: HttpResponse, call: ApiCall): () -> Unit = {
-    endApiCall(call, ApiCallOutcome.Responded(response))
+    endApiCall(call, ApiCallOutcome(response))
 }
 
 /**
@@ -802,54 +833,16 @@ private const val PATH_SEGMENT_ENCODE_SET = "\"<>[]^`{}|/\\?#%"
 
 private const val QUERY_ENCODE_SET = "!\"#$&'(),/:;<=>?@[]\\^`{|}~%+"
 
-/** How far an API call got when its span ends. */
-internal sealed class ApiCallOutcome {
+/**
+ * How an API call ended: its [response], when one arrived, and the [error] it failed with, if any.
+ */
+internal class ApiCallOutcome(private val response: HttpResponse?, val error: Throwable? = null) {
 
-    /** The error that the call failed with, or `null` when it did not fail. */
-    abstract val error: Throwable?
+    val statusCode
+        get() = (error as? AnthropicServiceException)?.statusCode() ?: response?.statusCode()
 
-    /** The status code of the response, when one arrived. */
-    abstract val statusCode: Int?
-
-    /** The headers of the response, when one arrived. */
-    abstract val headers: Headers?
-
-    /**
-     * The call failed with [error] before it had a response to parse: the request could not be
-     * prepared or sent, or the response had an error status, which [error] then carries.
-     */
-    class Failed(override val error: Throwable) : ApiCallOutcome() {
-        override val statusCode
-            get() = (error as? AnthropicServiceException)?.statusCode()
-
-        override val headers
-            get() = (error as? AnthropicServiceException)?.headers()
-    }
-
-    /** [response] arrived with a success status, and parsing its body failed with [error]. */
-    class ParseFailed(private val response: HttpResponse, override val error: Throwable) :
-        ApiCallOutcome() {
-        override val statusCode
-            get() = response.statusCode()
-
-        override val headers
-            get() = response.headers()
-    }
-
-    /**
-     * [response] arrived with a success status. Its body was parsed, or the application closed it
-     * unparsed.
-     */
-    class Responded(private val response: HttpResponse) : ApiCallOutcome() {
-        override val error: Throwable?
-            get() = null
-
-        override val statusCode
-            get() = response.statusCode()
-
-        override val headers
-            get() = response.headers()
-    }
+    val headers
+        get() = (error as? AnthropicServiceException)?.headers() ?: response?.headers()
 }
 
 /**
