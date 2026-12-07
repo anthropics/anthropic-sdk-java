@@ -114,11 +114,23 @@ internal class BatchCreateParamsTest {
                                                 Tool.InputSchema.Properties.builder()
                                                     .putAdditionalProperty(
                                                         "location",
-                                                        JsonValue.from("bar"),
+                                                        JsonValue.from(
+                                                            mapOf(
+                                                                "description" to
+                                                                    "The city and state, e.g. San Francisco, CA",
+                                                                "type" to "string",
+                                                            )
+                                                        ),
                                                     )
                                                     .putAdditionalProperty(
                                                         "unit",
-                                                        JsonValue.from("bar"),
+                                                        JsonValue.from(
+                                                            mapOf(
+                                                                "description" to
+                                                                    "Unit for the output - one of (celsius, fahrenheit)",
+                                                                "type" to "string",
+                                                            )
+                                                        ),
                                                     )
                                                     .build()
                                             )
@@ -251,11 +263,23 @@ internal class BatchCreateParamsTest {
                                                     Tool.InputSchema.Properties.builder()
                                                         .putAdditionalProperty(
                                                             "location",
-                                                            JsonValue.from("bar"),
+                                                            JsonValue.from(
+                                                                mapOf(
+                                                                    "description" to
+                                                                        "The city and state, e.g. San Francisco, CA",
+                                                                    "type" to "string",
+                                                                )
+                                                            ),
                                                         )
                                                         .putAdditionalProperty(
                                                             "unit",
-                                                            JsonValue.from("bar"),
+                                                            JsonValue.from(
+                                                                mapOf(
+                                                                    "description" to
+                                                                        "Unit for the output - one of (celsius, fahrenheit)",
+                                                                    "type" to "string",
+                                                                )
+                                                            ),
                                                         )
                                                         .build()
                                                 )
@@ -421,11 +445,23 @@ internal class BatchCreateParamsTest {
                                                     Tool.InputSchema.Properties.builder()
                                                         .putAdditionalProperty(
                                                             "location",
-                                                            JsonValue.from("bar"),
+                                                            JsonValue.from(
+                                                                mapOf(
+                                                                    "description" to
+                                                                        "The city and state, e.g. San Francisco, CA",
+                                                                    "type" to "string",
+                                                                )
+                                                            ),
                                                         )
                                                         .putAdditionalProperty(
                                                             "unit",
-                                                            JsonValue.from("bar"),
+                                                            JsonValue.from(
+                                                                mapOf(
+                                                                    "description" to
+                                                                        "Unit for the output - one of (celsius, fahrenheit)",
+                                                                    "type" to "string",
+                                                                )
+                                                            ),
                                                         )
                                                         .build()
                                                 )
@@ -549,11 +585,23 @@ internal class BatchCreateParamsTest {
                                                 Tool.InputSchema.Properties.builder()
                                                     .putAdditionalProperty(
                                                         "location",
-                                                        JsonValue.from("bar"),
+                                                        JsonValue.from(
+                                                            mapOf(
+                                                                "description" to
+                                                                    "The city and state, e.g. San Francisco, CA",
+                                                                "type" to "string",
+                                                            )
+                                                        ),
                                                     )
                                                     .putAdditionalProperty(
                                                         "unit",
-                                                        JsonValue.from("bar"),
+                                                        JsonValue.from(
+                                                            mapOf(
+                                                                "description" to
+                                                                    "Unit for the output - one of (celsius, fahrenheit)",
+                                                                "type" to "string",
+                                                            )
+                                                        ),
                                                     )
                                                     .build()
                                             )
