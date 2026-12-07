@@ -10,16 +10,16 @@ internal class TextEditorCodeExecutionCreateResultBlockTest {
     @Test
     fun create() {
         val textEditorCodeExecutionCreateResultBlock =
-            TextEditorCodeExecutionCreateResultBlock.of(true)
+            TextEditorCodeExecutionCreateResultBlock.of(false)
 
-        assertThat(textEditorCodeExecutionCreateResultBlock.isFileUpdate()).isEqualTo(true)
+        assertThat(textEditorCodeExecutionCreateResultBlock.isFileUpdate()).isEqualTo(false)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val textEditorCodeExecutionCreateResultBlock =
-            TextEditorCodeExecutionCreateResultBlock.of(true)
+            TextEditorCodeExecutionCreateResultBlock.of(false)
 
         val roundtrippedTextEditorCodeExecutionCreateResultBlock =
             jsonMapper.readValue(

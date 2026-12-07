@@ -11,19 +11,20 @@ internal class TextEditorCodeExecutionViewResultBlockTest {
     fun create() {
         val textEditorCodeExecutionViewResultBlock =
             TextEditorCodeExecutionViewResultBlock.builder()
-                .content("content")
+                .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
                 .fileType(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
-                .numLines(0L)
-                .startLine(0L)
-                .totalLines(0L)
+                .numLines(4L)
+                .startLine(1L)
+                .totalLines(4L)
                 .build()
 
-        assertThat(textEditorCodeExecutionViewResultBlock.content()).isEqualTo("content")
+        assertThat(textEditorCodeExecutionViewResultBlock.content())
+            .isEqualTo("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
         assertThat(textEditorCodeExecutionViewResultBlock.fileType())
             .isEqualTo(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
-        assertThat(textEditorCodeExecutionViewResultBlock.numLines()).contains(0L)
-        assertThat(textEditorCodeExecutionViewResultBlock.startLine()).contains(0L)
-        assertThat(textEditorCodeExecutionViewResultBlock.totalLines()).contains(0L)
+        assertThat(textEditorCodeExecutionViewResultBlock.numLines()).contains(4L)
+        assertThat(textEditorCodeExecutionViewResultBlock.startLine()).contains(1L)
+        assertThat(textEditorCodeExecutionViewResultBlock.totalLines()).contains(4L)
     }
 
     @Test
@@ -31,11 +32,11 @@ internal class TextEditorCodeExecutionViewResultBlockTest {
         val jsonMapper = jsonMapper()
         val textEditorCodeExecutionViewResultBlock =
             TextEditorCodeExecutionViewResultBlock.builder()
-                .content("content")
+                .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
                 .fileType(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
-                .numLines(0L)
-                .startLine(0L)
-                .totalLines(0L)
+                .numLines(4L)
+                .startLine(1L)
+                .totalLines(4L)
                 .build()
 
         val roundtrippedTextEditorCodeExecutionViewResultBlock =

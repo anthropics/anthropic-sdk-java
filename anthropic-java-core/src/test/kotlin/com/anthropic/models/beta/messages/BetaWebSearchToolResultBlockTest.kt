@@ -11,9 +11,16 @@ internal class BetaWebSearchToolResultBlockTest {
     fun create() {
         val betaWebSearchToolResultBlock =
             BetaWebSearchToolResultBlock.builder()
-                .content(
-                    BetaWebSearchToolResultError.of(
-                        BetaWebSearchToolResultErrorCode.INVALID_TOOL_INPUT
+                .contentOfResultBlocks(
+                    listOf(
+                        BetaWebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
                     )
                 )
                 .toolUseId("srvtoolu_c")
@@ -22,8 +29,17 @@ internal class BetaWebSearchToolResultBlockTest {
 
         assertThat(betaWebSearchToolResultBlock.content())
             .isEqualTo(
-                BetaWebSearchToolResultBlockContent.ofError(
-                    BetaWebSearchToolResultErrorCode.INVALID_TOOL_INPUT
+                BetaWebSearchToolResultBlockContent.ofResultBlocks(
+                    listOf(
+                        BetaWebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
+                    )
                 )
             )
         assertThat(betaWebSearchToolResultBlock.toolUseId()).isEqualTo("srvtoolu_c")
@@ -38,9 +54,16 @@ internal class BetaWebSearchToolResultBlockTest {
         val jsonMapper = jsonMapper()
         val betaWebSearchToolResultBlock =
             BetaWebSearchToolResultBlock.builder()
-                .content(
-                    BetaWebSearchToolResultError.of(
-                        BetaWebSearchToolResultErrorCode.INVALID_TOOL_INPUT
+                .contentOfResultBlocks(
+                    listOf(
+                        BetaWebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
                     )
                 )
                 .toolUseId("srvtoolu_c")

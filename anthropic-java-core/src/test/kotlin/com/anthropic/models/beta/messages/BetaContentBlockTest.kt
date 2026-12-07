@@ -23,7 +23,7 @@ internal class BetaContentBlockTest {
                         .citedText("The grass is green. The sky is blue.")
                         .documentIndex(0L)
                         .documentTitle("My Document")
-                        .endCharIndex(0L)
+                        .endCharIndex(36L)
                         .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                         .startCharIndex(0L)
                         .build()
@@ -47,7 +47,7 @@ internal class BetaContentBlockTest {
                             .citedText("The grass is green. The sky is blue.")
                             .documentIndex(0L)
                             .documentTitle("My Document")
-                            .endCharIndex(0L)
+                            .endCharIndex(36L)
                             .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                             .startCharIndex(0L)
                             .build()
@@ -200,9 +200,16 @@ internal class BetaContentBlockTest {
     fun ofWebSearchToolResult() {
         val webSearchToolResult =
             BetaWebSearchToolResultBlock.builder()
-                .content(
-                    BetaWebSearchToolResultError.of(
-                        BetaWebSearchToolResultErrorCode.INVALID_TOOL_INPUT
+                .contentOfResultBlocks(
+                    listOf(
+                        BetaWebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
                     )
                 )
                 .toolUseId("srvtoolu_c")
@@ -221,9 +228,16 @@ internal class BetaContentBlockTest {
         val betaContentBlock =
             BetaContentBlock.ofWebSearchToolResult(
                 BetaWebSearchToolResultBlock.builder()
-                    .content(
-                        BetaWebSearchToolResultError.of(
-                            BetaWebSearchToolResultErrorCode.INVALID_TOOL_INPUT
+                    .contentOfResultBlocks(
+                        listOf(
+                            BetaWebSearchResultBlock.builder()
+                                .encryptedContent(
+                                    "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                                )
+                                .pageAge("April 30, 2025")
+                                .title("Claude Shannon - Wikipedia")
+                                .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                                .build()
                         )
                     )
                     .toolUseId("srvtoolu_c")
@@ -245,9 +259,19 @@ internal class BetaContentBlockTest {
         val webFetchToolResult =
             BetaWebFetchToolResultBlock.builder()
                 .content(
-                    BetaWebFetchToolResultErrorBlock.of(
-                        BetaWebFetchToolResultErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BetaWebFetchBlock.builder()
+                        .content(
+                            BetaDocumentBlock.builder()
+                                .citations(BetaCitationConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .caller(BetaDirectCaller.builder().build())
@@ -266,9 +290,19 @@ internal class BetaContentBlockTest {
             BetaContentBlock.ofWebFetchToolResult(
                 BetaWebFetchToolResultBlock.builder()
                     .content(
-                        BetaWebFetchToolResultErrorBlock.of(
-                            BetaWebFetchToolResultErrorCode.INVALID_TOOL_INPUT
-                        )
+                        BetaWebFetchBlock.builder()
+                            .content(
+                                BetaDocumentBlock.builder()
+                                    .citations(BetaCitationConfig.of(true))
+                                    .textSource(
+                                        "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                    )
+                                    .title("Claude Shannon - Wikipedia")
+                                    .build()
+                            )
+                            .retrievedAt("2025-08-25T10:30:00Z")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
                     )
                     .toolUseId("srvtoolu_c")
                     .caller(BetaDirectCaller.builder().build())
@@ -289,9 +323,12 @@ internal class BetaContentBlockTest {
         val advisorToolResult =
             BetaAdvisorToolResultBlock.builder()
                 .content(
-                    BetaAdvisorToolResultError.of(
-                        BetaAdvisorToolResultError.ErrorCode.MAX_USES_EXCEEDED
-                    )
+                    BetaAdvisorResultBlock.builder()
+                        .stopReason("end_turn")
+                        .text(
+                            "Use a channel-based coordination pattern. Close the input channel first, then wait on a WaitGroup so that in-flight work drains before shutdown."
+                        )
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -309,9 +346,12 @@ internal class BetaContentBlockTest {
             BetaContentBlock.ofAdvisorToolResult(
                 BetaAdvisorToolResultBlock.builder()
                     .content(
-                        BetaAdvisorToolResultError.of(
-                            BetaAdvisorToolResultError.ErrorCode.MAX_USES_EXCEEDED
-                        )
+                        BetaAdvisorResultBlock.builder()
+                            .stopReason("end_turn")
+                            .text(
+                                "Use a channel-based coordination pattern. Close the input channel first, then wait on a WaitGroup so that in-flight work drains before shutdown."
+                            )
+                            .build()
                     )
                     .toolUseId("srvtoolu_c")
                     .build()
@@ -331,9 +371,14 @@ internal class BetaContentBlockTest {
         val codeExecutionToolResult =
             BetaCodeExecutionToolResultBlock.builder()
                 .content(
-                    BetaCodeExecutionToolResultError.of(
-                        BetaCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BetaCodeExecutionResultBlock.builder()
+                        .addContent(
+                            BetaCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                        )
+                        .returnCode(0L)
+                        .stderr("")
+                        .stdout("Mean: 5.5\nStandard deviation: 2.87\nSaved histogram.png\n")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -351,9 +396,14 @@ internal class BetaContentBlockTest {
             BetaContentBlock.ofCodeExecutionToolResult(
                 BetaCodeExecutionToolResultBlock.builder()
                     .content(
-                        BetaCodeExecutionToolResultError.of(
-                            BetaCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                        )
+                        BetaCodeExecutionResultBlock.builder()
+                            .addContent(
+                                BetaCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                            )
+                            .returnCode(0L)
+                            .stderr("")
+                            .stdout("Mean: 5.5\nStandard deviation: 2.87\nSaved histogram.png\n")
+                            .build()
                     )
                     .toolUseId("srvtoolu_c")
                     .build()
@@ -373,9 +423,14 @@ internal class BetaContentBlockTest {
         val bashCodeExecutionToolResult =
             BetaBashCodeExecutionToolResultBlock.builder()
                 .content(
-                    BetaBashCodeExecutionToolResultError.of(
-                        BetaBashCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BetaBashCodeExecutionResultBlock.builder()
+                        .addContent(
+                            BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                        )
+                        .returnCode(0L)
+                        .stderr("")
+                        .stdout("Wrote 120 rows to report.csv\n")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -396,9 +451,14 @@ internal class BetaContentBlockTest {
             BetaContentBlock.ofBashCodeExecutionToolResult(
                 BetaBashCodeExecutionToolResultBlock.builder()
                     .content(
-                        BetaBashCodeExecutionToolResultError.of(
-                            BetaBashCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
-                        )
+                        BetaBashCodeExecutionResultBlock.builder()
+                            .addContent(
+                                BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                            )
+                            .returnCode(0L)
+                            .stderr("")
+                            .stdout("Wrote 120 rows to report.csv\n")
+                            .build()
                     )
                     .toolUseId("srvtoolu_c")
                     .build()
@@ -418,11 +478,12 @@ internal class BetaContentBlockTest {
         val textEditorCodeExecutionToolResult =
             BetaTextEditorCodeExecutionToolResultBlock.builder()
                 .content(
-                    BetaTextEditorCodeExecutionToolResultError.builder()
-                        .errorCode(
-                            BetaTextEditorCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
-                        )
-                        .errorMessage("error_message")
+                    BetaTextEditorCodeExecutionViewResultBlock.builder()
+                        .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                        .fileType(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                        .numLines(4L)
+                        .startLine(1L)
+                        .totalLines(4L)
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -447,12 +508,12 @@ internal class BetaContentBlockTest {
             BetaContentBlock.ofTextEditorCodeExecutionToolResult(
                 BetaTextEditorCodeExecutionToolResultBlock.builder()
                     .content(
-                        BetaTextEditorCodeExecutionToolResultError.builder()
-                            .errorCode(
-                                BetaTextEditorCodeExecutionToolResultError.ErrorCode
-                                    .INVALID_TOOL_INPUT
-                            )
-                            .errorMessage("error_message")
+                        BetaTextEditorCodeExecutionViewResultBlock.builder()
+                            .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                            .fileType(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                            .numLines(4L)
+                            .startLine(1L)
+                            .totalLines(4L)
                             .build()
                     )
                     .toolUseId("srvtoolu_c")
@@ -473,9 +534,8 @@ internal class BetaContentBlockTest {
         val toolSearchToolResult =
             BetaToolSearchToolResultBlock.builder()
                 .content(
-                    BetaToolSearchToolResultError.builder()
-                        .errorCode(BetaToolSearchToolResultError.ErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    BetaToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(BetaToolReferenceBlock.of("get_weather"))
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -494,9 +554,8 @@ internal class BetaContentBlockTest {
             BetaContentBlock.ofToolSearchToolResult(
                 BetaToolSearchToolResultBlock.builder()
                     .content(
-                        BetaToolSearchToolResultError.builder()
-                            .errorCode(BetaToolSearchToolResultError.ErrorCode.INVALID_TOOL_INPUT)
-                            .errorMessage("error_message")
+                        BetaToolSearchToolSearchResultBlock.builder()
+                            .addToolReference(BetaToolReferenceBlock.of("get_weather"))
                             .build()
                     )
                     .toolUseId("srvtoolu_c")

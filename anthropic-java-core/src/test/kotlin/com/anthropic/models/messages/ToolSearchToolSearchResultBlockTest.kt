@@ -11,11 +11,11 @@ internal class ToolSearchToolSearchResultBlockTest {
     fun create() {
         val toolSearchToolSearchResultBlock =
             ToolSearchToolSearchResultBlock.builder()
-                .addToolReference(ToolReferenceBlock.of("tool_name"))
+                .addToolReference(ToolReferenceBlock.of("get_weather"))
                 .build()
 
         assertThat(toolSearchToolSearchResultBlock.toolReferences())
-            .containsExactly(ToolReferenceBlock.of("tool_name"))
+            .containsExactly(ToolReferenceBlock.of("get_weather"))
     }
 
     @Test
@@ -23,7 +23,7 @@ internal class ToolSearchToolSearchResultBlockTest {
         val jsonMapper = jsonMapper()
         val toolSearchToolSearchResultBlock =
             ToolSearchToolSearchResultBlock.builder()
-                .addToolReference(ToolReferenceBlock.of("tool_name"))
+                .addToolReference(ToolReferenceBlock.of("get_weather"))
                 .build()
 
         val roundtrippedToolSearchToolSearchResultBlock =

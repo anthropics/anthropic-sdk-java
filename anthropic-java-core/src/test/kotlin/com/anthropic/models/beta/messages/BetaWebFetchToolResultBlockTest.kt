@@ -12,9 +12,19 @@ internal class BetaWebFetchToolResultBlockTest {
         val betaWebFetchToolResultBlock =
             BetaWebFetchToolResultBlock.builder()
                 .content(
-                    BetaWebFetchToolResultErrorBlock.of(
-                        BetaWebFetchToolResultErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BetaWebFetchBlock.builder()
+                        .content(
+                            BetaDocumentBlock.builder()
+                                .citations(BetaCitationConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .caller(BetaDirectCaller.builder().build())
@@ -22,8 +32,20 @@ internal class BetaWebFetchToolResultBlockTest {
 
         assertThat(betaWebFetchToolResultBlock.content())
             .isEqualTo(
-                BetaWebFetchToolResultBlock.Content.ofBetaWebFetchToolResultErrorBlock(
-                    BetaWebFetchToolResultErrorCode.INVALID_TOOL_INPUT
+                BetaWebFetchToolResultBlock.Content.ofBetaWebFetchBlock(
+                    BetaWebFetchBlock.builder()
+                        .content(
+                            BetaDocumentBlock.builder()
+                                .citations(BetaCitationConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
             )
         assertThat(betaWebFetchToolResultBlock.toolUseId()).isEqualTo("srvtoolu_c")
@@ -39,9 +61,19 @@ internal class BetaWebFetchToolResultBlockTest {
         val betaWebFetchToolResultBlock =
             BetaWebFetchToolResultBlock.builder()
                 .content(
-                    BetaWebFetchToolResultErrorBlock.of(
-                        BetaWebFetchToolResultErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BetaWebFetchBlock.builder()
+                        .content(
+                            BetaDocumentBlock.builder()
+                                .citations(BetaCitationConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .caller(BetaDirectCaller.builder().build())

@@ -22,7 +22,7 @@ internal class ContentBlockTest {
                         .citedText("The grass is green. The sky is blue.")
                         .documentIndex(0L)
                         .documentTitle("My Document")
-                        .endCharIndex(0L)
+                        .endCharIndex(36L)
                         .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                         .startCharIndex(0L)
                         .build()
@@ -46,7 +46,7 @@ internal class ContentBlockTest {
                             .citedText("The grass is green. The sky is blue.")
                             .documentIndex(0L)
                             .documentTitle("My Document")
-                            .endCharIndex(0L)
+                            .endCharIndex(36L)
                             .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                             .startCharIndex(0L)
                             .build()
@@ -198,8 +198,17 @@ internal class ContentBlockTest {
         val webSearchToolResult =
             WebSearchToolResultBlock.builder()
                 .caller(DirectCaller.builder().build())
-                .content(
-                    WebSearchToolResultError.of(WebSearchToolResultErrorCode.INVALID_TOOL_INPUT)
+                .contentOfResultBlocks(
+                    listOf(
+                        WebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
+                    )
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -217,8 +226,17 @@ internal class ContentBlockTest {
             ContentBlock.ofWebSearchToolResult(
                 WebSearchToolResultBlock.builder()
                     .caller(DirectCaller.builder().build())
-                    .content(
-                        WebSearchToolResultError.of(WebSearchToolResultErrorCode.INVALID_TOOL_INPUT)
+                    .contentOfResultBlocks(
+                        listOf(
+                            WebSearchResultBlock.builder()
+                                .encryptedContent(
+                                    "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                                )
+                                .pageAge("April 30, 2025")
+                                .title("Claude Shannon - Wikipedia")
+                                .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                                .build()
+                        )
                     )
                     .toolUseId("srvtoolu_c")
                     .build()
@@ -239,7 +257,19 @@ internal class ContentBlockTest {
             WebFetchToolResultBlock.builder()
                 .caller(DirectCaller.builder().build())
                 .content(
-                    WebFetchToolResultErrorBlock.of(WebFetchToolResultErrorCode.INVALID_TOOL_INPUT)
+                    WebFetchBlock.builder()
+                        .content(
+                            DocumentBlock.builder()
+                                .citations(CitationsConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -258,9 +288,19 @@ internal class ContentBlockTest {
                 WebFetchToolResultBlock.builder()
                     .caller(DirectCaller.builder().build())
                     .content(
-                        WebFetchToolResultErrorBlock.of(
-                            WebFetchToolResultErrorCode.INVALID_TOOL_INPUT
-                        )
+                        WebFetchBlock.builder()
+                            .content(
+                                DocumentBlock.builder()
+                                    .citations(CitationsConfig.of(true))
+                                    .textSource(
+                                        "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                    )
+                                    .title("Claude Shannon - Wikipedia")
+                                    .build()
+                            )
+                            .retrievedAt("2025-08-25T10:30:00Z")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
                     )
                     .toolUseId("srvtoolu_c")
                     .build()
@@ -280,9 +320,12 @@ internal class ContentBlockTest {
         val codeExecutionToolResult =
             CodeExecutionToolResultBlock.builder()
                 .content(
-                    CodeExecutionToolResultError.of(
-                        CodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                    )
+                    CodeExecutionResultBlock.builder()
+                        .addContent(CodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w"))
+                        .returnCode(0L)
+                        .stderr("")
+                        .stdout("Mean: 5.5\nStandard deviation: 2.87\nSaved histogram.png\n")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -300,9 +343,14 @@ internal class ContentBlockTest {
             ContentBlock.ofCodeExecutionToolResult(
                 CodeExecutionToolResultBlock.builder()
                     .content(
-                        CodeExecutionToolResultError.of(
-                            CodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                        )
+                        CodeExecutionResultBlock.builder()
+                            .addContent(
+                                CodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                            )
+                            .returnCode(0L)
+                            .stderr("")
+                            .stdout("Mean: 5.5\nStandard deviation: 2.87\nSaved histogram.png\n")
+                            .build()
                     )
                     .toolUseId("srvtoolu_c")
                     .build()
@@ -322,9 +370,14 @@ internal class ContentBlockTest {
         val bashCodeExecutionToolResult =
             BashCodeExecutionToolResultBlock.builder()
                 .content(
-                    BashCodeExecutionToolResultError.of(
-                        BashCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BashCodeExecutionResultBlock.builder()
+                        .addContent(
+                            BashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                        )
+                        .returnCode(0L)
+                        .stderr("")
+                        .stdout("Wrote 120 rows to report.csv\n")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -344,9 +397,14 @@ internal class ContentBlockTest {
             ContentBlock.ofBashCodeExecutionToolResult(
                 BashCodeExecutionToolResultBlock.builder()
                     .content(
-                        BashCodeExecutionToolResultError.of(
-                            BashCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                        )
+                        BashCodeExecutionResultBlock.builder()
+                            .addContent(
+                                BashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                            )
+                            .returnCode(0L)
+                            .stderr("")
+                            .stdout("Wrote 120 rows to report.csv\n")
+                            .build()
                     )
                     .toolUseId("srvtoolu_c")
                     .build()
@@ -366,9 +424,12 @@ internal class ContentBlockTest {
         val textEditorCodeExecutionToolResult =
             TextEditorCodeExecutionToolResultBlock.builder()
                 .content(
-                    TextEditorCodeExecutionToolResultError.builder()
-                        .errorCode(TextEditorCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    TextEditorCodeExecutionViewResultBlock.builder()
+                        .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                        .fileType(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                        .numLines(4L)
+                        .startLine(1L)
+                        .totalLines(4L)
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -393,11 +454,12 @@ internal class ContentBlockTest {
             ContentBlock.ofTextEditorCodeExecutionToolResult(
                 TextEditorCodeExecutionToolResultBlock.builder()
                     .content(
-                        TextEditorCodeExecutionToolResultError.builder()
-                            .errorCode(
-                                TextEditorCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                            )
-                            .errorMessage("error_message")
+                        TextEditorCodeExecutionViewResultBlock.builder()
+                            .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                            .fileType(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                            .numLines(4L)
+                            .startLine(1L)
+                            .totalLines(4L)
                             .build()
                     )
                     .toolUseId("srvtoolu_c")
@@ -418,9 +480,8 @@ internal class ContentBlockTest {
         val toolSearchToolResult =
             ToolSearchToolResultBlock.builder()
                 .content(
-                    ToolSearchToolResultError.builder()
-                        .errorCode(ToolSearchToolResultErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    ToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(ToolReferenceBlock.of("get_weather"))
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -439,9 +500,8 @@ internal class ContentBlockTest {
             ContentBlock.ofToolSearchToolResult(
                 ToolSearchToolResultBlock.builder()
                     .content(
-                        ToolSearchToolResultError.builder()
-                            .errorCode(ToolSearchToolResultErrorCode.INVALID_TOOL_INPUT)
-                            .errorMessage("error_message")
+                        ToolSearchToolSearchResultBlock.builder()
+                            .addToolReference(ToolReferenceBlock.of("get_weather"))
                             .build()
                     )
                     .toolUseId("srvtoolu_c")

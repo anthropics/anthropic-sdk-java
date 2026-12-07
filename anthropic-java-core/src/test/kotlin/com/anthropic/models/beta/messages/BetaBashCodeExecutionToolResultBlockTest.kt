@@ -12,17 +12,29 @@ internal class BetaBashCodeExecutionToolResultBlockTest {
         val betaBashCodeExecutionToolResultBlock =
             BetaBashCodeExecutionToolResultBlock.builder()
                 .content(
-                    BetaBashCodeExecutionToolResultError.of(
-                        BetaBashCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BetaBashCodeExecutionResultBlock.builder()
+                        .addContent(
+                            BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                        )
+                        .returnCode(0L)
+                        .stderr("")
+                        .stdout("Wrote 120 rows to report.csv\n")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
 
         assertThat(betaBashCodeExecutionToolResultBlock.content())
             .isEqualTo(
-                BetaBashCodeExecutionToolResultBlock.Content.ofBetaBashCodeExecutionToolResultError(
-                    BetaBashCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
+                BetaBashCodeExecutionToolResultBlock.Content.ofBetaBashCodeExecutionResultBlock(
+                    BetaBashCodeExecutionResultBlock.builder()
+                        .addContent(
+                            BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                        )
+                        .returnCode(0L)
+                        .stderr("")
+                        .stdout("Wrote 120 rows to report.csv\n")
+                        .build()
                 )
             )
         assertThat(betaBashCodeExecutionToolResultBlock.toolUseId()).isEqualTo("srvtoolu_c")
@@ -34,9 +46,14 @@ internal class BetaBashCodeExecutionToolResultBlockTest {
         val betaBashCodeExecutionToolResultBlock =
             BetaBashCodeExecutionToolResultBlock.builder()
                 .content(
-                    BetaBashCodeExecutionToolResultError.of(
-                        BetaBashCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
-                    )
+                    BetaBashCodeExecutionResultBlock.builder()
+                        .addContent(
+                            BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w")
+                        )
+                        .returnCode(0L)
+                        .stderr("")
+                        .stdout("Wrote 120 rows to report.csv\n")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
