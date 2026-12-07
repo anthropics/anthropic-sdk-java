@@ -66,7 +66,7 @@ private constructor(
                 ContentBlockParam.ofToolSearchToolResult(toolSearchToolResult.toParam())
             containerUpload != null ->
                 ContentBlockParam.ofContainerUpload(containerUpload.toParam())
-            else -> throw AnthropicInvalidDataException("Unknown ContentBlock: $_json")
+            else -> checkNotNull(_json?.convert(jacksonTypeRef<ContentBlockParam>()))
         }
 
     fun type(): Type =

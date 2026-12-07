@@ -365,7 +365,7 @@ private constructor(
         val message =
             try {
                 buffered.json(ObjectNode::class.java)
-            } catch (e: AnthropicInvalidDataException) {
+            } catch (e: AnthropicException) {
                 return buffered
             }
         // This raw check is the only thing keeping a seam off an exhausted chain's terminal
@@ -721,8 +721,8 @@ private constructor(
             } else {
                 null
             }
-        } catch (e: AnthropicInvalidDataException) {
-            // Pass unexpected response shapes (e.g. errors) through for normal handling.
+        } catch (e: AnthropicException) {
+            // Pass dropped connections and unexpected shapes through for normal handling.
             null
         }
 
@@ -1643,6 +1643,13 @@ private class FallbackStreamSplicer(
                         block.path("thinking").asText("") + delta.path("thinking").asText(""),
                     )
                 "signature_delta" -> block.put("signature", delta.path("signature").asText(""))
+                "compaction_delta" ->
+                    // A single delta carries the block's final values.
+                    for (key in listOf("content", "encrypted_content")) {
+                        if (delta.has(key)) {
+                            block.set<JsonNode>(key, delta.get(key).deepCopy())
+                        }
+                    }
                 else -> {
                     // A delta type this accumulator doesn't know (a brand-new model's, say) can't
                     // be folded into the block, so a prefill including it may not match the wire

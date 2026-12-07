@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.dreams.BetaDream
 import com.anthropic.models.beta.dreams.DreamArchiveParams
@@ -36,9 +37,7 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
             Headers.builder().put("anthropic-beta", "dreaming-2026-04-21").build()
     }
 
-    private val withRawResponse: DreamService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): DreamService.WithRawResponse = withRawResponse
 
@@ -47,23 +46,23 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: DreamCreateParams, requestOptions: RequestOptions): BetaDream =
         // post /v1/dreams
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(params: DreamRetrieveParams, requestOptions: RequestOptions): BetaDream =
         // get /v1/dreams/{dream_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(params: DreamListParams, requestOptions: RequestOptions): DreamListPage =
         // get /v1/dreams
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(params: DreamArchiveParams, requestOptions: RequestOptions): BetaDream =
         // post /v1/dreams/{dream_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     override fun cancel(params: DreamCancelParams, requestOptions: RequestOptions): BetaDream =
         // post /v1/dreams/{dream_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        withRawResponse.cancelCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DreamService.WithRawResponse {
@@ -84,7 +83,13 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun create(
             params: DreamCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaDream> {
+        ): HttpResponseFor<BetaDream> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: DreamCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDream> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -98,8 +103,8 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -119,7 +124,13 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun retrieve(
             params: DreamRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaDream> {
+        ): HttpResponseFor<BetaDream> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: DreamRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDream> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("dreamId", params.dreamId().getOrNull())
@@ -136,8 +147,8 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -156,7 +167,13 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun list(
             params: DreamListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<DreamListPage> {
+        ): HttpResponseFor<DreamListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: DreamListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<DreamListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -169,8 +186,8 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -196,7 +213,13 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun archive(
             params: DreamArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaDream> {
+        ): HttpResponseFor<BetaDream> = archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: DreamArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDream> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("dreamId", params.dreamId().getOrNull())
@@ -215,8 +238,8 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }
@@ -235,7 +258,13 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun cancel(
             params: DreamCancelParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaDream> {
+        ): HttpResponseFor<BetaDream> = cancelCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun cancelCall(
+            params: DreamCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDream> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("dreamId", params.dreamId().getOrNull())
@@ -254,8 +283,8 @@ class DreamServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { cancelHandler.handle(it) }

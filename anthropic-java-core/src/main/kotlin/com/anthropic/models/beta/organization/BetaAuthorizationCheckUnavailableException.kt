@@ -13,7 +13,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * One of the organization's approvals from Anthropic could not be read right now, so nothing was
- * done. Retry after the `Retry-After` delay.
+ * done. Retry, after the `Retry-After` delay if the response gives one.
  */
 class BetaAuthorizationCheckUnavailableException
 private constructor(statusCode: Int, headers: Headers, body: JsonValue, cause: Throwable?) :

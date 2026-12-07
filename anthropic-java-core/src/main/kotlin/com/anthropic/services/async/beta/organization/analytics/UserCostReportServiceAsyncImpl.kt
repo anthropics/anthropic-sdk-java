@@ -5,14 +5,14 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.analytics.usercostreport.UserCostReportListPageAsync
 import com.anthropic.models.beta.organization.analytics.usercostreport.UserCostReportListPageResponse
@@ -23,9 +23,7 @@ import java.util.function.Consumer
 class UserCostReportServiceAsyncImpl
 internal constructor(private val clientOptions: ClientOptions) : UserCostReportServiceAsync {
 
-    private val withRawResponse: UserCostReportServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): UserCostReportServiceAsync.WithRawResponse = withRawResponse
 
@@ -39,7 +37,7 @@ internal constructor(private val clientOptions: ClientOptions) : UserCostReportS
         requestOptions: RequestOptions,
     ): CompletableFuture<UserCostReportListPageAsync> =
         // get /v1/organizations/analytics/user_cost_report
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UserCostReportServiceAsync.WithRawResponse {
@@ -60,7 +58,14 @@ internal constructor(private val clientOptions: ClientOptions) : UserCostReportS
         override fun list(
             params: UserCostReportListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<UserCostReportListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<UserCostReportListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: UserCostReportListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<UserCostReportListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -72,31 +77,25 @@ internal constructor(private val clientOptions: ClientOptions) : UserCostReportS
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    UserCostReportListPageAsync.builder()
-                                        .service(UserCostReportServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            UserCostReportListPageAsync.builder()
+                                .service(UserCostReportServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
     }

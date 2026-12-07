@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.telemetrydestinations.BetaDeletedTelemetryDestination
 import com.anthropic.models.beta.organization.telemetrydestinations.BetaTelemetryDestination
@@ -41,9 +42,7 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
             Headers.builder().put("anthropic-beta", "telemetry-destinations-2026-08-11").build()
     }
 
-    private val withRawResponse: TelemetryDestinationService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val workspaces: WorkspaceService by lazy { WorkspaceServiceImpl(clientOptions) }
 
@@ -61,42 +60,42 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
         requestOptions: RequestOptions,
     ): BetaTelemetryDestination =
         // post /v1/organizations/telemetry_destinations
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: TelemetryDestinationRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaTelemetryDestination =
         // get /v1/organizations/telemetry_destinations/{destination_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: TelemetryDestinationUpdateParams,
         requestOptions: RequestOptions,
     ): BetaTelemetryDestination =
         // post /v1/organizations/telemetry_destinations/{destination_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: TelemetryDestinationListParams,
         requestOptions: RequestOptions,
     ): TelemetryDestinationListPage =
         // get /v1/organizations/telemetry_destinations
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: TelemetryDestinationDeleteParams,
         requestOptions: RequestOptions,
     ): BetaDeletedTelemetryDestination =
         // delete /v1/organizations/telemetry_destinations/{destination_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun test(
         params: TelemetryDestinationTestParams,
         requestOptions: RequestOptions,
     ): BetaTelemetryDestinationTestResponse =
         // post /v1/organizations/telemetry_destinations/{destination_id}/test
-        withRawResponse().test(params, requestOptions).parse()
+        withRawResponse.testCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TelemetryDestinationService.WithRawResponse {
@@ -123,7 +122,13 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
         override fun create(
             params: TelemetryDestinationCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTelemetryDestination> {
+        ): HttpResponseFor<BetaTelemetryDestination> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: TelemetryDestinationCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTelemetryDestination> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -137,8 +142,8 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -163,7 +168,13 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
         override fun retrieve(
             params: TelemetryDestinationRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTelemetryDestination> {
+        ): HttpResponseFor<BetaTelemetryDestination> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: TelemetryDestinationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTelemetryDestination> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("destinationId", params.destinationId().getOrNull())
@@ -180,8 +191,8 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -200,7 +211,13 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
         override fun update(
             params: TelemetryDestinationUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTelemetryDestination> {
+        ): HttpResponseFor<BetaTelemetryDestination> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: TelemetryDestinationUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTelemetryDestination> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("destinationId", params.destinationId().getOrNull())
@@ -218,8 +235,8 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -238,7 +255,13 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
         override fun list(
             params: TelemetryDestinationListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<TelemetryDestinationListPage> {
+        ): HttpResponseFor<TelemetryDestinationListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: TelemetryDestinationListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<TelemetryDestinationListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -251,8 +274,8 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -278,7 +301,14 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
         override fun delete(
             params: TelemetryDestinationDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaDeletedTelemetryDestination> {
+        ): HttpResponseFor<BetaDeletedTelemetryDestination> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: TelemetryDestinationDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDeletedTelemetryDestination> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("destinationId", params.destinationId().getOrNull())
@@ -296,8 +326,8 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }
@@ -316,7 +346,14 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
         override fun test(
             params: TelemetryDestinationTestParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTelemetryDestinationTestResponse> {
+        ): HttpResponseFor<BetaTelemetryDestinationTestResponse> =
+            testCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun testCall(
+            params: TelemetryDestinationTestParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTelemetryDestinationTestResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("destinationId", params.destinationId().getOrNull())
@@ -335,8 +372,8 @@ internal constructor(private val clientOptions: ClientOptions) : TelemetryDestin
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { testHandler.handle(it) }

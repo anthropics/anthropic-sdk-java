@@ -70,8 +70,14 @@ private constructor(
                                     it.asTextEditorCodeExecutionStrReplaceResultBlock().toParam()
                                 )
                         else ->
-                            throw AnthropicInvalidDataException(
-                                "Unknown Content: ${it._json().getOrNull()}"
+                            checkNotNull(
+                                it._json()
+                                    .getOrNull()
+                                    ?.convert(
+                                        jacksonTypeRef<
+                                            TextEditorCodeExecutionToolResultBlockParam.Content
+                                        >()
+                                    )
                             )
                     }
                 }

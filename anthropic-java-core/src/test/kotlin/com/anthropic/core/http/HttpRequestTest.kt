@@ -5,6 +5,7 @@ import java.io.OutputStream
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 
@@ -152,6 +153,14 @@ internal class HttpRequestTest {
                 .build(),
             expectedUrl = "https://api.example.com/",
         ),
+        BASE_URL_WITH_USER_INFO(
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl("https://user:fake-pass@api.example.com")
+                .addPathSegment("users")
+                .build(),
+            expectedUrl = "https://user:fake-pass@api.example.com/users",
+        ),
         SINGLE_PATH_SEGMENT(
             HttpRequest.builder()
                 .method(HttpMethod.GET)
@@ -250,6 +259,26 @@ internal class HttpRequestTest {
         val actualUrl = testCase.request.url()
 
         assertThat(actualUrl).isEqualTo(testCase.expectedUrl)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "http://user:fake-pass@127.0.0.1:8080/proxy, http://127.0.0.1:8080/proxy",
+        "https://api.example.com/@proxy, https://api.example.com/@proxy",
+        "http://my_host:8080, http://my_host:8080",
+        "https://user:fake@pass@api.example.com, REDACTED",
+        "https://user:fake^pass@api.example.com, REDACTED",
+        "https:/user:fake-pass@api.example.com, REDACTED",
+        "https:user:fake-pass@api.example.com, REDACTED",
+        "https:///user:fake-pass@api.example.com, REDACTED",
+        "https:\\\\user:fake-pass@api.example.com, REDACTED",
+    )
+    fun toString_omitsBaseUrlUserInfo(baseUrl: String, printedBaseUrl: String) {
+        val request = HttpRequest.builder().method(HttpMethod.GET).baseUrl(baseUrl).build()
+
+        val string = request.toString()
+
+        assertThat(string).contains("baseUrl=$printedBaseUrl,")
     }
 
     @ParameterizedTest

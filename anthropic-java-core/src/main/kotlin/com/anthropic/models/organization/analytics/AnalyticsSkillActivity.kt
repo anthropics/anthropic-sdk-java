@@ -30,6 +30,7 @@ private constructor(
     private val estimatedOverageSpend: JsonField<String>,
     private val invocationCount: JsonField<Long>,
     private val officeMetrics: JsonField<AnalyticsSkillOfficeMetrics>,
+    private val pluginId: JsonField<String>,
     private val shareStatus: JsonField<ShareStatus>,
     private val skillDisplayName: JsonField<String>,
     private val skillName: JsonField<String>,
@@ -71,6 +72,7 @@ private constructor(
         @JsonProperty("office_metrics")
         @ExcludeMissing
         officeMetrics: JsonField<AnalyticsSkillOfficeMetrics> = JsonMissing.of(),
+        @JsonProperty("plugin_id") @ExcludeMissing pluginId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("share_status")
         @ExcludeMissing
         shareStatus: JsonField<ShareStatus> = JsonMissing.of(),
@@ -101,6 +103,7 @@ private constructor(
         estimatedOverageSpend,
         invocationCount,
         officeMetrics,
+        pluginId,
         shareStatus,
         skillDisplayName,
         skillName,
@@ -251,6 +254,25 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun officeMetrics(): AnalyticsSkillOfficeMetrics = officeMetrics.getRequired("office_metrics")
+
+    /**
+     * ID of the plugin recorded as having delivered the skill (for example
+     * `plugin_01JyHfbRkZvD1gW7oTqXc3Ne`): the `id` that the Plugins API
+     * (`/v1/organizations/plugins`) returns for that plugin, so that a skill's usage can be matched
+     * to its plugin. The value is the same on every `group_by[]` and `filter[]` cut of the skill.
+     * In date-range rollup mode (`starting_date`/`ending_date`) it is the one ID recorded in the
+     * range, or null if more than one was. Null when `skill_name` is a name rather than an opaque
+     * skill id, when no plugin is recorded as having delivered the skill, for skills from plugins
+     * that Anthropic publishes, and when plugin IDs are not enabled for this organization. One
+     * skill's usage can be split between a row keyed by its id and a row keyed by its name, so a
+     * sum by `plugin_id` can under-count a plugin's use. The plugin may since have been deleted, so
+     * a lookup of the ID can return 404. This is not the `plugin_id` of
+     * `/v1/organizations/analytics/plugins`, which is a `name@marketplace` identifier.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun pluginId(): Optional<String> = pluginId.getOptional("plugin_id")
 
     /**
      * Skill share status (claude.ai only): one of `private`, `organization`, or `public`. Null for
@@ -436,6 +458,13 @@ private constructor(
     fun _officeMetrics(): JsonField<AnalyticsSkillOfficeMetrics> = officeMetrics
 
     /**
+     * Returns the raw JSON value of [pluginId].
+     *
+     * Unlike [pluginId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("plugin_id") @ExcludeMissing fun _pluginId(): JsonField<String> = pluginId
+
+    /**
      * Returns the raw JSON value of [shareStatus].
      *
      * Unlike [shareStatus], this method doesn't throw if the JSON field has an unexpected type.
@@ -533,6 +562,7 @@ private constructor(
          * .estimatedOverageSpend()
          * .invocationCount()
          * .officeMetrics()
+         * .pluginId()
          * .shareStatus()
          * .skillDisplayName()
          * .skillName()
@@ -554,6 +584,7 @@ private constructor(
         private var estimatedOverageSpend: JsonField<String>? = null
         private var invocationCount: JsonField<Long>? = null
         private var officeMetrics: JsonField<AnalyticsSkillOfficeMetrics>? = null
+        private var pluginId: JsonField<String>? = null
         private var shareStatus: JsonField<ShareStatus>? = null
         private var skillDisplayName: JsonField<String>? = null
         private var skillName: JsonField<String>? = null
@@ -577,6 +608,7 @@ private constructor(
             estimatedOverageSpend = analyticsSkillActivity.estimatedOverageSpend
             invocationCount = analyticsSkillActivity.invocationCount
             officeMetrics = analyticsSkillActivity.officeMetrics
+            pluginId = analyticsSkillActivity.pluginId
             shareStatus = analyticsSkillActivity.shareStatus
             skillDisplayName = analyticsSkillActivity.skillDisplayName
             skillName = analyticsSkillActivity.skillName
@@ -844,6 +876,34 @@ private constructor(
         }
 
         /**
+         * ID of the plugin recorded as having delivered the skill (for example
+         * `plugin_01JyHfbRkZvD1gW7oTqXc3Ne`): the `id` that the Plugins API
+         * (`/v1/organizations/plugins`) returns for that plugin, so that a skill's usage can be
+         * matched to its plugin. The value is the same on every `group_by[]` and `filter[]` cut of
+         * the skill. In date-range rollup mode (`starting_date`/`ending_date`) it is the one ID
+         * recorded in the range, or null if more than one was. Null when `skill_name` is a name
+         * rather than an opaque skill id, when no plugin is recorded as having delivered the skill,
+         * for skills from plugins that Anthropic publishes, and when plugin IDs are not enabled for
+         * this organization. One skill's usage can be split between a row keyed by its id and a row
+         * keyed by its name, so a sum by `plugin_id` can under-count a plugin's use. The plugin may
+         * since have been deleted, so a lookup of the ID can return 404. This is not the
+         * `plugin_id` of `/v1/organizations/analytics/plugins`, which is a `name@marketplace`
+         * identifier.
+         */
+        fun pluginId(pluginId: String?) = pluginId(JsonField.ofNullable(pluginId))
+
+        /** Alias for calling [Builder.pluginId] with `pluginId.orElse(null)`. */
+        fun pluginId(pluginId: Optional<String>) = pluginId(pluginId.getOrNull())
+
+        /**
+         * Sets [Builder.pluginId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pluginId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun pluginId(pluginId: JsonField<String>) = apply { this.pluginId = pluginId }
+
+        /**
          * Skill share status (claude.ai only): one of `private`, `organization`, or `public`. Null
          * for skills used only in Claude Code or Office (no per-skill share-status concept) and
          * when share-status reporting is not yet available for the organization. Filterable via
@@ -1057,6 +1117,7 @@ private constructor(
          * .estimatedOverageSpend()
          * .invocationCount()
          * .officeMetrics()
+         * .pluginId()
          * .shareStatus()
          * .skillDisplayName()
          * .skillName()
@@ -1076,6 +1137,7 @@ private constructor(
                 checkRequired("estimatedOverageSpend", estimatedOverageSpend),
                 checkRequired("invocationCount", invocationCount),
                 checkRequired("officeMetrics", officeMetrics),
+                checkRequired("pluginId", pluginId),
                 checkRequired("shareStatus", shareStatus),
                 checkRequired("skillDisplayName", skillDisplayName),
                 checkRequired("skillName", skillName),
@@ -1113,6 +1175,7 @@ private constructor(
         estimatedOverageSpend()
         invocationCount()
         officeMetrics().validate()
+        pluginId()
         shareStatus().ifPresent { it.validate() }
         skillDisplayName()
         skillName()
@@ -1149,6 +1212,7 @@ private constructor(
             (if (estimatedOverageSpend.asKnown().isPresent) 1 else 0) +
             (if (invocationCount.asKnown().isPresent) 1 else 0) +
             (officeMetrics.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (pluginId.asKnown().isPresent) 1 else 0) +
             (shareStatus.asKnown().getOrNull()?.validity() ?: 0) +
             (if (skillDisplayName.asKnown().isPresent) 1 else 0) +
             (if (skillName.asKnown().isPresent) 1 else 0) +
@@ -1337,6 +1401,7 @@ private constructor(
             estimatedOverageSpend == other.estimatedOverageSpend &&
             invocationCount == other.invocationCount &&
             officeMetrics == other.officeMetrics &&
+            pluginId == other.pluginId &&
             shareStatus == other.shareStatus &&
             skillDisplayName == other.skillDisplayName &&
             skillName == other.skillName &&
@@ -1360,6 +1425,7 @@ private constructor(
             estimatedOverageSpend,
             invocationCount,
             officeMetrics,
+            pluginId,
             shareStatus,
             skillDisplayName,
             skillName,
@@ -1375,5 +1441,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AnalyticsSkillActivity{attributedListPrice=$attributedListPrice, chatMetrics=$chatMetrics, claudeCodeMetrics=$claudeCodeMetrics, coworkMetrics=$coworkMetrics, currency=$currency, distinctUserCount=$distinctUserCount, enableCount=$enableCount, estimatedOverageSpend=$estimatedOverageSpend, invocationCount=$invocationCount, officeMetrics=$officeMetrics, shareStatus=$shareStatus, skillDisplayName=$skillDisplayName, skillName=$skillName, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, product=$product, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, userId=$userId, additionalProperties=$additionalProperties}"
+        "AnalyticsSkillActivity{attributedListPrice=$attributedListPrice, chatMetrics=$chatMetrics, claudeCodeMetrics=$claudeCodeMetrics, coworkMetrics=$coworkMetrics, currency=$currency, distinctUserCount=$distinctUserCount, enableCount=$enableCount, estimatedOverageSpend=$estimatedOverageSpend, invocationCount=$invocationCount, officeMetrics=$officeMetrics, pluginId=$pluginId, shareStatus=$shareStatus, skillDisplayName=$skillDisplayName, skillName=$skillName, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, product=$product, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, userId=$userId, additionalProperties=$additionalProperties}"
 }

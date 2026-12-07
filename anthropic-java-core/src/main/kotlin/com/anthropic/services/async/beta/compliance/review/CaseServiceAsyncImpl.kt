@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.compliance.review.cases.BetaComplianceReviewCase
 import com.anthropic.models.beta.compliance.review.cases.CaseListPageAsync
@@ -29,9 +29,7 @@ import kotlin.jvm.optionals.getOrNull
 class CaseServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     CaseServiceAsync {
 
-    private val withRawResponse: CaseServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): CaseServiceAsync.WithRawResponse = withRawResponse
 
@@ -43,21 +41,21 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaComplianceReviewCase> =
         // get /v1/compliance/review/cases/{case_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: CaseListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CaseListPageAsync> =
         // get /v1/compliance/review/cases
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun respond(
         params: CaseRespondParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaComplianceReviewCase> =
         // post /v1/compliance/review/cases/{case_id}/respond
-        withRawResponse().respond(params, requestOptions).thenParse()
+        withRawResponse.respondCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CaseServiceAsync.WithRawResponse {
@@ -78,7 +76,14 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun retrieve(
             params: CaseRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaComplianceReviewCase>> {
+        ): CompletableFuture<HttpResponseFor<BetaComplianceReviewCase>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: CaseRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaComplianceReviewCase> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("caseId", params.caseId().getOrNull())
@@ -94,23 +99,17 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -120,7 +119,14 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun list(
             params: CaseListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<CaseListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<CaseListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: CaseListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<CaseListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -132,31 +138,25 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    CaseListPageAsync.builder()
-                                        .service(CaseServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            CaseListPageAsync.builder()
+                                .service(CaseServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -166,7 +166,14 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun respond(
             params: CaseRespondParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaComplianceReviewCase>> {
+        ): CompletableFuture<HttpResponseFor<BetaComplianceReviewCase>> =
+            respondCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun respondCall(
+            params: CaseRespondParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaComplianceReviewCase> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("caseId", params.caseId().getOrNull())
@@ -184,23 +191,17 @@ class CaseServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { respondHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { respondHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

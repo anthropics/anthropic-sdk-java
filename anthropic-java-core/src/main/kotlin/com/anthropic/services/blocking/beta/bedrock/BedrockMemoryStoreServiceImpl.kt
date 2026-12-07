@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.bedrock.memorystores.BedrockMemoryStoreArchiveParams
 import com.anthropic.models.beta.bedrock.memorystores.BedrockMemoryStoreCreateParams
@@ -42,9 +43,7 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: BedrockMemoryStoreService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val memories: BedrockMemoryService by lazy { BedrockMemoryServiceImpl(clientOptions) }
 
@@ -66,42 +65,42 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): BetaManagedAgentsBedrockMemoryStore =
         // post /v1/memory_stores
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: BedrockMemoryStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsBedrockMemoryStore =
         // get /v1/memory_stores/{memory_store_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: BedrockMemoryStoreUpdateParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsBedrockMemoryStore =
         // post /v1/memory_stores/{memory_store_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: BedrockMemoryStoreListParams,
         requestOptions: RequestOptions,
     ): BedrockMemoryStoreListPage =
         // get /v1/memory_stores
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: BedrockMemoryStoreDeleteParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeletedMemoryStore =
         // delete /v1/memory_stores/{memory_store_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun archive(
         params: BedrockMemoryStoreArchiveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsBedrockMemoryStore =
         // post /v1/memory_stores/{memory_store_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BedrockMemoryStoreService.WithRawResponse {
@@ -134,7 +133,14 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
         override fun create(
             params: BedrockMemoryStoreCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: BedrockMemoryStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsBedrockMemoryStore> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -148,8 +154,8 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -169,7 +175,14 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
         override fun retrieve(
             params: BedrockMemoryStoreRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: BedrockMemoryStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsBedrockMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -186,8 +199,8 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -206,7 +219,14 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
         override fun update(
             params: BedrockMemoryStoreUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: BedrockMemoryStoreUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsBedrockMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -224,8 +244,8 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -244,7 +264,13 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
         override fun list(
             params: BedrockMemoryStoreListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BedrockMemoryStoreListPage> {
+        ): HttpResponseFor<BedrockMemoryStoreListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: BedrockMemoryStoreListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BedrockMemoryStoreListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -257,8 +283,8 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -284,7 +310,14 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
         override fun delete(
             params: BedrockMemoryStoreDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeletedMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsDeletedMemoryStore> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: BedrockMemoryStoreDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeletedMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -302,8 +335,8 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }
@@ -322,7 +355,14 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
         override fun archive(
             params: BedrockMemoryStoreArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsBedrockMemoryStore> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: BedrockMemoryStoreArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsBedrockMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -341,8 +381,8 @@ class BedrockMemoryStoreServiceImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }

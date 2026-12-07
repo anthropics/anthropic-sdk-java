@@ -345,5 +345,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaRequestMcpServerUrlDefinition{name=$name, type=$type, url=$url, authorizationToken=$authorizationToken, toolConfiguration=$toolConfiguration, additionalProperties=$additionalProperties}"
+        "BetaRequestMcpServerUrlDefinition{name=$name, type=$type, url=REDACTED, authorizationToken=REDACTED, toolConfiguration=$toolConfiguration, additionalProperties=$additionalProperties}"
 }

@@ -40,7 +40,7 @@ interface TelemetryDestinationService {
      * including disabled ones.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#add-a-destination)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#add-a-destination)
      * to learn more about adding a destination.
      */
     fun create(params: TelemetryDestinationCreateParams): BetaTelemetryDestination =
@@ -56,7 +56,7 @@ interface TelemetryDestinationService {
      * Read a destination's configuration, state, and most recent delivery results.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health)
      * to learn how the API delivers spans and when it disables a destination.
      */
     fun retrieve(destinationId: String): BetaTelemetryDestination =
@@ -102,7 +102,7 @@ interface TelemetryDestinationService {
      * `conflict_error`. Read the destination again, then retry the update.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health)
      * to learn more about changing a destination.
      */
     fun update(destinationId: String): BetaTelemetryDestination =
@@ -141,7 +141,7 @@ interface TelemetryDestinationService {
      * workspaces.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#set-up-api-tracing)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api)
      * to learn more about destinations.
      */
     fun list(): TelemetryDestinationListPage = list(TelemetryDestinationListParams.none())
@@ -169,7 +169,7 @@ interface TelemetryDestinationService {
      * restored.
      *
      * See the
-     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#delivery-and-health)
+     * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-and-health)
      * to learn more about managing a destination.
      */
     fun delete(destinationId: String): BetaDeletedTelemetryDestination =

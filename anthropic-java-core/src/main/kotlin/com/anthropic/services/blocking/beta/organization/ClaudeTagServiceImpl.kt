@@ -12,9 +12,7 @@ import java.util.function.Consumer
 class ClaudeTagServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     ClaudeTagService {
 
-    private val withRawResponse: ClaudeTagService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val slackChannels: SlackChannelService by lazy {
         SlackChannelServiceImpl(clientOptions)

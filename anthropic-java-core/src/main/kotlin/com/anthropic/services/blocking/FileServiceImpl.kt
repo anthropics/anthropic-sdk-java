@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.multipartFormData
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceRawApiCall
 import com.anthropic.core.prepare
 import com.anthropic.models.files.DeletedFile
@@ -31,9 +32,7 @@ import kotlin.jvm.optionals.getOrNull
 
 class FileServiceImpl internal constructor(private val clientOptions: ClientOptions) : FileService {
 
-    private val withRawResponse: FileService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): FileService.WithRawResponse = withRawResponse
 
@@ -42,11 +41,11 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
 
     override fun list(params: FileListParams, requestOptions: RequestOptions): FileListPage =
         // get /v1/files
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(params: FileDeleteParams, requestOptions: RequestOptions): DeletedFile =
         // delete /v1/files/{file_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun download(
         params: FileDownloadParams,
@@ -60,11 +59,11 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): FileMetadata =
         // get /v1/files/{file_id}
-        withRawResponse().retrieveMetadata(params, requestOptions).parse()
+        withRawResponse.retrieveMetadataCall(params, requestOptions).read()
 
     override fun upload(params: FileUploadParams, requestOptions: RequestOptions): FileMetadata =
         // post /v1/files
-        withRawResponse().upload(params, requestOptions).parse()
+        withRawResponse.uploadCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileService.WithRawResponse {
@@ -85,7 +84,13 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun list(
             params: FileListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<FileListPage> {
+        ): HttpResponseFor<FileListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<FileListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -94,8 +99,8 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -121,7 +126,13 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun delete(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<DeletedFile> {
+        ): HttpResponseFor<DeletedFile> = deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<DeletedFile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("fileId", params.fileId().getOrNull())
@@ -135,8 +146,8 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }
@@ -179,7 +190,13 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun retrieveMetadata(
             params: FileRetrieveMetadataParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<FileMetadata> {
+        ): HttpResponseFor<FileMetadata> = retrieveMetadataCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveMetadataCall(
+            params: FileRetrieveMetadataParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<FileMetadata> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("fileId", params.fileId().getOrNull())
@@ -192,8 +209,8 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveMetadataHandler.handle(it) }
@@ -212,7 +229,13 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun upload(
             params: FileUploadParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<FileMetadata> {
+        ): HttpResponseFor<FileMetadata> = uploadCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun uploadCall(
+            params: FileUploadParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<FileMetadata> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -222,8 +245,8 @@ class FileServiceImpl internal constructor(private val clientOptions: ClientOpti
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { uploadHandler.handle(it) }

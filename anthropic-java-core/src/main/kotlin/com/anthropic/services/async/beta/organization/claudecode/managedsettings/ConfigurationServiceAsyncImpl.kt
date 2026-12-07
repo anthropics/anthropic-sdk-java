@@ -6,6 +6,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.claudecode.managedsettings.configuration.BetaClaudeCodeManagedSettingsConfiguration
 import com.anthropic.models.beta.organization.claudecode.managedsettings.configuration.ConfigurationRetrieveParams
@@ -33,9 +33,7 @@ class ConfigurationServiceAsyncImpl internal constructor(private val clientOptio
                 .build()
     }
 
-    private val withRawResponse: ConfigurationServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ConfigurationServiceAsync.WithRawResponse = withRawResponse
 
@@ -47,14 +45,14 @@ class ConfigurationServiceAsyncImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaClaudeCodeManagedSettingsConfiguration> =
         // get /v1/organizations/claude_code/managed_settings/configuration
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: ConfigurationUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaClaudeCodeManagedSettingsConfiguration> =
         // post /v1/organizations/claude_code/managed_settings/configuration
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ConfigurationServiceAsync.WithRawResponse {
@@ -75,7 +73,14 @@ class ConfigurationServiceAsyncImpl internal constructor(private val clientOptio
         override fun retrieve(
             params: ConfigurationRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration>> {
+        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: ConfigurationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaClaudeCodeManagedSettingsConfiguration> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -94,23 +99,17 @@ class ConfigurationServiceAsyncImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -120,7 +119,14 @@ class ConfigurationServiceAsyncImpl internal constructor(private val clientOptio
         override fun update(
             params: ConfigurationUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration>> {
+        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: ConfigurationUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaClaudeCodeManagedSettingsConfiguration> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -140,23 +146,17 @@ class ConfigurationServiceAsyncImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

@@ -82,8 +82,8 @@ private constructor(
     /**
      * ID of a user profile to attach to the Workspace. Every inference request through the
      * Workspace must then name this user profile; the API rejects a request that names none or a
-     * different one. The user profile can't be replaced or removed later; only deleting the user
-     * profile clears it.
+     * different one. The user profile can't be replaced or removed later, and it can't be deleted
+     * until every Workspace that has it is archived.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -281,8 +281,8 @@ private constructor(
         /**
          * ID of a user profile to attach to the Workspace. Every inference request through the
          * Workspace must then name this user profile; the API rejects a request that names none or
-         * a different one. The user profile can't be replaced or removed later; only deleting the
-         * user profile clears it.
+         * a different one. The user profile can't be replaced or removed later, and it can't be
+         * deleted until every Workspace that has it is archived.
          */
         fun userProfileId(userProfileId: String?) = apply { body.userProfileId(userProfileId) }
 
@@ -543,8 +543,8 @@ private constructor(
         /**
          * ID of a user profile to attach to the Workspace. Every inference request through the
          * Workspace must then name this user profile; the API rejects a request that names none or
-         * a different one. The user profile can't be replaced or removed later; only deleting the
-         * user profile clears it.
+         * a different one. The user profile can't be replaced or removed later, and it can't be
+         * deleted until every Workspace that has it is archived.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -761,8 +761,8 @@ private constructor(
             /**
              * ID of a user profile to attach to the Workspace. Every inference request through the
              * Workspace must then name this user profile; the API rejects a request that names none
-             * or a different one. The user profile can't be replaced or removed later; only
-             * deleting the user profile clears it.
+             * or a different one. The user profile can't be replaced or removed later, and it can't
+             * be deleted until every Workspace that has it is archived.
              */
             fun userProfileId(userProfileId: String?) =
                 userProfileId(JsonField.ofNullable(userProfileId))

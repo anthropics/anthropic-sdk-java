@@ -18,6 +18,7 @@ private constructor(
     private val includeArchived: Boolean?,
     private val includeDefault: Boolean?,
     private val limit: Long?,
+    private val userProfileIds: List<String>?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -53,6 +54,12 @@ private constructor(
      */
     fun limit(): Optional<Long> = Optional.ofNullable(limit)
 
+    /**
+     * Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs.
+     * `before_id` isn't accepted with this filter; page forward with `after_id`.
+     */
+    fun userProfileIds(): Optional<List<String>> = Optional.ofNullable(userProfileIds)
+
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
 
@@ -78,6 +85,7 @@ private constructor(
         private var includeArchived: Boolean? = null
         private var includeDefault: Boolean? = null
         private var limit: Long? = null
+        private var userProfileIds: MutableList<String>? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
@@ -89,6 +97,7 @@ private constructor(
             includeArchived = workspaceListParams.includeArchived
             includeDefault = workspaceListParams.includeDefault
             limit = workspaceListParams.limit
+            userProfileIds = workspaceListParams.userProfileIds?.toMutableList()
             additionalHeaders = workspaceListParams.additionalHeaders.toBuilder()
             additionalQueryParams = workspaceListParams.additionalQueryParams.toBuilder()
         }
@@ -175,6 +184,27 @@ private constructor(
 
         /** Alias for calling [Builder.limit] with `limit.orElse(null)`. */
         fun limit(limit: Optional<Long>) = limit(limit.getOrNull())
+
+        /**
+         * Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10
+         * IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
+         */
+        fun userProfileIds(userProfileIds: List<String>?) = apply {
+            this.userProfileIds = userProfileIds?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.userProfileIds] with `userProfileIds.orElse(null)`. */
+        fun userProfileIds(userProfileIds: Optional<List<String>>) =
+            userProfileIds(userProfileIds.getOrNull())
+
+        /**
+         * Adds a single [String] to [userProfileIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addUserProfileId(userProfileId: String) = apply {
+            userProfileIds = (userProfileIds ?: mutableListOf()).apply { add(userProfileId) }
+        }
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -287,6 +317,7 @@ private constructor(
                 includeArchived,
                 includeDefault,
                 limit,
+                userProfileIds?.toImmutable(),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
@@ -303,6 +334,7 @@ private constructor(
                 includeArchived?.let { put("include_archived", it.toString()) }
                 includeDefault?.let { put("include_default", it.toString()) }
                 limit?.let { put("limit", it.toString()) }
+                userProfileIds?.forEach { put("user_profile_ids[]", it) }
                 putAll(additionalQueryParams)
             }
             .build()
@@ -319,6 +351,7 @@ private constructor(
                     "include_archived",
                     "include_default",
                     "limit",
+                    "user_profile_ids",
                 ),
         )
 
@@ -334,6 +367,7 @@ private constructor(
             includeArchived == other.includeArchived &&
             includeDefault == other.includeDefault &&
             limit == other.limit &&
+            userProfileIds == other.userProfileIds &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
@@ -346,10 +380,11 @@ private constructor(
             includeArchived,
             includeDefault,
             limit,
+            userProfileIds,
             additionalHeaders,
             additionalQueryParams,
         )
 
     override fun toString() =
-        "WorkspaceListParams{afterId=$afterId, beforeId=$beforeId, ids=$ids, includeArchived=$includeArchived, includeDefault=$includeDefault, limit=$limit, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "WorkspaceListParams{afterId=$afterId, beforeId=$beforeId, ids=$ids, includeArchived=$includeArchived, includeDefault=$includeDefault, limit=$limit, userProfileIds=$userProfileIds, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

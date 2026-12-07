@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -15,8 +16,7 @@ import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.multipartFormData
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.plugins.BetaDeletedPlugin
 import com.anthropic.models.beta.organization.plugins.BetaPlugin
@@ -46,9 +46,7 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
             Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
     }
 
-    private val withRawResponse: PluginServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val versions: VersionServiceAsync by lazy { VersionServiceAsyncImpl(clientOptions) }
 
@@ -74,35 +72,35 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaPlugin> =
         // post /v1/organizations/plugins
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: PluginRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaPlugin> =
         // get /v1/organizations/plugins/{plugin_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: PluginUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaPlugin> =
         // post /v1/organizations/plugins/{plugin_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: PluginListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PluginListPageAsync> =
         // get /v1/organizations/plugins
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: PluginDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDeletedPlugin> =
         // delete /v1/organizations/plugins/{plugin_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         PluginServiceAsync.WithRawResponse {
@@ -142,7 +140,14 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun create(
             params: PluginCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaPlugin>> {
+        ): CompletableFuture<HttpResponseFor<BetaPlugin>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: PluginCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaPlugin> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -156,29 +161,20 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.organization.plugin.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also {
+                            client.recordCreatedId("anthropic.organization.plugin.id", it._id())
+                        }
+                }
             }
         }
 
@@ -188,7 +184,14 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: PluginRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaPlugin>> {
+        ): CompletableFuture<HttpResponseFor<BetaPlugin>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: PluginRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaPlugin> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -205,23 +208,17 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -231,7 +228,14 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun update(
             params: PluginUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaPlugin>> {
+        ): CompletableFuture<HttpResponseFor<BetaPlugin>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: PluginUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaPlugin> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -249,23 +253,17 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -275,7 +273,14 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun list(
             params: PluginListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<PluginListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<PluginListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: PluginListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<PluginListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -288,31 +293,25 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    PluginListPageAsync.builder()
-                                        .service(PluginServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            PluginListPageAsync.builder()
+                                .service(PluginServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -322,7 +321,14 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: PluginDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDeletedPlugin>> {
+        ): CompletableFuture<HttpResponseFor<BetaDeletedPlugin>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: PluginDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDeletedPlugin> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -340,23 +346,17 @@ class PluginServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

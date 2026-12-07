@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.webhooks.BetaDeletedOrganizationWebhookEndpoint
 import com.anthropic.models.beta.organization.webhooks.BetaNewOrganizationWebhookEndpoint
@@ -42,9 +42,7 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
             Headers.builder().put("anthropic-beta", "webhooks-2026-10-07").build()
     }
 
-    private val withRawResponse: WebhookServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): WebhookServiceAsync.WithRawResponse = withRawResponse
 
@@ -56,42 +54,42 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaNewOrganizationWebhookEndpoint> =
         // post /v1/organizations/webhooks
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: WebhookRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaOrganizationWebhookEndpoint> =
         // get /v1/organizations/webhooks/{webhook_endpoint_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: WebhookUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaOrganizationWebhookEndpoint> =
         // post /v1/organizations/webhooks/{webhook_endpoint_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: WebhookListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WebhookListPageAsync> =
         // get /v1/organizations/webhooks
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: WebhookDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDeletedOrganizationWebhookEndpoint> =
         // delete /v1/organizations/webhooks/{webhook_endpoint_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun regenerateSigningSecret(
         params: WebhookRegenerateSigningSecretParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaOrganizationWebhookEndpointSigningSecret> =
         // post /v1/organizations/webhooks/{webhook_endpoint_id}/regenerate_signing_secret
-        withRawResponse().regenerateSigningSecret(params, requestOptions).thenParse()
+        withRawResponse.regenerateSigningSecretCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WebhookServiceAsync.WithRawResponse {
@@ -112,7 +110,14 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun create(
             params: WebhookCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaNewOrganizationWebhookEndpoint>> {
+        ): CompletableFuture<HttpResponseFor<BetaNewOrganizationWebhookEndpoint>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: WebhookCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaNewOrganizationWebhookEndpoint> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -126,29 +131,20 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.organization.webhook.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also {
+                            client.recordCreatedId("anthropic.organization.webhook.id", it._id())
+                        }
+                }
             }
         }
 
@@ -158,7 +154,14 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun retrieve(
             params: WebhookRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaOrganizationWebhookEndpoint>> {
+        ): CompletableFuture<HttpResponseFor<BetaOrganizationWebhookEndpoint>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: WebhookRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaOrganizationWebhookEndpoint> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("webhookEndpointId", params.webhookEndpointId().getOrNull())
@@ -175,23 +178,17 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -201,7 +198,14 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun update(
             params: WebhookUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaOrganizationWebhookEndpoint>> {
+        ): CompletableFuture<HttpResponseFor<BetaOrganizationWebhookEndpoint>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: WebhookUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaOrganizationWebhookEndpoint> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("webhookEndpointId", params.webhookEndpointId().getOrNull())
@@ -219,23 +223,17 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -245,7 +243,14 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun list(
             params: WebhookListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<WebhookListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<WebhookListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: WebhookListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<WebhookListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -258,31 +263,25 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    WebhookListPageAsync.builder()
-                                        .service(WebhookServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            WebhookListPageAsync.builder()
+                                .service(WebhookServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -292,7 +291,14 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun delete(
             params: WebhookDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDeletedOrganizationWebhookEndpoint>> {
+        ): CompletableFuture<HttpResponseFor<BetaDeletedOrganizationWebhookEndpoint>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: WebhookDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDeletedOrganizationWebhookEndpoint> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("webhookEndpointId", params.webhookEndpointId().getOrNull())
@@ -310,23 +316,17 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -337,7 +337,14 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun regenerateSigningSecret(
             params: WebhookRegenerateSigningSecretParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaOrganizationWebhookEndpointSigningSecret>> {
+        ): CompletableFuture<HttpResponseFor<BetaOrganizationWebhookEndpointSigningSecret>> =
+            regenerateSigningSecretCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun regenerateSigningSecretCall(
+            params: WebhookRegenerateSigningSecretParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaOrganizationWebhookEndpointSigningSecret> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("webhookEndpointId", params.webhookEndpointId().getOrNull())
@@ -356,23 +363,17 @@ class WebhookServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { regenerateSigningSecretHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { regenerateSigningSecretHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

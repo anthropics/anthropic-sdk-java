@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.compliance.review.cases.BetaComplianceReviewCase
 import com.anthropic.models.beta.compliance.review.cases.CaseListPage
@@ -26,9 +27,7 @@ import kotlin.jvm.optionals.getOrNull
 
 class CaseServiceImpl internal constructor(private val clientOptions: ClientOptions) : CaseService {
 
-    private val withRawResponse: CaseService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): CaseService.WithRawResponse = withRawResponse
 
@@ -40,18 +39,18 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): BetaComplianceReviewCase =
         // get /v1/compliance/review/cases/{case_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(params: CaseListParams, requestOptions: RequestOptions): CaseListPage =
         // get /v1/compliance/review/cases
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun respond(
         params: CaseRespondParams,
         requestOptions: RequestOptions,
     ): BetaComplianceReviewCase =
         // post /v1/compliance/review/cases/{case_id}/respond
-        withRawResponse().respond(params, requestOptions).parse()
+        withRawResponse.respondCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CaseService.WithRawResponse {
@@ -72,7 +71,13 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun retrieve(
             params: CaseRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaComplianceReviewCase> {
+        ): HttpResponseFor<BetaComplianceReviewCase> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: CaseRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaComplianceReviewCase> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("caseId", params.caseId().getOrNull())
@@ -88,8 +93,8 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -108,7 +113,13 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun list(
             params: CaseListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<CaseListPage> {
+        ): HttpResponseFor<CaseListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: CaseListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<CaseListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -120,8 +131,8 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -147,7 +158,13 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun respond(
             params: CaseRespondParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaComplianceReviewCase> {
+        ): HttpResponseFor<BetaComplianceReviewCase> = respondCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun respondCall(
+            params: CaseRespondParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaComplianceReviewCase> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("caseId", params.caseId().getOrNull())
@@ -165,8 +182,8 @@ class CaseServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { respondHandler.handle(it) }

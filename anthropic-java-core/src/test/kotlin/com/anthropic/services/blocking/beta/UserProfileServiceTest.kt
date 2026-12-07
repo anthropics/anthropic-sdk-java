@@ -34,7 +34,6 @@ internal class UserProfileServiceTest {
                     .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .accessType(UserProfileCreateParams.AccessType.APPLICATION)
-                    .externalId("x")
                     .externalUserDetails(
                         BetaUserProfileExternalUserDetailsParams.builder()
                             .accountStatus(
@@ -50,9 +49,21 @@ internal class UserProfileServiceTest {
                             .referenceId("user_12345")
                             .build()
                     )
-                    .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .metadata(UserProfileCreateParams.Metadata.builder().build())
                     .name("Example User")
+                    .policyAttestations(
+                        UserProfileCreateParams.PolicyAttestations.builder()
+                            .putAdditionalProperty(
+                                "foo",
+                                JsonValue.from(
+                                    mapOf(
+                                        "eligibility_list_id" to "eligibility_list_id",
+                                        "type" to "list",
+                                    )
+                                ),
+                            )
+                            .build()
+                    )
                     .build()
             )
 
@@ -88,7 +99,6 @@ internal class UserProfileServiceTest {
                     .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .accessType(UserProfileUpdateParams.AccessType.APPLICATION)
-                    .externalId("x")
                     .externalUserDetails(
                         BetaUserProfileExternalUserDetailsParams.builder()
                             .accountStatus(
@@ -104,13 +114,25 @@ internal class UserProfileServiceTest {
                             .referenceId("x")
                             .build()
                     )
-                    .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .metadata(
                         UserProfileUpdateParams.Metadata.builder()
                             .putAdditionalProperty("foo", JsonValue.from("string"))
                             .build()
                     )
                     .name("x")
+                    .policyAttestations(
+                        UserProfileUpdateParams.PolicyAttestations.builder()
+                            .putAdditionalProperty(
+                                "foo",
+                                JsonValue.from(
+                                    mapOf(
+                                        "eligibility_list_id" to "eligibility_list_id",
+                                        "type" to "list",
+                                    )
+                                ),
+                            )
+                            .build()
+                    )
                     .build()
             )
 

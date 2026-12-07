@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.apikeys.ApiKeyListPageAsync
 import com.anthropic.models.beta.organization.apikeys.ApiKeyListPageResponse
@@ -29,9 +29,7 @@ import kotlin.jvm.optionals.getOrNull
 class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ApiKeyServiceAsync {
 
-    private val withRawResponse: ApiKeyServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ApiKeyServiceAsync.WithRawResponse = withRawResponse
 
@@ -43,21 +41,21 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaApiKey> =
         // get /v1/organizations/api_keys/{api_key_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: ApiKeyUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaApiKey> =
         // post /v1/organizations/api_keys/{api_key_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: ApiKeyListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ApiKeyListPageAsync> =
         // get /v1/organizations/api_keys
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeyServiceAsync.WithRawResponse {
@@ -78,7 +76,14 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: ApiKeyRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaApiKey>> {
+        ): CompletableFuture<HttpResponseFor<BetaApiKey>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: ApiKeyRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaApiKey> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("apiKeyId", params.apiKeyId().getOrNull())
@@ -94,23 +99,17 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -120,7 +119,14 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun update(
             params: ApiKeyUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaApiKey>> {
+        ): CompletableFuture<HttpResponseFor<BetaApiKey>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: ApiKeyUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaApiKey> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("apiKeyId", params.apiKeyId().getOrNull())
@@ -137,23 +143,17 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -163,7 +163,14 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun list(
             params: ApiKeyListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ApiKeyListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<ApiKeyListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: ApiKeyListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<ApiKeyListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -175,31 +182,25 @@ class ApiKeyServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    ApiKeyListPageAsync.builder()
-                                        .service(ApiKeyServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            ApiKeyListPageAsync.builder()
+                                .service(ApiKeyServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
     }

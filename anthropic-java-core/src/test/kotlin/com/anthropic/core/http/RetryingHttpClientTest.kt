@@ -4,6 +4,9 @@ import com.anthropic.backends.Backend
 import com.anthropic.client.okhttp.OkHttpClient
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.Sleeper
+import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.jsonMapper
+import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.AnthropicRetryableException
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
@@ -13,10 +16,10 @@ import com.github.tomakehurst.wiremock.client.WireMock.post
 import com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor
 import com.github.tomakehurst.wiremock.client.WireMock.resetAllScenarios
 import com.github.tomakehurst.wiremock.client.WireMock.serviceUnavailable
+import com.github.tomakehurst.wiremock.client.WireMock.status
 import com.github.tomakehurst.wiremock.client.WireMock.stubFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.verify
-import com.github.tomakehurst.wiremock.http.Fault
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo
 import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import com.github.tomakehurst.wiremock.stubbing.Scenario
@@ -29,10 +32,12 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutionException
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -42,6 +47,7 @@ import org.junit.jupiter.params.provider.ValueSource
 internal class RetryingHttpClientTest {
 
     private var openResponseCount = 0
+    private var bodiesToDrop = 0
     private lateinit var baseUrl: String
     private lateinit var httpClient: HttpClient
 
@@ -120,7 +126,8 @@ internal class RetryingHttpClientTest {
 
                         override fun headers(): Headers = response.headers()
 
-                        override fun body(): InputStream = response.body()
+                        override fun body(): InputStream =
+                            if (bodiesToDrop-- > 0) DroppedBody() else response.body()
 
                         override fun close() {
                             response.close()
@@ -549,7 +556,8 @@ internal class RetryingHttpClientTest {
     fun execute_withRepeatableBodyAndFailedAttempts_closesBodyOnceAfterLastAttempt(async: Boolean) {
         stubFor(
             post(urlPathEqualTo("/something"))
-                .willReturn(serviceUnavailable().withFault(Fault.CONNECTION_RESET_BY_PEER))
+                // Nothing listens on port 1, so following the redirect fails each attempt.
+                .willReturn(status(307).withHeader("Location", "http://localhost:1/"))
         )
         val sleeper = RecordingSleeper()
         val retryingClient = retryingHttpClientBuilder(sleeper).maxRetries(2).build()
@@ -807,6 +815,77 @@ internal class RetryingHttpClientTest {
         assertThat(sleeper.durations[2]).isBetween(Duration.ofMillis(1500), Duration.ofMillis(2000))
         assertThat(sleeper.durations[3]).isBetween(Duration.ofMillis(3000), Duration.ofMillis(4000))
         assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun execute_whenBodyDrops_retries(async: Boolean) {
+        stubFor(post(urlPathEqualTo("/something")).willReturn(ok("[42]")))
+        bodiesToDrop = 1
+
+        assertThat(executeAndReadJson(async)).containsExactly(42)
+
+        verify(2, postRequestedFor(urlPathEqualTo("/something")))
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun execute_whenEveryBodyDrops_throws(async: Boolean) {
+        stubFor(post(urlPathEqualTo("/something")).willReturn(ok("[42]")))
+        bodiesToDrop = 3
+
+        assertThrows<AnthropicIoException> { executeAndReadJson(async) }
+
+        verify(3, postRequestedFor(urlPathEqualTo("/something")))
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun execute_whenBodyDropsWithShouldRetryFalse_doesNotRetry(async: Boolean) {
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .willReturn(ok("[42]").withHeader("X-Should-Retry", "false"))
+        )
+        bodiesToDrop = 1
+
+        assertThrows<AnthropicIoException> { executeAndReadJson(async) }
+
+        verify(1, postRequestedFor(urlPathEqualTo("/something")))
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun execute_whenBodyIsNotJson_doesNotRetry(async: Boolean) {
+        stubFor(post(urlPathEqualTo("/something")).willReturn(ok("[42")))
+
+        assertThrows<AnthropicInvalidDataException> { executeAndReadJson(async) }
+
+        verify(1, postRequestedFor(urlPathEqualTo("/something")))
+    }
+
+    private class DroppedBody : InputStream() {
+        override fun read(): Int = throw IOException("Connection reset")
+    }
+
+    private fun executeAndReadJson(async: Boolean): List<Int> {
+        val retryingClient = retryingHttpClientBuilder(RecordingSleeper()).maxRetries(2).build()
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.POST)
+                .baseUrl(baseUrl)
+                .addPathSegment("something")
+                .build()
+        val requestOptions = RequestOptions.none()
+        val read = jsonHandler<List<Int>>(jsonMapper())::handle
+        if (!async) {
+            return retryingClient.execute(request, requestOptions, read)
+        }
+        return try {
+            retryingClient.executeAsync(request, requestOptions, read).get()
+        } catch (e: ExecutionException) {
+            throw e.cause!!
+        }
     }
 
     private fun retryingHttpClientBuilder(

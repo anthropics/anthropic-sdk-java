@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.environments.work.BetaSelfHostedWork
 import com.anthropic.models.beta.environments.work.BetaSelfHostedWorkHeartbeatResponse
@@ -41,9 +42,7 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: WorkService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): WorkService.WithRawResponse = withRawResponse
 
@@ -55,47 +54,47 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         requestOptions: RequestOptions,
     ): BetaSelfHostedWork =
         // get /v1/environments/{environment_id}/work/{work_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: WorkUpdateParams,
         requestOptions: RequestOptions,
     ): BetaSelfHostedWork =
         // post /v1/environments/{environment_id}/work/{work_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(params: WorkListParams, requestOptions: RequestOptions): WorkListPage =
         // get /v1/environments/{environment_id}/work
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun ack(params: WorkAckParams, requestOptions: RequestOptions): BetaSelfHostedWork =
         // post /v1/environments/{environment_id}/work/{work_id}/ack
-        withRawResponse().ack(params, requestOptions).parse()
+        withRawResponse.ackCall(params, requestOptions).read()
 
     override fun heartbeat(
         params: WorkHeartbeatParams,
         requestOptions: RequestOptions,
     ): BetaSelfHostedWorkHeartbeatResponse =
         // post /v1/environments/{environment_id}/work/{work_id}/heartbeat
-        withRawResponse().heartbeat(params, requestOptions).parse()
+        withRawResponse.heartbeatCall(params, requestOptions).read()
 
     override fun poll(
         params: WorkPollParams,
         requestOptions: RequestOptions,
     ): Optional<BetaSelfHostedWork> =
         // get /v1/environments/{environment_id}/work/poll
-        withRawResponse().poll(params, requestOptions).parse()
+        withRawResponse.pollCall(params, requestOptions).read()
 
     override fun stats(
         params: WorkStatsParams,
         requestOptions: RequestOptions,
     ): BetaSelfHostedWorkQueueStats =
         // get /v1/environments/{environment_id}/work/stats
-        withRawResponse().stats(params, requestOptions).parse()
+        withRawResponse.statsCall(params, requestOptions).read()
 
     override fun stop(params: WorkStopParams, requestOptions: RequestOptions): BetaSelfHostedWork =
         // post /v1/environments/{environment_id}/work/{work_id}/stop
-        withRawResponse().stop(params, requestOptions).parse()
+        withRawResponse.stopCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WorkService.WithRawResponse {
@@ -116,7 +115,13 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun retrieve(
             params: WorkRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSelfHostedWork> {
+        ): HttpResponseFor<BetaSelfHostedWork> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: WorkRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -135,8 +140,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -155,7 +160,13 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun update(
             params: WorkUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSelfHostedWork> {
+        ): HttpResponseFor<BetaSelfHostedWork> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: WorkUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -175,8 +186,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -195,7 +206,13 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun list(
             params: WorkListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<WorkListPage> {
+        ): HttpResponseFor<WorkListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: WorkListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<WorkListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("environmentId", params.environmentId().getOrNull())
@@ -213,8 +230,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -240,7 +257,13 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun ack(
             params: WorkAckParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSelfHostedWork> {
+        ): HttpResponseFor<BetaSelfHostedWork> = ackCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun ackCall(
+            params: WorkAckParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -261,8 +284,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { ackHandler.handle(it) }
@@ -281,7 +304,14 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun heartbeat(
             params: WorkHeartbeatParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSelfHostedWorkHeartbeatResponse> {
+        ): HttpResponseFor<BetaSelfHostedWorkHeartbeatResponse> =
+            heartbeatCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun heartbeatCall(
+            params: WorkHeartbeatParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSelfHostedWorkHeartbeatResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -302,8 +332,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { heartbeatHandler.handle(it) }
@@ -322,7 +352,13 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun poll(
             params: WorkPollParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<Optional<BetaSelfHostedWork>> {
+        ): HttpResponseFor<Optional<BetaSelfHostedWork>> = pollCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun pollCall(
+            params: WorkPollParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<Optional<BetaSelfHostedWork>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("environmentId", params.environmentId().getOrNull())
@@ -340,8 +376,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { pollHandler.handle(it) }
@@ -360,7 +396,13 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun stats(
             params: WorkStatsParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSelfHostedWorkQueueStats> {
+        ): HttpResponseFor<BetaSelfHostedWorkQueueStats> = statsCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun statsCall(
+            params: WorkStatsParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSelfHostedWorkQueueStats> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("environmentId", params.environmentId().getOrNull())
@@ -378,8 +420,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { statsHandler.handle(it) }
@@ -398,7 +440,13 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
         override fun stop(
             params: WorkStopParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSelfHostedWork> {
+        ): HttpResponseFor<BetaSelfHostedWork> = stopCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun stopCall(
+            params: WorkStopParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -419,8 +467,8 @@ class WorkServiceImpl internal constructor(private val clientOptions: ClientOpti
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { stopHandler.handle(it) }

@@ -11,6 +11,7 @@ import com.anthropic.core.http.HttpClient
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpRequestBody
+import com.anthropic.core.http.HttpResponse
 import com.anthropic.errors.UnexpectedStatusCodeException
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
@@ -108,20 +109,21 @@ internal class WorkloadIdentityCredentials(
         return params
     }
 
-    private fun parseResponse(response: com.anthropic.core.http.HttpResponse): AccessToken {
+    private fun parseResponse(response: HttpResponse): AccessToken {
         response.use { res ->
             val statusCode = res.statusCode()
             if (statusCode !in 200..299) {
-                val bodyText = res.body().bufferedReader().readText()
                 warnFederationDiagnostics(statusCode)
                 throw UnexpectedStatusCodeException.builder()
                     .statusCode(statusCode)
                     .headers(res.headers())
-                    .body(tryParseJson(bodyText))
+                    .body(tryParseJson(res))
                     .build()
             }
 
-            val tokenResponse = jsonMapper.readValue(res.body(), TokenResponse::class.java)
+            // Reading the body before parsing it tells a dropped connection from malformed JSON.
+            val tokenResponse =
+                jsonMapper.readValue(res.buffered().body(), TokenResponse::class.java)
             val expiresAt = tokenResponse.expiresIn?.let { Instant.now().plusSeconds(it) }
             return AccessToken(tokenResponse.accessToken, expiresAt)
         }
@@ -161,9 +163,9 @@ internal class WorkloadIdentityCredentials(
         System.err.println("WARNING: " + parts.joinToString(". ") + ".")
     }
 
-    private fun tryParseJson(text: String): JsonValue =
+    private fun tryParseJson(response: HttpResponse): JsonValue =
         try {
-            jsonMapper.readValue(text, JsonValue::class.java)
+            jsonMapper.readValue(response.body(), JsonValue::class.java)
         } catch (_: Exception) {
             JsonMissing.of()
         }

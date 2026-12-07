@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.bedrock.memorystores.memories.BedrockMemoryCreateParams
 import com.anthropic.models.beta.bedrock.memorystores.memories.BedrockMemoryDeleteParams
@@ -39,9 +39,7 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: BedrockMemoryServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): BedrockMemoryServiceAsync.WithRawResponse = withRawResponse
 
@@ -53,35 +51,35 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsMemory> =
         // post /v1/memory_stores/{memory_store_id}/memories
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: BedrockMemoryRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsMemory> =
         // get /v1/memory_stores/{memory_store_id}/memories/{memory_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: BedrockMemoryUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsMemory> =
         // post /v1/memory_stores/{memory_store_id}/memories/{memory_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: BedrockMemoryListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BedrockMemoryListPageAsync> =
         // get /v1/memory_stores/{memory_store_id}/memories
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: BedrockMemoryDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeletedMemory> =
         // delete /v1/memory_stores/{memory_store_id}/memories/{memory_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BedrockMemoryServiceAsync.WithRawResponse {
@@ -102,7 +100,14 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
         override fun create(
             params: BedrockMemoryCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsMemory>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsMemory>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: BedrockMemoryCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsMemory> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -121,26 +126,18 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId("gen_ai.memory.record.id", it._id())
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("gen_ai.memory.record.id", it._id()) }
+                }
             }
         }
 
@@ -150,7 +147,14 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
         override fun retrieve(
             params: BedrockMemoryRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsMemory>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsMemory>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: BedrockMemoryRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsMemory> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryId", params.memoryId().getOrNull())
@@ -169,23 +173,17 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -195,7 +193,14 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
         override fun update(
             params: BedrockMemoryUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsMemory>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsMemory>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: BedrockMemoryUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsMemory> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryId", params.memoryId().getOrNull())
@@ -215,23 +220,17 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -241,7 +240,14 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
         override fun list(
             params: BedrockMemoryListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BedrockMemoryListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<BedrockMemoryListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: BedrockMemoryListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BedrockMemoryListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -259,31 +265,25 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    BedrockMemoryListPageAsync.builder()
-                                        .service(BedrockMemoryServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            BedrockMemoryListPageAsync.builder()
+                                .service(BedrockMemoryServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -293,7 +293,14 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
         override fun delete(
             params: BedrockMemoryDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeletedMemory>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeletedMemory>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: BedrockMemoryDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeletedMemory> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryId", params.memoryId().getOrNull())
@@ -313,23 +320,17 @@ class BedrockMemoryServiceAsyncImpl internal constructor(private val clientOptio
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

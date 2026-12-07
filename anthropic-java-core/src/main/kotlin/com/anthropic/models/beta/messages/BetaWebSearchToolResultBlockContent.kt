@@ -37,8 +37,8 @@ private constructor(
                     resultBlocks.map { it.toParam() }
                 )
             else ->
-                throw AnthropicInvalidDataException(
-                    "Unknown BetaWebSearchToolResultBlockContent: $_json"
+                checkNotNull(
+                    _json?.convert(jacksonTypeRef<BetaWebSearchToolResultBlockParamContent>())
                 )
         }
 

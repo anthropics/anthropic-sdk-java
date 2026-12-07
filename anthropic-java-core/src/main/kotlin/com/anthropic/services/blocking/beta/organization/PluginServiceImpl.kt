@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -15,7 +16,7 @@ import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.multipartFormData
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.plugins.BetaDeletedPlugin
 import com.anthropic.models.beta.organization.plugins.BetaPlugin
@@ -44,9 +45,7 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
             Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
     }
 
-    private val withRawResponse: PluginService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val versions: VersionService by lazy { VersionServiceImpl(clientOptions) }
 
@@ -69,29 +68,29 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
 
     override fun create(params: PluginCreateParams, requestOptions: RequestOptions): BetaPlugin =
         // post /v1/organizations/plugins
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: PluginRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaPlugin =
         // get /v1/organizations/plugins/{plugin_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(params: PluginUpdateParams, requestOptions: RequestOptions): BetaPlugin =
         // post /v1/organizations/plugins/{plugin_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(params: PluginListParams, requestOptions: RequestOptions): PluginListPage =
         // get /v1/organizations/plugins
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: PluginDeleteParams,
         requestOptions: RequestOptions,
     ): BetaDeletedPlugin =
         // delete /v1/organizations/plugins/{plugin_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         PluginService.WithRawResponse {
@@ -131,7 +130,13 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun create(
             params: PluginCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPlugin> {
+        ): HttpResponseFor<BetaPlugin> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: PluginCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPlugin> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -145,8 +150,8 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -168,7 +173,13 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun retrieve(
             params: PluginRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPlugin> {
+        ): HttpResponseFor<BetaPlugin> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: PluginRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPlugin> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -185,8 +196,8 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -205,7 +216,13 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun update(
             params: PluginUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPlugin> {
+        ): HttpResponseFor<BetaPlugin> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: PluginUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPlugin> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -223,8 +240,8 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -243,7 +260,13 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun list(
             params: PluginListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<PluginListPage> {
+        ): HttpResponseFor<PluginListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: PluginListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<PluginListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -256,8 +279,8 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -283,7 +306,13 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun delete(
             params: PluginDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaDeletedPlugin> {
+        ): HttpResponseFor<BetaDeletedPlugin> = deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: PluginDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDeletedPlugin> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -301,8 +330,8 @@ class PluginServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }

@@ -64,8 +64,26 @@ internal class MessageCountTokensParamsTest {
                         Tool.InputSchema.builder()
                             .properties(
                                 Tool.InputSchema.Properties.builder()
-                                    .putAdditionalProperty("location", JsonValue.from("bar"))
-                                    .putAdditionalProperty("unit", JsonValue.from("bar"))
+                                    .putAdditionalProperty(
+                                        "location",
+                                        JsonValue.from(
+                                            mapOf(
+                                                "description" to
+                                                    "The city and state, e.g. San Francisco, CA",
+                                                "type" to "string",
+                                            )
+                                        ),
+                                    )
+                                    .putAdditionalProperty(
+                                        "unit",
+                                        JsonValue.from(
+                                            mapOf(
+                                                "description" to
+                                                    "Unit for the output - one of (celsius, fahrenheit)",
+                                                "type" to "string",
+                                            )
+                                        ),
+                                    )
                                     .build()
                             )
                             .addRequired("location")
@@ -150,8 +168,26 @@ internal class MessageCountTokensParamsTest {
                             Tool.InputSchema.builder()
                                 .properties(
                                     Tool.InputSchema.Properties.builder()
-                                        .putAdditionalProperty("location", JsonValue.from("bar"))
-                                        .putAdditionalProperty("unit", JsonValue.from("bar"))
+                                        .putAdditionalProperty(
+                                            "location",
+                                            JsonValue.from(
+                                                mapOf(
+                                                    "description" to
+                                                        "The city and state, e.g. San Francisco, CA",
+                                                    "type" to "string",
+                                                )
+                                            ),
+                                        )
+                                        .putAdditionalProperty(
+                                            "unit",
+                                            JsonValue.from(
+                                                mapOf(
+                                                    "description" to
+                                                        "Unit for the output - one of (celsius, fahrenheit)",
+                                                    "type" to "string",
+                                                )
+                                            ),
+                                        )
                                         .build()
                                 )
                                 .addRequired("location")
@@ -259,8 +295,26 @@ internal class MessageCountTokensParamsTest {
                             Tool.InputSchema.builder()
                                 .properties(
                                     Tool.InputSchema.Properties.builder()
-                                        .putAdditionalProperty("location", JsonValue.from("bar"))
-                                        .putAdditionalProperty("unit", JsonValue.from("bar"))
+                                        .putAdditionalProperty(
+                                            "location",
+                                            JsonValue.from(
+                                                mapOf(
+                                                    "description" to
+                                                        "The city and state, e.g. San Francisco, CA",
+                                                    "type" to "string",
+                                                )
+                                            ),
+                                        )
+                                        .putAdditionalProperty(
+                                            "unit",
+                                            JsonValue.from(
+                                                mapOf(
+                                                    "description" to
+                                                        "Unit for the output - one of (celsius, fahrenheit)",
+                                                    "type" to "string",
+                                                )
+                                            ),
+                                        )
                                         .build()
                                 )
                                 .addRequired("location")
@@ -354,8 +408,26 @@ internal class MessageCountTokensParamsTest {
                             Tool.InputSchema.builder()
                                 .properties(
                                     Tool.InputSchema.Properties.builder()
-                                        .putAdditionalProperty("location", JsonValue.from("bar"))
-                                        .putAdditionalProperty("unit", JsonValue.from("bar"))
+                                        .putAdditionalProperty(
+                                            "location",
+                                            JsonValue.from(
+                                                mapOf(
+                                                    "description" to
+                                                        "The city and state, e.g. San Francisco, CA",
+                                                    "type" to "string",
+                                                )
+                                            ),
+                                        )
+                                        .putAdditionalProperty(
+                                            "unit",
+                                            JsonValue.from(
+                                                mapOf(
+                                                    "description" to
+                                                        "Unit for the output - one of (celsius, fahrenheit)",
+                                                    "type" to "string",
+                                                )
+                                            ),
+                                        )
                                         .build()
                                 )
                                 .addRequired("location")

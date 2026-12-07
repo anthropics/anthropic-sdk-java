@@ -67,8 +67,12 @@ private constructor(
                                 it.asCodeExecution20260120()
                             )
                         else ->
-                            throw AnthropicInvalidDataException(
-                                "Unknown Caller: ${it._json().getOrNull()}"
+                            checkNotNull(
+                                it._json()
+                                    .getOrNull()
+                                    ?.convert(
+                                        jacksonTypeRef<BetaWebSearchToolResultBlockParam.Caller>()
+                                    )
                             )
                     }
                 }

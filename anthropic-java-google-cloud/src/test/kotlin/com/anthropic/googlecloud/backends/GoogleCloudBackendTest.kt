@@ -5,10 +5,12 @@ import com.anthropic.client.AnthropicClient
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
+import com.anthropic.errors.AnthropicIoException
 import com.anthropic.models.messages.MessageCreateParams
 import com.google.auth.oauth2.AccessToken
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.auth.oauth2.ServiceAccountCredentials
+import java.net.SocketException
 import java.util.concurrent.CompletionException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.function.Supplier
@@ -361,6 +363,35 @@ internal class GoogleCloudBackendTest {
         val authorized = backend.authorizeRequest(createRequest())
 
         assertThat(authorized.headers.values("Authorization")).containsExactly("Bearer $TOKEN")
+    }
+
+    @Test
+    fun throwsIoExceptionWhenConnectionDropsFetchingCredentials() {
+        val error = SocketException("Connection reset")
+        val credentials =
+            object : GoogleCredentials() {
+                override fun refreshAccessToken(): AccessToken = throw error
+            }
+        val client =
+            createClient(
+                GoogleCloudBackend.builder()
+                    .googleCredentials(credentials)
+                    .project(PROJECT)
+                    .location(LOCATION)
+                    .workspaceId(WORKSPACE_ID)
+                    .build()
+            )
+
+        assertThatThrownBy { client.messages().create(MESSAGE_PARAMS) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        assertThatThrownBy { client.async().messages().create(MESSAGE_PARAMS).join() }
+            .cause()
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        client.close()
     }
 
     @Test

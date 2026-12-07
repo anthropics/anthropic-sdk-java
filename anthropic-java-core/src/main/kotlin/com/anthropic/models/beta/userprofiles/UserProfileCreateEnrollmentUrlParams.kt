@@ -283,12 +283,7 @@ private constructor(
             .apply {
                 betas?.let {
                     if (it.isNotEmpty()) {
-                        put(
-                            "anthropic-beta",
-                            it.map { it.toString() }
-                                .let { it + (listOf("user-profiles-2026-08-18") - it) }
-                                .joinToString(","),
-                        )
+                        put("anthropic-beta", it.joinToString(","))
                     }
                 }
                 workspaceId?.let { put("anthropic-workspace-id", it) }

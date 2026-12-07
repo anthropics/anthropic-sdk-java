@@ -7,9 +7,7 @@ import java.util.function.Consumer
 
 class AppServiceImpl internal constructor(private val clientOptions: ClientOptions) : AppService {
 
-    private val withRawResponse: AppService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val chat: ChatService by lazy { ChatServiceImpl(clientOptions) }
 

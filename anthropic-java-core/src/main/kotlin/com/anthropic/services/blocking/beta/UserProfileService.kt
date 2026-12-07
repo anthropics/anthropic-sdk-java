@@ -14,6 +14,7 @@ import com.anthropic.models.beta.userprofiles.UserProfileListParams
 import com.anthropic.models.beta.userprofiles.UserProfileRetrieveParams
 import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams
 import com.anthropic.services.blocking.beta.userprofiles.ActionUrlService
+import com.anthropic.services.blocking.beta.userprofiles.EligibilityListService
 import com.anthropic.services.blocking.beta.userprofiles.ProviderService
 import com.google.errorprone.annotations.MustBeClosed
 import java.util.function.Consumer
@@ -38,6 +39,8 @@ interface UserProfileService {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): UserProfileService
 
     fun actionUrls(): ActionUrlService
+
+    fun eligibilityLists(): EligibilityListService
 
     fun providers(): ProviderService
 
@@ -264,6 +267,8 @@ interface UserProfileService {
         ): UserProfileService.WithRawResponse
 
         fun actionUrls(): ActionUrlService.WithRawResponse
+
+        fun eligibilityLists(): EligibilityListService.WithRawResponse
 
         fun providers(): ProviderService.WithRawResponse
 

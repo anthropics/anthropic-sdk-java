@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.environments.work.BetaSelfHostedWork
 import com.anthropic.models.beta.environments.work.BetaSelfHostedWorkHeartbeatResponse
@@ -44,9 +44,7 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: WorkServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): WorkServiceAsync.WithRawResponse = withRawResponse
 
@@ -58,56 +56,56 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaSelfHostedWork> =
         // get /v1/environments/{environment_id}/work/{work_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: WorkUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaSelfHostedWork> =
         // post /v1/environments/{environment_id}/work/{work_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: WorkListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkListPageAsync> =
         // get /v1/environments/{environment_id}/work
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun ack(
         params: WorkAckParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaSelfHostedWork> =
         // post /v1/environments/{environment_id}/work/{work_id}/ack
-        withRawResponse().ack(params, requestOptions).thenParse()
+        withRawResponse.ackCall(params, requestOptions).read()
 
     override fun heartbeat(
         params: WorkHeartbeatParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaSelfHostedWorkHeartbeatResponse> =
         // post /v1/environments/{environment_id}/work/{work_id}/heartbeat
-        withRawResponse().heartbeat(params, requestOptions).thenParse()
+        withRawResponse.heartbeatCall(params, requestOptions).read()
 
     override fun poll(
         params: WorkPollParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Optional<BetaSelfHostedWork>> =
         // get /v1/environments/{environment_id}/work/poll
-        withRawResponse().poll(params, requestOptions).thenParse()
+        withRawResponse.pollCall(params, requestOptions).read()
 
     override fun stats(
         params: WorkStatsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaSelfHostedWorkQueueStats> =
         // get /v1/environments/{environment_id}/work/stats
-        withRawResponse().stats(params, requestOptions).thenParse()
+        withRawResponse.statsCall(params, requestOptions).read()
 
     override fun stop(
         params: WorkStopParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaSelfHostedWork> =
         // post /v1/environments/{environment_id}/work/{work_id}/stop
-        withRawResponse().stop(params, requestOptions).thenParse()
+        withRawResponse.stopCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         WorkServiceAsync.WithRawResponse {
@@ -128,7 +126,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun retrieve(
             params: WorkRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> {
+        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: WorkRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -147,23 +152,17 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -173,7 +172,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun update(
             params: WorkUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> {
+        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: WorkUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -193,23 +199,17 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -219,7 +219,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun list(
             params: WorkListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<WorkListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<WorkListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: WorkListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<WorkListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("environmentId", params.environmentId().getOrNull())
@@ -237,31 +244,25 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    WorkListPageAsync.builder()
-                                        .service(WorkServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            WorkListPageAsync.builder()
+                                .service(WorkServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -271,7 +272,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun ack(
             params: WorkAckParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> {
+        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> =
+            ackCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun ackCall(
+            params: WorkAckParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -292,23 +300,17 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { ackHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { ackHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -318,7 +320,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun heartbeat(
             params: WorkHeartbeatParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWorkHeartbeatResponse>> {
+        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWorkHeartbeatResponse>> =
+            heartbeatCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun heartbeatCall(
+            params: WorkHeartbeatParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaSelfHostedWorkHeartbeatResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -339,23 +348,17 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { heartbeatHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { heartbeatHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -365,7 +368,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun poll(
             params: WorkPollParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<Optional<BetaSelfHostedWork>>> {
+        ): CompletableFuture<HttpResponseFor<Optional<BetaSelfHostedWork>>> =
+            pollCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun pollCall(
+            params: WorkPollParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<Optional<BetaSelfHostedWork>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("environmentId", params.environmentId().getOrNull())
@@ -383,23 +393,17 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { pollHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.ifPresent { it.validate() }
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { pollHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.ifPresent { it.validate() }
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -409,7 +413,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun stats(
             params: WorkStatsParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWorkQueueStats>> {
+        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWorkQueueStats>> =
+            statsCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun statsCall(
+            params: WorkStatsParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaSelfHostedWorkQueueStats> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("environmentId", params.environmentId().getOrNull())
@@ -427,23 +438,17 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { statsHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { statsHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -453,7 +458,14 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun stop(
             params: WorkStopParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> {
+        ): CompletableFuture<HttpResponseFor<BetaSelfHostedWork>> =
+            stopCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun stopCall(
+            params: WorkStopParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaSelfHostedWork> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workId", params.workId().getOrNull())
@@ -474,23 +486,17 @@ class WorkServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { stopHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { stopHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

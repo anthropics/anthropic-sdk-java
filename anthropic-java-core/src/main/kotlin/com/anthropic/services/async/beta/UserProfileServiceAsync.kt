@@ -14,6 +14,7 @@ import com.anthropic.models.beta.userprofiles.UserProfileListParams
 import com.anthropic.models.beta.userprofiles.UserProfileRetrieveParams
 import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams
 import com.anthropic.services.async.beta.userprofiles.ActionUrlServiceAsync
+import com.anthropic.services.async.beta.userprofiles.EligibilityListServiceAsync
 import com.anthropic.services.async.beta.userprofiles.ProviderServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -38,6 +39,8 @@ interface UserProfileServiceAsync {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): UserProfileServiceAsync
 
     fun actionUrls(): ActionUrlServiceAsync
+
+    fun eligibilityLists(): EligibilityListServiceAsync
 
     fun providers(): ProviderServiceAsync
 
@@ -280,6 +283,8 @@ interface UserProfileServiceAsync {
         ): UserProfileServiceAsync.WithRawResponse
 
         fun actionUrls(): ActionUrlServiceAsync.WithRawResponse
+
+        fun eligibilityLists(): EligibilityListServiceAsync.WithRawResponse
 
         fun providers(): ProviderServiceAsync.WithRawResponse
 

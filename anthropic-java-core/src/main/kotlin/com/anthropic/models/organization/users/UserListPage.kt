@@ -48,9 +48,6 @@ private constructor(
     override fun items(): List<OrganizationUser> = data()
 
     override fun hasNextPage(): Boolean {
-        if (items().isEmpty()) {
-            return false
-        }
         if (hasMore().getOrNull() == false) {
             return false
         }

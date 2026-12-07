@@ -28,7 +28,7 @@ import kotlin.jvm.optionals.getOrNull
  * including disabled ones.
  *
  * See the
- * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#add-a-destination)
+ * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#add-a-destination)
  * to learn more about adding a destination.
  */
 class TelemetryDestinationCreateParams

@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.organization.workspaces.ratelimits.RateLimitListPageAsync
 import com.anthropic.models.organization.workspaces.ratelimits.RateLimitListPageResponse
@@ -28,9 +28,7 @@ import kotlin.jvm.optionals.getOrNull
 class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     RateLimitServiceAsync {
 
-    private val withRawResponse: RateLimitServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): RateLimitServiceAsync.WithRawResponse = withRawResponse
 
@@ -42,14 +40,14 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<WorkspaceRateLimit> =
         // post /v1/organizations/workspaces/{workspace_id}/rate_limits/{rate_limit_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: RateLimitListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<RateLimitListPageAsync> =
         // get /v1/organizations/workspaces/{workspace_id}/rate_limits
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RateLimitServiceAsync.WithRawResponse {
@@ -70,7 +68,14 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun update(
             params: RateLimitUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<WorkspaceRateLimit>> {
+        ): CompletableFuture<HttpResponseFor<WorkspaceRateLimit>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: RateLimitUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<WorkspaceRateLimit> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("rateLimitId", params.rateLimitId().getOrNull())
@@ -86,23 +91,17 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -112,7 +111,14 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun list(
             params: RateLimitListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RateLimitListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<RateLimitListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: RateLimitListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<RateLimitListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workspaceId", params.workspaceId().getOrNull())
@@ -126,31 +132,25 @@ class RateLimitServiceAsyncImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    RateLimitListPageAsync.builder()
-                                        .service(RateLimitServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            RateLimitListPageAsync.builder()
+                                .service(RateLimitServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
     }

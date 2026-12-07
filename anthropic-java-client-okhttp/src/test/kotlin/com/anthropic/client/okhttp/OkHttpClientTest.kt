@@ -391,7 +391,11 @@ internal class OkHttpClientTest {
 
     @Test
     fun executeAsync_whenFutureCancelled_cancelsUnderlyingCall() {
-        stubFor(post(urlPathEqualTo("/something")).willReturn(ok()))
+        val dispatcherExecutorService = Executors.newSingleThreadExecutor()
+        val httpClient =
+            httpClient.toBuilder().dispatcherExecutorService(dispatcherExecutorService).build()
+        val futureCancelled = CountDownLatch(1)
+        dispatcherExecutorService.execute { futureCancelled.await() }
         val responseFuture =
             httpClient.executeAsync(
                 HttpRequest.builder()
@@ -403,6 +407,8 @@ internal class OkHttpClientTest {
         val call = httpClient.okHttpClient.dispatcher.runningCalls().single()
 
         responseFuture.cancel(false)
+        futureCancelled.countDown()
+        dispatcherExecutorService.shutdown()
 
         // Should have cancelled the underlying call
         assertThat(call.isCanceled()).isTrue()

@@ -52,9 +52,6 @@ private constructor(
     override fun items(): List<BetaWorkspaceMember> = data()
 
     override fun hasNextPage(): Boolean {
-        if (items().isEmpty()) {
-            return false
-        }
         if (hasMore().getOrNull() == false) {
             return false
         }

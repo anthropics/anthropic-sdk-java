@@ -4,6 +4,8 @@ import com.anthropic.core.checkMinLength
 import com.anthropic.core.checkRequired
 import com.anthropic.core.contentToString
 import com.anthropic.core.toImmutable
+import java.net.URI
+import java.net.URISyntaxException
 import java.net.URLEncoder
 import java.util.Optional
 
@@ -62,7 +64,7 @@ private constructor(
     fun toBuilder(): Builder = Builder().from(this)
 
     override fun toString(): String =
-        "HttpRequest{method=$method, baseUrl=$baseUrl, pathSegments=$pathSegments, headers=$headers, queryParams=$queryParams, body=${body.contentToString()}}"
+        "HttpRequest{method=$method, baseUrl=${baseUrl.withoutUserInfo()}, pathSegments=$pathSegments, headers=$headers, queryParams=$queryParams, body=${body.contentToString()}}"
 
     companion object {
         @JvmStatic fun builder() = Builder()
@@ -218,3 +220,22 @@ private fun checkPathSegment(segment: String): String =
             "Path segment \"$it\" is a dot-segment and can't be safely passed as a path parameter"
         }
     }
+
+// Where [URI] finds no host in a URL with an "@", an HTTP client may still find user info, as in
+// "https:/user:password@example.com", so the whole URL is masked.
+@JvmSynthetic
+internal fun String.withoutUserInfo(): String {
+    if ('@' !in this) {
+        return this
+    }
+
+    val uri =
+        try {
+            URI(this)
+        } catch (e: URISyntaxException) {
+            null
+        }
+    val host = uri?.host ?: return "REDACTED"
+    val port = if (uri.port == -1) "" else ":${uri.port}"
+    return "${uri.scheme}://$host$port${uri.rawPath}" + uri.rawQuery?.let { "?$it" }.orEmpty()
+}

@@ -57,6 +57,7 @@ import com.anthropic.models.beta.organization.externalstorage.BetaInvalidStorage
 import com.anthropic.models.beta.organization.externalstorage.BetaProviderNotAllowedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAlreadyRegisteredErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAttachLimitReachedErrorDetails
+import com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageChangedConcurrentlyErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredErrorDetails
@@ -79,6 +80,8 @@ import com.anthropic.models.beta.organization.workspaces.BetaHumanReviewOnWithEx
 import com.anthropic.models.beta.organization.workspaces.BetaTranscriptsStorageRequiredErrorDetails
 import com.anthropic.models.beta.organization.workspaces.BetaWorkspaceChangedConcurrentlyErrorDetails
 import com.anthropic.models.beta.organization.workspaces.BetaWorkspaceChangedConcurrentlyField
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListFileRetiredErrorDetails
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListNotFoundErrorDetails
 import com.anthropic.models.files.FileExpiredErrorDetails
 import com.anthropic.models.files.FileNotDownloadableErrorDetails
 import com.anthropic.models.files.StorageQuotaExceededErrorDetails
@@ -235,13 +238,15 @@ private constructor(
     private val environmentUpdateDisabled: BetaEnvironmentUpdateDisabledErrorDetails? = null,
     private val heartbeatPreconditionFailed: BetaHeartbeatPreconditionFailedErrorDetails? = null,
     private val invalidMetadata: BetaInvalidMetadataErrorDetails? = null,
+    private val authorizationCheckUnavailable: BetaAuthorizationCheckUnavailableErrorDetails? =
+        null,
+    private val eligibilityListNotFound: BetaEligibilityListNotFoundErrorDetails? = null,
+    private val eligibilityListFileRetired: BetaEligibilityListFileRetiredErrorDetails? = null,
     private val grantRequired: BetaGrantRequiredErrorDetails? = null,
     private val organizationNotEligible: BetaOrganizationNotEligibleErrorDetails? = null,
     private val providerNotAllowed: BetaProviderNotAllowedErrorDetails? = null,
     private val unsupportedRegion: BetaUnsupportedRegionErrorDetails? = null,
     private val storageAlreadyRegistered: BetaStorageAlreadyRegisteredErrorDetails? = null,
-    private val authorizationCheckUnavailable: BetaAuthorizationCheckUnavailableErrorDetails? =
-        null,
     private val invalidStorageArn: BetaInvalidStorageArnErrorDetails? = null,
     private val externalStorageInUse: BetaExternalStorageInUseErrorDetails? = null,
     private val externalStorageInWorkspacePolicy:
@@ -273,6 +278,7 @@ private constructor(
     private val humanReviewOnWithExternalStorage:
         BetaHumanReviewOnWithExternalStorageErrorDetails? =
         null,
+    private val storageCapacityReached: BetaStorageCapacityReachedErrorDetails? = null,
     private val storageNotAttachable: BetaStorageNotAttachableErrorDetails? = null,
     private val transcriptsStorageRequired: BetaTranscriptsStorageRequiredErrorDetails? = null,
     private val storageAttachLimitReached: BetaStorageAttachLimitReachedErrorDetails? = null,
@@ -407,12 +413,14 @@ private constructor(
             environmentUpdateDisabled != null -> ErrorCode.ENVIRONMENT_UPDATE_DISABLED
             heartbeatPreconditionFailed != null -> ErrorCode.HEARTBEAT_PRECONDITION_FAILED
             invalidMetadata != null -> ErrorCode.INVALID_METADATA
+            authorizationCheckUnavailable != null -> ErrorCode.AUTHORIZATION_CHECK_UNAVAILABLE
+            eligibilityListNotFound != null -> ErrorCode.ELIGIBILITY_LIST_NOT_FOUND
+            eligibilityListFileRetired != null -> ErrorCode.ELIGIBILITY_LIST_FILE_RETIRED
             grantRequired != null -> ErrorCode.GRANT_REQUIRED
             organizationNotEligible != null -> ErrorCode.ORGANIZATION_NOT_ELIGIBLE
             providerNotAllowed != null -> ErrorCode.PROVIDER_NOT_ALLOWED
             unsupportedRegion != null -> ErrorCode.UNSUPPORTED_REGION
             storageAlreadyRegistered != null -> ErrorCode.STORAGE_ALREADY_REGISTERED
-            authorizationCheckUnavailable != null -> ErrorCode.AUTHORIZATION_CHECK_UNAVAILABLE
             invalidStorageArn != null -> ErrorCode.INVALID_STORAGE_ARN
             externalStorageInUse != null -> ErrorCode.EXTERNAL_STORAGE_IN_USE
             externalStorageInWorkspacePolicy != null ->
@@ -439,6 +447,7 @@ private constructor(
             humanReviewNotAvailable != null -> ErrorCode.HUMAN_REVIEW_NOT_AVAILABLE
             humanReviewOnWithExternalStorage != null ->
                 ErrorCode.HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+            storageCapacityReached != null -> ErrorCode.STORAGE_CAPACITY_REACHED
             storageNotAttachable != null -> ErrorCode.STORAGE_NOT_ATTACHABLE
             transcriptsStorageRequired != null -> ErrorCode.TRANSCRIPTS_STORAGE_REQUIRED
             storageAttachLimitReached != null -> ErrorCode.STORAGE_ATTACH_LIMIT_REACHED
@@ -562,12 +571,14 @@ private constructor(
             environmentUpdateDisabled != null -> Optional.empty()
             heartbeatPreconditionFailed != null -> Optional.empty()
             invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
             grantRequired != null -> Optional.empty()
             organizationNotEligible != null -> Optional.empty()
             providerNotAllowed != null -> Optional.empty()
             unsupportedRegion != null -> Optional.empty()
             storageAlreadyRegistered != null -> Optional.empty()
-            authorizationCheckUnavailable != null -> Optional.empty()
             invalidStorageArn != null -> Optional.empty()
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
@@ -591,6 +602,7 @@ private constructor(
             externalStorageNotAvailable != null -> Optional.empty()
             humanReviewNotAvailable != null -> Optional.empty()
             humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
             storageNotAttachable != null -> Optional.empty()
             transcriptsStorageRequired != null -> Optional.empty()
             storageAttachLimitReached != null -> Optional.empty()
@@ -706,12 +718,14 @@ private constructor(
             environmentUpdateDisabled != null -> Optional.empty()
             heartbeatPreconditionFailed != null -> Optional.empty()
             invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
             grantRequired != null -> Optional.empty()
             organizationNotEligible != null -> Optional.empty()
             providerNotAllowed != null -> Optional.empty()
             unsupportedRegion != null -> Optional.empty()
             storageAlreadyRegistered != null -> Optional.empty()
-            authorizationCheckUnavailable != null -> Optional.empty()
             invalidStorageArn != null -> Optional.empty()
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
@@ -735,6 +749,7 @@ private constructor(
             externalStorageNotAvailable != null -> Optional.empty()
             humanReviewNotAvailable != null -> Optional.empty()
             humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
             storageNotAttachable != null -> Optional.empty()
             transcriptsStorageRequired != null -> Optional.empty()
             storageAttachLimitReached != null -> Optional.empty()
@@ -850,12 +865,14 @@ private constructor(
             environmentUpdateDisabled != null -> Optional.empty()
             heartbeatPreconditionFailed != null -> Optional.empty()
             invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
             grantRequired != null -> Optional.empty()
             organizationNotEligible != null -> Optional.empty()
             providerNotAllowed != null -> Optional.empty()
             unsupportedRegion != null -> Optional.empty()
             storageAlreadyRegistered != null -> Optional.empty()
-            authorizationCheckUnavailable != null -> Optional.empty()
             invalidStorageArn != null -> Optional.empty()
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
@@ -879,6 +896,7 @@ private constructor(
             externalStorageNotAvailable != null -> Optional.empty()
             humanReviewNotAvailable != null -> Optional.empty()
             humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
             storageNotAttachable != null -> Optional.empty()
             transcriptsStorageRequired != null -> Optional.empty()
             storageAttachLimitReached != null -> Optional.empty()
@@ -1332,8 +1350,8 @@ private constructor(
         Optional.ofNullable(storageProfileMismatch)
 
     /**
-     * Deleting a user profile removed it from the Workspace, and a user profile can't be attached
-     * to that Workspace again. Create a new Workspace for the user profile.
+     * An earlier delete of a user profile removed it from the Workspace, and a user profile can't
+     * be attached to that Workspace again. Create a new Workspace for the user profile.
      */
     fun userProfileCleared(): Optional<UserProfileClearedErrorDetails> =
         Optional.ofNullable(userProfileCleared)
@@ -1414,6 +1432,21 @@ private constructor(
         Optional.ofNullable(invalidMetadata)
 
     /**
+     * One of the organization's approvals from Anthropic could not be read right now, so nothing
+     * was done. Retry, after the `Retry-After` delay if the response gives one.
+     */
+    fun authorizationCheckUnavailable(): Optional<BetaAuthorizationCheckUnavailableErrorDetails> =
+        Optional.ofNullable(authorizationCheckUnavailable)
+
+    /** No version of an eligibility list that the organization can read has this ID. */
+    fun eligibilityListNotFound(): Optional<BetaEligibilityListNotFoundErrorDetails> =
+        Optional.ofNullable(eligibilityListNotFound)
+
+    /** The version's file has been retired. List the versions again and download the newest. */
+    fun eligibilityListFileRetired(): Optional<BetaEligibilityListFileRetiredErrorDetails> =
+        Optional.ofNullable(eligibilityListFileRetired)
+
+    /**
      * Anthropic has not approved External Storage for the organization, for the Workspace or, for
      * storage bound to a user profile, for that user profile. Contact your Anthropic account team.
      */
@@ -1443,13 +1476,6 @@ private constructor(
      */
     fun storageAlreadyRegistered(): Optional<BetaStorageAlreadyRegisteredErrorDetails> =
         Optional.ofNullable(storageAlreadyRegistered)
-
-    /**
-     * One of the organization's approvals from Anthropic could not be read right now, so nothing
-     * was done. Retry after the `Retry-After` delay.
-     */
-    fun authorizationCheckUnavailable(): Optional<BetaAuthorizationCheckUnavailableErrorDetails> =
-        Optional.ofNullable(authorizationCheckUnavailable)
 
     /**
      * On Claude Platform on AWS, the External Storage ID in the request is neither a bucket ARN nor
@@ -1607,6 +1633,13 @@ private constructor(
     fun humanReviewOnWithExternalStorage():
         Optional<BetaHumanReviewOnWithExternalStorageErrorDetails> =
         Optional.ofNullable(humanReviewOnWithExternalStorage)
+
+    /**
+     * Anthropic has no room for this External Storage at the moment. Contact your Anthropic account
+     * team.
+     */
+    fun storageCapacityReached(): Optional<BetaStorageCapacityReachedErrorDetails> =
+        Optional.ofNullable(storageCapacityReached)
 
     /**
      * This External Storage can't be attached to the setting named in `field`. The error's
@@ -1980,6 +2013,12 @@ private constructor(
 
     fun isInvalidMetadata(): Boolean = invalidMetadata != null
 
+    fun isAuthorizationCheckUnavailable(): Boolean = authorizationCheckUnavailable != null
+
+    fun isEligibilityListNotFound(): Boolean = eligibilityListNotFound != null
+
+    fun isEligibilityListFileRetired(): Boolean = eligibilityListFileRetired != null
+
     fun isGrantRequired(): Boolean = grantRequired != null
 
     fun isOrganizationNotEligible(): Boolean = organizationNotEligible != null
@@ -1989,8 +2028,6 @@ private constructor(
     fun isUnsupportedRegion(): Boolean = unsupportedRegion != null
 
     fun isStorageAlreadyRegistered(): Boolean = storageAlreadyRegistered != null
-
-    fun isAuthorizationCheckUnavailable(): Boolean = authorizationCheckUnavailable != null
 
     fun isInvalidStorageArn(): Boolean = invalidStorageArn != null
 
@@ -2038,6 +2075,8 @@ private constructor(
     fun isHumanReviewNotAvailable(): Boolean = humanReviewNotAvailable != null
 
     fun isHumanReviewOnWithExternalStorage(): Boolean = humanReviewOnWithExternalStorage != null
+
+    fun isStorageCapacityReached(): Boolean = storageCapacityReached != null
 
     fun isStorageNotAttachable(): Boolean = storageNotAttachable != null
 
@@ -2521,8 +2560,8 @@ private constructor(
         storageProfileMismatch.getOrThrow("storageProfileMismatch")
 
     /**
-     * Deleting a user profile removed it from the Workspace, and a user profile can't be attached
-     * to that Workspace again. Create a new Workspace for the user profile.
+     * An earlier delete of a user profile removed it from the Workspace, and a user profile can't
+     * be attached to that Workspace again. Create a new Workspace for the user profile.
      */
     fun asUserProfileCleared(): UserProfileClearedErrorDetails =
         userProfileCleared.getOrThrow("userProfileCleared")
@@ -2603,6 +2642,21 @@ private constructor(
         invalidMetadata.getOrThrow("invalidMetadata")
 
     /**
+     * One of the organization's approvals from Anthropic could not be read right now, so nothing
+     * was done. Retry, after the `Retry-After` delay if the response gives one.
+     */
+    fun asAuthorizationCheckUnavailable(): BetaAuthorizationCheckUnavailableErrorDetails =
+        authorizationCheckUnavailable.getOrThrow("authorizationCheckUnavailable")
+
+    /** No version of an eligibility list that the organization can read has this ID. */
+    fun asEligibilityListNotFound(): BetaEligibilityListNotFoundErrorDetails =
+        eligibilityListNotFound.getOrThrow("eligibilityListNotFound")
+
+    /** The version's file has been retired. List the versions again and download the newest. */
+    fun asEligibilityListFileRetired(): BetaEligibilityListFileRetiredErrorDetails =
+        eligibilityListFileRetired.getOrThrow("eligibilityListFileRetired")
+
+    /**
      * Anthropic has not approved External Storage for the organization, for the Workspace or, for
      * storage bound to a user profile, for that user profile. Contact your Anthropic account team.
      */
@@ -2631,13 +2685,6 @@ private constructor(
      */
     fun asStorageAlreadyRegistered(): BetaStorageAlreadyRegisteredErrorDetails =
         storageAlreadyRegistered.getOrThrow("storageAlreadyRegistered")
-
-    /**
-     * One of the organization's approvals from Anthropic could not be read right now, so nothing
-     * was done. Retry after the `Retry-After` delay.
-     */
-    fun asAuthorizationCheckUnavailable(): BetaAuthorizationCheckUnavailableErrorDetails =
-        authorizationCheckUnavailable.getOrThrow("authorizationCheckUnavailable")
 
     /**
      * On Claude Platform on AWS, the External Storage ID in the request is neither a bucket ARN nor
@@ -2795,6 +2842,13 @@ private constructor(
      */
     fun asHumanReviewOnWithExternalStorage(): BetaHumanReviewOnWithExternalStorageErrorDetails =
         humanReviewOnWithExternalStorage.getOrThrow("humanReviewOnWithExternalStorage")
+
+    /**
+     * Anthropic has no room for this External Storage at the moment. Contact your Anthropic account
+     * team.
+     */
+    fun asStorageCapacityReached(): BetaStorageCapacityReachedErrorDetails =
+        storageCapacityReached.getOrThrow("storageCapacityReached")
 
     /**
      * This External Storage can't be attached to the setting named in `field`. The error's
@@ -3179,6 +3233,12 @@ private constructor(
             heartbeatPreconditionFailed != null ->
                 visitor.visitHeartbeatPreconditionFailed(heartbeatPreconditionFailed)
             invalidMetadata != null -> visitor.visitInvalidMetadata(invalidMetadata)
+            authorizationCheckUnavailable != null ->
+                visitor.visitAuthorizationCheckUnavailable(authorizationCheckUnavailable)
+            eligibilityListNotFound != null ->
+                visitor.visitEligibilityListNotFound(eligibilityListNotFound)
+            eligibilityListFileRetired != null ->
+                visitor.visitEligibilityListFileRetired(eligibilityListFileRetired)
             grantRequired != null -> visitor.visitGrantRequired(grantRequired)
             organizationNotEligible != null ->
                 visitor.visitOrganizationNotEligible(organizationNotEligible)
@@ -3186,8 +3246,6 @@ private constructor(
             unsupportedRegion != null -> visitor.visitUnsupportedRegion(unsupportedRegion)
             storageAlreadyRegistered != null ->
                 visitor.visitStorageAlreadyRegistered(storageAlreadyRegistered)
-            authorizationCheckUnavailable != null ->
-                visitor.visitAuthorizationCheckUnavailable(authorizationCheckUnavailable)
             invalidStorageArn != null -> visitor.visitInvalidStorageArn(invalidStorageArn)
             externalStorageInUse != null -> visitor.visitExternalStorageInUse(externalStorageInUse)
             externalStorageInWorkspacePolicy != null ->
@@ -3226,6 +3284,8 @@ private constructor(
                 visitor.visitHumanReviewNotAvailable(humanReviewNotAvailable)
             humanReviewOnWithExternalStorage != null ->
                 visitor.visitHumanReviewOnWithExternalStorage(humanReviewOnWithExternalStorage)
+            storageCapacityReached != null ->
+                visitor.visitStorageCapacityReached(storageCapacityReached)
             storageNotAttachable != null -> visitor.visitStorageNotAttachable(storageNotAttachable)
             transcriptsStorageRequired != null ->
                 visitor.visitTranscriptsStorageRequired(transcriptsStorageRequired)
@@ -3382,12 +3442,14 @@ private constructor(
             environmentUpdateDisabled != null -> environmentUpdateDisabled.validate()
             heartbeatPreconditionFailed != null -> heartbeatPreconditionFailed.validate()
             invalidMetadata != null -> invalidMetadata.validate()
+            authorizationCheckUnavailable != null -> authorizationCheckUnavailable.validate()
+            eligibilityListNotFound != null -> eligibilityListNotFound.validate()
+            eligibilityListFileRetired != null -> eligibilityListFileRetired.validate()
             grantRequired != null -> grantRequired.validate()
             organizationNotEligible != null -> organizationNotEligible.validate()
             providerNotAllowed != null -> providerNotAllowed.validate()
             unsupportedRegion != null -> unsupportedRegion.validate()
             storageAlreadyRegistered != null -> storageAlreadyRegistered.validate()
-            authorizationCheckUnavailable != null -> authorizationCheckUnavailable.validate()
             invalidStorageArn != null -> invalidStorageArn.validate()
             externalStorageInUse != null -> externalStorageInUse.validate()
             externalStorageInWorkspacePolicy != null -> externalStorageInWorkspacePolicy.validate()
@@ -3412,6 +3474,7 @@ private constructor(
             externalStorageNotAvailable != null -> externalStorageNotAvailable.validate()
             humanReviewNotAvailable != null -> humanReviewNotAvailable.validate()
             humanReviewOnWithExternalStorage != null -> humanReviewOnWithExternalStorage.validate()
+            storageCapacityReached != null -> storageCapacityReached.validate()
             storageNotAttachable != null -> storageNotAttachable.validate()
             transcriptsStorageRequired != null -> transcriptsStorageRequired.validate()
             storageAttachLimitReached != null -> storageAttachLimitReached.validate()
@@ -3551,12 +3614,14 @@ private constructor(
             environmentUpdateDisabled != null -> environmentUpdateDisabled.validity()
             heartbeatPreconditionFailed != null -> heartbeatPreconditionFailed.validity()
             invalidMetadata != null -> invalidMetadata.validity()
+            authorizationCheckUnavailable != null -> authorizationCheckUnavailable.validity()
+            eligibilityListNotFound != null -> eligibilityListNotFound.validity()
+            eligibilityListFileRetired != null -> eligibilityListFileRetired.validity()
             grantRequired != null -> grantRequired.validity()
             organizationNotEligible != null -> organizationNotEligible.validity()
             providerNotAllowed != null -> providerNotAllowed.validity()
             unsupportedRegion != null -> unsupportedRegion.validity()
             storageAlreadyRegistered != null -> storageAlreadyRegistered.validity()
-            authorizationCheckUnavailable != null -> authorizationCheckUnavailable.validity()
             invalidStorageArn != null -> invalidStorageArn.validity()
             externalStorageInUse != null -> externalStorageInUse.validity()
             externalStorageInWorkspacePolicy != null -> externalStorageInWorkspacePolicy.validity()
@@ -3581,6 +3646,7 @@ private constructor(
             externalStorageNotAvailable != null -> externalStorageNotAvailable.validity()
             humanReviewNotAvailable != null -> humanReviewNotAvailable.validity()
             humanReviewOnWithExternalStorage != null -> humanReviewOnWithExternalStorage.validity()
+            storageCapacityReached != null -> storageCapacityReached.validity()
             storageNotAttachable != null -> storageNotAttachable.validity()
             transcriptsStorageRequired != null -> transcriptsStorageRequired.validity()
             storageAttachLimitReached != null -> storageAttachLimitReached.validity()
@@ -3706,12 +3772,14 @@ private constructor(
             environmentUpdateDisabled == other.environmentUpdateDisabled &&
             heartbeatPreconditionFailed == other.heartbeatPreconditionFailed &&
             invalidMetadata == other.invalidMetadata &&
+            authorizationCheckUnavailable == other.authorizationCheckUnavailable &&
+            eligibilityListNotFound == other.eligibilityListNotFound &&
+            eligibilityListFileRetired == other.eligibilityListFileRetired &&
             grantRequired == other.grantRequired &&
             organizationNotEligible == other.organizationNotEligible &&
             providerNotAllowed == other.providerNotAllowed &&
             unsupportedRegion == other.unsupportedRegion &&
             storageAlreadyRegistered == other.storageAlreadyRegistered &&
-            authorizationCheckUnavailable == other.authorizationCheckUnavailable &&
             invalidStorageArn == other.invalidStorageArn &&
             externalStorageInUse == other.externalStorageInUse &&
             externalStorageInWorkspacePolicy == other.externalStorageInWorkspacePolicy &&
@@ -3736,6 +3804,7 @@ private constructor(
             externalStorageNotAvailable == other.externalStorageNotAvailable &&
             humanReviewNotAvailable == other.humanReviewNotAvailable &&
             humanReviewOnWithExternalStorage == other.humanReviewOnWithExternalStorage &&
+            storageCapacityReached == other.storageCapacityReached &&
             storageNotAttachable == other.storageNotAttachable &&
             transcriptsStorageRequired == other.transcriptsStorageRequired &&
             storageAttachLimitReached == other.storageAttachLimitReached &&
@@ -3850,12 +3919,14 @@ private constructor(
             environmentUpdateDisabled,
             heartbeatPreconditionFailed,
             invalidMetadata,
+            authorizationCheckUnavailable,
+            eligibilityListNotFound,
+            eligibilityListFileRetired,
             grantRequired,
             organizationNotEligible,
             providerNotAllowed,
             unsupportedRegion,
             storageAlreadyRegistered,
-            authorizationCheckUnavailable,
             invalidStorageArn,
             externalStorageInUse,
             externalStorageInWorkspacePolicy,
@@ -3879,6 +3950,7 @@ private constructor(
             externalStorageNotAvailable,
             humanReviewNotAvailable,
             humanReviewOnWithExternalStorage,
+            storageCapacityReached,
             storageNotAttachable,
             transcriptsStorageRequired,
             storageAttachLimitReached,
@@ -4052,6 +4124,12 @@ private constructor(
             heartbeatPreconditionFailed != null ->
                 "ErrorDetails{heartbeatPreconditionFailed=$heartbeatPreconditionFailed}"
             invalidMetadata != null -> "ErrorDetails{invalidMetadata=$invalidMetadata}"
+            authorizationCheckUnavailable != null ->
+                "ErrorDetails{authorizationCheckUnavailable=$authorizationCheckUnavailable}"
+            eligibilityListNotFound != null ->
+                "ErrorDetails{eligibilityListNotFound=$eligibilityListNotFound}"
+            eligibilityListFileRetired != null ->
+                "ErrorDetails{eligibilityListFileRetired=$eligibilityListFileRetired}"
             grantRequired != null -> "ErrorDetails{grantRequired=$grantRequired}"
             organizationNotEligible != null ->
                 "ErrorDetails{organizationNotEligible=$organizationNotEligible}"
@@ -4059,8 +4137,6 @@ private constructor(
             unsupportedRegion != null -> "ErrorDetails{unsupportedRegion=$unsupportedRegion}"
             storageAlreadyRegistered != null ->
                 "ErrorDetails{storageAlreadyRegistered=$storageAlreadyRegistered}"
-            authorizationCheckUnavailable != null ->
-                "ErrorDetails{authorizationCheckUnavailable=$authorizationCheckUnavailable}"
             invalidStorageArn != null -> "ErrorDetails{invalidStorageArn=$invalidStorageArn}"
             externalStorageInUse != null ->
                 "ErrorDetails{externalStorageInUse=$externalStorageInUse}"
@@ -4098,6 +4174,8 @@ private constructor(
                 "ErrorDetails{humanReviewNotAvailable=$humanReviewNotAvailable}"
             humanReviewOnWithExternalStorage != null ->
                 "ErrorDetails{humanReviewOnWithExternalStorage=$humanReviewOnWithExternalStorage}"
+            storageCapacityReached != null ->
+                "ErrorDetails{storageCapacityReached=$storageCapacityReached}"
             storageNotAttachable != null ->
                 "ErrorDetails{storageNotAttachable=$storageNotAttachable}"
             transcriptsStorageRequired != null ->
@@ -4712,8 +4790,8 @@ private constructor(
             ofStorageProfileMismatch(StorageProfileMismatchErrorDetails.of(field))
 
         /**
-         * Deleting a user profile removed it from the Workspace, and a user profile can't be
-         * attached to that Workspace again. Create a new Workspace for the user profile.
+         * An earlier delete of a user profile removed it from the Workspace, and a user profile
+         * can't be attached to that Workspace again. Create a new Workspace for the user profile.
          */
         @JvmStatic
         fun ofUserProfileCleared(userProfileCleared: UserProfileClearedErrorDetails) =
@@ -4826,6 +4904,27 @@ private constructor(
             ErrorDetails(invalidMetadata = invalidMetadata)
 
         /**
+         * One of the organization's approvals from Anthropic could not be read right now, so
+         * nothing was done. Retry, after the `Retry-After` delay if the response gives one.
+         */
+        @JvmStatic
+        fun ofAuthorizationCheckUnavailable(
+            authorizationCheckUnavailable: BetaAuthorizationCheckUnavailableErrorDetails
+        ) = ErrorDetails(authorizationCheckUnavailable = authorizationCheckUnavailable)
+
+        /** No version of an eligibility list that the organization can read has this ID. */
+        @JvmStatic
+        fun ofEligibilityListNotFound(
+            eligibilityListNotFound: BetaEligibilityListNotFoundErrorDetails
+        ) = ErrorDetails(eligibilityListNotFound = eligibilityListNotFound)
+
+        /** The version's file has been retired. List the versions again and download the newest. */
+        @JvmStatic
+        fun ofEligibilityListFileRetired(
+            eligibilityListFileRetired: BetaEligibilityListFileRetiredErrorDetails
+        ) = ErrorDetails(eligibilityListFileRetired = eligibilityListFileRetired)
+
+        /**
          * Anthropic has not approved External Storage for the organization, for the Workspace or,
          * for storage bound to a user profile, for that user profile. Contact your Anthropic
          * account team.
@@ -4864,15 +4963,6 @@ private constructor(
         fun ofStorageAlreadyRegistered(
             storageAlreadyRegistered: BetaStorageAlreadyRegisteredErrorDetails
         ) = ErrorDetails(storageAlreadyRegistered = storageAlreadyRegistered)
-
-        /**
-         * One of the organization's approvals from Anthropic could not be read right now, so
-         * nothing was done. Retry after the `Retry-After` delay.
-         */
-        @JvmStatic
-        fun ofAuthorizationCheckUnavailable(
-            authorizationCheckUnavailable: BetaAuthorizationCheckUnavailableErrorDetails
-        ) = ErrorDetails(authorizationCheckUnavailable = authorizationCheckUnavailable)
 
         /**
          * On Claude Platform on AWS, the External Storage ID in the request is neither a bucket ARN
@@ -5089,6 +5179,23 @@ private constructor(
         fun ofHumanReviewOnWithExternalStorage(
             humanReviewOnWithExternalStorage: BetaHumanReviewOnWithExternalStorageErrorDetails
         ) = ErrorDetails(humanReviewOnWithExternalStorage = humanReviewOnWithExternalStorage)
+
+        /**
+         * Anthropic has no room for this External Storage at the moment. Contact your Anthropic
+         * account team.
+         */
+        @JvmStatic
+        fun ofStorageCapacityReached(
+            storageCapacityReached: BetaStorageCapacityReachedErrorDetails
+        ) = ErrorDetails(storageCapacityReached = storageCapacityReached)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofStorageCapacityReached] variant
+         * is built from the given required [field].
+         */
+        @JvmStatic
+        fun ofStorageCapacityReached(field: String) =
+            ofStorageCapacityReached(BetaStorageCapacityReachedErrorDetails.of(field))
 
         /**
          * This External Storage can't be attached to the setting named in `field`. The error's
@@ -5905,8 +6012,8 @@ private constructor(
         ): T
 
         /**
-         * Deleting a user profile removed it from the Workspace, and a user profile can't be
-         * attached to that Workspace again. Create a new Workspace for the user profile.
+         * An earlier delete of a user profile removed it from the Workspace, and a user profile
+         * can't be attached to that Workspace again. Create a new Workspace for the user profile.
          */
         fun visitUserProfileCleared(userProfileCleared: UserProfileClearedErrorDetails): T
 
@@ -5991,6 +6098,24 @@ private constructor(
         fun visitInvalidMetadata(invalidMetadata: BetaInvalidMetadataErrorDetails): T
 
         /**
+         * One of the organization's approvals from Anthropic could not be read right now, so
+         * nothing was done. Retry, after the `Retry-After` delay if the response gives one.
+         */
+        fun visitAuthorizationCheckUnavailable(
+            authorizationCheckUnavailable: BetaAuthorizationCheckUnavailableErrorDetails
+        ): T
+
+        /** No version of an eligibility list that the organization can read has this ID. */
+        fun visitEligibilityListNotFound(
+            eligibilityListNotFound: BetaEligibilityListNotFoundErrorDetails
+        ): T
+
+        /** The version's file has been retired. List the versions again and download the newest. */
+        fun visitEligibilityListFileRetired(
+            eligibilityListFileRetired: BetaEligibilityListFileRetiredErrorDetails
+        ): T
+
+        /**
          * Anthropic has not approved External Storage for the organization, for the Workspace or,
          * for storage bound to a user profile, for that user profile. Contact your Anthropic
          * account team.
@@ -6020,14 +6145,6 @@ private constructor(
          */
         fun visitStorageAlreadyRegistered(
             storageAlreadyRegistered: BetaStorageAlreadyRegisteredErrorDetails
-        ): T
-
-        /**
-         * One of the organization's approvals from Anthropic could not be read right now, so
-         * nothing was done. Retry after the `Retry-After` delay.
-         */
-        fun visitAuthorizationCheckUnavailable(
-            authorizationCheckUnavailable: BetaAuthorizationCheckUnavailableErrorDetails
         ): T
 
         /**
@@ -6192,6 +6309,14 @@ private constructor(
          */
         fun visitHumanReviewOnWithExternalStorage(
             humanReviewOnWithExternalStorage: BetaHumanReviewOnWithExternalStorageErrorDetails
+        ): T
+
+        /**
+         * Anthropic has no room for this External Storage at the moment. Contact your Anthropic
+         * account team.
+         */
+        fun visitStorageCapacityReached(
+            storageCapacityReached: BetaStorageCapacityReachedErrorDetails
         ): T
 
         /**
@@ -6674,6 +6799,15 @@ private constructor(
                 "invalid_metadata" -> {
                     return deserializeInvalidMetadata(node, json)
                 }
+                "authorization_check_unavailable" -> {
+                    return deserializeAuthorizationCheckUnavailable(node, json)
+                }
+                "eligibility_list_not_found" -> {
+                    return deserializeEligibilityListNotFound(node, json)
+                }
+                "eligibility_list_file_retired" -> {
+                    return deserializeEligibilityListFileRetired(node, json)
+                }
                 "grant_required" -> {
                     return deserializeGrantRequired(node, json)
                 }
@@ -6688,9 +6822,6 @@ private constructor(
                 }
                 "storage_already_registered" -> {
                     return deserializeStorageAlreadyRegistered(node, json)
-                }
-                "authorization_check_unavailable" -> {
-                    return deserializeAuthorizationCheckUnavailable(node, json)
                 }
                 "invalid_storage_arn" -> {
                     return deserializeInvalidStorageArn(node, json)
@@ -6760,6 +6891,9 @@ private constructor(
                 }
                 "human_review_on_with_external_storage" -> {
                     return deserializeHumanReviewOnWithExternalStorage(node, json)
+                }
+                "storage_capacity_reached" -> {
+                    return deserializeStorageCapacityReached(node, json)
                 }
                 "storage_not_attachable" -> {
                     return deserializeStorageNotAttachable(node, json)
@@ -7591,6 +7725,39 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeAuthorizationCheckUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaAuthorizationCheckUnavailableErrorDetails>(),
+                )
+                ?.let { ErrorDetails(authorizationCheckUnavailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEligibilityListNotFound(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaEligibilityListNotFoundErrorDetails>())
+                ?.let { ErrorDetails(eligibilityListNotFound = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeEligibilityListFileRetired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaEligibilityListFileRetiredErrorDetails>(),
+                )
+                ?.let { ErrorDetails(eligibilityListFileRetired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeGrantRequired(
             node: JsonNode,
             json: JsonValue,
@@ -7633,18 +7800,6 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<BetaStorageAlreadyRegisteredErrorDetails>())
                 ?.let { ErrorDetails(storageAlreadyRegistered = it, _json = json) }
-                ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeAuthorizationCheckUnavailable(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(
-                    node,
-                    jacksonTypeRef<BetaAuthorizationCheckUnavailableErrorDetails>(),
-                )
-                ?.let { ErrorDetails(authorizationCheckUnavailable = it, _json = json) }
                 ?: ErrorDetails(_json = json)
         }
 
@@ -7879,6 +8034,15 @@ private constructor(
                     jacksonTypeRef<BetaHumanReviewOnWithExternalStorageErrorDetails>(),
                 )
                 ?.let { ErrorDetails(humanReviewOnWithExternalStorage = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeStorageCapacityReached(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaStorageCapacityReachedErrorDetails>())
+                ?.let { ErrorDetails(storageCapacityReached = it, _json = json) }
                 ?: ErrorDetails(_json = json)
         }
 
@@ -8366,6 +8530,12 @@ private constructor(
                 value.heartbeatPreconditionFailed != null ->
                     generator.writeObject(value.heartbeatPreconditionFailed)
                 value.invalidMetadata != null -> generator.writeObject(value.invalidMetadata)
+                value.authorizationCheckUnavailable != null ->
+                    generator.writeObject(value.authorizationCheckUnavailable)
+                value.eligibilityListNotFound != null ->
+                    generator.writeObject(value.eligibilityListNotFound)
+                value.eligibilityListFileRetired != null ->
+                    generator.writeObject(value.eligibilityListFileRetired)
                 value.grantRequired != null -> generator.writeObject(value.grantRequired)
                 value.organizationNotEligible != null ->
                     generator.writeObject(value.organizationNotEligible)
@@ -8373,8 +8543,6 @@ private constructor(
                 value.unsupportedRegion != null -> generator.writeObject(value.unsupportedRegion)
                 value.storageAlreadyRegistered != null ->
                     generator.writeObject(value.storageAlreadyRegistered)
-                value.authorizationCheckUnavailable != null ->
-                    generator.writeObject(value.authorizationCheckUnavailable)
                 value.invalidStorageArn != null -> generator.writeObject(value.invalidStorageArn)
                 value.externalStorageInUse != null ->
                     generator.writeObject(value.externalStorageInUse)
@@ -8413,6 +8581,8 @@ private constructor(
                     generator.writeObject(value.humanReviewNotAvailable)
                 value.humanReviewOnWithExternalStorage != null ->
                     generator.writeObject(value.humanReviewOnWithExternalStorage)
+                value.storageCapacityReached != null ->
+                    generator.writeObject(value.storageCapacityReached)
                 value.storageNotAttachable != null ->
                     generator.writeObject(value.storageNotAttachable)
                 value.transcriptsStorageRequired != null ->
@@ -8731,6 +8901,17 @@ private constructor(
 
             @JvmField val INVALID_METADATA = ErrorCode(JsonField.of("invalid_metadata"))
 
+            @JvmField
+            val AUTHORIZATION_CHECK_UNAVAILABLE =
+                ErrorCode(JsonField.of("authorization_check_unavailable"))
+
+            @JvmField
+            val ELIGIBILITY_LIST_NOT_FOUND = ErrorCode(JsonField.of("eligibility_list_not_found"))
+
+            @JvmField
+            val ELIGIBILITY_LIST_FILE_RETIRED =
+                ErrorCode(JsonField.of("eligibility_list_file_retired"))
+
             @JvmField val GRANT_REQUIRED = ErrorCode(JsonField.of("grant_required"))
 
             @JvmField
@@ -8742,10 +8923,6 @@ private constructor(
 
             @JvmField
             val STORAGE_ALREADY_REGISTERED = ErrorCode(JsonField.of("storage_already_registered"))
-
-            @JvmField
-            val AUTHORIZATION_CHECK_UNAVAILABLE =
-                ErrorCode(JsonField.of("authorization_check_unavailable"))
 
             @JvmField val INVALID_STORAGE_ARN = ErrorCode(JsonField.of("invalid_storage_arn"))
 
@@ -8816,6 +8993,9 @@ private constructor(
             @JvmField
             val HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE =
                 ErrorCode(JsonField.of("human_review_on_with_external_storage"))
+
+            @JvmField
+            val STORAGE_CAPACITY_REACHED = ErrorCode(JsonField.of("storage_capacity_reached"))
 
             @JvmField val STORAGE_NOT_ATTACHABLE = ErrorCode(JsonField.of("storage_not_attachable"))
 
@@ -9001,12 +9181,14 @@ private constructor(
                     "environment_update_disabled" -> ENVIRONMENT_UPDATE_DISABLED
                     "heartbeat_precondition_failed" -> HEARTBEAT_PRECONDITION_FAILED
                     "invalid_metadata" -> INVALID_METADATA
+                    "authorization_check_unavailable" -> AUTHORIZATION_CHECK_UNAVAILABLE
+                    "eligibility_list_not_found" -> ELIGIBILITY_LIST_NOT_FOUND
+                    "eligibility_list_file_retired" -> ELIGIBILITY_LIST_FILE_RETIRED
                     "grant_required" -> GRANT_REQUIRED
                     "organization_not_eligible" -> ORGANIZATION_NOT_ELIGIBLE
                     "provider_not_allowed" -> PROVIDER_NOT_ALLOWED
                     "unsupported_region" -> UNSUPPORTED_REGION
                     "storage_already_registered" -> STORAGE_ALREADY_REGISTERED
-                    "authorization_check_unavailable" -> AUTHORIZATION_CHECK_UNAVAILABLE
                     "invalid_storage_arn" -> INVALID_STORAGE_ARN
                     "external_storage_in_use" -> EXTERNAL_STORAGE_IN_USE
                     "external_storage_in_workspace_policy" -> EXTERNAL_STORAGE_IN_WORKSPACE_POLICY
@@ -9031,6 +9213,7 @@ private constructor(
                     "external_storage_not_available" -> EXTERNAL_STORAGE_NOT_AVAILABLE
                     "human_review_not_available" -> HUMAN_REVIEW_NOT_AVAILABLE
                     "human_review_on_with_external_storage" -> HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+                    "storage_capacity_reached" -> STORAGE_CAPACITY_REACHED
                     "storage_not_attachable" -> STORAGE_NOT_ATTACHABLE
                     "transcripts_storage_required" -> TRANSCRIPTS_STORAGE_REQUIRED
                     "storage_attach_limit_reached" -> STORAGE_ATTACH_LIMIT_REACHED
@@ -9156,12 +9339,14 @@ private constructor(
             ENVIRONMENT_UPDATE_DISABLED,
             HEARTBEAT_PRECONDITION_FAILED,
             INVALID_METADATA,
+            AUTHORIZATION_CHECK_UNAVAILABLE,
+            ELIGIBILITY_LIST_NOT_FOUND,
+            ELIGIBILITY_LIST_FILE_RETIRED,
             GRANT_REQUIRED,
             ORGANIZATION_NOT_ELIGIBLE,
             PROVIDER_NOT_ALLOWED,
             UNSUPPORTED_REGION,
             STORAGE_ALREADY_REGISTERED,
-            AUTHORIZATION_CHECK_UNAVAILABLE,
             INVALID_STORAGE_ARN,
             EXTERNAL_STORAGE_IN_USE,
             EXTERNAL_STORAGE_IN_WORKSPACE_POLICY,
@@ -9185,6 +9370,7 @@ private constructor(
             EXTERNAL_STORAGE_NOT_AVAILABLE,
             HUMAN_REVIEW_NOT_AVAILABLE,
             HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE,
+            STORAGE_CAPACITY_REACHED,
             STORAGE_NOT_ATTACHABLE,
             TRANSCRIPTS_STORAGE_REQUIRED,
             STORAGE_ATTACH_LIMIT_REACHED,
@@ -9307,12 +9493,14 @@ private constructor(
             ENVIRONMENT_UPDATE_DISABLED,
             HEARTBEAT_PRECONDITION_FAILED,
             INVALID_METADATA,
+            AUTHORIZATION_CHECK_UNAVAILABLE,
+            ELIGIBILITY_LIST_NOT_FOUND,
+            ELIGIBILITY_LIST_FILE_RETIRED,
             GRANT_REQUIRED,
             ORGANIZATION_NOT_ELIGIBLE,
             PROVIDER_NOT_ALLOWED,
             UNSUPPORTED_REGION,
             STORAGE_ALREADY_REGISTERED,
-            AUTHORIZATION_CHECK_UNAVAILABLE,
             INVALID_STORAGE_ARN,
             EXTERNAL_STORAGE_IN_USE,
             EXTERNAL_STORAGE_IN_WORKSPACE_POLICY,
@@ -9336,6 +9524,7 @@ private constructor(
             EXTERNAL_STORAGE_NOT_AVAILABLE,
             HUMAN_REVIEW_NOT_AVAILABLE,
             HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE,
+            STORAGE_CAPACITY_REACHED,
             STORAGE_NOT_ATTACHABLE,
             TRANSCRIPTS_STORAGE_REQUIRED,
             STORAGE_ATTACH_LIMIT_REACHED,
@@ -9464,12 +9653,14 @@ private constructor(
                 ENVIRONMENT_UPDATE_DISABLED -> Value.ENVIRONMENT_UPDATE_DISABLED
                 HEARTBEAT_PRECONDITION_FAILED -> Value.HEARTBEAT_PRECONDITION_FAILED
                 INVALID_METADATA -> Value.INVALID_METADATA
+                AUTHORIZATION_CHECK_UNAVAILABLE -> Value.AUTHORIZATION_CHECK_UNAVAILABLE
+                ELIGIBILITY_LIST_NOT_FOUND -> Value.ELIGIBILITY_LIST_NOT_FOUND
+                ELIGIBILITY_LIST_FILE_RETIRED -> Value.ELIGIBILITY_LIST_FILE_RETIRED
                 GRANT_REQUIRED -> Value.GRANT_REQUIRED
                 ORGANIZATION_NOT_ELIGIBLE -> Value.ORGANIZATION_NOT_ELIGIBLE
                 PROVIDER_NOT_ALLOWED -> Value.PROVIDER_NOT_ALLOWED
                 UNSUPPORTED_REGION -> Value.UNSUPPORTED_REGION
                 STORAGE_ALREADY_REGISTERED -> Value.STORAGE_ALREADY_REGISTERED
-                AUTHORIZATION_CHECK_UNAVAILABLE -> Value.AUTHORIZATION_CHECK_UNAVAILABLE
                 INVALID_STORAGE_ARN -> Value.INVALID_STORAGE_ARN
                 EXTERNAL_STORAGE_IN_USE -> Value.EXTERNAL_STORAGE_IN_USE
                 EXTERNAL_STORAGE_IN_WORKSPACE_POLICY -> Value.EXTERNAL_STORAGE_IN_WORKSPACE_POLICY
@@ -9494,6 +9685,7 @@ private constructor(
                 EXTERNAL_STORAGE_NOT_AVAILABLE -> Value.EXTERNAL_STORAGE_NOT_AVAILABLE
                 HUMAN_REVIEW_NOT_AVAILABLE -> Value.HUMAN_REVIEW_NOT_AVAILABLE
                 HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE -> Value.HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+                STORAGE_CAPACITY_REACHED -> Value.STORAGE_CAPACITY_REACHED
                 STORAGE_NOT_ATTACHABLE -> Value.STORAGE_NOT_ATTACHABLE
                 TRANSCRIPTS_STORAGE_REQUIRED -> Value.TRANSCRIPTS_STORAGE_REQUIRED
                 STORAGE_ATTACH_LIMIT_REACHED -> Value.STORAGE_ATTACH_LIMIT_REACHED
@@ -9625,12 +9817,14 @@ private constructor(
                 ENVIRONMENT_UPDATE_DISABLED -> Known.ENVIRONMENT_UPDATE_DISABLED
                 HEARTBEAT_PRECONDITION_FAILED -> Known.HEARTBEAT_PRECONDITION_FAILED
                 INVALID_METADATA -> Known.INVALID_METADATA
+                AUTHORIZATION_CHECK_UNAVAILABLE -> Known.AUTHORIZATION_CHECK_UNAVAILABLE
+                ELIGIBILITY_LIST_NOT_FOUND -> Known.ELIGIBILITY_LIST_NOT_FOUND
+                ELIGIBILITY_LIST_FILE_RETIRED -> Known.ELIGIBILITY_LIST_FILE_RETIRED
                 GRANT_REQUIRED -> Known.GRANT_REQUIRED
                 ORGANIZATION_NOT_ELIGIBLE -> Known.ORGANIZATION_NOT_ELIGIBLE
                 PROVIDER_NOT_ALLOWED -> Known.PROVIDER_NOT_ALLOWED
                 UNSUPPORTED_REGION -> Known.UNSUPPORTED_REGION
                 STORAGE_ALREADY_REGISTERED -> Known.STORAGE_ALREADY_REGISTERED
-                AUTHORIZATION_CHECK_UNAVAILABLE -> Known.AUTHORIZATION_CHECK_UNAVAILABLE
                 INVALID_STORAGE_ARN -> Known.INVALID_STORAGE_ARN
                 EXTERNAL_STORAGE_IN_USE -> Known.EXTERNAL_STORAGE_IN_USE
                 EXTERNAL_STORAGE_IN_WORKSPACE_POLICY -> Known.EXTERNAL_STORAGE_IN_WORKSPACE_POLICY
@@ -9655,6 +9849,7 @@ private constructor(
                 EXTERNAL_STORAGE_NOT_AVAILABLE -> Known.EXTERNAL_STORAGE_NOT_AVAILABLE
                 HUMAN_REVIEW_NOT_AVAILABLE -> Known.HUMAN_REVIEW_NOT_AVAILABLE
                 HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE -> Known.HUMAN_REVIEW_ON_WITH_EXTERNAL_STORAGE
+                STORAGE_CAPACITY_REACHED -> Known.STORAGE_CAPACITY_REACHED
                 STORAGE_NOT_ATTACHABLE -> Known.STORAGE_NOT_ATTACHABLE
                 TRANSCRIPTS_STORAGE_REQUIRED -> Known.TRANSCRIPTS_STORAGE_REQUIRED
                 STORAGE_ATTACH_LIMIT_REACHED -> Known.STORAGE_ATTACH_LIMIT_REACHED

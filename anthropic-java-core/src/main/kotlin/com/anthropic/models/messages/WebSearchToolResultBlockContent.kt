@@ -35,9 +35,7 @@ private constructor(
             resultBlocks != null ->
                 WebSearchToolResultBlockParamContent.ofItem(resultBlocks.map { it.toParam() })
             else ->
-                throw AnthropicInvalidDataException(
-                    "Unknown WebSearchToolResultBlockContent: $_json"
-                )
+                checkNotNull(_json?.convert(jacksonTypeRef<WebSearchToolResultBlockParamContent>()))
         }
 
     fun error(): Optional<WebSearchToolResultError> = Optional.ofNullable(error)

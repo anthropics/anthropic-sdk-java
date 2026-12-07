@@ -5,6 +5,7 @@ import com.anthropic.core.ExcludeMissing
 import com.anthropic.core.JsonField
 import com.anthropic.core.JsonMissing
 import com.anthropic.core.JsonValue
+import com.anthropic.core.checkKnown
 import com.anthropic.core.checkRequired
 import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
@@ -29,58 +30,63 @@ class BetaUserProfile
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val accessType: JsonField<AccessType>,
     private val createdAt: JsonField<OffsetDateTime>,
+    private val enforcementActions: JsonField<List<BetaUserProfileEnforcementAction>>,
+    private val enforcementStatus: JsonField<BetaUserProfileEnforcementStatus>,
+    private val externalUserDetails: JsonField<BetaUserProfileExternalUserDetails>,
     private val metadata: JsonField<Metadata>,
     private val name: JsonField<String>,
-    private val trustGrants: JsonField<TrustGrants>,
+    private val policyAttestations: JsonField<PolicyAttestations>,
+    private val programs: JsonField<BetaUserProfilePrograms>,
     private val type: JsonValue,
     private val updatedAt: JsonField<OffsetDateTime>,
-    private val accessType: JsonField<AccessType>,
-    private val externalId: JsonField<String>,
-    private val externalUserDetails: JsonField<BetaUserProfileExternalUserDetails>,
-    private val externalUserOnboardedAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("access_type")
+        @ExcludeMissing
+        accessType: JsonField<AccessType> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("enforcement_actions")
+        @ExcludeMissing
+        enforcementActions: JsonField<List<BetaUserProfileEnforcementAction>> = JsonMissing.of(),
+        @JsonProperty("enforcement_status")
+        @ExcludeMissing
+        enforcementStatus: JsonField<BetaUserProfileEnforcementStatus> = JsonMissing.of(),
+        @JsonProperty("external_user_details")
+        @ExcludeMissing
+        externalUserDetails: JsonField<BetaUserProfileExternalUserDetails> = JsonMissing.of(),
         @JsonProperty("metadata") @ExcludeMissing metadata: JsonField<Metadata> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("trust_grants")
+        @JsonProperty("policy_attestations")
         @ExcludeMissing
-        trustGrants: JsonField<TrustGrants> = JsonMissing.of(),
+        policyAttestations: JsonField<PolicyAttestations> = JsonMissing.of(),
+        @JsonProperty("programs")
+        @ExcludeMissing
+        programs: JsonField<BetaUserProfilePrograms> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("access_type")
-        @ExcludeMissing
-        accessType: JsonField<AccessType> = JsonMissing.of(),
-        @JsonProperty("external_id")
-        @ExcludeMissing
-        externalId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("external_user_details")
-        @ExcludeMissing
-        externalUserDetails: JsonField<BetaUserProfileExternalUserDetails> = JsonMissing.of(),
-        @JsonProperty("external_user_onboarded_at")
-        @ExcludeMissing
-        externalUserOnboardedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
     ) : this(
         id,
+        accessType,
         createdAt,
+        enforcementActions,
+        enforcementStatus,
+        externalUserDetails,
         metadata,
         name,
-        trustGrants,
+        policyAttestations,
+        programs,
         type,
         updatedAt,
-        accessType,
-        externalId,
-        externalUserDetails,
-        externalUserOnboardedAt,
         mutableMapOf(),
     )
 
@@ -93,12 +99,58 @@ private constructor(
     fun id(): String = id.getRequired("id")
 
     /**
+     * How the platform uses the API for this entity: `application` (default) or `passthrough`.
+     * Absent under the legacy `user-profiles-2026-03-24` beta header.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun accessType(): AccessType = accessType.getRequired("access_type")
+
+    /**
      * When this user profile was created, in RFC 3339 format.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
+
+    /**
+     * The enforcement actions open on this profile; empty when none is open. Absent under the
+     * `user-profiles-2026-09-04` and earlier beta headers.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun enforcementActions(): List<BetaUserProfileEnforcementAction> =
+        enforcementActions.getRequired("enforcement_actions")
+
+    /**
+     * Anthropic's enforcement status of this profile, from its open enforcement actions and any
+     * identity check under review, by the first rule that applies: `banned` while any open action
+     * is a `ban`; `pending` while a restriction that an identity check can clear is open, the end
+     * user has submitted that check, Anthropic's review of it has not ended, and no open action's
+     * `reason` is `account_compromise`; `restricted` while any action is open; `unrestricted` while
+     * none is. Absent under the `user-profiles-2026-09-04` and earlier beta headers.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun enforcementStatus(): BetaUserProfileEnforcementStatus =
+        enforcementStatus.getRequired("enforcement_status")
+
+    /**
+     * Details about the entity this profile represents, as the platform states them; not verified
+     * by Anthropic. Every field is present, `null` until the platform supplies a value. Absent
+     * under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers,
+     * which serve `reference_id` as the top-level `external_id` and, under
+     * `user-profiles-2026-08-18`, `onboarded_at` as `external_user_onboarded_at`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun externalUserDetails(): BetaUserProfileExternalUserDetails =
+        externalUserDetails.getRequired("external_user_details")
 
     /**
      * Arbitrary key-value metadata. Maximum 16 pairs, keys up to 64 chars, values up to 512 chars.
@@ -119,13 +171,26 @@ private constructor(
     fun name(): Optional<String> = name.getOptional("name")
 
     /**
-     * Trust grants for this profile, keyed by grant name. Key omitted when no grant is active or in
-     * flight.
+     * Policy attestations recorded on this profile, keyed by attestation key (for example
+     * `efs_edc_20261119`). Each value says how the platform established the attestation. Send the
+     * `platform-efs-attestation-2026-11-05` beta header to read these; without that header this can
+     * be `{}` whatever the profile holds.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun trustGrants(): TrustGrants = trustGrants.getRequired("trust_grants")
+    fun policyAttestations(): PolicyAttestations =
+        policyAttestations.getRequired("policy_attestations")
+
+    /**
+     * The profile's standing in each Anthropic program, such as the Cyber Verification Program.
+     * Present when the request sends no user-profiles beta header; absent under the
+     * `user-profiles-2026-09-04` and earlier beta headers, which serve `trust_grants` instead.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun programs(): BetaUserProfilePrograms = programs.getRequired("programs")
 
     /**
      * Object type. Always `user_profile`.
@@ -152,55 +217,20 @@ private constructor(
     fun updatedAt(): OffsetDateTime = updatedAt.getRequired("updated_at")
 
     /**
-     * How the platform uses the API for this entity: `application` (default) or `passthrough`.
-     * Absent under the legacy `user-profiles-2026-03-24` beta header.
-     *
-     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun accessType(): Optional<AccessType> = accessType.getOptional("access_type")
-
-    /**
-     * Platform's own identifier for this user. Not enforced unique. Legacy field, present only
-     * under the `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers; without one
-     * of them, the value is `external_user_details.reference_id`.
-     *
-     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun externalId(): Optional<String> = externalId.getOptional("external_id")
-
-    /**
-     * Details about the entity this profile represents, as the platform states them; not verified
-     * by Anthropic. Every field is present, `null` until the platform supplies a value. Absent
-     * under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers,
-     * which serve `reference_id` as the top-level `external_id` and, under
-     * `user-profiles-2026-08-18`, `onboarded_at` as `external_user_onboarded_at`.
-     *
-     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun externalUserDetails(): Optional<BetaUserProfileExternalUserDetails> =
-        externalUserDetails.getOptional("external_user_details")
-
-    /**
-     * When the entity this profile represents opened its account with the platform, as stated by
-     * the platform, in RFC 3339 format (UTC). `null` until the platform supplies one. Legacy field,
-     * present only under the `user-profiles-2026-08-18` beta header; without a legacy header, the
-     * value is `external_user_details.onboarded_at`.
-     *
-     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun externalUserOnboardedAt(): Optional<OffsetDateTime> =
-        externalUserOnboardedAt.getOptional("external_user_onboarded_at")
-
-    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [accessType].
+     *
+     * Unlike [accessType], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("access_type")
+    @ExcludeMissing
+    fun _accessType(): JsonField<AccessType> = accessType
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -210,6 +240,37 @@ private constructor(
     @JsonProperty("created_at")
     @ExcludeMissing
     fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+    /**
+     * Returns the raw JSON value of [enforcementActions].
+     *
+     * Unlike [enforcementActions], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("enforcement_actions")
+    @ExcludeMissing
+    fun _enforcementActions(): JsonField<List<BetaUserProfileEnforcementAction>> =
+        enforcementActions
+
+    /**
+     * Returns the raw JSON value of [enforcementStatus].
+     *
+     * Unlike [enforcementStatus], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("enforcement_status")
+    @ExcludeMissing
+    fun _enforcementStatus(): JsonField<BetaUserProfileEnforcementStatus> = enforcementStatus
+
+    /**
+     * Returns the raw JSON value of [externalUserDetails].
+     *
+     * Unlike [externalUserDetails], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("external_user_details")
+    @ExcludeMissing
+    fun _externalUserDetails(): JsonField<BetaUserProfileExternalUserDetails> = externalUserDetails
 
     /**
      * Returns the raw JSON value of [metadata].
@@ -226,13 +287,23 @@ private constructor(
     @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
-     * Returns the raw JSON value of [trustGrants].
+     * Returns the raw JSON value of [policyAttestations].
      *
-     * Unlike [trustGrants], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [policyAttestations], this method doesn't throw if the JSON field has an unexpected
+     * type.
      */
-    @JsonProperty("trust_grants")
+    @JsonProperty("policy_attestations")
     @ExcludeMissing
-    fun _trustGrants(): JsonField<TrustGrants> = trustGrants
+    fun _policyAttestations(): JsonField<PolicyAttestations> = policyAttestations
+
+    /**
+     * Returns the raw JSON value of [programs].
+     *
+     * Unlike [programs], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("programs")
+    @ExcludeMissing
+    fun _programs(): JsonField<BetaUserProfilePrograms> = programs
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -242,42 +313,6 @@ private constructor(
     @JsonProperty("updated_at")
     @ExcludeMissing
     fun _updatedAt(): JsonField<OffsetDateTime> = updatedAt
-
-    /**
-     * Returns the raw JSON value of [accessType].
-     *
-     * Unlike [accessType], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("access_type")
-    @ExcludeMissing
-    fun _accessType(): JsonField<AccessType> = accessType
-
-    /**
-     * Returns the raw JSON value of [externalId].
-     *
-     * Unlike [externalId], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("external_id") @ExcludeMissing fun _externalId(): JsonField<String> = externalId
-
-    /**
-     * Returns the raw JSON value of [externalUserDetails].
-     *
-     * Unlike [externalUserDetails], this method doesn't throw if the JSON field has an unexpected
-     * type.
-     */
-    @JsonProperty("external_user_details")
-    @ExcludeMissing
-    fun _externalUserDetails(): JsonField<BetaUserProfileExternalUserDetails> = externalUserDetails
-
-    /**
-     * Returns the raw JSON value of [externalUserOnboardedAt].
-     *
-     * Unlike [externalUserOnboardedAt], this method doesn't throw if the JSON field has an
-     * unexpected type.
-     */
-    @JsonProperty("external_user_onboarded_at")
-    @ExcludeMissing
-    fun _externalUserOnboardedAt(): JsonField<OffsetDateTime> = externalUserOnboardedAt
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -299,10 +334,15 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .accessType()
          * .createdAt()
+         * .enforcementActions()
+         * .enforcementStatus()
+         * .externalUserDetails()
          * .metadata()
          * .name()
-         * .trustGrants()
+         * .policyAttestations()
+         * .programs()
          * .updatedAt()
          * ```
          */
@@ -313,32 +353,37 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var accessType: JsonField<AccessType>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
+        private var enforcementActions: JsonField<MutableList<BetaUserProfileEnforcementAction>>? =
+            null
+        private var enforcementStatus: JsonField<BetaUserProfileEnforcementStatus>? = null
+        private var externalUserDetails: JsonField<BetaUserProfileExternalUserDetails>? = null
         private var metadata: JsonField<Metadata>? = null
         private var name: JsonField<String>? = null
-        private var trustGrants: JsonField<TrustGrants>? = null
+        private var policyAttestations: JsonField<PolicyAttestations>? = null
+        private var programs: JsonField<BetaUserProfilePrograms>? = null
         private var type: JsonValue = JsonValue.from("user_profile")
         private var updatedAt: JsonField<OffsetDateTime>? = null
-        private var accessType: JsonField<AccessType> = JsonMissing.of()
-        private var externalId: JsonField<String> = JsonMissing.of()
-        private var externalUserDetails: JsonField<BetaUserProfileExternalUserDetails> =
-            JsonMissing.of()
-        private var externalUserOnboardedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(betaUserProfile: BetaUserProfile) = apply {
             id = betaUserProfile.id
+            accessType = betaUserProfile.accessType
             createdAt = betaUserProfile.createdAt
+            enforcementActions =
+                betaUserProfile.enforcementActions
+                    .map { it.toMutableList() }
+                    .takeUnless { it.isMissing() }
+            enforcementStatus = betaUserProfile.enforcementStatus
+            externalUserDetails = betaUserProfile.externalUserDetails
             metadata = betaUserProfile.metadata
             name = betaUserProfile.name
-            trustGrants = betaUserProfile.trustGrants
+            policyAttestations = betaUserProfile.policyAttestations
+            programs = betaUserProfile.programs
             type = betaUserProfile.type
             updatedAt = betaUserProfile.updatedAt
-            accessType = betaUserProfile.accessType
-            externalId = betaUserProfile.externalId
-            externalUserDetails = betaUserProfile.externalUserDetails
-            externalUserOnboardedAt = betaUserProfile.externalUserOnboardedAt
             additionalProperties = betaUserProfile.additionalProperties.toMutableMap()
         }
 
@@ -353,6 +398,21 @@ private constructor(
          */
         fun id(id: JsonField<String>) = apply { this.id = id }
 
+        /**
+         * How the platform uses the API for this entity: `application` (default) or `passthrough`.
+         * Absent under the legacy `user-profiles-2026-03-24` beta header.
+         */
+        fun accessType(accessType: AccessType) = accessType(JsonField.of(accessType))
+
+        /**
+         * Sets [Builder.accessType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.accessType] with a well-typed [AccessType] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun accessType(accessType: JsonField<AccessType>) = apply { this.accessType = accessType }
+
         /** When this user profile was created, in RFC 3339 format. */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
 
@@ -364,6 +424,95 @@ private constructor(
          * supported value.
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
+
+        /**
+         * The enforcement actions open on this profile; empty when none is open. Absent under the
+         * `user-profiles-2026-09-04` and earlier beta headers.
+         */
+        fun enforcementActions(enforcementActions: List<BetaUserProfileEnforcementAction>) =
+            enforcementActions(JsonField.of(enforcementActions))
+
+        /**
+         * Sets [Builder.enforcementActions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.enforcementActions] with a well-typed
+         * `List<BetaUserProfileEnforcementAction>` value instead. This method is primarily for
+         * setting the field to an undocumented or not yet supported value.
+         */
+        fun enforcementActions(
+            enforcementActions: JsonField<List<BetaUserProfileEnforcementAction>>
+        ) = apply { this.enforcementActions = enforcementActions.map { it.toMutableList() } }
+
+        /**
+         * Adds a single [BetaUserProfileEnforcementAction] to [enforcementActions].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEnforcementAction(enforcementAction: BetaUserProfileEnforcementAction) = apply {
+            enforcementActions =
+                (enforcementActions ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("enforcementActions", it).add(enforcementAction)
+                }
+        }
+
+        /**
+         * Alias for calling [addEnforcementAction] with
+         * `BetaUserProfileEnforcementAction.ofRestriction(restriction)`.
+         */
+        fun addEnforcementAction(restriction: BetaUserProfileEnforcementActionRestriction) =
+            addEnforcementAction(BetaUserProfileEnforcementAction.ofRestriction(restriction))
+
+        /**
+         * Alias for calling [addEnforcementAction] with
+         * `BetaUserProfileEnforcementAction.ofBan(ban)`.
+         */
+        fun addEnforcementAction(ban: BetaUserProfileEnforcementActionBan) =
+            addEnforcementAction(BetaUserProfileEnforcementAction.ofBan(ban))
+
+        /**
+         * Anthropic's enforcement status of this profile, from its open enforcement actions and any
+         * identity check under review, by the first rule that applies: `banned` while any open
+         * action is a `ban`; `pending` while a restriction that an identity check can clear is
+         * open, the end user has submitted that check, Anthropic's review of it has not ended, and
+         * no open action's `reason` is `account_compromise`; `restricted` while any action is open;
+         * `unrestricted` while none is. Absent under the `user-profiles-2026-09-04` and earlier
+         * beta headers.
+         */
+        fun enforcementStatus(enforcementStatus: BetaUserProfileEnforcementStatus) =
+            enforcementStatus(JsonField.of(enforcementStatus))
+
+        /**
+         * Sets [Builder.enforcementStatus] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.enforcementStatus] with a well-typed
+         * [BetaUserProfileEnforcementStatus] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun enforcementStatus(enforcementStatus: JsonField<BetaUserProfileEnforcementStatus>) =
+            apply {
+                this.enforcementStatus = enforcementStatus
+            }
+
+        /**
+         * Details about the entity this profile represents, as the platform states them; not
+         * verified by Anthropic. Every field is present, `null` until the platform supplies a
+         * value. Absent under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18`
+         * beta headers, which serve `reference_id` as the top-level `external_id` and, under
+         * `user-profiles-2026-08-18`, `onboarded_at` as `external_user_onboarded_at`.
+         */
+        fun externalUserDetails(externalUserDetails: BetaUserProfileExternalUserDetails) =
+            externalUserDetails(JsonField.of(externalUserDetails))
+
+        /**
+         * Sets [Builder.externalUserDetails] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.externalUserDetails] with a well-typed
+         * [BetaUserProfileExternalUserDetails] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun externalUserDetails(
+            externalUserDetails: JsonField<BetaUserProfileExternalUserDetails>
+        ) = apply { this.externalUserDetails = externalUserDetails }
 
         /**
          * Arbitrary key-value metadata. Maximum 16 pairs, keys up to 64 chars, values up to 512
@@ -399,20 +548,41 @@ private constructor(
         fun name(name: JsonField<String>) = apply { this.name = name }
 
         /**
-         * Trust grants for this profile, keyed by grant name. Key omitted when no grant is active
-         * or in flight.
+         * Policy attestations recorded on this profile, keyed by attestation key (for example
+         * `efs_edc_20261119`). Each value says how the platform established the attestation. Send
+         * the `platform-efs-attestation-2026-11-05` beta header to read these; without that header
+         * this can be `{}` whatever the profile holds.
          */
-        fun trustGrants(trustGrants: TrustGrants) = trustGrants(JsonField.of(trustGrants))
+        fun policyAttestations(policyAttestations: PolicyAttestations) =
+            policyAttestations(JsonField.of(policyAttestations))
 
         /**
-         * Sets [Builder.trustGrants] to an arbitrary JSON value.
+         * Sets [Builder.policyAttestations] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.trustGrants] with a well-typed [TrustGrants] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.policyAttestations] with a well-typed
+         * [PolicyAttestations] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
          */
-        fun trustGrants(trustGrants: JsonField<TrustGrants>) = apply {
-            this.trustGrants = trustGrants
+        fun policyAttestations(policyAttestations: JsonField<PolicyAttestations>) = apply {
+            this.policyAttestations = policyAttestations
+        }
+
+        /**
+         * The profile's standing in each Anthropic program, such as the Cyber Verification Program.
+         * Present when the request sends no user-profiles beta header; absent under the
+         * `user-profiles-2026-09-04` and earlier beta headers, which serve `trust_grants` instead.
+         */
+        fun programs(programs: BetaUserProfilePrograms) = programs(JsonField.of(programs))
+
+        /**
+         * Sets [Builder.programs] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.programs] with a well-typed [BetaUserProfilePrograms]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun programs(programs: JsonField<BetaUserProfilePrograms>) = apply {
+            this.programs = programs
         }
 
         /**
@@ -446,88 +616,6 @@ private constructor(
          */
         fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
-        /**
-         * How the platform uses the API for this entity: `application` (default) or `passthrough`.
-         * Absent under the legacy `user-profiles-2026-03-24` beta header.
-         */
-        fun accessType(accessType: AccessType) = accessType(JsonField.of(accessType))
-
-        /**
-         * Sets [Builder.accessType] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.accessType] with a well-typed [AccessType] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun accessType(accessType: JsonField<AccessType>) = apply { this.accessType = accessType }
-
-        /**
-         * Platform's own identifier for this user. Not enforced unique. Legacy field, present only
-         * under the `user-profiles-2026-03-24` and `user-profiles-2026-08-18` beta headers; without
-         * one of them, the value is `external_user_details.reference_id`.
-         */
-        fun externalId(externalId: String?) = externalId(JsonField.ofNullable(externalId))
-
-        /** Alias for calling [Builder.externalId] with `externalId.orElse(null)`. */
-        fun externalId(externalId: Optional<String>) = externalId(externalId.getOrNull())
-
-        /**
-         * Sets [Builder.externalId] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.externalId] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun externalId(externalId: JsonField<String>) = apply { this.externalId = externalId }
-
-        /**
-         * Details about the entity this profile represents, as the platform states them; not
-         * verified by Anthropic. Every field is present, `null` until the platform supplies a
-         * value. Absent under the legacy `user-profiles-2026-03-24` and `user-profiles-2026-08-18`
-         * beta headers, which serve `reference_id` as the top-level `external_id` and, under
-         * `user-profiles-2026-08-18`, `onboarded_at` as `external_user_onboarded_at`.
-         */
-        fun externalUserDetails(externalUserDetails: BetaUserProfileExternalUserDetails) =
-            externalUserDetails(JsonField.of(externalUserDetails))
-
-        /**
-         * Sets [Builder.externalUserDetails] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.externalUserDetails] with a well-typed
-         * [BetaUserProfileExternalUserDetails] value instead. This method is primarily for setting
-         * the field to an undocumented or not yet supported value.
-         */
-        fun externalUserDetails(
-            externalUserDetails: JsonField<BetaUserProfileExternalUserDetails>
-        ) = apply { this.externalUserDetails = externalUserDetails }
-
-        /**
-         * When the entity this profile represents opened its account with the platform, as stated
-         * by the platform, in RFC 3339 format (UTC). `null` until the platform supplies one. Legacy
-         * field, present only under the `user-profiles-2026-08-18` beta header; without a legacy
-         * header, the value is `external_user_details.onboarded_at`.
-         */
-        fun externalUserOnboardedAt(externalUserOnboardedAt: OffsetDateTime?) =
-            externalUserOnboardedAt(JsonField.ofNullable(externalUserOnboardedAt))
-
-        /**
-         * Alias for calling [Builder.externalUserOnboardedAt] with
-         * `externalUserOnboardedAt.orElse(null)`.
-         */
-        fun externalUserOnboardedAt(externalUserOnboardedAt: Optional<OffsetDateTime>) =
-            externalUserOnboardedAt(externalUserOnboardedAt.getOrNull())
-
-        /**
-         * Sets [Builder.externalUserOnboardedAt] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.externalUserOnboardedAt] with a well-typed
-         * [OffsetDateTime] value instead. This method is primarily for setting the field to an
-         * undocumented or not yet supported value.
-         */
-        fun externalUserOnboardedAt(externalUserOnboardedAt: JsonField<OffsetDateTime>) = apply {
-            this.externalUserOnboardedAt = externalUserOnboardedAt
-        }
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -555,10 +643,15 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .accessType()
          * .createdAt()
+         * .enforcementActions()
+         * .enforcementStatus()
+         * .externalUserDetails()
          * .metadata()
          * .name()
-         * .trustGrants()
+         * .policyAttestations()
+         * .programs()
          * .updatedAt()
          * ```
          *
@@ -567,16 +660,17 @@ private constructor(
         fun build(): BetaUserProfile =
             BetaUserProfile(
                 checkRequired("id", id),
+                checkRequired("accessType", accessType),
                 checkRequired("createdAt", createdAt),
+                checkRequired("enforcementActions", enforcementActions).map { it.toImmutable() },
+                checkRequired("enforcementStatus", enforcementStatus),
+                checkRequired("externalUserDetails", externalUserDetails),
                 checkRequired("metadata", metadata),
                 checkRequired("name", name),
-                checkRequired("trustGrants", trustGrants),
+                checkRequired("policyAttestations", policyAttestations),
+                checkRequired("programs", programs),
                 type,
                 checkRequired("updatedAt", updatedAt),
-                accessType,
-                externalId,
-                externalUserDetails,
-                externalUserOnboardedAt,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -597,20 +691,21 @@ private constructor(
         }
 
         id()
+        accessType().validate()
         createdAt()
+        enforcementActions().forEach { it.validate() }
+        enforcementStatus().validate()
+        externalUserDetails().validate()
         metadata().validate()
         name()
-        trustGrants().validate()
+        policyAttestations().validate()
+        programs().validate()
         _type().let {
             if (it != JsonValue.from("user_profile")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
         updatedAt()
-        accessType().ifPresent { it.validate() }
-        externalId()
-        externalUserDetails().ifPresent { it.validate() }
-        externalUserOnboardedAt()
         validated = true
     }
 
@@ -630,239 +725,17 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (accessType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (enforcementActions.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (enforcementStatus.asKnown().getOrNull()?.validity() ?: 0) +
+            (externalUserDetails.asKnown().getOrNull()?.validity() ?: 0) +
             (metadata.asKnown().getOrNull()?.validity() ?: 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
-            (trustGrants.asKnown().getOrNull()?.validity() ?: 0) +
+            (policyAttestations.asKnown().getOrNull()?.validity() ?: 0) +
+            (programs.asKnown().getOrNull()?.validity() ?: 0) +
             type.let { if (it == JsonValue.from("user_profile")) 1 else 0 } +
-            (if (updatedAt.asKnown().isPresent) 1 else 0) +
-            (accessType.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (externalId.asKnown().isPresent) 1 else 0) +
-            (externalUserDetails.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (externalUserOnboardedAt.asKnown().isPresent) 1 else 0)
-
-    /**
-     * Arbitrary key-value metadata. Maximum 16 pairs, keys up to 64 chars, values up to 512 chars.
-     */
-    class Metadata
-    @JsonCreator
-    private constructor(
-        @com.fasterxml.jackson.annotation.JsonValue
-        private val additionalProperties: Map<String, JsonValue>
-    ) {
-
-        @JsonAnyGetter
-        @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
-
-        fun toBuilder() = Builder().from(this)
-
-        companion object {
-
-            /** Returns a mutable builder for constructing an instance of [Metadata]. */
-            @JvmStatic fun builder() = Builder()
-        }
-
-        /** A builder for [Metadata]. */
-        class Builder internal constructor() {
-
-            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
-
-            @JvmSynthetic
-            internal fun from(metadata: Metadata) = apply {
-                additionalProperties = metadata.additionalProperties.toMutableMap()
-            }
-
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
-
-            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                additionalProperties.put(key, value)
-            }
-
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
-
-            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
-
-            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
-
-            /**
-             * Returns an immutable instance of [Metadata].
-             *
-             * Further updates to this [Builder] will not mutate the returned instance.
-             */
-            fun build(): Metadata = Metadata(additionalProperties.toImmutable())
-        }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Metadata = apply {
-            if (validated) {
-                return@apply
-            }
-
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is Metadata && additionalProperties == other.additionalProperties
-        }
-
-        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
-
-        override fun hashCode(): Int = hashCode
-
-        override fun toString() = "Metadata{additionalProperties=$additionalProperties}"
-    }
-
-    /**
-     * Trust grants for this profile, keyed by grant name. Key omitted when no grant is active or in
-     * flight.
-     */
-    class TrustGrants
-    @JsonCreator
-    private constructor(
-        @com.fasterxml.jackson.annotation.JsonValue
-        private val additionalProperties: Map<String, JsonValue>
-    ) {
-
-        @JsonAnyGetter
-        @ExcludeMissing
-        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
-
-        fun toBuilder() = Builder().from(this)
-
-        companion object {
-
-            /** Returns a mutable builder for constructing an instance of [TrustGrants]. */
-            @JvmStatic fun builder() = Builder()
-        }
-
-        /** A builder for [TrustGrants]. */
-        class Builder internal constructor() {
-
-            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
-
-            @JvmSynthetic
-            internal fun from(trustGrants: TrustGrants) = apply {
-                additionalProperties = trustGrants.additionalProperties.toMutableMap()
-            }
-
-            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.clear()
-                putAllAdditionalProperties(additionalProperties)
-            }
-
-            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
-                additionalProperties.put(key, value)
-            }
-
-            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
-                this.additionalProperties.putAll(additionalProperties)
-            }
-
-            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
-
-            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
-                keys.forEach(::removeAdditionalProperty)
-            }
-
-            /**
-             * Returns an immutable instance of [TrustGrants].
-             *
-             * Further updates to this [Builder] will not mutate the returned instance.
-             */
-            fun build(): TrustGrants = TrustGrants(additionalProperties.toImmutable())
-        }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): TrustGrants = apply {
-            if (validated) {
-                return@apply
-            }
-
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is TrustGrants && additionalProperties == other.additionalProperties
-        }
-
-        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
-
-        override fun hashCode(): Int = hashCode
-
-        override fun toString() = "TrustGrants{additionalProperties=$additionalProperties}"
-    }
+            (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     /**
      * How the platform uses the API for this entity: `application` (default) or `passthrough`.
@@ -1033,6 +906,231 @@ private constructor(
         override fun toString() = value.toString()
     }
 
+    /**
+     * Arbitrary key-value metadata. Maximum 16 pairs, keys up to 64 chars, values up to 512 chars.
+     */
+    class Metadata
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
+    ) {
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Metadata]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Metadata]. */
+        class Builder internal constructor() {
+
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(metadata: Metadata) = apply {
+                additionalProperties = metadata.additionalProperties.toMutableMap()
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Metadata].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Metadata = Metadata(additionalProperties.toImmutable())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Metadata = apply {
+            if (validated) {
+                return@apply
+            }
+
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: AnthropicInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Metadata && additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() = "Metadata{additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * Policy attestations recorded on this profile, keyed by attestation key (for example
+     * `efs_edc_20261119`). Each value says how the platform established the attestation. Send the
+     * `platform-efs-attestation-2026-11-05` beta header to read these; without that header this can
+     * be `{}` whatever the profile holds.
+     */
+    class PolicyAttestations
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
+    ) {
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [PolicyAttestations]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [PolicyAttestations]. */
+        class Builder internal constructor() {
+
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(policyAttestations: PolicyAttestations) = apply {
+                additionalProperties = policyAttestations.additionalProperties.toMutableMap()
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [PolicyAttestations].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): PolicyAttestations = PolicyAttestations(additionalProperties.toImmutable())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): PolicyAttestations = apply {
+            if (validated) {
+                return@apply
+            }
+
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: AnthropicInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is PolicyAttestations && additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() = "PolicyAttestations{additionalProperties=$additionalProperties}"
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -1040,32 +1138,34 @@ private constructor(
 
         return other is BetaUserProfile &&
             id == other.id &&
+            accessType == other.accessType &&
             createdAt == other.createdAt &&
+            enforcementActions == other.enforcementActions &&
+            enforcementStatus == other.enforcementStatus &&
+            externalUserDetails == other.externalUserDetails &&
             metadata == other.metadata &&
             name == other.name &&
-            trustGrants == other.trustGrants &&
+            policyAttestations == other.policyAttestations &&
+            programs == other.programs &&
             type == other.type &&
             updatedAt == other.updatedAt &&
-            accessType == other.accessType &&
-            externalId == other.externalId &&
-            externalUserDetails == other.externalUserDetails &&
-            externalUserOnboardedAt == other.externalUserOnboardedAt &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
         Objects.hash(
             id,
+            accessType,
             createdAt,
+            enforcementActions,
+            enforcementStatus,
+            externalUserDetails,
             metadata,
             name,
-            trustGrants,
+            policyAttestations,
+            programs,
             type,
             updatedAt,
-            accessType,
-            externalId,
-            externalUserDetails,
-            externalUserOnboardedAt,
             additionalProperties,
         )
     }
@@ -1073,5 +1173,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaUserProfile{id=$id, createdAt=$createdAt, metadata=$metadata, name=$name, trustGrants=$trustGrants, type=$type, updatedAt=$updatedAt, accessType=$accessType, externalId=$externalId, externalUserDetails=$externalUserDetails, externalUserOnboardedAt=$externalUserOnboardedAt, additionalProperties=$additionalProperties}"
+        "BetaUserProfile{id=$id, accessType=$accessType, createdAt=$createdAt, enforcementActions=$enforcementActions, enforcementStatus=$enforcementStatus, externalUserDetails=$externalUserDetails, metadata=$metadata, name=$name, policyAttestations=$policyAttestations, programs=$programs, type=$type, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

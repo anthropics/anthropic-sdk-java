@@ -12,8 +12,8 @@ import java.util.Collections
 import java.util.Objects
 
 /**
- * Deleting a user profile removed it from the Workspace, and a user profile can't be attached to
- * that Workspace again. Create a new Workspace for the user profile.
+ * An earlier delete of a user profile removed it from the Workspace, and a user profile can't be
+ * attached to that Workspace again. Create a new Workspace for the user profile.
  */
 class UserProfileClearedErrorDetails
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

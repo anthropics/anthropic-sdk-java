@@ -106,7 +106,7 @@ private constructor(
             toolSearchToolRegex20251119 != null ->
                 BetaToolUnion.ofSearchToolRegex20251119(toolSearchToolRegex20251119)
             mcpToolset != null -> BetaToolUnion.ofMcpToolset(mcpToolset)
-            else -> throw AnthropicInvalidDataException("Unknown BetaResponseToolUnion: $_json")
+            else -> checkNotNull(_json?.convert(jacksonTypeRef<BetaToolUnion>()))
         }
 
     fun name(): Optional<String> =

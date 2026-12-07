@@ -98,6 +98,7 @@ import com.anthropic.models.beta.organization.externalstorage.BetaInvalidStorage
 import com.anthropic.models.beta.organization.externalstorage.BetaProviderNotAllowedException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAlreadyRegisteredException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAttachLimitReachedException
+import com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageChangedConcurrentlyException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredException
@@ -119,6 +120,8 @@ import com.anthropic.models.beta.organization.users.BetaCannotSignOutSelfExcepti
 import com.anthropic.models.beta.organization.workspaces.BetaHumanReviewOnWithExternalStorageException
 import com.anthropic.models.beta.organization.workspaces.BetaTranscriptsStorageRequiredException
 import com.anthropic.models.beta.organization.workspaces.BetaWorkspaceChangedConcurrentlyException
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListFileRetiredException
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListNotFoundException
 import com.anthropic.models.files.FileExpiredException
 import com.anthropic.models.files.FileNotDownloadableException
 import com.anthropic.models.files.StorageQuotaExceededException
@@ -893,6 +896,14 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "storage_capacity_reached") to
+            { headers, body, path ->
+                BetaStorageCapacityReachedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "storage_not_approved") to
             { headers, body, path ->
                 BetaStorageNotApprovedException.builder()
@@ -1200,6 +1211,22 @@ private val errorCodeExceptions:
         (403 to "user_profile_not_billable") to
             { headers, body, path ->
                 UserProfileNotBillableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (404 to "eligibility_list_file_retired") to
+            { headers, body, path ->
+                BetaEligibilityListFileRetiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (404 to "eligibility_list_not_found") to
+            { headers, body, path ->
+                BetaEligibilityListNotFoundException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

@@ -15,7 +15,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** A signed-in user. */
+/**
+ * A user: the signed-in user who sent the message, the user that the sending API key is linked to,
+ * or the creator of a key in a Claude Code Workspace.
+ */
 class BetaComplianceReviewUserActor
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

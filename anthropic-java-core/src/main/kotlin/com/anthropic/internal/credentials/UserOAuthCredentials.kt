@@ -205,14 +205,14 @@ internal class UserOAuthCredentials(
         response.use { res ->
             val statusCode = res.statusCode()
             if (statusCode !in 200..299) {
-                val bodyText = res.body().bufferedReader().readText()
                 throw UnexpectedStatusCodeException.builder()
                     .statusCode(statusCode)
                     .headers(res.headers())
-                    .body(tryParseJson(bodyText))
+                    .body(tryParseJson(res))
                     .build()
             }
-            val parsed = jsonMapper.readValue(res.body(), RefreshResponse::class.java)
+            // Reading the body before parsing it tells a dropped connection from malformed JSON.
+            val parsed = jsonMapper.readValue(res.buffered().body(), RefreshResponse::class.java)
             if (parsed.accessToken.isNullOrBlank()) {
                 throw UnexpectedStatusCodeException.builder()
                     .statusCode(statusCode)
@@ -224,9 +224,9 @@ internal class UserOAuthCredentials(
         }
     }
 
-    private fun tryParseJson(text: String): JsonValue =
+    private fun tryParseJson(response: HttpResponse): JsonValue =
         try {
-            jsonMapper.readValue(text, JsonValue::class.java)
+            jsonMapper.readValue(response.body(), JsonValue::class.java)
         } catch (_: Exception) {
             JsonMissing.of()
         }

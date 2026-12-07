@@ -16,7 +16,6 @@ internal class UserProfileUpdateParamsTest {
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
             .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
             .accessType(UserProfileUpdateParams.AccessType.APPLICATION)
-            .externalId("x")
             .externalUserDetails(
                 BetaUserProfileExternalUserDetailsParams.builder()
                     .accountStatus(BetaUserProfileExternalUserDetailsParams.AccountStatus.SUSPENDED)
@@ -28,13 +27,22 @@ internal class UserProfileUpdateParamsTest {
                     .referenceId("x")
                     .build()
             )
-            .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
             .metadata(
                 UserProfileUpdateParams.Metadata.builder()
                     .putAdditionalProperty("foo", JsonValue.from("string"))
                     .build()
             )
             .name("x")
+            .policyAttestations(
+                UserProfileUpdateParams.PolicyAttestations.builder()
+                    .putAdditionalProperty(
+                        "foo",
+                        JsonValue.from(
+                            mapOf("eligibility_list_id" to "eligibility_list_id", "type" to "list")
+                        ),
+                    )
+                    .build()
+            )
             .build()
     }
 
@@ -58,7 +66,6 @@ internal class UserProfileUpdateParamsTest {
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .accessType(UserProfileUpdateParams.AccessType.APPLICATION)
-                .externalId("x")
                 .externalUserDetails(
                     BetaUserProfileExternalUserDetailsParams.builder()
                         .accountStatus(
@@ -72,13 +79,25 @@ internal class UserProfileUpdateParamsTest {
                         .referenceId("x")
                         .build()
                 )
-                .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .metadata(
                     UserProfileUpdateParams.Metadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
                 .name("x")
+                .policyAttestations(
+                    UserProfileUpdateParams.PolicyAttestations.builder()
+                        .putAdditionalProperty(
+                            "foo",
+                            JsonValue.from(
+                                mapOf(
+                                    "eligibility_list_id" to "eligibility_list_id",
+                                    "type" to "list",
+                                )
+                            ),
+                        )
+                        .build()
+                )
                 .build()
 
         val headers = params._headers()
@@ -86,11 +105,7 @@ internal class UserProfileUpdateParamsTest {
         assertThat(headers)
             .isEqualTo(
                 Headers.builder()
-                    .put(
-                        "anthropic-beta",
-                        listOf("computer-use-2024-10-22", "user-profiles-2026-08-18")
-                            .joinToString(","),
-                    )
+                    .put("anthropic-beta", listOf("computer-use-2024-10-22").joinToString(","))
                     .put("anthropic-workspace-id", "wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .build()
             )
@@ -116,7 +131,6 @@ internal class UserProfileUpdateParamsTest {
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .accessType(UserProfileUpdateParams.AccessType.APPLICATION)
-                .externalId("x")
                 .externalUserDetails(
                     BetaUserProfileExternalUserDetailsParams.builder()
                         .accountStatus(
@@ -130,19 +144,30 @@ internal class UserProfileUpdateParamsTest {
                         .referenceId("x")
                         .build()
                 )
-                .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .metadata(
                     UserProfileUpdateParams.Metadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))
                         .build()
                 )
                 .name("x")
+                .policyAttestations(
+                    UserProfileUpdateParams.PolicyAttestations.builder()
+                        .putAdditionalProperty(
+                            "foo",
+                            JsonValue.from(
+                                mapOf(
+                                    "eligibility_list_id" to "eligibility_list_id",
+                                    "type" to "list",
+                                )
+                            ),
+                        )
+                        .build()
+                )
                 .build()
 
         val body = params._body()
 
         assertThat(body.accessType()).contains(UserProfileUpdateParams.AccessType.APPLICATION)
-        assertThat(body.externalId()).contains("x")
         assertThat(body.externalUserDetails())
             .contains(
                 BetaUserProfileExternalUserDetailsParams.builder()
@@ -155,8 +180,6 @@ internal class UserProfileUpdateParamsTest {
                     .referenceId("x")
                     .build()
             )
-        assertThat(body.externalUserOnboardedAt())
-            .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(body.metadata())
             .contains(
                 UserProfileUpdateParams.Metadata.builder()
@@ -164,6 +187,17 @@ internal class UserProfileUpdateParamsTest {
                     .build()
             )
         assertThat(body.name()).contains("x")
+        assertThat(body.policyAttestations())
+            .contains(
+                UserProfileUpdateParams.PolicyAttestations.builder()
+                    .putAdditionalProperty(
+                        "foo",
+                        JsonValue.from(
+                            mapOf("eligibility_list_id" to "eligibility_list_id", "type" to "list")
+                        ),
+                    )
+                    .build()
+            )
     }
 
     @Test

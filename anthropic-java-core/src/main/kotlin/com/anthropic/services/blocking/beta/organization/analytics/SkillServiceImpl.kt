@@ -5,13 +5,14 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.analytics.skills.SkillListPage
 import com.anthropic.models.beta.organization.analytics.skills.SkillListPageResponse
@@ -21,9 +22,7 @@ import java.util.function.Consumer
 class SkillServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     SkillService {
 
-    private val withRawResponse: SkillService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): SkillService.WithRawResponse = withRawResponse
 
@@ -32,7 +31,7 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun list(params: SkillListParams, requestOptions: RequestOptions): SkillListPage =
         // get /v1/organizations/analytics/skills
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SkillService.WithRawResponse {
@@ -53,7 +52,13 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun list(
             params: SkillListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<SkillListPage> {
+        ): HttpResponseFor<SkillListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: SkillListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<SkillListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -65,8 +70,8 @@ class SkillServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

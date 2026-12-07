@@ -20,7 +20,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Who sent a message. */
+/** Who a message is attributed to. */
 @JsonDeserialize(using = BetaComplianceReviewActor.Deserializer::class)
 @JsonSerialize(using = BetaComplianceReviewActor.Serializer::class)
 class BetaComplianceReviewActor
@@ -39,10 +39,13 @@ private constructor(
             else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
         }
 
-    /** A signed-in user. */
+    /**
+     * A user: the signed-in user who sent the message, the user that the sending API key is linked
+     * to, or the creator of a key in a Claude Code Workspace.
+     */
     fun user(): Optional<BetaComplianceReviewUserActor> = Optional.ofNullable(user)
 
-    /** An API key. */
+    /** An API key, when the message is attributed to no user or service account. */
     fun api(): Optional<BetaComplianceReviewApiActor> = Optional.ofNullable(api)
 
     /** A service account. */
@@ -55,10 +58,13 @@ private constructor(
 
     fun isServiceAccount(): Boolean = serviceAccount != null
 
-    /** A signed-in user. */
+    /**
+     * A user: the signed-in user who sent the message, the user that the sending API key is linked
+     * to, or the creator of a key in a Claude Code Workspace.
+     */
     fun asUser(): BetaComplianceReviewUserActor = user.getOrThrow("user")
 
-    /** An API key. */
+    /** An API key, when the message is attributed to no user or service account. */
     fun asApi(): BetaComplianceReviewApiActor = api.getOrThrow("api")
 
     /** A service account. */
@@ -174,11 +180,14 @@ private constructor(
 
     companion object {
 
-        /** A signed-in user. */
+        /**
+         * A user: the signed-in user who sent the message, the user that the sending API key is
+         * linked to, or the creator of a key in a Claude Code Workspace.
+         */
         @JvmStatic
         fun ofUser(user: BetaComplianceReviewUserActor) = BetaComplianceReviewActor(user = user)
 
-        /** An API key. */
+        /** An API key, when the message is attributed to no user or service account. */
         @JvmStatic
         fun ofApi(api: BetaComplianceReviewApiActor) = BetaComplianceReviewActor(api = api)
 
@@ -208,10 +217,13 @@ private constructor(
      */
     interface Visitor<out T> {
 
-        /** A signed-in user. */
+        /**
+         * A user: the signed-in user who sent the message, the user that the sending API key is
+         * linked to, or the creator of a key in a Claude Code Workspace.
+         */
         fun visitUser(user: BetaComplianceReviewUserActor): T
 
-        /** An API key. */
+        /** An API key, when the message is attributed to no user or service account. */
         fun visitApi(api: BetaComplianceReviewApiActor): T
 
         /** A service account. */

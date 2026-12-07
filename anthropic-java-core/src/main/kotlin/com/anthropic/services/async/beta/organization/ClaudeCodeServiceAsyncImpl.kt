@@ -8,9 +8,7 @@ import java.util.function.Consumer
 class ClaudeCodeServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ClaudeCodeServiceAsync {
 
-    private val withRawResponse: ClaudeCodeServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val managedSettings: ManagedSettingServiceAsync by lazy {
         ManagedSettingServiceAsyncImpl(clientOptions)

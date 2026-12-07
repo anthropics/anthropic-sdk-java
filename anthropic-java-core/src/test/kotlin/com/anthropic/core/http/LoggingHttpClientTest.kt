@@ -72,6 +72,29 @@ internal class LoggingHttpClientTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
+    fun infoLevel_omitsUrlUserInfo(async: Boolean) {
+        val client = loggingClient(fakeHttpClient(), LogLevel.INFO)
+        val request =
+            simpleGetRequest()
+                .toBuilder()
+                .baseUrl("https://user:fake-pass@api.example.com:8443")
+                .putQueryParam("limit", "10")
+                .build()
+
+        client.execute(request, async).body().readBytes()
+
+        assertThat(stderrOutput())
+            .isEqualTo(
+                """
+                |--> GET https://api.example.com:8443/v1/resources?limit=10
+                |<-- 200 (0s)
+                |"""
+                    .trimMargin()
+            )
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
     fun infoLevel_logsPostRequestWithBodySize(async: Boolean) {
         val client = loggingClient(fakeHttpClient(), LogLevel.INFO)
 

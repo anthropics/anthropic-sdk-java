@@ -8,9 +8,7 @@ import java.util.function.Consumer
 class ProviderServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ProviderServiceAsync {
 
-    private val withRawResponse: ProviderServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val google: GoogleServiceAsync by lazy { GoogleServiceAsyncImpl(clientOptions) }
 

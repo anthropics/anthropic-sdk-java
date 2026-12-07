@@ -10,9 +10,7 @@ import java.util.function.Consumer
 class FederationServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     FederationService {
 
-    private val withRawResponse: FederationService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val issuers: IssuerService by lazy { IssuerServiceImpl(clientOptions) }
 

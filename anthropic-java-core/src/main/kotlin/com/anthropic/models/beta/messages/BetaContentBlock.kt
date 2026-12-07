@@ -81,7 +81,7 @@ private constructor(
             fallback != null -> BetaContentBlockParam.ofFallback(fallback.toParam())
             mcpToolListing != null ->
                 BetaContentBlockParam.ofMcpToolListing(mcpToolListing.toParam())
-            else -> throw AnthropicInvalidDataException("Unknown BetaContentBlock: $_json")
+            else -> checkNotNull(_json?.convert(jacksonTypeRef<BetaContentBlockParam>()))
         }
 
     fun type(): Type =

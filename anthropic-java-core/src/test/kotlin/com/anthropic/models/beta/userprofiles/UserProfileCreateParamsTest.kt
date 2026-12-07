@@ -1,5 +1,6 @@
 package com.anthropic.models.beta.userprofiles
 
+import com.anthropic.core.JsonValue
 import com.anthropic.core.http.Headers
 import com.anthropic.models.beta.AnthropicBeta
 import java.time.OffsetDateTime
@@ -14,7 +15,6 @@ internal class UserProfileCreateParamsTest {
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
             .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
             .accessType(UserProfileCreateParams.AccessType.APPLICATION)
-            .externalId("x")
             .externalUserDetails(
                 BetaUserProfileExternalUserDetailsParams.builder()
                     .accountStatus(BetaUserProfileExternalUserDetailsParams.AccountStatus.ACTIVE)
@@ -26,9 +26,18 @@ internal class UserProfileCreateParamsTest {
                     .referenceId("user_12345")
                     .build()
             )
-            .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
             .metadata(UserProfileCreateParams.Metadata.builder().build())
             .name("Example User")
+            .policyAttestations(
+                UserProfileCreateParams.PolicyAttestations.builder()
+                    .putAdditionalProperty(
+                        "foo",
+                        JsonValue.from(
+                            mapOf("eligibility_list_id" to "eligibility_list_id", "type" to "list")
+                        ),
+                    )
+                    .build()
+            )
             .build()
     }
 
@@ -39,7 +48,6 @@ internal class UserProfileCreateParamsTest {
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .accessType(UserProfileCreateParams.AccessType.APPLICATION)
-                .externalId("x")
                 .externalUserDetails(
                     BetaUserProfileExternalUserDetailsParams.builder()
                         .accountStatus(
@@ -53,9 +61,21 @@ internal class UserProfileCreateParamsTest {
                         .referenceId("user_12345")
                         .build()
                 )
-                .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .metadata(UserProfileCreateParams.Metadata.builder().build())
                 .name("Example User")
+                .policyAttestations(
+                    UserProfileCreateParams.PolicyAttestations.builder()
+                        .putAdditionalProperty(
+                            "foo",
+                            JsonValue.from(
+                                mapOf(
+                                    "eligibility_list_id" to "eligibility_list_id",
+                                    "type" to "list",
+                                )
+                            ),
+                        )
+                        .build()
+                )
                 .build()
 
         val headers = params._headers()
@@ -63,11 +83,7 @@ internal class UserProfileCreateParamsTest {
         assertThat(headers)
             .isEqualTo(
                 Headers.builder()
-                    .put(
-                        "anthropic-beta",
-                        listOf("computer-use-2024-10-22", "user-profiles-2026-08-18")
-                            .joinToString(","),
-                    )
+                    .put("anthropic-beta", listOf("computer-use-2024-10-22").joinToString(","))
                     .put("anthropic-workspace-id", "wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .build()
             )
@@ -89,7 +105,6 @@ internal class UserProfileCreateParamsTest {
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .accessType(UserProfileCreateParams.AccessType.APPLICATION)
-                .externalId("x")
                 .externalUserDetails(
                     BetaUserProfileExternalUserDetailsParams.builder()
                         .accountStatus(
@@ -103,15 +118,26 @@ internal class UserProfileCreateParamsTest {
                         .referenceId("user_12345")
                         .build()
                 )
-                .externalUserOnboardedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .metadata(UserProfileCreateParams.Metadata.builder().build())
                 .name("Example User")
+                .policyAttestations(
+                    UserProfileCreateParams.PolicyAttestations.builder()
+                        .putAdditionalProperty(
+                            "foo",
+                            JsonValue.from(
+                                mapOf(
+                                    "eligibility_list_id" to "eligibility_list_id",
+                                    "type" to "list",
+                                )
+                            ),
+                        )
+                        .build()
+                )
                 .build()
 
         val body = params._body()
 
         assertThat(body.accessType()).contains(UserProfileCreateParams.AccessType.APPLICATION)
-        assertThat(body.externalId()).contains("x")
         assertThat(body.externalUserDetails())
             .contains(
                 BetaUserProfileExternalUserDetailsParams.builder()
@@ -124,10 +150,19 @@ internal class UserProfileCreateParamsTest {
                     .referenceId("user_12345")
                     .build()
             )
-        assertThat(body.externalUserOnboardedAt())
-            .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(body.metadata()).contains(UserProfileCreateParams.Metadata.builder().build())
         assertThat(body.name()).contains("Example User")
+        assertThat(body.policyAttestations())
+            .contains(
+                UserProfileCreateParams.PolicyAttestations.builder()
+                    .putAdditionalProperty(
+                        "foo",
+                        JsonValue.from(
+                            mapOf("eligibility_list_id" to "eligibility_list_id", "type" to "list")
+                        ),
+                    )
+                    .build()
+            )
     }
 
     @Test

@@ -14,6 +14,7 @@ import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.AnthropicServiceException
 import com.anthropic.models.beta.messages.MessageCreateParams as BetaMessageCreateParams
 import com.anthropic.models.messages.MessageCreateParams
@@ -35,6 +36,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketException
 import java.net.URI
 import java.time.Clock
 import java.time.Instant
@@ -61,6 +63,7 @@ import org.mockito.Mockito
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.AwsSessionCredentials
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider
+import software.amazon.awssdk.core.exception.SdkClientException
 import software.amazon.awssdk.http.ContentStreamProvider
 import software.amazon.awssdk.http.SdkHttpMethod
 import software.amazon.awssdk.http.SdkHttpRequest
@@ -169,6 +172,38 @@ internal class BedrockBackendTest {
             }
             .isExactlyInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("region")
+    }
+
+    @Test
+    fun throwsIoExceptionWhenConnectionDropsFetchingCredentials() {
+        val error = SdkClientException.create("Failed to load", SocketException("Connection reset"))
+        val backend =
+            BedrockBackend.builder()
+                .awsCredentialsProvider { throw error }
+                .region(Region.EU_WEST_1)
+                .build()
+        val client = AnthropicOkHttpClient.builder().backend(backend).maxRetries(0).build()
+
+        assertThatThrownBy { client.messages().create(messageParams()) }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        assertThatThrownBy { client.async().messages().create(messageParams()).join() }
+            .cause()
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
+        client.close()
+    }
+
+    @Test
+    fun fromEnvThrowsIoExceptionWhenConnectionDrops() {
+        val error = SdkClientException.create("Failed to load", SocketException("Connection reset"))
+
+        assertThatThrownBy { BedrockBackend.builder().fromEnv { throw error } }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .cause()
+            .isSameAs(error)
     }
 
     @Test

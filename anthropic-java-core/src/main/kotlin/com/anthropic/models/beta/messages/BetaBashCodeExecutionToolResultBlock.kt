@@ -60,8 +60,14 @@ private constructor(
                                     it.asBetaBashCodeExecutionResultBlock().toParam()
                                 )
                         else ->
-                            throw AnthropicInvalidDataException(
-                                "Unknown Content: ${it._json().getOrNull()}"
+                            checkNotNull(
+                                it._json()
+                                    .getOrNull()
+                                    ?.convert(
+                                        jacksonTypeRef<
+                                            BetaBashCodeExecutionToolResultBlockParam.Content
+                                        >()
+                                    )
                             )
                     }
                 }

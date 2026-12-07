@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -59,8 +60,10 @@ private constructor(
                                     it.asSearchResultLocation().toParam()
                                 )
                             else ->
-                                throw AnthropicInvalidDataException(
-                                    "Unknown TextCitation: ${it._json().getOrNull()}"
+                                checkNotNull(
+                                    it._json()
+                                        .getOrNull()
+                                        ?.convert(jacksonTypeRef<TextCitationParam>())
                                 )
                         }
                     }

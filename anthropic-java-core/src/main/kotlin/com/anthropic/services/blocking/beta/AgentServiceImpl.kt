@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.agents.AgentArchiveParams
 import com.anthropic.models.beta.agents.AgentCreateParams
@@ -38,9 +39,7 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: AgentService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val versions: VersionService by lazy { VersionServiceImpl(clientOptions) }
 
@@ -56,32 +55,32 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         requestOptions: RequestOptions,
     ): BetaManagedAgentsAgent =
         // post /v1/agents
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: AgentRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsAgent =
         // get /v1/agents/{agent_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: AgentUpdateParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsAgent =
         // post /v1/agents/{agent_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(params: AgentListParams, requestOptions: RequestOptions): AgentListPage =
         // get /v1/agents
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: AgentArchiveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsAgent =
         // post /v1/agents/{agent_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         AgentService.WithRawResponse {
@@ -108,7 +107,13 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun create(
             params: AgentCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsAgent> {
+        ): HttpResponseFor<BetaManagedAgentsAgent> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: AgentCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsAgent> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -122,8 +127,8 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -143,7 +148,13 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun retrieve(
             params: AgentRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsAgent> {
+        ): HttpResponseFor<BetaManagedAgentsAgent> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: AgentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsAgent> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("agentId", params.agentId().getOrNull())
@@ -160,8 +171,8 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -180,7 +191,13 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun update(
             params: AgentUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsAgent> {
+        ): HttpResponseFor<BetaManagedAgentsAgent> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: AgentUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsAgent> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("agentId", params.agentId().getOrNull())
@@ -198,8 +215,8 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -218,7 +235,13 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun list(
             params: AgentListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<AgentListPage> {
+        ): HttpResponseFor<AgentListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: AgentListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<AgentListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -231,8 +254,8 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -258,7 +281,13 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun archive(
             params: AgentArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsAgent> {
+        ): HttpResponseFor<BetaManagedAgentsAgent> = archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: AgentArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsAgent> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("agentId", params.agentId().getOrNull())
@@ -277,8 +306,8 @@ class AgentServiceImpl internal constructor(private val clientOptions: ClientOpt
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }

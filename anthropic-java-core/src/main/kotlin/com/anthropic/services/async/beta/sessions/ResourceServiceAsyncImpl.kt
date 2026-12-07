@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.sessions.resources.BetaManagedAgentsDeleteSessionResource
 import com.anthropic.models.beta.sessions.resources.BetaManagedAgentsFileResource
@@ -41,9 +41,7 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: ResourceServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ResourceServiceAsync.WithRawResponse = withRawResponse
 
@@ -55,35 +53,35 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<ResourceRetrieveResponse> =
         // get /v1/sessions/{session_id}/resources/{resource_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: ResourceUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ResourceUpdateResponse> =
         // post /v1/sessions/{session_id}/resources/{resource_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: ResourceListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ResourceListPageAsync> =
         // get /v1/sessions/{session_id}/resources
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: ResourceDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeleteSessionResource> =
         // delete /v1/sessions/{session_id}/resources/{resource_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun add(
         params: ResourceAddParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsFileResource> =
         // post /v1/sessions/{session_id}/resources
-        withRawResponse().add(params, requestOptions).thenParse()
+        withRawResponse.addCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ResourceServiceAsync.WithRawResponse {
@@ -104,7 +102,14 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun retrieve(
             params: ResourceRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ResourceRetrieveResponse>> {
+        ): CompletableFuture<HttpResponseFor<ResourceRetrieveResponse>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: ResourceRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<ResourceRetrieveResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("resourceId", params.resourceId().getOrNull())
@@ -123,23 +128,17 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -149,7 +148,14 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun update(
             params: ResourceUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ResourceUpdateResponse>> {
+        ): CompletableFuture<HttpResponseFor<ResourceUpdateResponse>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: ResourceUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<ResourceUpdateResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("resourceId", params.resourceId().getOrNull())
@@ -169,23 +175,17 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -195,7 +195,14 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun list(
             params: ResourceListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ResourceListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<ResourceListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: ResourceListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<ResourceListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("sessionId", params.sessionId().getOrNull())
@@ -213,31 +220,25 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    ResourceListPageAsync.builder()
-                                        .service(ResourceServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            ResourceListPageAsync.builder()
+                                .service(ResourceServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -247,7 +248,14 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun delete(
             params: ResourceDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeleteSessionResource>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeleteSessionResource>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: ResourceDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeleteSessionResource> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("resourceId", params.resourceId().getOrNull())
@@ -267,23 +275,17 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -293,7 +295,14 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun add(
             params: ResourceAddParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsFileResource>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsFileResource>> =
+            addCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun addCall(
+            params: ResourceAddParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsFileResource> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("sessionId", params.sessionId().getOrNull())
@@ -312,29 +321,18 @@ class ResourceServiceAsyncImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { addHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.session.resource.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { addHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("anthropic.session.resource.id", it._id()) }
+                }
             }
         }
     }

@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.dreams.BetaDream
 import com.anthropic.models.beta.dreams.DreamArchiveParams
@@ -38,9 +38,7 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
             Headers.builder().put("anthropic-beta", "dreaming-2026-04-21").build()
     }
 
-    private val withRawResponse: DreamServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): DreamServiceAsync.WithRawResponse = withRawResponse
 
@@ -52,35 +50,35 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDream> =
         // post /v1/dreams
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: DreamRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDream> =
         // get /v1/dreams/{dream_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: DreamListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<DreamListPageAsync> =
         // get /v1/dreams
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: DreamArchiveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDream> =
         // post /v1/dreams/{dream_id}/archive
-        withRawResponse().archive(params, requestOptions).thenParse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     override fun cancel(
         params: DreamCancelParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDream> =
         // post /v1/dreams/{dream_id}/cancel
-        withRawResponse().cancel(params, requestOptions).thenParse()
+        withRawResponse.cancelCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DreamServiceAsync.WithRawResponse {
@@ -101,7 +99,13 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun create(
             params: DreamCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDream>> {
+        ): CompletableFuture<HttpResponseFor<BetaDream>> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: DreamCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDream> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -115,24 +119,18 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also { client.recordCreatedId("anthropic.dream.id", it._id()) }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("anthropic.dream.id", it._id()) }
+                }
             }
         }
 
@@ -142,7 +140,14 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun retrieve(
             params: DreamRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDream>> {
+        ): CompletableFuture<HttpResponseFor<BetaDream>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: DreamRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDream> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("dreamId", params.dreamId().getOrNull())
@@ -159,23 +164,17 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -185,7 +184,14 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun list(
             params: DreamListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<DreamListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<DreamListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: DreamListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<DreamListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -198,31 +204,25 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    DreamListPageAsync.builder()
-                                        .service(DreamServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            DreamListPageAsync.builder()
+                                .service(DreamServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -232,7 +232,14 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun archive(
             params: DreamArchiveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDream>> {
+        ): CompletableFuture<HttpResponseFor<BetaDream>> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: DreamArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDream> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("dreamId", params.dreamId().getOrNull())
@@ -251,23 +258,17 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { archiveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { archiveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -277,7 +278,13 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun cancel(
             params: DreamCancelParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDream>> {
+        ): CompletableFuture<HttpResponseFor<BetaDream>> = cancelCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun cancelCall(
+            params: DreamCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDream> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("dreamId", params.dreamId().getOrNull())
@@ -296,23 +303,17 @@ class DreamServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { cancelHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { cancelHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

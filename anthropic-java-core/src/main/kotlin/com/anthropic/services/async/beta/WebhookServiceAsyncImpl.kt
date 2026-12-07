@@ -9,9 +9,7 @@ import java.util.function.Consumer
 class WebhookServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     WebhookServiceAsync {
 
-    private val withRawResponse: WebhookServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): WebhookServiceAsync.WithRawResponse = withRawResponse
 

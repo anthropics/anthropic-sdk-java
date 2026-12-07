@@ -14,17 +14,10 @@ internal class BetaUserProfileTest {
         val betaUserProfile =
             BetaUserProfile.builder()
                 .id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
-                .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
-                .metadata(BetaUserProfile.Metadata.builder().build())
-                .name("Example User")
-                .trustGrants(
-                    BetaUserProfile.TrustGrants.builder()
-                        .putAdditionalProperty("cyber", JsonValue.from(mapOf("status" to "active")))
-                        .build()
-                )
-                .updatedAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .accessType(BetaUserProfile.AccessType.APPLICATION)
-                .externalId("user_12345")
+                .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
+                .enforcementActions(listOf())
+                .enforcementStatus(BetaUserProfileEnforcementStatus.UNRESTRICTED)
                 .externalUserDetails(
                     BetaUserProfileExternalUserDetails.builder()
                         .accountStatus(BetaUserProfileExternalUserDetails.AccountStatus.ACTIVE)
@@ -36,26 +29,48 @@ internal class BetaUserProfileTest {
                         .referenceId("user_12345")
                         .build()
                 )
-                .externalUserOnboardedAt(OffsetDateTime.parse("2024-11-02T08:15:00Z"))
+                .metadata(BetaUserProfile.Metadata.builder().build())
+                .name("Example User")
+                .policyAttestations(BetaUserProfile.PolicyAttestations.builder().build())
+                .programs(
+                    BetaUserProfilePrograms.builder()
+                        .cyber(
+                            BetaUserProfileCyberProgram.builder()
+                                .requirements(null)
+                                .status(BetaUserProfileProgramStatus.ACTIVE)
+                                .tiers(
+                                    BetaUserProfileCyberProgram.Tiers.builder()
+                                        .putAdditionalProperty(
+                                            "a",
+                                            JsonValue.from(mapOf("status" to "inactive")),
+                                        )
+                                        .putAdditionalProperty(
+                                            "b",
+                                            JsonValue.from(mapOf("status" to "inactive")),
+                                        )
+                                        .putAdditionalProperty(
+                                            "c",
+                                            JsonValue.from(mapOf("status" to "inactive")),
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .efs(null)
+                        .build()
+                )
+                .updatedAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .build()
 
         assertThat(betaUserProfile.id()).isEqualTo("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+        assertThat(betaUserProfile.accessType()).isEqualTo(BetaUserProfile.AccessType.APPLICATION)
         assertThat(betaUserProfile.createdAt())
             .isEqualTo(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
-        assertThat(betaUserProfile.metadata()).isEqualTo(BetaUserProfile.Metadata.builder().build())
-        assertThat(betaUserProfile.name()).contains("Example User")
-        assertThat(betaUserProfile.trustGrants())
-            .isEqualTo(
-                BetaUserProfile.TrustGrants.builder()
-                    .putAdditionalProperty("cyber", JsonValue.from(mapOf("status" to "active")))
-                    .build()
-            )
-        assertThat(betaUserProfile.updatedAt())
-            .isEqualTo(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
-        assertThat(betaUserProfile.accessType()).contains(BetaUserProfile.AccessType.APPLICATION)
-        assertThat(betaUserProfile.externalId()).contains("user_12345")
+        assertThat(betaUserProfile.enforcementActions()).containsExactly()
+        assertThat(betaUserProfile.enforcementStatus())
+            .isEqualTo(BetaUserProfileEnforcementStatus.UNRESTRICTED)
         assertThat(betaUserProfile.externalUserDetails())
-            .contains(
+            .isEqualTo(
                 BetaUserProfileExternalUserDetails.builder()
                     .accountStatus(BetaUserProfileExternalUserDetails.AccountStatus.ACTIVE)
                     .country("US")
@@ -66,8 +81,40 @@ internal class BetaUserProfileTest {
                     .referenceId("user_12345")
                     .build()
             )
-        assertThat(betaUserProfile.externalUserOnboardedAt())
-            .contains(OffsetDateTime.parse("2024-11-02T08:15:00Z"))
+        assertThat(betaUserProfile.metadata()).isEqualTo(BetaUserProfile.Metadata.builder().build())
+        assertThat(betaUserProfile.name()).contains("Example User")
+        assertThat(betaUserProfile.policyAttestations())
+            .isEqualTo(BetaUserProfile.PolicyAttestations.builder().build())
+        assertThat(betaUserProfile.programs())
+            .isEqualTo(
+                BetaUserProfilePrograms.builder()
+                    .cyber(
+                        BetaUserProfileCyberProgram.builder()
+                            .requirements(null)
+                            .status(BetaUserProfileProgramStatus.ACTIVE)
+                            .tiers(
+                                BetaUserProfileCyberProgram.Tiers.builder()
+                                    .putAdditionalProperty(
+                                        "a",
+                                        JsonValue.from(mapOf("status" to "inactive")),
+                                    )
+                                    .putAdditionalProperty(
+                                        "b",
+                                        JsonValue.from(mapOf("status" to "inactive")),
+                                    )
+                                    .putAdditionalProperty(
+                                        "c",
+                                        JsonValue.from(mapOf("status" to "inactive")),
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .efs(null)
+                    .build()
+            )
+        assertThat(betaUserProfile.updatedAt())
+            .isEqualTo(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
     }
 
     @Test
@@ -76,17 +123,10 @@ internal class BetaUserProfileTest {
         val betaUserProfile =
             BetaUserProfile.builder()
                 .id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
-                .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
-                .metadata(BetaUserProfile.Metadata.builder().build())
-                .name("Example User")
-                .trustGrants(
-                    BetaUserProfile.TrustGrants.builder()
-                        .putAdditionalProperty("cyber", JsonValue.from(mapOf("status" to "active")))
-                        .build()
-                )
-                .updatedAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .accessType(BetaUserProfile.AccessType.APPLICATION)
-                .externalId("user_12345")
+                .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
+                .enforcementActions(listOf())
+                .enforcementStatus(BetaUserProfileEnforcementStatus.UNRESTRICTED)
                 .externalUserDetails(
                     BetaUserProfileExternalUserDetails.builder()
                         .accountStatus(BetaUserProfileExternalUserDetails.AccountStatus.ACTIVE)
@@ -98,7 +138,37 @@ internal class BetaUserProfileTest {
                         .referenceId("user_12345")
                         .build()
                 )
-                .externalUserOnboardedAt(OffsetDateTime.parse("2024-11-02T08:15:00Z"))
+                .metadata(BetaUserProfile.Metadata.builder().build())
+                .name("Example User")
+                .policyAttestations(BetaUserProfile.PolicyAttestations.builder().build())
+                .programs(
+                    BetaUserProfilePrograms.builder()
+                        .cyber(
+                            BetaUserProfileCyberProgram.builder()
+                                .requirements(null)
+                                .status(BetaUserProfileProgramStatus.ACTIVE)
+                                .tiers(
+                                    BetaUserProfileCyberProgram.Tiers.builder()
+                                        .putAdditionalProperty(
+                                            "a",
+                                            JsonValue.from(mapOf("status" to "inactive")),
+                                        )
+                                        .putAdditionalProperty(
+                                            "b",
+                                            JsonValue.from(mapOf("status" to "inactive")),
+                                        )
+                                        .putAdditionalProperty(
+                                            "c",
+                                            JsonValue.from(mapOf("status" to "inactive")),
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .efs(null)
+                        .build()
+                )
+                .updatedAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .build()
 
         val roundtrippedBetaUserProfile =

@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.claudetag.slackworkspaces.BetaClaudeTagSlackWorkspace
 import com.anthropic.models.beta.organization.claudetag.slackworkspaces.SlackWorkspaceListPage
@@ -34,9 +35,7 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
             Headers.builder().put("anthropic-beta", "experimental-claude-tag-2026-10-21").build()
     }
 
-    private val withRawResponse: SlackWorkspaceService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): SlackWorkspaceService.WithRawResponse = withRawResponse
 
@@ -48,21 +47,21 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): BetaClaudeTagSlackWorkspace =
         // get /v1/organizations/claude_tag/slack_workspaces/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: SlackWorkspaceUpdateParams,
         requestOptions: RequestOptions,
     ): BetaClaudeTagSlackWorkspace =
         // post /v1/organizations/claude_tag/slack_workspaces/{id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: SlackWorkspaceListParams,
         requestOptions: RequestOptions,
     ): SlackWorkspaceListPage =
         // get /v1/organizations/claude_tag/slack_workspaces
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SlackWorkspaceService.WithRawResponse {
@@ -83,7 +82,14 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
         override fun retrieve(
             params: SlackWorkspaceRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeTagSlackWorkspace> {
+        ): HttpResponseFor<BetaClaudeTagSlackWorkspace> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: SlackWorkspaceRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeTagSlackWorkspace> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -100,8 +106,8 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -120,7 +126,13 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
         override fun update(
             params: SlackWorkspaceUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeTagSlackWorkspace> {
+        ): HttpResponseFor<BetaClaudeTagSlackWorkspace> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: SlackWorkspaceUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeTagSlackWorkspace> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -138,8 +150,8 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -158,7 +170,13 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
         override fun list(
             params: SlackWorkspaceListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<SlackWorkspaceListPage> {
+        ): HttpResponseFor<SlackWorkspaceListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: SlackWorkspaceListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<SlackWorkspaceListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -171,8 +189,8 @@ class SlackWorkspaceServiceImpl internal constructor(private val clientOptions: 
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

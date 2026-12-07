@@ -15,7 +15,7 @@ import kotlin.jvm.optionals.getOrNull
  * workspaces.
  *
  * See the
- * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#set-up-api-tracing)
+ * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api)
  * to learn more about destinations.
  */
 class TelemetryDestinationListParams

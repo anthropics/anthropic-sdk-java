@@ -20,9 +20,7 @@ import java.util.function.Consumer
 class AnalyticsServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     AnalyticsService {
 
-    private val withRawResponse: AnalyticsService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val summaries: SummaryService by lazy { SummaryServiceImpl(clientOptions) }
 

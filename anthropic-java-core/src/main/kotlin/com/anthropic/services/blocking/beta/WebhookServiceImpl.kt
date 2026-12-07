@@ -15,9 +15,7 @@ import kotlin.jvm.optionals.getOrNull
 class WebhookServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     WebhookService {
 
-    private val withRawResponse: WebhookService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): WebhookService.WithRawResponse = withRawResponse
 

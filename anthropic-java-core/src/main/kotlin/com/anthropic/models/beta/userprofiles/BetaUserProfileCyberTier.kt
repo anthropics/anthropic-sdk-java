@@ -15,11 +15,8 @@ import java.util.Collections
 import java.util.Objects
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * The status of one trust grant on a user profile, listed in the profile's `trust_grants` map under
- * the grant's name.
- */
-class BetaUserProfileTrustGrant
+/** One tier of the Cyber Verification Program. */
+class BetaUserProfileCyberTier
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val status: JsonField<Status>,
@@ -32,7 +29,9 @@ private constructor(
     ) : this(status, mutableMapOf())
 
     /**
-     * Status of the trust grant.
+     * `active` when the tier applies to the profile, otherwise `inactive`. The response does not
+     * say why a tier is `inactive`: it can be in review, declined, withdrawn, never applied for, or
+     * approved but not applied to this profile.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -61,7 +60,7 @@ private constructor(
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [BetaUserProfileTrustGrant].
+         * Returns a mutable builder for constructing an instance of [BetaUserProfileCyberTier].
          *
          * The following fields are required:
          * ```java
@@ -71,25 +70,29 @@ private constructor(
         @JvmStatic fun builder() = Builder()
 
         /**
-         * Returns an immutable instance of [BetaUserProfileTrustGrant] with the required [status]
+         * Returns an immutable instance of [BetaUserProfileCyberTier] with the required [status]
          * set to the given value.
          */
         @JvmStatic fun of(status: Status) = builder().status(status).build()
     }
 
-    /** A builder for [BetaUserProfileTrustGrant]. */
+    /** A builder for [BetaUserProfileCyberTier]. */
     class Builder internal constructor() {
 
         private var status: JsonField<Status>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(betaUserProfileTrustGrant: BetaUserProfileTrustGrant) = apply {
-            status = betaUserProfileTrustGrant.status
-            additionalProperties = betaUserProfileTrustGrant.additionalProperties.toMutableMap()
+        internal fun from(betaUserProfileCyberTier: BetaUserProfileCyberTier) = apply {
+            status = betaUserProfileCyberTier.status
+            additionalProperties = betaUserProfileCyberTier.additionalProperties.toMutableMap()
         }
 
-        /** Status of the trust grant. */
+        /**
+         * `active` when the tier applies to the profile, otherwise `inactive`. The response does
+         * not say why a tier is `inactive`: it can be in review, declined, withdrawn, never applied
+         * for, or approved but not applied to this profile.
+         */
         fun status(status: Status) = status(JsonField.of(status))
 
         /**
@@ -120,7 +123,7 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [BetaUserProfileTrustGrant].
+         * Returns an immutable instance of [BetaUserProfileCyberTier].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -131,8 +134,8 @@ private constructor(
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): BetaUserProfileTrustGrant =
-            BetaUserProfileTrustGrant(
+        fun build(): BetaUserProfileCyberTier =
+            BetaUserProfileCyberTier(
                 checkRequired("status", status),
                 additionalProperties.toMutableMap(),
             )
@@ -148,7 +151,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
      *   expected type.
      */
-    fun validate(): BetaUserProfileTrustGrant = apply {
+    fun validate(): BetaUserProfileCyberTier = apply {
         if (validated) {
             return@apply
         }
@@ -172,7 +175,11 @@ private constructor(
      */
     @JvmSynthetic internal fun validity(): Int = (status.asKnown().getOrNull()?.validity() ?: 0)
 
-    /** Status of the trust grant. */
+    /**
+     * `active` when the tier applies to the profile, otherwise `inactive`. The response does not
+     * say why a tier is `inactive`: it can be in review, declined, withdrawn, never applied for, or
+     * approved but not applied to this profile.
+     */
     class Status private constructor(private val value: JsonField<String>) : Enum {
 
         /**
@@ -189,17 +196,14 @@ private constructor(
 
             @JvmField val ACTIVE = Status(JsonField.of("active"))
 
-            @JvmField val PENDING = Status(JsonField.of("pending"))
-
-            @JvmField val REJECTED = Status(JsonField.of("rejected"))
+            @JvmField val INACTIVE = Status(JsonField.of("inactive"))
 
             @JvmStatic
             fun of(value: String): Status =
                 // Intern known values so `==` works
                 when (value) {
                     "active" -> ACTIVE
-                    "pending" -> PENDING
-                    "rejected" -> REJECTED
+                    "inactive" -> INACTIVE
                     else -> Status(JsonField.of(value))
                 }
 
@@ -212,8 +216,7 @@ private constructor(
         /** An enum containing [Status]'s known values. */
         enum class Known {
             ACTIVE,
-            PENDING,
-            REJECTED,
+            INACTIVE,
         }
 
         /**
@@ -227,8 +230,7 @@ private constructor(
          */
         enum class Value {
             ACTIVE,
-            PENDING,
-            REJECTED,
+            INACTIVE,
             /** An enum member indicating that [Status] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -243,8 +245,7 @@ private constructor(
         fun value(): Value =
             when (this) {
                 ACTIVE -> Value.ACTIVE
-                PENDING -> Value.PENDING
-                REJECTED -> Value.REJECTED
+                INACTIVE -> Value.INACTIVE
                 else -> Value._UNKNOWN
             }
 
@@ -260,8 +261,7 @@ private constructor(
         fun known(): Known =
             when (this) {
                 ACTIVE -> Known.ACTIVE
-                PENDING -> Known.PENDING
-                REJECTED -> Known.REJECTED
+                INACTIVE -> Known.INACTIVE
                 else -> throw AnthropicInvalidDataException("Unknown Status: $value")
             }
 
@@ -333,7 +333,7 @@ private constructor(
             return true
         }
 
-        return other is BetaUserProfileTrustGrant &&
+        return other is BetaUserProfileCyberTier &&
             status == other.status &&
             additionalProperties == other.additionalProperties
     }
@@ -343,5 +343,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaUserProfileTrustGrant{status=$status, additionalProperties=$additionalProperties}"
+        "BetaUserProfileCyberTier{status=$status, additionalProperties=$additionalProperties}"
 }

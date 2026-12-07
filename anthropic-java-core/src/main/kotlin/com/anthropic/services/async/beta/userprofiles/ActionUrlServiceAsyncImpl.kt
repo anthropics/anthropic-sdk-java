@@ -6,7 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.userprofiles.actionurls.ActionUrlCreateParams
 import com.anthropic.models.beta.userprofiles.actionurls.BetaUserProfileActionUrl
@@ -26,15 +25,7 @@ import kotlin.jvm.optionals.getOrNull
 class ActionUrlServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ActionUrlServiceAsync {
 
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "user-profiles-2026-08-18").build()
-    }
-
-    private val withRawResponse: ActionUrlServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ActionUrlServiceAsync.WithRawResponse = withRawResponse
 
@@ -46,7 +37,7 @@ class ActionUrlServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaUserProfileActionUrl> =
         // post /v1/user_profiles/{user_profile_id}/action_urls
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ActionUrlServiceAsync.WithRawResponse {
@@ -67,7 +58,14 @@ class ActionUrlServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun create(
             params: ActionUrlCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaUserProfileActionUrl>> {
+        ): CompletableFuture<HttpResponseFor<BetaUserProfileActionUrl>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: ActionUrlCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaUserProfileActionUrl> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -78,7 +76,6 @@ class ActionUrlServiceAsyncImpl internal constructor(private val clientOptions: 
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
                     .addPathSegments("action_urls")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -86,23 +83,17 @@ class ActionUrlServiceAsyncImpl internal constructor(private val clientOptions: 
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

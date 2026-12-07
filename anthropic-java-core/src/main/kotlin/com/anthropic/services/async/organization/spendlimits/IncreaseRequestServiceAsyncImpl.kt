@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.organization.spendlimits.increaserequests.IncreaseRequestApproveParams
 import com.anthropic.models.organization.spendlimits.increaserequests.IncreaseRequestApproveResponse
@@ -31,9 +31,7 @@ import kotlin.jvm.optionals.getOrNull
 class IncreaseRequestServiceAsyncImpl
 internal constructor(private val clientOptions: ClientOptions) : IncreaseRequestServiceAsync {
 
-    private val withRawResponse: IncreaseRequestServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): IncreaseRequestServiceAsync.WithRawResponse = withRawResponse
 
@@ -47,14 +45,14 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
         requestOptions: RequestOptions,
     ): CompletableFuture<SpendLimitIncreaseRequest> =
         // get /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: IncreaseRequestListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<IncreaseRequestListPageAsync> =
         // get /v1/organizations/spend_limit_increase_requests
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun approve(
         params: IncreaseRequestApproveParams,
@@ -62,7 +60,7 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
     ): CompletableFuture<IncreaseRequestApproveResponse> =
         // post
         // /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/approve
-        withRawResponse().approve(params, requestOptions).thenParse()
+        withRawResponse.approveCall(params, requestOptions).read()
 
     override fun deny(
         params: IncreaseRequestDenyParams,
@@ -70,7 +68,7 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
     ): CompletableFuture<SpendLimitIncreaseRequest> =
         // post
         // /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/deny
-        withRawResponse().deny(params, requestOptions).thenParse()
+        withRawResponse.denyCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         IncreaseRequestServiceAsync.WithRawResponse {
@@ -91,7 +89,14 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
         override fun retrieve(
             params: IncreaseRequestRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<SpendLimitIncreaseRequest>> {
+        ): CompletableFuture<HttpResponseFor<SpendLimitIncreaseRequest>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: IncreaseRequestRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<SpendLimitIncreaseRequest> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired(
@@ -107,23 +112,17 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -133,7 +132,14 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
         override fun list(
             params: IncreaseRequestListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<IncreaseRequestListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<IncreaseRequestListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: IncreaseRequestListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<IncreaseRequestListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -142,31 +148,25 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    IncreaseRequestListPageAsync.builder()
-                                        .service(IncreaseRequestServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            IncreaseRequestListPageAsync.builder()
+                                .service(IncreaseRequestServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -176,7 +176,14 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
         override fun approve(
             params: IncreaseRequestApproveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<IncreaseRequestApproveResponse>> {
+        ): CompletableFuture<HttpResponseFor<IncreaseRequestApproveResponse>> =
+            approveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun approveCall(
+            params: IncreaseRequestApproveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<IncreaseRequestApproveResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired(
@@ -194,23 +201,17 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { approveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { approveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -220,7 +221,14 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
         override fun deny(
             params: IncreaseRequestDenyParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<SpendLimitIncreaseRequest>> {
+        ): CompletableFuture<HttpResponseFor<SpendLimitIncreaseRequest>> =
+            denyCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun denyCall(
+            params: IncreaseRequestDenyParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<SpendLimitIncreaseRequest> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired(
@@ -238,23 +246,17 @@ internal constructor(private val clientOptions: ClientOptions) : IncreaseRequest
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { denyHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { denyHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

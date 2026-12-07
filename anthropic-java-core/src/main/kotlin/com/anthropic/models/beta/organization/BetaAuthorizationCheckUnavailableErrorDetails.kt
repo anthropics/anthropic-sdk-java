@@ -13,7 +13,7 @@ import java.util.Objects
 
 /**
  * One of the organization's approvals from Anthropic could not be read right now, so nothing was
- * done. Retry after the `Retry-After` delay.
+ * done. Retry, after the `Retry-After` delay if the response gives one.
  */
 class BetaAuthorizationCheckUnavailableErrorDetails
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

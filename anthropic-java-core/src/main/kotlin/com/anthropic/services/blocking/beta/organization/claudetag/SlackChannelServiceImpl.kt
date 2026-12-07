@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.claudetag.slackchannels.BetaClaudeTagDeletedSlackChannel
 import com.anthropic.models.beta.organization.claudetag.slackchannels.BetaClaudeTagSlackChannel
@@ -37,9 +38,7 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
             Headers.builder().put("anthropic-beta", "experimental-claude-tag-2026-10-21").build()
     }
 
-    private val withRawResponse: SlackChannelService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): SlackChannelService.WithRawResponse = withRawResponse
 
@@ -51,35 +50,35 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): BetaClaudeTagSlackChannel =
         // post /v1/organizations/claude_tag/slack_channels
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: SlackChannelRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaClaudeTagSlackChannel =
         // get /v1/organizations/claude_tag/slack_channels/{id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: SlackChannelUpdateParams,
         requestOptions: RequestOptions,
     ): BetaClaudeTagSlackChannel =
         // post /v1/organizations/claude_tag/slack_channels/{id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: SlackChannelListParams,
         requestOptions: RequestOptions,
     ): SlackChannelListPage =
         // get /v1/organizations/claude_tag/slack_channels
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: SlackChannelDeleteParams,
         requestOptions: RequestOptions,
     ): BetaClaudeTagDeletedSlackChannel =
         // delete /v1/organizations/claude_tag/slack_channels/{id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SlackChannelService.WithRawResponse {
@@ -100,7 +99,13 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
         override fun create(
             params: SlackChannelCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeTagSlackChannel> {
+        ): HttpResponseFor<BetaClaudeTagSlackChannel> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: SlackChannelCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeTagSlackChannel> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -114,8 +119,8 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -140,7 +145,13 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
         override fun retrieve(
             params: SlackChannelRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeTagSlackChannel> {
+        ): HttpResponseFor<BetaClaudeTagSlackChannel> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: SlackChannelRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeTagSlackChannel> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -157,8 +168,8 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -177,7 +188,13 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
         override fun update(
             params: SlackChannelUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeTagSlackChannel> {
+        ): HttpResponseFor<BetaClaudeTagSlackChannel> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: SlackChannelUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeTagSlackChannel> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -195,8 +212,8 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -215,7 +232,13 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
         override fun list(
             params: SlackChannelListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<SlackChannelListPage> {
+        ): HttpResponseFor<SlackChannelListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: SlackChannelListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<SlackChannelListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -228,8 +251,8 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -255,7 +278,14 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
         override fun delete(
             params: SlackChannelDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeTagDeletedSlackChannel> {
+        ): HttpResponseFor<BetaClaudeTagDeletedSlackChannel> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: SlackChannelDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeTagDeletedSlackChannel> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -273,8 +303,8 @@ class SlackChannelServiceImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }

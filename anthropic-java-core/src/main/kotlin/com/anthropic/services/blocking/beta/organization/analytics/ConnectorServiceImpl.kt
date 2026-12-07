@@ -5,13 +5,14 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.analytics.connectors.ConnectorListPage
 import com.anthropic.models.beta.organization.analytics.connectors.ConnectorListPageResponse
@@ -21,9 +22,7 @@ import java.util.function.Consumer
 class ConnectorServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     ConnectorService {
 
-    private val withRawResponse: ConnectorService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ConnectorService.WithRawResponse = withRawResponse
 
@@ -35,7 +34,7 @@ class ConnectorServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): ConnectorListPage =
         // get /v1/organizations/analytics/connectors
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ConnectorService.WithRawResponse {
@@ -56,7 +55,13 @@ class ConnectorServiceImpl internal constructor(private val clientOptions: Clien
         override fun list(
             params: ConnectorListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ConnectorListPage> {
+        ): HttpResponseFor<ConnectorListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: ConnectorListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<ConnectorListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -68,8 +73,8 @@ class ConnectorServiceImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

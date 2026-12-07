@@ -2,7 +2,10 @@ package com.anthropic.core.http
 
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.errors.AnthropicIoException
+import com.fasterxml.jackson.core.JsonProcessingException
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.util.Optional
 
@@ -35,12 +38,19 @@ interface HttpResponse : AutoCloseable {
      * first and call this method on the returned response.
      *
      * @throws AnthropicInvalidDataException if the body cannot be parsed into the given class.
+     * @throws AnthropicIoException if the connection drops while the body is read.
      */
     fun <T> json(clazz: Class<T>): T =
         try {
             jsonMapper().readValue(body(), clazz)
         } catch (e: Exception) {
-            throw AnthropicInvalidDataException("Error reading response", e)
+            // Jackson reports malformed JSON as an `IOException` of its own, and can wrap any
+            // other.
+            val readError =
+                generateSequence<Throwable>(e) { it.cause }
+                    .firstOrNull { it is IOException && it !is JsonProcessingException }
+            throw if (readError == null) AnthropicInvalidDataException("Error reading response", e)
+            else AnthropicIoException("Error reading response", readError)
         }
 
     /**
@@ -50,11 +60,17 @@ interface HttpResponse : AutoCloseable {
      * The first call to the returned response's [body] fully reads this response's [body] into
      * memory, so this response should no longer be used directly. Closing the returned response
      * closes this response. Calling [buffered] on the returned response returns it unchanged.
+     *
+     * If the connection drops during that first call, it throws an [AnthropicIoException].
      */
     fun buffered(): HttpResponse =
         object : HttpResponse {
             private val bufferedBody: ByteArray by lazy {
-                this@HttpResponse.body().use { it.readBytes() }
+                try {
+                    this@HttpResponse.body().use { it.readBytes() }
+                } catch (e: IOException) {
+                    throw AnthropicIoException("Error reading response", e)
+                }
             }
 
             override fun statusCode(): Int = this@HttpResponse.statusCode()

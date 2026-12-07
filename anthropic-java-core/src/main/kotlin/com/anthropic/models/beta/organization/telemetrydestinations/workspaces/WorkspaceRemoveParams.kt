@@ -22,7 +22,7 @@ import kotlin.jvm.optionals.getOrNull
  * is `all` doesn't have a list, so the API returns 400.
  *
  * See the
- * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry#choose-workspaces-for-a-destination)
+ * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination)
  * to learn more about choosing the workspaces of a destination.
  */
 class WorkspaceRemoveParams

@@ -6,6 +6,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.claudecode.managedsettings.rbacgroupdefault.BetaClaudeCodeRbacGroupDefaultManagedSettings
 import com.anthropic.models.beta.organization.claudecode.managedsettings.rbacgroupdefault.RbacGroupDefaultRetrieveParams
@@ -31,9 +32,7 @@ class RbacGroupDefaultServiceImpl internal constructor(private val clientOptions
                 .build()
     }
 
-    private val withRawResponse: RbacGroupDefaultService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): RbacGroupDefaultService.WithRawResponse = withRawResponse
 
@@ -45,14 +44,14 @@ class RbacGroupDefaultServiceImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): BetaClaudeCodeRbacGroupDefaultManagedSettings =
         // get /v1/organizations/claude_code/managed_settings/rbac_group_default
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: RbacGroupDefaultUpdateParams,
         requestOptions: RequestOptions,
     ): BetaClaudeCodeRbacGroupDefaultManagedSettings =
         // post /v1/organizations/claude_code/managed_settings/rbac_group_default
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RbacGroupDefaultService.WithRawResponse {
@@ -73,7 +72,14 @@ class RbacGroupDefaultServiceImpl internal constructor(private val clientOptions
         override fun retrieve(
             params: RbacGroupDefaultRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings> {
+        ): HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: RbacGroupDefaultRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeCodeRbacGroupDefaultManagedSettings> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -92,8 +98,8 @@ class RbacGroupDefaultServiceImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -112,7 +118,14 @@ class RbacGroupDefaultServiceImpl internal constructor(private val clientOptions
         override fun update(
             params: RbacGroupDefaultUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings> {
+        ): HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: RbacGroupDefaultUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeCodeRbacGroupDefaultManagedSettings> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -132,8 +145,8 @@ class RbacGroupDefaultServiceImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }

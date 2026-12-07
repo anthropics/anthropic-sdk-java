@@ -5,6 +5,7 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -12,8 +13,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.organization.compliancesettings.ComplianceSettingRetrieveParams
 import com.anthropic.models.organization.compliancesettings.ComplianceSettingUpdateParams
@@ -24,9 +24,7 @@ import java.util.function.Consumer
 class ComplianceSettingServiceAsyncImpl
 internal constructor(private val clientOptions: ClientOptions) : ComplianceSettingServiceAsync {
 
-    private val withRawResponse: ComplianceSettingServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ComplianceSettingServiceAsync.WithRawResponse = withRawResponse
 
@@ -40,14 +38,14 @@ internal constructor(private val clientOptions: ClientOptions) : ComplianceSetti
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationComplianceSettings> =
         // get /v1/organizations/compliance_settings
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: ComplianceSettingUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationComplianceSettings> =
         // post /v1/organizations/compliance_settings
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ComplianceSettingServiceAsync.WithRawResponse {
@@ -68,7 +66,14 @@ internal constructor(private val clientOptions: ClientOptions) : ComplianceSetti
         override fun retrieve(
             params: ComplianceSettingRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<OrganizationComplianceSettings>> {
+        ): CompletableFuture<HttpResponseFor<OrganizationComplianceSettings>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: ComplianceSettingRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<OrganizationComplianceSettings> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -77,23 +82,17 @@ internal constructor(private val clientOptions: ClientOptions) : ComplianceSetti
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -103,7 +102,14 @@ internal constructor(private val clientOptions: ClientOptions) : ComplianceSetti
         override fun update(
             params: ComplianceSettingUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<OrganizationComplianceSettings>> {
+        ): CompletableFuture<HttpResponseFor<OrganizationComplianceSettings>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: ComplianceSettingUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<OrganizationComplianceSettings> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -113,23 +119,17 @@ internal constructor(private val clientOptions: ClientOptions) : ComplianceSetti
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

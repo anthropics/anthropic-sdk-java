@@ -6,7 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.userprofiles.BetaDeletedUserProfile
 import com.anthropic.models.beta.userprofiles.BetaUserProfile
@@ -30,6 +29,8 @@ import com.anthropic.models.beta.userprofiles.UserProfileRetrieveParams
 import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams
 import com.anthropic.services.async.beta.userprofiles.ActionUrlServiceAsync
 import com.anthropic.services.async.beta.userprofiles.ActionUrlServiceAsyncImpl
+import com.anthropic.services.async.beta.userprofiles.EligibilityListServiceAsync
+import com.anthropic.services.async.beta.userprofiles.EligibilityListServiceAsyncImpl
 import com.anthropic.services.async.beta.userprofiles.ProviderServiceAsync
 import com.anthropic.services.async.beta.userprofiles.ProviderServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
@@ -44,18 +45,14 @@ import kotlin.jvm.optionals.getOrNull
 class UserProfileServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     UserProfileServiceAsync {
 
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "user-profiles-2026-08-18").build()
-    }
-
-    private val withRawResponse: UserProfileServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val actionUrls: ActionUrlServiceAsync by lazy {
         ActionUrlServiceAsyncImpl(clientOptions)
+    }
+
+    private val eligibilityLists: EligibilityListServiceAsync by lazy {
+        EligibilityListServiceAsyncImpl(clientOptions)
     }
 
     private val providers: ProviderServiceAsync by lazy { ProviderServiceAsyncImpl(clientOptions) }
@@ -67,6 +64,8 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
 
     override fun actionUrls(): ActionUrlServiceAsync = actionUrls
 
+    override fun eligibilityLists(): EligibilityListServiceAsync = eligibilityLists
+
     override fun providers(): ProviderServiceAsync = providers
 
     override fun create(
@@ -74,42 +73,42 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaUserProfile> =
         // post /v1/user_profiles
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: UserProfileRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaUserProfile> =
         // get /v1/user_profiles/{user_profile_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: UserProfileUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaUserProfile> =
         // post /v1/user_profiles/{user_profile_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: UserProfileListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UserProfileListPageAsync> =
         // get /v1/user_profiles
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: UserProfileDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDeletedUserProfile> =
         // delete /v1/user_profiles/{user_profile_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun createEnrollmentUrl(
         params: UserProfileCreateEnrollmentUrlParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaUserProfileEnrollmentUrl> =
         // post /v1/user_profiles/{user_profile_id}/enrollment_url
-        withRawResponse().createEnrollmentUrl(params, requestOptions).thenParse()
+        withRawResponse.createEnrollmentUrlCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UserProfileServiceAsync.WithRawResponse {
@@ -119,6 +118,10 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
 
         private val actionUrls: ActionUrlServiceAsync.WithRawResponse by lazy {
             ActionUrlServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val eligibilityLists: EligibilityListServiceAsync.WithRawResponse by lazy {
+            EligibilityListServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val providers: ProviderServiceAsync.WithRawResponse by lazy {
@@ -134,6 +137,9 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
 
         override fun actionUrls(): ActionUrlServiceAsync.WithRawResponse = actionUrls
 
+        override fun eligibilityLists(): EligibilityListServiceAsync.WithRawResponse =
+            eligibilityLists
+
         override fun providers(): ProviderServiceAsync.WithRawResponse = providers
 
         private val createHandler: Handler<BetaUserProfile> =
@@ -142,13 +148,19 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         override fun create(
             params: UserProfileCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaUserProfile>> {
+        ): CompletableFuture<HttpResponseFor<BetaUserProfile>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: UserProfileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaUserProfile> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -156,26 +168,18 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId("anthropic.user_profile.id", it._id())
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("anthropic.user_profile.id", it._id()) }
+                }
             }
         }
 
@@ -185,7 +189,14 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         override fun retrieve(
             params: UserProfileRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaUserProfile>> {
+        ): CompletableFuture<HttpResponseFor<BetaUserProfile>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: UserProfileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaUserProfile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -195,30 +206,23 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions =
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -228,7 +232,14 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         override fun update(
             params: UserProfileUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaUserProfile>> {
+        ): CompletableFuture<HttpResponseFor<BetaUserProfile>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: UserProfileUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaUserProfile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -238,7 +249,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -246,23 +256,17 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -272,44 +276,44 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         override fun list(
             params: UserProfileListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<UserProfileListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<UserProfileListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: UserProfileListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<UserProfileListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions =
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    UserProfileListPageAsync.builder()
-                                        .service(UserProfileServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            UserProfileListPageAsync.builder()
+                                .service(UserProfileServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -319,7 +323,14 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         override fun delete(
             params: UserProfileDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDeletedUserProfile>> {
+        ): CompletableFuture<HttpResponseFor<BetaDeletedUserProfile>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: UserProfileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDeletedUserProfile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -329,7 +340,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -337,23 +347,17 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -363,7 +367,14 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
         override fun createEnrollmentUrl(
             params: UserProfileCreateEnrollmentUrlParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaUserProfileEnrollmentUrl>> {
+        ): CompletableFuture<HttpResponseFor<BetaUserProfileEnrollmentUrl>> =
+            createEnrollmentUrlCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createEnrollmentUrlCall(
+            params: UserProfileCreateEnrollmentUrlParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaUserProfileEnrollmentUrl> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -374,7 +385,6 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                     .addPathSegments("v1", "user_profiles")
                     .addPathParam("userProfileId", params._pathParam(0))
                     .addPathSegments("enrollment_url")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -382,23 +392,17 @@ class UserProfileServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createEnrollmentUrlHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createEnrollmentUrlHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

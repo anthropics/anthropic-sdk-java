@@ -51,6 +51,7 @@ import com.anthropic.models.beta.organization.externalstorage.BetaInvalidStorage
 import com.anthropic.models.beta.organization.externalstorage.BetaProviderNotAllowedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAlreadyRegisteredErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageAttachLimitReachedErrorDetails
+import com.anthropic.models.beta.organization.externalstorage.BetaStorageCapacityReachedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageChangedConcurrentlyErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAttachableErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredErrorDetails
@@ -73,6 +74,8 @@ import com.anthropic.models.beta.organization.workspaces.BetaHumanReviewOnWithEx
 import com.anthropic.models.beta.organization.workspaces.BetaTranscriptsStorageRequiredErrorDetails
 import com.anthropic.models.beta.organization.workspaces.BetaWorkspaceChangedConcurrentlyErrorDetails
 import com.anthropic.models.beta.organization.workspaces.BetaWorkspaceChangedConcurrentlyField
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListFileRetiredErrorDetails
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListNotFoundErrorDetails
 import com.anthropic.models.files.FileExpiredErrorDetails
 import com.anthropic.models.files.FileNotDownloadableErrorDetails
 import com.anthropic.models.files.StorageQuotaExceededErrorDetails
@@ -2350,6 +2353,94 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofAuthorizationCheckUnavailable() {
+        val authorizationCheckUnavailable =
+            BetaAuthorizationCheckUnavailableErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofAuthorizationCheckUnavailable(authorizationCheckUnavailable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("authorizationCheckUnavailable" to Optional.of(authorizationCheckUnavailable))
+            )
+    }
+
+    @Test
+    fun ofAuthorizationCheckUnavailableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofAuthorizationCheckUnavailable(
+                BetaAuthorizationCheckUnavailableErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofEligibilityListNotFound() {
+        val eligibilityListNotFound = BetaEligibilityListNotFoundErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofEligibilityListNotFound(eligibilityListNotFound)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("eligibilityListNotFound" to Optional.of(eligibilityListNotFound)))
+    }
+
+    @Test
+    fun ofEligibilityListNotFoundRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofEligibilityListNotFound(
+                BetaEligibilityListNotFoundErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofEligibilityListFileRetired() {
+        val eligibilityListFileRetired =
+            BetaEligibilityListFileRetiredErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofEligibilityListFileRetired(eligibilityListFileRetired)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("eligibilityListFileRetired" to Optional.of(eligibilityListFileRetired))
+            )
+    }
+
+    @Test
+    fun ofEligibilityListFileRetiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofEligibilityListFileRetired(
+                BetaEligibilityListFileRetiredErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofGrantRequired() {
         val grantRequired = BetaGrantRequiredErrorDetails.builder().build()
 
@@ -2467,37 +2558,6 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofStorageAlreadyRegistered(
                 BetaStorageAlreadyRegisteredErrorDetails.builder().build()
-            )
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofAuthorizationCheckUnavailable() {
-        val authorizationCheckUnavailable =
-            BetaAuthorizationCheckUnavailableErrorDetails.builder().build()
-
-        val errorDetails =
-            ErrorDetails.ofAuthorizationCheckUnavailable(authorizationCheckUnavailable)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(
-                mapOf("authorizationCheckUnavailable" to Optional.of(authorizationCheckUnavailable))
-            )
-    }
-
-    @Test
-    fun ofAuthorizationCheckUnavailableRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofAuthorizationCheckUnavailable(
-                BetaAuthorizationCheckUnavailableErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -3168,6 +3228,36 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofHumanReviewOnWithExternalStorage(
                 BetaHumanReviewOnWithExternalStorageErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofStorageCapacityReached() {
+        val storageCapacityReached =
+            BetaStorageCapacityReachedErrorDetails.of("inference_data_privacy.safeguards_storage")
+
+        val errorDetails = ErrorDetails.ofStorageCapacityReached(storageCapacityReached)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("storageCapacityReached" to Optional.of(storageCapacityReached)))
+    }
+
+    @Test
+    fun ofStorageCapacityReachedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofStorageCapacityReached(
+                BetaStorageCapacityReachedErrorDetails.of(
+                    "inference_data_privacy.safeguards_storage"
+                )
             )
 
         val roundtrippedErrorDetails =
@@ -4267,12 +4357,14 @@ internal class ErrorDetailsTest {
                 "environmentUpdateDisabled" to errorDetails.environmentUpdateDisabled(),
                 "heartbeatPreconditionFailed" to errorDetails.heartbeatPreconditionFailed(),
                 "invalidMetadata" to errorDetails.invalidMetadata(),
+                "authorizationCheckUnavailable" to errorDetails.authorizationCheckUnavailable(),
+                "eligibilityListNotFound" to errorDetails.eligibilityListNotFound(),
+                "eligibilityListFileRetired" to errorDetails.eligibilityListFileRetired(),
                 "grantRequired" to errorDetails.grantRequired(),
                 "organizationNotEligible" to errorDetails.organizationNotEligible(),
                 "providerNotAllowed" to errorDetails.providerNotAllowed(),
                 "unsupportedRegion" to errorDetails.unsupportedRegion(),
                 "storageAlreadyRegistered" to errorDetails.storageAlreadyRegistered(),
-                "authorizationCheckUnavailable" to errorDetails.authorizationCheckUnavailable(),
                 "invalidStorageArn" to errorDetails.invalidStorageArn(),
                 "externalStorageInUse" to errorDetails.externalStorageInUse(),
                 "externalStorageInWorkspacePolicy" to
@@ -4299,6 +4391,7 @@ internal class ErrorDetailsTest {
                 "humanReviewNotAvailable" to errorDetails.humanReviewNotAvailable(),
                 "humanReviewOnWithExternalStorage" to
                     errorDetails.humanReviewOnWithExternalStorage(),
+                "storageCapacityReached" to errorDetails.storageCapacityReached(),
                 "storageNotAttachable" to errorDetails.storageNotAttachable(),
                 "transcriptsStorageRequired" to errorDetails.transcriptsStorageRequired(),
                 "storageAttachLimitReached" to errorDetails.storageAttachLimitReached(),

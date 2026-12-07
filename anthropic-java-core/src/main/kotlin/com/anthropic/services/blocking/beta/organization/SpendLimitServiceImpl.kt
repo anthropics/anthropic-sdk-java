@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimit
 import com.anthropic.models.beta.organization.spendlimits.SpendLimitDeleteParams
@@ -33,9 +34,7 @@ import kotlin.jvm.optionals.getOrNull
 class SpendLimitServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     SpendLimitService {
 
-    private val withRawResponse: SpendLimitService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val effective: EffectiveService by lazy { EffectiveServiceImpl(clientOptions) }
 
@@ -57,25 +56,25 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): BetaSpendLimit =
         // get /v1/organizations/spend_limits/{spend_limit_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: SpendLimitListParams,
         requestOptions: RequestOptions,
     ): SpendLimitListPage =
         // get /v1/organizations/spend_limits
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: SpendLimitDeleteParams,
         requestOptions: RequestOptions,
     ): SpendLimitDeleteResponse =
         // delete /v1/organizations/spend_limits/{spend_limit_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun set(params: SpendLimitSetParams, requestOptions: RequestOptions): BetaSpendLimit =
         // post /v1/organizations/spend_limits
-        withRawResponse().set(params, requestOptions).parse()
+        withRawResponse.setCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         SpendLimitService.WithRawResponse {
@@ -108,7 +107,13 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
         override fun retrieve(
             params: SpendLimitRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSpendLimit> {
+        ): HttpResponseFor<BetaSpendLimit> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: SpendLimitRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSpendLimit> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("spendLimitId", params.spendLimitId().getOrNull())
@@ -124,8 +129,8 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -144,7 +149,13 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
         override fun list(
             params: SpendLimitListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<SpendLimitListPage> {
+        ): HttpResponseFor<SpendLimitListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: SpendLimitListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<SpendLimitListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -157,8 +168,8 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -184,7 +195,13 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
         override fun delete(
             params: SpendLimitDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<SpendLimitDeleteResponse> {
+        ): HttpResponseFor<SpendLimitDeleteResponse> = deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: SpendLimitDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<SpendLimitDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("spendLimitId", params.spendLimitId().getOrNull())
@@ -201,8 +218,8 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }
@@ -221,7 +238,13 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
         override fun set(
             params: SpendLimitSetParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaSpendLimit> {
+        ): HttpResponseFor<BetaSpendLimit> = setCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun setCall(
+            params: SpendLimitSetParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaSpendLimit> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -234,8 +257,8 @@ class SpendLimitServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { setHandler.handle(it) }
