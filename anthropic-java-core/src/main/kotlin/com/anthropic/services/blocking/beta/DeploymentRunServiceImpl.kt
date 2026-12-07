@@ -7,13 +7,14 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.deploymentruns.BetaManagedAgentsDeploymentRun
 import com.anthropic.models.beta.deploymentruns.DeploymentRunListPage
@@ -32,9 +33,7 @@ class DeploymentRunServiceImpl internal constructor(private val clientOptions: C
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: DeploymentRunService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): DeploymentRunService.WithRawResponse = withRawResponse
 
@@ -46,14 +45,14 @@ class DeploymentRunServiceImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeploymentRun =
         // get /v1/deployment_runs/{deployment_run_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: DeploymentRunListParams,
         requestOptions: RequestOptions,
     ): DeploymentRunListPage =
         // get /v1/deployment_runs
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DeploymentRunService.WithRawResponse {
@@ -74,7 +73,14 @@ class DeploymentRunServiceImpl internal constructor(private val clientOptions: C
         override fun retrieve(
             params: DeploymentRunRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeploymentRun> {
+        ): HttpResponseFor<BetaManagedAgentsDeploymentRun> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: DeploymentRunRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeploymentRun> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentRunId", params.deploymentRunId().getOrNull())
@@ -91,8 +97,8 @@ class DeploymentRunServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -111,7 +117,13 @@ class DeploymentRunServiceImpl internal constructor(private val clientOptions: C
         override fun list(
             params: DeploymentRunListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<DeploymentRunListPage> {
+        ): HttpResponseFor<DeploymentRunListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: DeploymentRunListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<DeploymentRunListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -124,8 +136,8 @@ class DeploymentRunServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

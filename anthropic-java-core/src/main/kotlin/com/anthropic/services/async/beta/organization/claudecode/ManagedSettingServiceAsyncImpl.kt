@@ -12,9 +12,7 @@ import java.util.function.Consumer
 class ManagedSettingServiceAsyncImpl
 internal constructor(private val clientOptions: ClientOptions) : ManagedSettingServiceAsync {
 
-    private val withRawResponse: ManagedSettingServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val configuration: ConfigurationServiceAsync by lazy {
         ConfigurationServiceAsyncImpl(clientOptions)

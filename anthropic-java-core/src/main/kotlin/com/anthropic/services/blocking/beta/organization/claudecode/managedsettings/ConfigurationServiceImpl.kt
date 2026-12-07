@@ -6,6 +6,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.claudecode.managedsettings.configuration.BetaClaudeCodeManagedSettingsConfiguration
 import com.anthropic.models.beta.organization.claudecode.managedsettings.configuration.ConfigurationRetrieveParams
@@ -31,9 +32,7 @@ class ConfigurationServiceImpl internal constructor(private val clientOptions: C
                 .build()
     }
 
-    private val withRawResponse: ConfigurationService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ConfigurationService.WithRawResponse = withRawResponse
 
@@ -45,14 +44,14 @@ class ConfigurationServiceImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): BetaClaudeCodeManagedSettingsConfiguration =
         // get /v1/organizations/claude_code/managed_settings/configuration
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: ConfigurationUpdateParams,
         requestOptions: RequestOptions,
     ): BetaClaudeCodeManagedSettingsConfiguration =
         // post /v1/organizations/claude_code/managed_settings/configuration
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ConfigurationService.WithRawResponse {
@@ -73,7 +72,14 @@ class ConfigurationServiceImpl internal constructor(private val clientOptions: C
         override fun retrieve(
             params: ConfigurationRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration> {
+        ): HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: ConfigurationRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeCodeManagedSettingsConfiguration> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -92,8 +98,8 @@ class ConfigurationServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -112,7 +118,14 @@ class ConfigurationServiceImpl internal constructor(private val clientOptions: C
         override fun update(
             params: ConfigurationUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration> {
+        ): HttpResponseFor<BetaClaudeCodeManagedSettingsConfiguration> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: ConfigurationUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeCodeManagedSettingsConfiguration> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -132,8 +145,8 @@ class ConfigurationServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }

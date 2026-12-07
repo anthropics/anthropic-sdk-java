@@ -8,9 +8,7 @@ import java.util.function.Consumer
 class AppServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     AppServiceAsync {
 
-    private val withRawResponse: AppServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val chat: ChatServiceAsync by lazy { ChatServiceAsyncImpl(clientOptions) }
 

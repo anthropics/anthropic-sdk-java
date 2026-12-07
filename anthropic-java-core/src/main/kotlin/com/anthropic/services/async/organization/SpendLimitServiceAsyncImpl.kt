@@ -10,9 +10,7 @@ import java.util.function.Consumer
 class SpendLimitServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     SpendLimitServiceAsync {
 
-    private val withRawResponse: SpendLimitServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val effective: EffectiveServiceAsync by lazy {
         EffectiveServiceAsyncImpl(clientOptions)

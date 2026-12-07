@@ -10,6 +10,7 @@ import com.anthropic.core.handlers.mapJson
 import com.anthropic.core.handlers.sseHandler
 import com.anthropic.core.http.AsyncStreamResponse
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -20,7 +21,7 @@ import com.anthropic.core.http.json
 import com.anthropic.core.http.map
 import com.anthropic.core.http.parseable
 import com.anthropic.core.http.toAsync
-import com.anthropic.core.opentelemetry.thenParse
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceApiCallAsync
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.bedrock.sessions.events.BedrockEventListPageAsync
@@ -43,9 +44,7 @@ class BedrockEventServiceAsyncImpl internal constructor(private val clientOption
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: BedrockEventServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): BedrockEventServiceAsync.WithRawResponse = withRawResponse
 
@@ -57,14 +56,14 @@ class BedrockEventServiceAsyncImpl internal constructor(private val clientOption
         requestOptions: RequestOptions,
     ): CompletableFuture<BedrockEventListPageAsync> =
         // get /v1/sessions/{session_id}/events
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun send(
         params: BedrockEventSendParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsSendBedrockSessionEvents> =
         // post /v1/sessions/{session_id}/events
-        withRawResponse().send(params, requestOptions).thenParse()
+        withRawResponse.sendCall(params, requestOptions).read()
 
     override fun streamStreaming(
         params: BedrockEventStreamParams,
@@ -95,7 +94,14 @@ class BedrockEventServiceAsyncImpl internal constructor(private val clientOption
         override fun list(
             params: BedrockEventListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BedrockEventListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<BedrockEventListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: BedrockEventListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BedrockEventListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("sessionId", params.sessionId().getOrNull())
@@ -113,31 +119,25 @@ class BedrockEventServiceAsyncImpl internal constructor(private val clientOption
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    BedrockEventListPageAsync.builder()
-                                        .service(BedrockEventServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            BedrockEventListPageAsync.builder()
+                                .service(BedrockEventServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -147,7 +147,14 @@ class BedrockEventServiceAsyncImpl internal constructor(private val clientOption
         override fun send(
             params: BedrockEventSendParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsSendBedrockSessionEvents>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsSendBedrockSessionEvents>> =
+            sendCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun sendCall(
+            params: BedrockEventSendParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsSendBedrockSessionEvents> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("sessionId", params.sessionId().getOrNull())
@@ -166,23 +173,17 @@ class BedrockEventServiceAsyncImpl internal constructor(private val clientOption
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { sendHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { sendHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 

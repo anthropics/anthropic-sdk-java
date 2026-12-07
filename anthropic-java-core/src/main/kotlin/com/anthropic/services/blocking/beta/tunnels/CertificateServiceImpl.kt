@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.tunnels.certificates.BetaTunnelCertificate
 import com.anthropic.models.beta.tunnels.certificates.CertificateArchiveParams
@@ -35,9 +36,7 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
             Headers.builder().put("anthropic-beta", "mcp-tunnels-2026-06-22").build()
     }
 
-    private val withRawResponse: CertificateService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): CertificateService.WithRawResponse = withRawResponse
 
@@ -49,28 +48,28 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): BetaTunnelCertificate =
         // post /v1/tunnels/{tunnel_id}/certificates
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: CertificateRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaTunnelCertificate =
         // get /v1/tunnels/{tunnel_id}/certificates/{certificate_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: CertificateListParams,
         requestOptions: RequestOptions,
     ): CertificateListPage =
         // get /v1/tunnels/{tunnel_id}/certificates
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: CertificateArchiveParams,
         requestOptions: RequestOptions,
     ): BetaTunnelCertificate =
         // post /v1/tunnels/{tunnel_id}/certificates/{certificate_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CertificateService.WithRawResponse {
@@ -91,7 +90,13 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         override fun create(
             params: CertificateCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnelCertificate> {
+        ): HttpResponseFor<BetaTunnelCertificate> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: CertificateCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnelCertificate> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -110,8 +115,8 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -133,7 +138,13 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: CertificateRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnelCertificate> {
+        ): HttpResponseFor<BetaTunnelCertificate> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: CertificateRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnelCertificate> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("certificateId", params.certificateId().getOrNull())
@@ -152,8 +163,8 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -172,7 +183,13 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         override fun list(
             params: CertificateListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<CertificateListPage> {
+        ): HttpResponseFor<CertificateListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: CertificateListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<CertificateListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -190,8 +207,8 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -217,7 +234,13 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
         override fun archive(
             params: CertificateArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnelCertificate> {
+        ): HttpResponseFor<BetaTunnelCertificate> = archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: CertificateArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnelCertificate> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("certificateId", params.certificateId().getOrNull())
@@ -238,8 +261,8 @@ class CertificateServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }

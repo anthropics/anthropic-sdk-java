@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.organization.federation.issuers.FederationIssuer
 import com.anthropic.models.organization.federation.issuers.IssuerArchiveParams
@@ -29,9 +30,7 @@ import kotlin.jvm.optionals.getOrNull
 class IssuerServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     IssuerService {
 
-    private val withRawResponse: IssuerService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): IssuerService.WithRawResponse = withRawResponse
 
@@ -43,32 +42,32 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
         requestOptions: RequestOptions,
     ): FederationIssuer =
         // post /v1/organizations/federation_issuers
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: IssuerRetrieveParams,
         requestOptions: RequestOptions,
     ): FederationIssuer =
         // get /v1/organizations/federation_issuers/{federation_issuer_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: IssuerUpdateParams,
         requestOptions: RequestOptions,
     ): FederationIssuer =
         // post /v1/organizations/federation_issuers/{federation_issuer_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(params: IssuerListParams, requestOptions: RequestOptions): IssuerListPage =
         // get /v1/organizations/federation_issuers
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: IssuerArchiveParams,
         requestOptions: RequestOptions,
     ): FederationIssuer =
         // post /v1/organizations/federation_issuers/{federation_issuer_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         IssuerService.WithRawResponse {
@@ -89,7 +88,13 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun create(
             params: IssuerCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<FederationIssuer> {
+        ): HttpResponseFor<FederationIssuer> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: IssuerCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<FederationIssuer> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -99,8 +104,8 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -125,7 +130,13 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun retrieve(
             params: IssuerRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<FederationIssuer> {
+        ): HttpResponseFor<FederationIssuer> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: IssuerRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<FederationIssuer> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("federationIssuerId", params.federationIssuerId().getOrNull())
@@ -138,8 +149,8 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -158,7 +169,13 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun update(
             params: IssuerUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<FederationIssuer> {
+        ): HttpResponseFor<FederationIssuer> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: IssuerUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<FederationIssuer> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("federationIssuerId", params.federationIssuerId().getOrNull())
@@ -172,8 +189,8 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -192,7 +209,13 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun list(
             params: IssuerListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<IssuerListPage> {
+        ): HttpResponseFor<IssuerListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: IssuerListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<IssuerListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -201,8 +224,8 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -228,7 +251,13 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun archive(
             params: IssuerArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<FederationIssuer> {
+        ): HttpResponseFor<FederationIssuer> = archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: IssuerArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<FederationIssuer> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("federationIssuerId", params.federationIssuerId().getOrNull())
@@ -243,8 +272,8 @@ class IssuerServiceImpl internal constructor(private val clientOptions: ClientOp
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }

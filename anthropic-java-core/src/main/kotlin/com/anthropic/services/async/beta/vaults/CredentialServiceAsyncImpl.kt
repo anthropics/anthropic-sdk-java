@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredential
 import com.anthropic.models.beta.vaults.credentials.BetaManagedAgentsCredentialValidation
@@ -42,9 +42,7 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: CredentialServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): CredentialServiceAsync.WithRawResponse = withRawResponse
 
@@ -56,49 +54,49 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsCredential> =
         // post /v1/vaults/{vault_id}/credentials
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: CredentialRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsCredential> =
         // get /v1/vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: CredentialUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsCredential> =
         // post /v1/vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: CredentialListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CredentialListPageAsync> =
         // get /v1/vaults/{vault_id}/credentials
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: CredentialDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeletedCredential> =
         // delete /v1/vaults/{vault_id}/credentials/{credential_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun archive(
         params: CredentialArchiveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsCredential> =
         // post /v1/vaults/{vault_id}/credentials/{credential_id}/archive
-        withRawResponse().archive(params, requestOptions).thenParse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     override fun mcpOAuthValidate(
         params: CredentialMcpOAuthValidateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsCredentialValidation> =
         // post /v1/vaults/{vault_id}/credentials/{credential_id}/mcp_oauth_validate
-        withRawResponse().mcpOAuthValidate(params, requestOptions).thenParse()
+        withRawResponse.mcpOAuthValidateCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CredentialServiceAsync.WithRawResponse {
@@ -119,7 +117,14 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun create(
             params: CredentialCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: CredentialCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsCredential> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("vaultId", params.vaultId().getOrNull())
@@ -138,29 +143,18 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.vault.credential.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("anthropic.vault.credential.id", it._id()) }
+                }
             }
         }
 
@@ -170,7 +164,14 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun retrieve(
             params: CredentialRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: CredentialRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsCredential> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("credentialId", params.credentialId().getOrNull())
@@ -189,23 +190,17 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -215,7 +210,14 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun update(
             params: CredentialUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: CredentialUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsCredential> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("credentialId", params.credentialId().getOrNull())
@@ -235,23 +237,17 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -261,7 +257,14 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun list(
             params: CredentialListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<CredentialListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<CredentialListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: CredentialListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<CredentialListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("vaultId", params.vaultId().getOrNull())
@@ -279,31 +282,25 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    CredentialListPageAsync.builder()
-                                        .service(CredentialServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            CredentialListPageAsync.builder()
+                                .service(CredentialServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -313,7 +310,14 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun delete(
             params: CredentialDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeletedCredential>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeletedCredential>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: CredentialDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeletedCredential> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("credentialId", params.credentialId().getOrNull())
@@ -333,23 +337,17 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -359,7 +357,14 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun archive(
             params: CredentialArchiveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredential>> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: CredentialArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsCredential> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("credentialId", params.credentialId().getOrNull())
@@ -380,23 +385,17 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { archiveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { archiveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -406,7 +405,14 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
         override fun mcpOAuthValidate(
             params: CredentialMcpOAuthValidateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredentialValidation>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsCredentialValidation>> =
+            mcpOAuthValidateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun mcpOAuthValidateCall(
+            params: CredentialMcpOAuthValidateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsCredentialValidation> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("credentialId", params.credentialId().getOrNull())
@@ -427,23 +433,17 @@ class CredentialServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { mcpOAuthValidateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { mcpOAuthValidateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

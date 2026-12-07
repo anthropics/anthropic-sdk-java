@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.tunnels.BetaTunnel
 import com.anthropic.models.beta.tunnels.BetaTunnelToken
@@ -40,9 +41,7 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
             Headers.builder().put("anthropic-beta", "mcp-tunnels-2026-06-22").build()
     }
 
-    private val withRawResponse: TunnelService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val certificates: CertificateService by lazy { CertificateServiceImpl(clientOptions) }
 
@@ -55,36 +54,36 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
 
     override fun create(params: TunnelCreateParams, requestOptions: RequestOptions): BetaTunnel =
         // post /v1/tunnels
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: TunnelRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaTunnel =
         // get /v1/tunnels/{tunnel_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(params: TunnelListParams, requestOptions: RequestOptions): TunnelListPage =
         // get /v1/tunnels
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(params: TunnelArchiveParams, requestOptions: RequestOptions): BetaTunnel =
         // post /v1/tunnels/{tunnel_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     override fun revealToken(
         params: TunnelRevealTokenParams,
         requestOptions: RequestOptions,
     ): BetaTunnelToken =
         // post /v1/tunnels/{tunnel_id}/reveal_token
-        withRawResponse().revealToken(params, requestOptions).parse()
+        withRawResponse.revealTokenCall(params, requestOptions).read()
 
     override fun rotateToken(
         params: TunnelRotateTokenParams,
         requestOptions: RequestOptions,
     ): BetaTunnelToken =
         // post /v1/tunnels/{tunnel_id}/rotate_token
-        withRawResponse().rotateToken(params, requestOptions).parse()
+        withRawResponse.rotateTokenCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TunnelService.WithRawResponse {
@@ -111,7 +110,13 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun create(
             params: TunnelCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnel> {
+        ): HttpResponseFor<BetaTunnel> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: TunnelCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnel> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -125,8 +130,8 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -146,7 +151,13 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun retrieve(
             params: TunnelRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnel> {
+        ): HttpResponseFor<BetaTunnel> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: TunnelRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnel> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -163,8 +174,8 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -183,7 +194,13 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun list(
             params: TunnelListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<TunnelListPage> {
+        ): HttpResponseFor<TunnelListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: TunnelListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<TunnelListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -196,8 +213,8 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -223,7 +240,13 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun archive(
             params: TunnelArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnel> {
+        ): HttpResponseFor<BetaTunnel> = archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: TunnelArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnel> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -242,8 +265,8 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }
@@ -262,7 +285,13 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun revealToken(
             params: TunnelRevealTokenParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnelToken> {
+        ): HttpResponseFor<BetaTunnelToken> = revealTokenCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun revealTokenCall(
+            params: TunnelRevealTokenParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnelToken> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -281,8 +310,8 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { revealTokenHandler.handle(it) }
@@ -301,7 +330,13 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun rotateToken(
             params: TunnelRotateTokenParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaTunnelToken> {
+        ): HttpResponseFor<BetaTunnelToken> = rotateTokenCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun rotateTokenCall(
+            params: TunnelRotateTokenParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaTunnelToken> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -320,8 +355,8 @@ class TunnelServiceImpl internal constructor(private val clientOptions: ClientOp
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { rotateTokenHandler.handle(it) }

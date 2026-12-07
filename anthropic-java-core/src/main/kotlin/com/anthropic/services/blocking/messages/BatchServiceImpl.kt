@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.handlers.jsonlHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -16,6 +17,7 @@ import com.anthropic.core.http.StreamResponse
 import com.anthropic.core.http.json
 import com.anthropic.core.http.map
 import com.anthropic.core.http.parseable
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceApiCall
 import com.anthropic.core.prepare
 import com.anthropic.internal.telemetry.startBatchesCreate
@@ -36,9 +38,7 @@ import kotlin.jvm.optionals.getOrNull
 class BatchServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     BatchService {
 
-    private val withRawResponse: BatchService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): BatchService.WithRawResponse = withRawResponse
 
@@ -47,29 +47,29 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
 
     override fun create(params: BatchCreateParams, requestOptions: RequestOptions): MessageBatch =
         // post /v1/messages/batches
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: BatchRetrieveParams,
         requestOptions: RequestOptions,
     ): MessageBatch =
         // get /v1/messages/batches/{message_batch_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(params: BatchListParams, requestOptions: RequestOptions): BatchListPage =
         // get /v1/messages/batches
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: BatchDeleteParams,
         requestOptions: RequestOptions,
     ): DeletedMessageBatch =
         // delete /v1/messages/batches/{message_batch_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun cancel(params: BatchCancelParams, requestOptions: RequestOptions): MessageBatch =
         // post /v1/messages/batches/{message_batch_id}/cancel
-        withRawResponse().cancel(params, requestOptions).parse()
+        withRawResponse.cancelCall(params, requestOptions).read()
 
     override fun resultsStreaming(
         params: BatchResultsParams,
@@ -97,7 +97,13 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun create(
             params: BatchCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MessageBatch> {
+        ): HttpResponseFor<MessageBatch> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: BatchCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<MessageBatch> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -108,8 +114,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
             val call = startBatchesCreate(clientOptions, requestOptions, params)
-            return traceApiCall(clientOptions, call) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, call = call)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -129,7 +135,13 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun retrieve(
             params: BatchRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MessageBatch> {
+        ): HttpResponseFor<MessageBatch> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: BatchRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<MessageBatch> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("messageBatchId", params.messageBatchId().getOrNull())
@@ -142,8 +154,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -162,7 +174,13 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun list(
             params: BatchListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BatchListPage> {
+        ): HttpResponseFor<BatchListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: BatchListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BatchListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -171,8 +189,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -198,7 +216,13 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun delete(
             params: BatchDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<DeletedMessageBatch> {
+        ): HttpResponseFor<DeletedMessageBatch> = deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: BatchDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<DeletedMessageBatch> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("messageBatchId", params.messageBatchId().getOrNull())
@@ -212,8 +236,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }
@@ -232,7 +256,13 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
         override fun cancel(
             params: BatchCancelParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MessageBatch> {
+        ): HttpResponseFor<MessageBatch> = cancelCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun cancelCall(
+            params: BatchCancelParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<MessageBatch> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("messageBatchId", params.messageBatchId().getOrNull())
@@ -247,8 +277,8 @@ class BatchServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { cancelHandler.handle(it) }

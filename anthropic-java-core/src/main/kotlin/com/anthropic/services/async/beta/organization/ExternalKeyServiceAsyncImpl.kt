@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.externalkeys.BetaExternalKey
 import com.anthropic.models.beta.organization.externalkeys.ExternalKeyCreateParams
@@ -34,9 +34,7 @@ import kotlin.jvm.optionals.getOrNull
 class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ExternalKeyServiceAsync {
 
-    private val withRawResponse: ExternalKeyServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ExternalKeyServiceAsync.WithRawResponse = withRawResponse
 
@@ -48,42 +46,42 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaExternalKey> =
         // post /v1/organizations/external_keys
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: ExternalKeyRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaExternalKey> =
         // get /v1/organizations/external_keys/{external_key_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: ExternalKeyUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaExternalKey> =
         // post /v1/organizations/external_keys/{external_key_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: ExternalKeyListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKeyListPageAsync> =
         // get /v1/organizations/external_keys
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: ExternalKeyDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKeyDeleteResponse> =
         // delete /v1/organizations/external_keys/{external_key_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun validate(
         params: ExternalKeyValidateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ExternalKeyValidateResponse> =
         // post /v1/organizations/external_keys/{external_key_id}/validate
-        withRawResponse().validate(params, requestOptions).thenParse()
+        withRawResponse.validateCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ExternalKeyServiceAsync.WithRawResponse {
@@ -104,7 +102,14 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun create(
             params: ExternalKeyCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaExternalKey>> {
+        ): CompletableFuture<HttpResponseFor<BetaExternalKey>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: ExternalKeyCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaExternalKey> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -117,29 +122,23 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.organization.external_key.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also {
+                            client.recordCreatedId(
+                                "anthropic.organization.external_key.id",
+                                it._id(),
+                            )
+                        }
+                }
             }
         }
 
@@ -149,7 +148,14 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun retrieve(
             params: ExternalKeyRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaExternalKey>> {
+        ): CompletableFuture<HttpResponseFor<BetaExternalKey>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: ExternalKeyRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaExternalKey> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("externalKeyId", params.externalKeyId().getOrNull())
@@ -165,23 +171,17 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -191,7 +191,14 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun update(
             params: ExternalKeyUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaExternalKey>> {
+        ): CompletableFuture<HttpResponseFor<BetaExternalKey>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: ExternalKeyUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaExternalKey> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("externalKeyId", params.externalKeyId().getOrNull())
@@ -208,23 +215,17 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -234,7 +235,14 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun list(
             params: ExternalKeyListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ExternalKeyListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<ExternalKeyListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: ExternalKeyListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<ExternalKeyListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -246,31 +254,25 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    ExternalKeyListPageAsync.builder()
-                                        .service(ExternalKeyServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            ExternalKeyListPageAsync.builder()
+                                .service(ExternalKeyServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -280,7 +282,14 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun delete(
             params: ExternalKeyDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ExternalKeyDeleteResponse>> {
+        ): CompletableFuture<HttpResponseFor<ExternalKeyDeleteResponse>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: ExternalKeyDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<ExternalKeyDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("externalKeyId", params.externalKeyId().getOrNull())
@@ -297,23 +306,17 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -323,7 +326,14 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
         override fun validate(
             params: ExternalKeyValidateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ExternalKeyValidateResponse>> {
+        ): CompletableFuture<HttpResponseFor<ExternalKeyValidateResponse>> =
+            validateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun validateCall(
+            params: ExternalKeyValidateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<ExternalKeyValidateResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("externalKeyId", params.externalKeyId().getOrNull())
@@ -341,23 +351,17 @@ class ExternalKeyServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { validateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { validateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

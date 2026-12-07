@@ -10,9 +10,7 @@ import java.util.function.Consumer
 class SpendLimitServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     SpendLimitService {
 
-    private val withRawResponse: SpendLimitService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val effective: EffectiveService by lazy { EffectiveServiceImpl(clientOptions) }
 

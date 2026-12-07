@@ -7,13 +7,14 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceRawApiCall
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityList
@@ -34,9 +35,7 @@ class EligibilityListServiceImpl internal constructor(private val clientOptions:
             Headers.builder().put("anthropic-beta", "platform-efs-attestation-2026-11-05").build()
     }
 
-    private val withRawResponse: EligibilityListService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): EligibilityListService.WithRawResponse = withRawResponse
 
@@ -48,14 +47,14 @@ class EligibilityListServiceImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): BetaEligibilityList =
         // get /v1/user_profiles/eligibility_lists/{eligibility_list_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: EligibilityListListParams,
         requestOptions: RequestOptions,
     ): EligibilityListListPage =
         // get /v1/user_profiles/eligibility_lists
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun download(
         params: EligibilityListDownloadParams,
@@ -83,7 +82,13 @@ class EligibilityListServiceImpl internal constructor(private val clientOptions:
         override fun retrieve(
             params: EligibilityListRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaEligibilityList> {
+        ): HttpResponseFor<BetaEligibilityList> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: EligibilityListRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaEligibilityList> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("eligibilityListId", params.eligibilityListId().getOrNull())
@@ -100,8 +105,8 @@ class EligibilityListServiceImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -120,7 +125,13 @@ class EligibilityListServiceImpl internal constructor(private val clientOptions:
         override fun list(
             params: EligibilityListListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<EligibilityListListPage> {
+        ): HttpResponseFor<EligibilityListListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: EligibilityListListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<EligibilityListListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -133,8 +144,8 @@ class EligibilityListServiceImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

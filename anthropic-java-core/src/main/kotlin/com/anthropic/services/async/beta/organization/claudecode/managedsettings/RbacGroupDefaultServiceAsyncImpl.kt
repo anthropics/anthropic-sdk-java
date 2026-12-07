@@ -6,6 +6,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.claudecode.managedsettings.rbacgroupdefault.BetaClaudeCodeRbacGroupDefaultManagedSettings
 import com.anthropic.models.beta.organization.claudecode.managedsettings.rbacgroupdefault.RbacGroupDefaultRetrieveParams
@@ -33,9 +33,7 @@ internal constructor(private val clientOptions: ClientOptions) : RbacGroupDefaul
                 .build()
     }
 
-    private val withRawResponse: RbacGroupDefaultServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): RbacGroupDefaultServiceAsync.WithRawResponse = withRawResponse
 
@@ -49,14 +47,14 @@ internal constructor(private val clientOptions: ClientOptions) : RbacGroupDefaul
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaClaudeCodeRbacGroupDefaultManagedSettings> =
         // get /v1/organizations/claude_code/managed_settings/rbac_group_default
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: RbacGroupDefaultUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaClaudeCodeRbacGroupDefaultManagedSettings> =
         // post /v1/organizations/claude_code/managed_settings/rbac_group_default
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RbacGroupDefaultServiceAsync.WithRawResponse {
@@ -77,7 +75,14 @@ internal constructor(private val clientOptions: ClientOptions) : RbacGroupDefaul
         override fun retrieve(
             params: RbacGroupDefaultRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings>> {
+        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: RbacGroupDefaultRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaClaudeCodeRbacGroupDefaultManagedSettings> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -96,23 +101,17 @@ internal constructor(private val clientOptions: ClientOptions) : RbacGroupDefaul
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -122,7 +121,14 @@ internal constructor(private val clientOptions: ClientOptions) : RbacGroupDefaul
         override fun update(
             params: RbacGroupDefaultUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings>> {
+        ): CompletableFuture<HttpResponseFor<BetaClaudeCodeRbacGroupDefaultManagedSettings>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: RbacGroupDefaultUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaClaudeCodeRbacGroupDefaultManagedSettings> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -142,23 +148,17 @@ internal constructor(private val clientOptions: ClientOptions) : RbacGroupDefaul
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.plugins.installationsettings.BetaDeletedPluginInstallationSetting
 import com.anthropic.models.beta.organization.plugins.installationsettings.BetaPluginInstallationSetting
@@ -37,9 +37,7 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
             Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
     }
 
-    private val withRawResponse: InstallationSettingServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): InstallationSettingServiceAsync.WithRawResponse =
         withRawResponse
@@ -56,21 +54,21 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
         requestOptions: RequestOptions,
     ): CompletableFuture<InstallationSettingListPageAsync> =
         // get /v1/organizations/plugins/{plugin_id}/installation_settings
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun remove(
         params: InstallationSettingRemoveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDeletedPluginInstallationSetting> =
         // delete /v1/organizations/plugins/{plugin_id}/installation_settings/{target}
-        withRawResponse().remove(params, requestOptions).thenParse()
+        withRawResponse.removeCall(params, requestOptions).read()
 
     override fun set(
         params: InstallationSettingSetParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaPluginInstallationSetting> =
         // post /v1/organizations/plugins/{plugin_id}/installation_settings/{target}
-        withRawResponse().set(params, requestOptions).thenParse()
+        withRawResponse.setCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InstallationSettingServiceAsync.WithRawResponse {
@@ -91,7 +89,14 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
         override fun list(
             params: InstallationSettingListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<InstallationSettingListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<InstallationSettingListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: InstallationSettingListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<InstallationSettingListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -109,31 +114,25 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    InstallationSettingListPageAsync.builder()
-                                        .service(InstallationSettingServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            InstallationSettingListPageAsync.builder()
+                                .service(InstallationSettingServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -143,7 +142,14 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
         override fun remove(
             params: InstallationSettingRemoveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDeletedPluginInstallationSetting>> {
+        ): CompletableFuture<HttpResponseFor<BetaDeletedPluginInstallationSetting>> =
+            removeCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun removeCall(
+            params: InstallationSettingRemoveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDeletedPluginInstallationSetting> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("target", params.target().getOrNull())
@@ -163,23 +169,17 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { removeHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { removeHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -189,7 +189,14 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
         override fun set(
             params: InstallationSettingSetParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> {
+        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> =
+            setCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun setCall(
+            params: InstallationSettingSetParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaPluginInstallationSetting> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("target", params.target().getOrNull())
@@ -209,23 +216,17 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { setHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { setHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

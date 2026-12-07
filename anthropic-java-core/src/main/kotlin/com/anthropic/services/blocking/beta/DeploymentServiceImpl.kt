@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.deploymentruns.BetaManagedAgentsDeploymentRun
 import com.anthropic.models.beta.deployments.BetaManagedAgentsDeployment
@@ -40,9 +41,7 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: DeploymentService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): DeploymentService.WithRawResponse = withRawResponse
 
@@ -54,56 +53,56 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeployment =
         // post /v1/deployments
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: DeploymentRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeployment =
         // get /v1/deployments/{deployment_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: DeploymentUpdateParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeployment =
         // post /v1/deployments/{deployment_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: DeploymentListParams,
         requestOptions: RequestOptions,
     ): DeploymentListPage =
         // get /v1/deployments
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: DeploymentArchiveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeployment =
         // post /v1/deployments/{deployment_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     override fun pause(
         params: DeploymentPauseParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeployment =
         // post /v1/deployments/{deployment_id}/pause
-        withRawResponse().pause(params, requestOptions).parse()
+        withRawResponse.pauseCall(params, requestOptions).read()
 
     override fun run(
         params: DeploymentRunParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeploymentRun =
         // post /v1/deployments/{deployment_id}/run
-        withRawResponse().run(params, requestOptions).parse()
+        withRawResponse.runCall(params, requestOptions).read()
 
     override fun unpause(
         params: DeploymentUnpauseParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeployment =
         // post /v1/deployments/{deployment_id}/unpause
-        withRawResponse().unpause(params, requestOptions).parse()
+        withRawResponse.unpauseCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DeploymentService.WithRawResponse {
@@ -124,7 +123,13 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun create(
             params: DeploymentCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeployment> {
+        ): HttpResponseFor<BetaManagedAgentsDeployment> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: DeploymentCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeployment> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -138,8 +143,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -159,7 +164,14 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun retrieve(
             params: DeploymentRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeployment> {
+        ): HttpResponseFor<BetaManagedAgentsDeployment> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: DeploymentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -176,8 +188,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -196,7 +208,13 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun update(
             params: DeploymentUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeployment> {
+        ): HttpResponseFor<BetaManagedAgentsDeployment> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: DeploymentUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -214,8 +232,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -234,7 +252,13 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun list(
             params: DeploymentListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<DeploymentListPage> {
+        ): HttpResponseFor<DeploymentListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: DeploymentListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<DeploymentListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -247,8 +271,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -274,7 +298,13 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun archive(
             params: DeploymentArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeployment> {
+        ): HttpResponseFor<BetaManagedAgentsDeployment> = archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: DeploymentArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -293,8 +323,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }
@@ -313,7 +343,13 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun pause(
             params: DeploymentPauseParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeployment> {
+        ): HttpResponseFor<BetaManagedAgentsDeployment> = pauseCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun pauseCall(
+            params: DeploymentPauseParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -332,8 +368,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { pauseHandler.handle(it) }
@@ -352,7 +388,13 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun run(
             params: DeploymentRunParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeploymentRun> {
+        ): HttpResponseFor<BetaManagedAgentsDeploymentRun> = runCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun runCall(
+            params: DeploymentRunParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeploymentRun> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -371,8 +413,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { runHandler.handle(it) }
@@ -391,7 +433,13 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
         override fun unpause(
             params: DeploymentUnpauseParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeployment> {
+        ): HttpResponseFor<BetaManagedAgentsDeployment> = unpauseCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun unpauseCall(
+            params: DeploymentUnpauseParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -410,8 +458,8 @@ class DeploymentServiceImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { unpauseHandler.handle(it) }

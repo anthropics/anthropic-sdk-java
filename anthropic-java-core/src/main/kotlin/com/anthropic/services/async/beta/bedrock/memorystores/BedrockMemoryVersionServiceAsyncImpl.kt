@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.bedrock.memorystores.memoryversions.BedrockMemoryVersionListPageAsync
 import com.anthropic.models.beta.bedrock.memorystores.memoryversions.BedrockMemoryVersionListPageResponse
@@ -36,9 +36,7 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: BedrockMemoryVersionServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): BedrockMemoryVersionServiceAsync.WithRawResponse =
         withRawResponse
@@ -55,21 +53,21 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsBedrockMemoryVersion> =
         // get /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: BedrockMemoryVersionListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BedrockMemoryVersionListPageAsync> =
         // get /v1/memory_stores/{memory_store_id}/memory_versions
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun redact(
         params: BedrockMemoryVersionRedactParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsBedrockMemoryVersion> =
         // post /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact
-        withRawResponse().redact(params, requestOptions).thenParse()
+        withRawResponse.redactCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BedrockMemoryVersionServiceAsync.WithRawResponse {
@@ -90,7 +88,14 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
         override fun retrieve(
             params: BedrockMemoryVersionRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsBedrockMemoryVersion>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsBedrockMemoryVersion>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: BedrockMemoryVersionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsBedrockMemoryVersion> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryVersionId", params.memoryVersionId().getOrNull())
@@ -109,23 +114,17 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -135,7 +134,14 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
         override fun list(
             params: BedrockMemoryVersionListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BedrockMemoryVersionListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<BedrockMemoryVersionListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: BedrockMemoryVersionListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BedrockMemoryVersionListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -153,33 +159,25 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    BedrockMemoryVersionListPageAsync.builder()
-                                        .service(
-                                            BedrockMemoryVersionServiceAsyncImpl(clientOptions)
-                                        )
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            BedrockMemoryVersionListPageAsync.builder()
+                                .service(BedrockMemoryVersionServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -189,7 +187,14 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
         override fun redact(
             params: BedrockMemoryVersionRedactParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsBedrockMemoryVersion>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsBedrockMemoryVersion>> =
+            redactCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun redactCall(
+            params: BedrockMemoryVersionRedactParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsBedrockMemoryVersion> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryVersionId", params.memoryVersionId().getOrNull())
@@ -210,23 +215,17 @@ internal constructor(private val clientOptions: ClientOptions) : BedrockMemoryVe
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { redactHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { redactHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

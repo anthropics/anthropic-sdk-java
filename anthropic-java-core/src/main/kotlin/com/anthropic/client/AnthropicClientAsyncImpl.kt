@@ -31,9 +31,7 @@ class AnthropicClientAsyncImpl(private val clientOptions: ClientOptions) : Anthr
     // Pass the original clientOptions so that this client sets its own User-Agent.
     private val sync: AnthropicClient by lazy { AnthropicClientImpl(clientOptions) }
 
-    private val withRawResponse: AnthropicClientAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val messages: MessageServiceAsync by lazy {
         MessageServiceAsyncImpl(clientOptionsWithUserAgent)

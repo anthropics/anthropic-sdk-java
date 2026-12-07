@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.organization.invites.InviteCreateParams
 import com.anthropic.models.organization.invites.InviteDeleteParams
@@ -31,9 +31,7 @@ import kotlin.jvm.optionals.getOrNull
 class InviteServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     InviteServiceAsync {
 
-    private val withRawResponse: InviteServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): InviteServiceAsync.WithRawResponse = withRawResponse
 
@@ -45,28 +43,28 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationInvite> =
         // post /v1/organizations/invites
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: InviteRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OrganizationInvite> =
         // get /v1/organizations/invites/{invite_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: InviteListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<InviteListPageAsync> =
         // get /v1/organizations/invites
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: InviteDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<InviteDeleteResponse> =
         // delete /v1/organizations/invites/{invite_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InviteServiceAsync.WithRawResponse {
@@ -87,7 +85,14 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun create(
             params: InviteCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<OrganizationInvite>> {
+        ): CompletableFuture<HttpResponseFor<OrganizationInvite>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: InviteCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<OrganizationInvite> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -97,29 +102,20 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.organization.invite.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also {
+                            client.recordCreatedId("anthropic.organization.invite.id", it._id())
+                        }
+                }
             }
         }
 
@@ -129,7 +125,14 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: InviteRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<OrganizationInvite>> {
+        ): CompletableFuture<HttpResponseFor<OrganizationInvite>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: InviteRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<OrganizationInvite> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("inviteId", params.inviteId().getOrNull())
@@ -142,23 +145,17 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -168,7 +165,14 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun list(
             params: InviteListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<InviteListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<InviteListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: InviteListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<InviteListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -177,31 +181,25 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    InviteListPageAsync.builder()
-                                        .service(InviteServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            InviteListPageAsync.builder()
+                                .service(InviteServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -211,7 +209,14 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: InviteDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<InviteDeleteResponse>> {
+        ): CompletableFuture<HttpResponseFor<InviteDeleteResponse>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: InviteDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<InviteDeleteResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("inviteId", params.inviteId().getOrNull())
@@ -225,23 +230,17 @@ class InviteServiceAsyncImpl internal constructor(private val clientOptions: Cli
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

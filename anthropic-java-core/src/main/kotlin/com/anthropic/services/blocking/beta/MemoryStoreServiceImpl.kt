@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.memorystores.BetaManagedAgentsDeletedMemoryStore
 import com.anthropic.models.beta.memorystores.BetaManagedAgentsMemoryStore
@@ -42,9 +43,7 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
             Headers.builder().put("anthropic-beta", "agent-memory-2026-07-22").build()
     }
 
-    private val withRawResponse: MemoryStoreService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val memories: MemoryService by lazy { MemoryServiceImpl(clientOptions) }
 
@@ -66,42 +65,42 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): BetaManagedAgentsMemoryStore =
         // post /v1/memory_stores
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: MemoryStoreRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsMemoryStore =
         // get /v1/memory_stores/{memory_store_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: MemoryStoreUpdateParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsMemoryStore =
         // post /v1/memory_stores/{memory_store_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: MemoryStoreListParams,
         requestOptions: RequestOptions,
     ): MemoryStoreListPage =
         // get /v1/memory_stores
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: MemoryStoreDeleteParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsDeletedMemoryStore =
         // delete /v1/memory_stores/{memory_store_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun archive(
         params: MemoryStoreArchiveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsMemoryStore =
         // post /v1/memory_stores/{memory_store_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         MemoryStoreService.WithRawResponse {
@@ -134,7 +133,13 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun create(
             params: MemoryStoreCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsMemoryStore> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: MemoryStoreCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsMemoryStore> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -148,8 +153,8 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -169,7 +174,14 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: MemoryStoreRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsMemoryStore> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: MemoryStoreRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -186,8 +198,8 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -206,7 +218,13 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun update(
             params: MemoryStoreUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsMemoryStore> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: MemoryStoreUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -224,8 +242,8 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -244,7 +262,13 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun list(
             params: MemoryStoreListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MemoryStoreListPage> {
+        ): HttpResponseFor<MemoryStoreListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: MemoryStoreListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<MemoryStoreListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -257,8 +281,8 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -284,7 +308,14 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: MemoryStoreDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsDeletedMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsDeletedMemoryStore> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: MemoryStoreDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsDeletedMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -302,8 +333,8 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }
@@ -322,7 +353,14 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
         override fun archive(
             params: MemoryStoreArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsMemoryStore> {
+        ): HttpResponseFor<BetaManagedAgentsMemoryStore> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: MemoryStoreArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsMemoryStore> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -341,8 +379,8 @@ class MemoryStoreServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }

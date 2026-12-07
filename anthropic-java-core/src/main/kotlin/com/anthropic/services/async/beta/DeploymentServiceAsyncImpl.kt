@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.deploymentruns.BetaManagedAgentsDeploymentRun
 import com.anthropic.models.beta.deployments.BetaManagedAgentsDeployment
@@ -42,9 +42,7 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: DeploymentServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): DeploymentServiceAsync.WithRawResponse = withRawResponse
 
@@ -56,56 +54,56 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeployment> =
         // post /v1/deployments
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: DeploymentRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeployment> =
         // get /v1/deployments/{deployment_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: DeploymentUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeployment> =
         // post /v1/deployments/{deployment_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: DeploymentListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<DeploymentListPageAsync> =
         // get /v1/deployments
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: DeploymentArchiveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeployment> =
         // post /v1/deployments/{deployment_id}/archive
-        withRawResponse().archive(params, requestOptions).thenParse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     override fun pause(
         params: DeploymentPauseParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeployment> =
         // post /v1/deployments/{deployment_id}/pause
-        withRawResponse().pause(params, requestOptions).thenParse()
+        withRawResponse.pauseCall(params, requestOptions).read()
 
     override fun run(
         params: DeploymentRunParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeploymentRun> =
         // post /v1/deployments/{deployment_id}/run
-        withRawResponse().run(params, requestOptions).thenParse()
+        withRawResponse.runCall(params, requestOptions).read()
 
     override fun unpause(
         params: DeploymentUnpauseParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsDeployment> =
         // post /v1/deployments/{deployment_id}/unpause
-        withRawResponse().unpause(params, requestOptions).thenParse()
+        withRawResponse.unpauseCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         DeploymentServiceAsync.WithRawResponse {
@@ -126,7 +124,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun create(
             params: DeploymentCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: DeploymentCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeployment> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -140,26 +145,18 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId("anthropic.deployment.id", it._id())
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("anthropic.deployment.id", it._id()) }
+                }
             }
         }
 
@@ -169,7 +166,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun retrieve(
             params: DeploymentRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: DeploymentRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -186,23 +190,17 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -212,7 +210,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun update(
             params: DeploymentUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: DeploymentUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -230,23 +235,17 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -256,7 +255,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun list(
             params: DeploymentListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<DeploymentListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<DeploymentListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: DeploymentListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<DeploymentListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -269,31 +275,25 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    DeploymentListPageAsync.builder()
-                                        .service(DeploymentServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            DeploymentListPageAsync.builder()
+                                .service(DeploymentServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -303,7 +303,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun archive(
             params: DeploymentArchiveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: DeploymentArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -322,23 +329,17 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { archiveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { archiveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -348,7 +349,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun pause(
             params: DeploymentPauseParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> =
+            pauseCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun pauseCall(
+            params: DeploymentPauseParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -367,23 +375,17 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { pauseHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { pauseHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -393,7 +395,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun run(
             params: DeploymentRunParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeploymentRun>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeploymentRun>> =
+            runCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun runCall(
+            params: DeploymentRunParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeploymentRun> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -412,23 +421,17 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { runHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { runHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -438,7 +441,14 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
         override fun unpause(
             params: DeploymentUnpauseParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsDeployment>> =
+            unpauseCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun unpauseCall(
+            params: DeploymentUnpauseParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsDeployment> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("deploymentId", params.deploymentId().getOrNull())
@@ -457,23 +467,17 @@ class DeploymentServiceAsyncImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { unpauseHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { unpauseHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

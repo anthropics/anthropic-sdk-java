@@ -7,13 +7,14 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.bedrock.agents.versions.BedrockVersionListPage
 import com.anthropic.models.beta.bedrock.agents.versions.BedrockVersionListPageResponse
@@ -30,9 +31,7 @@ class BedrockVersionServiceImpl internal constructor(private val clientOptions: 
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: BedrockVersionService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): BedrockVersionService.WithRawResponse = withRawResponse
 
@@ -44,7 +43,7 @@ class BedrockVersionServiceImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): BedrockVersionListPage =
         // get /v1/agents/{agent_id}/versions
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BedrockVersionService.WithRawResponse {
@@ -65,7 +64,13 @@ class BedrockVersionServiceImpl internal constructor(private val clientOptions: 
         override fun list(
             params: BedrockVersionListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BedrockVersionListPage> {
+        ): HttpResponseFor<BedrockVersionListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: BedrockVersionListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BedrockVersionListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("agentId", params.agentId().getOrNull())
@@ -83,8 +88,8 @@ class BedrockVersionServiceImpl internal constructor(private val clientOptions: 
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.tunnels.BetaTunnel
 import com.anthropic.models.beta.tunnels.BetaTunnelToken
@@ -42,9 +42,7 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
             Headers.builder().put("anthropic-beta", "mcp-tunnels-2026-06-22").build()
     }
 
-    private val withRawResponse: TunnelServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val certificates: CertificateServiceAsync by lazy {
         CertificateServiceAsyncImpl(clientOptions)
@@ -62,42 +60,42 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnel> =
         // post /v1/tunnels
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: TunnelRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnel> =
         // get /v1/tunnels/{tunnel_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: TunnelListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<TunnelListPageAsync> =
         // get /v1/tunnels
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: TunnelArchiveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnel> =
         // post /v1/tunnels/{tunnel_id}/archive
-        withRawResponse().archive(params, requestOptions).thenParse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     override fun revealToken(
         params: TunnelRevealTokenParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnelToken> =
         // post /v1/tunnels/{tunnel_id}/reveal_token
-        withRawResponse().revealToken(params, requestOptions).thenParse()
+        withRawResponse.revealTokenCall(params, requestOptions).read()
 
     override fun rotateToken(
         params: TunnelRotateTokenParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnelToken> =
         // post /v1/tunnels/{tunnel_id}/rotate_token
-        withRawResponse().rotateToken(params, requestOptions).thenParse()
+        withRawResponse.rotateTokenCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TunnelServiceAsync.WithRawResponse {
@@ -124,7 +122,14 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun create(
             params: TunnelCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnel>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnel>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: TunnelCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnel> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -138,24 +143,18 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also { client.recordCreatedId("anthropic.tunnel.id", it._id()) }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("anthropic.tunnel.id", it._id()) }
+                }
             }
         }
 
@@ -165,7 +164,14 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: TunnelRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnel>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnel>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: TunnelRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnel> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -182,23 +188,17 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -208,7 +208,14 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun list(
             params: TunnelListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<TunnelListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<TunnelListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: TunnelListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<TunnelListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -221,31 +228,25 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    TunnelListPageAsync.builder()
-                                        .service(TunnelServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            TunnelListPageAsync.builder()
+                                .service(TunnelServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -255,7 +256,14 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun archive(
             params: TunnelArchiveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnel>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnel>> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: TunnelArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnel> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -274,23 +282,17 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { archiveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { archiveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -300,7 +302,14 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun revealToken(
             params: TunnelRevealTokenParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnelToken>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnelToken>> =
+            revealTokenCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun revealTokenCall(
+            params: TunnelRevealTokenParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnelToken> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -319,23 +328,17 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { revealTokenHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { revealTokenHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -345,7 +348,14 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun rotateToken(
             params: TunnelRotateTokenParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnelToken>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnelToken>> =
+            rotateTokenCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun rotateTokenCall(
+            params: TunnelRotateTokenParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnelToken> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -364,23 +374,17 @@ class TunnelServiceAsyncImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { rotateTokenHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { rotateTokenHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

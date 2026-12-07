@@ -12,9 +12,7 @@ import java.util.function.Consumer
 class BedrockServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     BedrockService {
 
-    private val withRawResponse: BedrockService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val agents: BedrockAgentService by lazy { BedrockAgentServiceImpl(clientOptions) }
 

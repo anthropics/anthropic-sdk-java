@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.workspaces.ratelimits.BetaWorkspaceRateLimit
 import com.anthropic.models.beta.organization.workspaces.ratelimits.RateLimitListPage
@@ -26,9 +27,7 @@ import kotlin.jvm.optionals.getOrNull
 class RateLimitServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     RateLimitService {
 
-    private val withRawResponse: RateLimitService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): RateLimitService.WithRawResponse = withRawResponse
 
@@ -40,14 +39,14 @@ class RateLimitServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): BetaWorkspaceRateLimit =
         // post /v1/organizations/workspaces/{workspace_id}/rate_limits/{rate_limit_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: RateLimitListParams,
         requestOptions: RequestOptions,
     ): RateLimitListPage =
         // get /v1/organizations/workspaces/{workspace_id}/rate_limits
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RateLimitService.WithRawResponse {
@@ -68,7 +67,13 @@ class RateLimitServiceImpl internal constructor(private val clientOptions: Clien
         override fun update(
             params: RateLimitUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaWorkspaceRateLimit> {
+        ): HttpResponseFor<BetaWorkspaceRateLimit> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: RateLimitUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaWorkspaceRateLimit> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("rateLimitId", params.rateLimitId().getOrNull())
@@ -87,8 +92,8 @@ class RateLimitServiceImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -107,7 +112,13 @@ class RateLimitServiceImpl internal constructor(private val clientOptions: Clien
         override fun list(
             params: RateLimitListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<RateLimitListPage> {
+        ): HttpResponseFor<RateLimitListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: RateLimitListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<RateLimitListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("workspaceId", params.workspaceId().getOrNull())
@@ -124,8 +135,8 @@ class RateLimitServiceImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

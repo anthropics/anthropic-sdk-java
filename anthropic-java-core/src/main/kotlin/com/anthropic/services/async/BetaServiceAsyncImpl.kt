@@ -42,9 +42,7 @@ import java.util.function.Consumer
 class BetaServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     BetaServiceAsync {
 
-    private val withRawResponse: BetaServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val models: ModelServiceAsync by lazy { ModelServiceAsyncImpl(clientOptions) }
 

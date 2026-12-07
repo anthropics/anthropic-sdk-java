@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -15,7 +16,7 @@ import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.multipartFormData
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.pluginmarketplaces.BetaPluginMarketplace
 import com.anthropic.models.beta.organization.pluginmarketplaces.BetaPluginMarketplaceValidationReport
@@ -38,9 +39,7 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
             Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
     }
 
-    private val withRawResponse: PluginMarketplaceService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): PluginMarketplaceService.WithRawResponse = withRawResponse
 
@@ -52,35 +51,35 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
         requestOptions: RequestOptions,
     ): BetaPluginMarketplace =
         // get /v1/organizations/plugin_marketplaces/{marketplace_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: PluginMarketplaceUpdateParams,
         requestOptions: RequestOptions,
     ): BetaPluginMarketplace =
         // post /v1/organizations/plugin_marketplaces/{marketplace_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: PluginMarketplaceListParams,
         requestOptions: RequestOptions,
     ): PluginMarketplaceListPage =
         // get /v1/organizations/plugin_marketplaces
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun validateArchive(
         params: PluginMarketplaceValidateArchiveParams,
         requestOptions: RequestOptions,
     ): BetaPluginMarketplaceValidationReport =
         // post /v1/organizations/plugin_marketplaces/validate_archive
-        withRawResponse().validateArchive(params, requestOptions).parse()
+        withRawResponse.validateArchiveCall(params, requestOptions).read()
 
     override fun validateRepository(
         params: PluginMarketplaceValidateRepositoryParams,
         requestOptions: RequestOptions,
     ): BetaPluginMarketplaceValidationReport =
         // post /v1/organizations/plugin_marketplaces/validate_repository
-        withRawResponse().validateRepository(params, requestOptions).parse()
+        withRawResponse.validateRepositoryCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         PluginMarketplaceService.WithRawResponse {
@@ -101,7 +100,13 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
         override fun retrieve(
             params: PluginMarketplaceRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPluginMarketplace> {
+        ): HttpResponseFor<BetaPluginMarketplace> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: PluginMarketplaceRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPluginMarketplace> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("marketplaceId", params.marketplaceId().getOrNull())
@@ -118,8 +123,8 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -138,7 +143,13 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
         override fun update(
             params: PluginMarketplaceUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPluginMarketplace> {
+        ): HttpResponseFor<BetaPluginMarketplace> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: PluginMarketplaceUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPluginMarketplace> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("marketplaceId", params.marketplaceId().getOrNull())
@@ -156,8 +167,8 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -176,7 +187,13 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
         override fun list(
             params: PluginMarketplaceListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<PluginMarketplaceListPage> {
+        ): HttpResponseFor<PluginMarketplaceListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: PluginMarketplaceListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<PluginMarketplaceListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -189,8 +206,8 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -216,7 +233,14 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
         override fun validateArchive(
             params: PluginMarketplaceValidateArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPluginMarketplaceValidationReport> {
+        ): HttpResponseFor<BetaPluginMarketplaceValidationReport> =
+            validateArchiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun validateArchiveCall(
+            params: PluginMarketplaceValidateArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPluginMarketplaceValidationReport> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -235,8 +259,8 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { validateArchiveHandler.handle(it) }
@@ -255,7 +279,14 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
         override fun validateRepository(
             params: PluginMarketplaceValidateRepositoryParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPluginMarketplaceValidationReport> {
+        ): HttpResponseFor<BetaPluginMarketplaceValidationReport> =
+            validateRepositoryCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun validateRepositoryCall(
+            params: PluginMarketplaceValidateRepositoryParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPluginMarketplaceValidationReport> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -274,8 +305,8 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { validateRepositoryHandler.handle(it) }

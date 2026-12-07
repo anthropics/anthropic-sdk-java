@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.multipartFormData
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceRawApiCallAsync
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.plugins.versions.BetaPluginVersion
@@ -38,9 +38,7 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
             Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
     }
 
-    private val withRawResponse: VersionServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): VersionServiceAsync.WithRawResponse = withRawResponse
 
@@ -52,21 +50,21 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaPluginVersion> =
         // post /v1/organizations/plugins/{plugin_id}/versions
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: VersionRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaPluginVersion> =
         // get /v1/organizations/plugins/{plugin_id}/versions/{version}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: VersionListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<VersionListPageAsync> =
         // get /v1/organizations/plugins/{plugin_id}/versions
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun download(
         params: VersionDownloadParams,
@@ -94,7 +92,14 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun create(
             params: VersionCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaPluginVersion>> {
+        ): CompletableFuture<HttpResponseFor<BetaPluginVersion>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: VersionCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaPluginVersion> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -113,29 +118,23 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.organization.plugin.version.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also {
+                            client.recordCreatedId(
+                                "anthropic.organization.plugin.version.id",
+                                it._id(),
+                            )
+                        }
+                }
             }
         }
 
@@ -145,7 +144,14 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun retrieve(
             params: VersionRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaPluginVersion>> {
+        ): CompletableFuture<HttpResponseFor<BetaPluginVersion>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: VersionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaPluginVersion> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("version", params.version().getOrNull())
@@ -164,23 +170,17 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -190,7 +190,14 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun list(
             params: VersionListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<VersionListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<VersionListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: VersionListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<VersionListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("pluginId", params.pluginId().getOrNull())
@@ -208,31 +215,25 @@ class VersionServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    VersionListPageAsync.builder()
-                                        .service(VersionServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            VersionListPageAsync.builder()
+                                .service(VersionServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 

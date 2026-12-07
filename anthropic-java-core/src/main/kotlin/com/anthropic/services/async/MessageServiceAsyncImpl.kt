@@ -9,6 +9,7 @@ import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.handlers.mapJson
 import com.anthropic.core.handlers.sseHandler
 import com.anthropic.core.http.AsyncStreamResponse
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -19,7 +20,7 @@ import com.anthropic.core.http.json
 import com.anthropic.core.http.map
 import com.anthropic.core.http.parseable
 import com.anthropic.core.http.toAsync
-import com.anthropic.core.opentelemetry.thenParse
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceApiCallAsync
 import com.anthropic.core.prepareAsync
 import com.anthropic.helpers.warnIfThinkingEnabled
@@ -37,9 +38,7 @@ import java.util.function.Consumer
 class MessageServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     MessageServiceAsync {
 
-    private val withRawResponse: MessageServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val batches: BatchServiceAsync by lazy { BatchServiceAsyncImpl(clientOptions) }
 
@@ -55,7 +54,7 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<Message> =
         // post /v1/messages
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun createStreaming(
         params: MessageCreateParams,
@@ -72,7 +71,7 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
         requestOptions: RequestOptions,
     ): CompletableFuture<MessageTokensCount> =
         // post /v1/messages/count_tokens
-        withRawResponse().countTokens(params, requestOptions).thenParse()
+        withRawResponse.countTokensCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         MessageServiceAsync.WithRawResponse {
@@ -98,7 +97,13 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun create(
             params: MessageCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<Message>> {
+        ): CompletableFuture<HttpResponseFor<Message>> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: MessageCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<Message> {
             warnIfThinkingEnabled(params.model().toString(), params.thinking().orElse(null))
 
             val request =
@@ -119,24 +124,18 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     )
             val recording =
                 startMessagesCreate(clientOptions, requestOptions, params, stream = false)
-            return traceApiCallAsync(clientOptions, recording?.call) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also { recording?.recordResponse(it) }
+            val client = ApiCallClient(clientOptions, call = recording?.call)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { recording?.recordResponse(it) }
+                }
             }
         }
 
@@ -206,7 +205,14 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
         override fun countTokens(
             params: MessageCountTokensParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<MessageTokensCount>> {
+        ): CompletableFuture<HttpResponseFor<MessageTokensCount>> =
+            countTokensCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun countTokensCall(
+            params: MessageCountTokensParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<MessageTokensCount> {
             warnIfThinkingEnabled(params.model().toString(), params.thinking().orElse(null))
 
             val request =
@@ -218,23 +224,17 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { countTokensHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { countTokensHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.userprofiles.actionurls.ActionUrlCreateParams
 import com.anthropic.models.userprofiles.actionurls.UserProfileActionUrl
@@ -23,9 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 class ActionUrlServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     ActionUrlService {
 
-    private val withRawResponse: ActionUrlService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): ActionUrlService.WithRawResponse = withRawResponse
 
@@ -37,7 +36,7 @@ class ActionUrlServiceImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): UserProfileActionUrl =
         // post /v1/user_profiles/{user_profile_id}/action_urls
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ActionUrlService.WithRawResponse {
@@ -58,7 +57,13 @@ class ActionUrlServiceImpl internal constructor(private val clientOptions: Clien
         override fun create(
             params: ActionUrlCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<UserProfileActionUrl> {
+        ): HttpResponseFor<UserProfileActionUrl> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: ActionUrlCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<UserProfileActionUrl> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -73,8 +78,8 @@ class ActionUrlServiceImpl internal constructor(private val clientOptions: Clien
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }

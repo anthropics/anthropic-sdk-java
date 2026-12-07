@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.multipartFormData
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceRawApiCallAsync
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.files.BetaDeletedFile
@@ -34,9 +34,7 @@ import kotlin.jvm.optionals.getOrNull
 class FileServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     FileServiceAsync {
 
-    private val withRawResponse: FileServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): FileServiceAsync.WithRawResponse = withRawResponse
 
@@ -48,14 +46,14 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<FileListPageAsync> =
         // get /v1/files
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: FileDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaDeletedFile> =
         // delete /v1/files/{file_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun download(
         params: FileDownloadParams,
@@ -69,14 +67,14 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaFileMetadata> =
         // get /v1/files/{file_id}
-        withRawResponse().retrieveMetadata(params, requestOptions).thenParse()
+        withRawResponse.retrieveMetadataCall(params, requestOptions).read()
 
     override fun upload(
         params: FileUploadParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaFileMetadata> =
         // post /v1/files
-        withRawResponse().upload(params, requestOptions).thenParse()
+        withRawResponse.uploadCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         FileServiceAsync.WithRawResponse {
@@ -97,7 +95,14 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun list(
             params: FileListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<FileListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<FileListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: FileListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<FileListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -109,31 +114,25 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    FileListPageAsync.builder()
-                                        .service(FileServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            FileListPageAsync.builder()
+                                .service(FileServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -143,7 +142,14 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun delete(
             params: FileDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaDeletedFile>> {
+        ): CompletableFuture<HttpResponseFor<BetaDeletedFile>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: FileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaDeletedFile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("fileId", params.fileId().getOrNull())
@@ -160,23 +166,17 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -217,7 +217,14 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun retrieveMetadata(
             params: FileRetrieveMetadataParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaFileMetadata>> {
+        ): CompletableFuture<HttpResponseFor<BetaFileMetadata>> =
+            retrieveMetadataCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveMetadataCall(
+            params: FileRetrieveMetadataParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaFileMetadata> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("fileId", params.fileId().getOrNull())
@@ -233,23 +240,17 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveMetadataHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveMetadataHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -259,7 +260,14 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
         override fun upload(
             params: FileUploadParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaFileMetadata>> {
+        ): CompletableFuture<HttpResponseFor<BetaFileMetadata>> =
+            uploadCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun uploadCall(
+            params: FileUploadParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaFileMetadata> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -272,24 +280,18 @@ class FileServiceAsyncImpl internal constructor(private val clientOptions: Clien
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { uploadHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also { client.recordCreatedId("anthropic.file.id", it._id()) }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { uploadHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also { client.recordCreatedId("anthropic.file.id", it._id()) }
+                }
             }
         }
     }

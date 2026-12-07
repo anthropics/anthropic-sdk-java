@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,8 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.organization.rbacgroups.DeletedRbacGroup
 import com.anthropic.models.organization.rbacgroups.RbacGroup
@@ -34,9 +34,7 @@ import kotlin.jvm.optionals.getOrNull
 class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     RbacGroupServiceAsync {
 
-    private val withRawResponse: RbacGroupServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val members: MemberServiceAsync by lazy { MemberServiceAsyncImpl(clientOptions) }
 
@@ -52,35 +50,35 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): CompletableFuture<RbacGroup> =
         // post /v1/organizations/rbac_groups
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: RbacGroupRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<RbacGroup> =
         // get /v1/organizations/rbac_groups/{rbac_group_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: RbacGroupUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<RbacGroup> =
         // post /v1/organizations/rbac_groups/{rbac_group_id}
-        withRawResponse().update(params, requestOptions).thenParse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: RbacGroupListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<RbacGroupListPageAsync> =
         // get /v1/organizations/rbac_groups
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: RbacGroupDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<DeletedRbacGroup> =
         // delete /v1/organizations/rbac_groups/{rbac_group_id}
-        withRawResponse().delete(params, requestOptions).thenParse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RbacGroupServiceAsync.WithRawResponse {
@@ -107,7 +105,13 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun create(
             params: RbacGroupCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RbacGroup>> {
+        ): CompletableFuture<HttpResponseFor<RbacGroup>> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: RbacGroupCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<RbacGroup> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -117,29 +121,20 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.organization.rbac_group.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also {
+                            client.recordCreatedId("anthropic.organization.rbac_group.id", it._id())
+                        }
+                }
             }
         }
 
@@ -149,7 +144,14 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun retrieve(
             params: RbacGroupRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RbacGroup>> {
+        ): CompletableFuture<HttpResponseFor<RbacGroup>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: RbacGroupRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<RbacGroup> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("rbacGroupId", params.rbacGroupId().getOrNull())
@@ -162,23 +164,17 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -188,7 +184,13 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun update(
             params: RbacGroupUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RbacGroup>> {
+        ): CompletableFuture<HttpResponseFor<RbacGroup>> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: RbacGroupUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<RbacGroup> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("rbacGroupId", params.rbacGroupId().getOrNull())
@@ -202,23 +204,17 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { updateHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -228,7 +224,14 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun list(
             params: RbacGroupListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RbacGroupListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<RbacGroupListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: RbacGroupListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<RbacGroupListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -237,31 +240,25 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    RbacGroupListPageAsync.builder()
-                                        .service(RbacGroupServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            RbacGroupListPageAsync.builder()
+                                .service(RbacGroupServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -271,7 +268,14 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
         override fun delete(
             params: RbacGroupDeleteParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<DeletedRbacGroup>> {
+        ): CompletableFuture<HttpResponseFor<DeletedRbacGroup>> =
+            deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: RbacGroupDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<DeletedRbacGroup> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("rbacGroupId", params.rbacGroupId().getOrNull())
@@ -285,23 +289,17 @@ class RbacGroupServiceAsyncImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { deleteHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

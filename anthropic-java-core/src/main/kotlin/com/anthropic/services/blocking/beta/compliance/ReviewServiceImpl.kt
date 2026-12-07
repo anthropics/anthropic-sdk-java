@@ -12,9 +12,7 @@ import java.util.function.Consumer
 class ReviewServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     ReviewService {
 
-    private val withRawResponse: ReviewService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val cases: CaseService by lazy { CaseServiceImpl(clientOptions) }
 

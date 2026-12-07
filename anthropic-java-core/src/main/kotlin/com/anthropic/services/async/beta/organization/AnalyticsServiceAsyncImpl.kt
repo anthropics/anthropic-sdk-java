@@ -34,9 +34,7 @@ import java.util.function.Consumer
 class AnalyticsServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     AnalyticsServiceAsync {
 
-    private val withRawResponse: AnalyticsServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val summaries: SummaryServiceAsync by lazy { SummaryServiceAsyncImpl(clientOptions) }
 

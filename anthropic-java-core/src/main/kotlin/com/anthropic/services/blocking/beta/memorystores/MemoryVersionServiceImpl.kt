@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.memorystores.memoryversions.BetaManagedAgentsMemoryVersion
 import com.anthropic.models.beta.memorystores.memoryversions.MemoryVersionListPage
@@ -34,9 +35,7 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
             Headers.builder().put("anthropic-beta", "agent-memory-2026-07-22").build()
     }
 
-    private val withRawResponse: MemoryVersionService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): MemoryVersionService.WithRawResponse = withRawResponse
 
@@ -48,21 +47,21 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): BetaManagedAgentsMemoryVersion =
         // get /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: MemoryVersionListParams,
         requestOptions: RequestOptions,
     ): MemoryVersionListPage =
         // get /v1/memory_stores/{memory_store_id}/memory_versions
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun redact(
         params: MemoryVersionRedactParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsMemoryVersion =
         // post /v1/memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact
-        withRawResponse().redact(params, requestOptions).parse()
+        withRawResponse.redactCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         MemoryVersionService.WithRawResponse {
@@ -83,7 +82,14 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
         override fun retrieve(
             params: MemoryVersionRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsMemoryVersion> {
+        ): HttpResponseFor<BetaManagedAgentsMemoryVersion> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: MemoryVersionRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsMemoryVersion> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryVersionId", params.memoryVersionId().getOrNull())
@@ -102,8 +108,8 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -122,7 +128,13 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
         override fun list(
             params: MemoryVersionListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MemoryVersionListPage> {
+        ): HttpResponseFor<MemoryVersionListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: MemoryVersionListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<MemoryVersionListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryStoreId", params.memoryStoreId().getOrNull())
@@ -140,8 +152,8 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -167,7 +179,14 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
         override fun redact(
             params: MemoryVersionRedactParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsMemoryVersion> {
+        ): HttpResponseFor<BetaManagedAgentsMemoryVersion> =
+            redactCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun redactCall(
+            params: MemoryVersionRedactParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsMemoryVersion> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("memoryVersionId", params.memoryVersionId().getOrNull())
@@ -188,8 +207,8 @@ class MemoryVersionServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { redactHandler.handle(it) }

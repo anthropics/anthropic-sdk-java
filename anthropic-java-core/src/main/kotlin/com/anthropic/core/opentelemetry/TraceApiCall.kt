@@ -70,10 +70,7 @@ internal fun <T> traceApiCall(
     params: Params,
     streaming: Boolean = false,
     send: (ApiCallClient) -> HttpResponseFor<T>,
-): HttpResponseFor<T> {
-    val tracer = tracer(clientOptions) ?: return send(ApiCallClient(clientOptions))
-    return traceApiCall(ApiCallClient(clientOptions, tracer, params::_spanData, streaming), send)
-}
+): HttpResponseFor<T> = traceApiCall(ApiCallClient(clientOptions, params, streaming), send)
 
 /**
  * [traceApiCall] for a method that started the span itself ([startApiCall]). [call] is `null` when
@@ -84,14 +81,10 @@ internal fun <T> traceApiCall(
     clientOptions: ClientOptions,
     call: ApiCall?,
     send: (ApiCallClient) -> HttpResponseFor<T>,
-): HttpResponseFor<T> {
-    if (call == null) {
-        return send(ApiCallClient(clientOptions))
-    }
-    return traceApiCall(ApiCallClient(clientOptions, call = call), send)
-}
+): HttpResponseFor<T> = traceApiCall(ApiCallClient(clientOptions, call = call), send)
 
-private fun <T> traceApiCall(
+@JvmSynthetic
+internal fun <T> traceApiCall(
     client: ApiCallClient,
     send: (ApiCallClient) -> HttpResponseFor<T>,
 ): HttpResponseFor<T> {
@@ -129,13 +122,8 @@ internal fun <T> traceApiCallAsync(
     params: Params,
     streaming: Boolean = false,
     send: (ApiCallClient) -> CompletableFuture<HttpResponseFor<T>>,
-): CompletableFuture<HttpResponseFor<T>> {
-    val tracer = tracer(clientOptions) ?: return send(ApiCallClient(clientOptions))
-    return traceApiCallAsync(
-        ApiCallClient(clientOptions, tracer, params::_spanData, streaming),
-        send,
-    )
-}
+): CompletableFuture<HttpResponseFor<T>> =
+    traceApiCallAsync(ApiCallClient(clientOptions, params, streaming), send)
 
 /**
  * [traceApiCallAsync] for a method that started the span itself ([startApiCall]). [call] is `null`
@@ -147,17 +135,17 @@ internal fun <T> traceApiCallAsync(
     clientOptions: ClientOptions,
     call: ApiCall?,
     send: (ApiCallClient) -> CompletableFuture<HttpResponseFor<T>>,
-): CompletableFuture<HttpResponseFor<T>> {
-    if (call == null) {
-        return send(ApiCallClient(clientOptions))
-    }
-    return traceApiCallAsync(ApiCallClient(clientOptions, call = call), send)
-}
+): CompletableFuture<HttpResponseFor<T>> =
+    traceApiCallAsync(ApiCallClient(clientOptions, call = call), send)
 
-private fun <T> traceApiCallAsync(
+@JvmSynthetic
+internal fun <T> traceApiCallAsync(
     client: ApiCallClient,
     send: (ApiCallClient) -> CompletableFuture<HttpResponseFor<T>>,
 ): CompletableFuture<HttpResponseFor<T>> {
+    if (client.parentOtelContext == null) {
+        return send(client)
+    }
     val fail = { error: Throwable ->
         client.call?.let { endApiCall(it, ApiCallOutcome.Failed(unwrapFutureException(error))) }
     }
@@ -229,7 +217,7 @@ internal fun <T> CompletableFuture<HttpResponseFor<T>>.thenParse(): CompletableF
  * call sends one request: a second one is sent in the span of the first.
  */
 internal class ApiCallClient(
-    private val clientOptions: ClientOptions,
+    val clientOptions: ClientOptions,
     private val tracer: Tracer? = null,
     /** What the span of a call starts with, while the span is still to start. */
     private var unstartedSpanData: (() -> SpanData)? = null,
@@ -238,6 +226,12 @@ internal class ApiCallClient(
     call: ApiCall? = null,
 ) : HttpClient {
 
+    constructor(
+        clientOptions: ClientOptions,
+        params: Params,
+        streaming: Boolean = false,
+    ) : this(clientOptions, tracer(clientOptions), params::_spanData, streaming)
+
     /** The call once its span has started. It stays `null` when the client emits no span for it. */
     @Volatile
     var call: ApiCall? = call
@@ -245,7 +239,7 @@ internal class ApiCallClient(
 
     // Read here because an asynchronous method sends its request from another thread. It is
     // `null` for the client that emits no span.
-    private val parentOtelContext: Context? =
+    val parentOtelContext: Context? =
         if (tracer == null && call == null) null else Context.current()
 
     override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {

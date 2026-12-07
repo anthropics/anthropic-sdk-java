@@ -6,14 +6,14 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.organization.rbacroles.RbacRole
 import com.anthropic.models.organization.rbacroles.RbacRoleListPageAsync
@@ -29,9 +29,7 @@ import kotlin.jvm.optionals.getOrNull
 class RbacRoleServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     RbacRoleServiceAsync {
 
-    private val withRawResponse: RbacRoleServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val permissions: PermissionServiceAsync by lazy {
         PermissionServiceAsyncImpl(clientOptions)
@@ -49,14 +47,14 @@ class RbacRoleServiceAsyncImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): CompletableFuture<RbacRole> =
         // get /v1/organizations/rbac_roles/{rbac_role_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: RbacRoleListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<RbacRoleListPageAsync> =
         // get /v1/organizations/rbac_roles
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RbacRoleServiceAsync.WithRawResponse {
@@ -83,7 +81,14 @@ class RbacRoleServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun retrieve(
             params: RbacRoleRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RbacRole>> {
+        ): CompletableFuture<HttpResponseFor<RbacRole>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: RbacRoleRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<RbacRole> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("rbacRoleId", params.rbacRoleId().getOrNull())
@@ -96,23 +101,17 @@ class RbacRoleServiceAsyncImpl internal constructor(private val clientOptions: C
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -122,7 +121,14 @@ class RbacRoleServiceAsyncImpl internal constructor(private val clientOptions: C
         override fun list(
             params: RbacRoleListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RbacRoleListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<RbacRoleListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: RbacRoleListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<RbacRoleListPageAsync> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -131,31 +137,25 @@ class RbacRoleServiceAsyncImpl internal constructor(private val clientOptions: C
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    RbacRoleListPageAsync.builder()
-                                        .service(RbacRoleServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            RbacRoleListPageAsync.builder()
+                                .service(RbacRoleServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
     }

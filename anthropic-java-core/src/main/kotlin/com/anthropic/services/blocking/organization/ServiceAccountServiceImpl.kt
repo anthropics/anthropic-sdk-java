@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.organization.serviceaccounts.ServiceAccount
 import com.anthropic.models.organization.serviceaccounts.ServiceAccountArchiveParams
@@ -31,9 +32,7 @@ import kotlin.jvm.optionals.getOrNull
 class ServiceAccountServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     ServiceAccountService {
 
-    private val withRawResponse: ServiceAccountService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val workspaces: WorkspaceService by lazy { WorkspaceServiceImpl(clientOptions) }
 
@@ -49,35 +48,35 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         requestOptions: RequestOptions,
     ): ServiceAccount =
         // post /v1/organizations/service_accounts
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: ServiceAccountRetrieveParams,
         requestOptions: RequestOptions,
     ): ServiceAccount =
         // get /v1/organizations/service_accounts/{service_account_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: ServiceAccountUpdateParams,
         requestOptions: RequestOptions,
     ): ServiceAccount =
         // post /v1/organizations/service_accounts/{service_account_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: ServiceAccountListParams,
         requestOptions: RequestOptions,
     ): ServiceAccountListPage =
         // get /v1/organizations/service_accounts
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: ServiceAccountArchiveParams,
         requestOptions: RequestOptions,
     ): ServiceAccount =
         // post /v1/organizations/service_accounts/{service_account_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ServiceAccountService.WithRawResponse {
@@ -104,7 +103,13 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         override fun create(
             params: ServiceAccountCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ServiceAccount> {
+        ): HttpResponseFor<ServiceAccount> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: ServiceAccountCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<ServiceAccount> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -114,8 +119,8 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -140,7 +145,13 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         override fun retrieve(
             params: ServiceAccountRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ServiceAccount> {
+        ): HttpResponseFor<ServiceAccount> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: ServiceAccountRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<ServiceAccount> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("serviceAccountId", params.serviceAccountId().getOrNull())
@@ -153,8 +164,8 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -173,7 +184,13 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         override fun update(
             params: ServiceAccountUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ServiceAccount> {
+        ): HttpResponseFor<ServiceAccount> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: ServiceAccountUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<ServiceAccount> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("serviceAccountId", params.serviceAccountId().getOrNull())
@@ -187,8 +204,8 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -207,7 +224,13 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         override fun list(
             params: ServiceAccountListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ServiceAccountListPage> {
+        ): HttpResponseFor<ServiceAccountListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: ServiceAccountListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<ServiceAccountListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -216,8 +239,8 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -243,7 +266,13 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
         override fun archive(
             params: ServiceAccountArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ServiceAccount> {
+        ): HttpResponseFor<ServiceAccount> = archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: ServiceAccountArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<ServiceAccount> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("serviceAccountId", params.serviceAccountId().getOrNull())
@@ -258,8 +287,8 @@ class ServiceAccountServiceImpl internal constructor(private val clientOptions: 
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }

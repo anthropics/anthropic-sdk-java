@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,8 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.thenParse
-import com.anthropic.core.opentelemetry.traceApiCallAsync
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.tunnels.certificates.BetaTunnelCertificate
 import com.anthropic.models.beta.tunnels.certificates.CertificateArchiveParams
@@ -37,9 +37,7 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
             Headers.builder().put("anthropic-beta", "mcp-tunnels-2026-06-22").build()
     }
 
-    private val withRawResponse: CertificateServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): CertificateServiceAsync.WithRawResponse = withRawResponse
 
@@ -51,28 +49,28 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnelCertificate> =
         // post /v1/tunnels/{tunnel_id}/certificates
-        withRawResponse().create(params, requestOptions).thenParse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: CertificateRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnelCertificate> =
         // get /v1/tunnels/{tunnel_id}/certificates/{certificate_id}
-        withRawResponse().retrieve(params, requestOptions).thenParse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: CertificateListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CertificateListPageAsync> =
         // get /v1/tunnels/{tunnel_id}/certificates
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: CertificateArchiveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaTunnelCertificate> =
         // post /v1/tunnels/{tunnel_id}/certificates/{certificate_id}/archive
-        withRawResponse().archive(params, requestOptions).thenParse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         CertificateServiceAsync.WithRawResponse {
@@ -93,7 +91,14 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         override fun create(
             params: CertificateCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnelCertificate>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnelCertificate>> =
+            createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: CertificateCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnelCertificate> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -112,29 +117,20 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { createHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .also {
-                                    client.recordCreatedId(
-                                        "anthropic.tunnel.certificate.id",
-                                        it._id(),
-                                    )
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .also {
+                            client.recordCreatedId("anthropic.tunnel.certificate.id", it._id())
+                        }
+                }
             }
         }
 
@@ -144,7 +140,14 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         override fun retrieve(
             params: CertificateRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnelCertificate>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnelCertificate>> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: CertificateRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnelCertificate> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("certificateId", params.certificateId().getOrNull())
@@ -163,23 +166,17 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { retrieveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { retrieveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 
@@ -189,7 +186,14 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         override fun list(
             params: CertificateListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<CertificateListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<CertificateListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: CertificateListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<CertificateListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("tunnelId", params.tunnelId().getOrNull())
@@ -207,31 +211,25 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    CertificateListPageAsync.builder()
-                                        .service(CertificateServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            CertificateListPageAsync.builder()
+                                .service(CertificateServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -241,7 +239,14 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
         override fun archive(
             params: CertificateArchiveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaTunnelCertificate>> {
+        ): CompletableFuture<HttpResponseFor<BetaTunnelCertificate>> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: CertificateArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaTunnelCertificate> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("certificateId", params.certificateId().getOrNull())
@@ -262,23 +267,17 @@ class CertificateServiceAsyncImpl internal constructor(private val clientOptions
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { archiveHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { archiveHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
     }

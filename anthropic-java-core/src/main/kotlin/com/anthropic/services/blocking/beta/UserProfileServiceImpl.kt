@@ -6,6 +6,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -13,7 +14,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.userprofiles.BetaDeletedUserProfile
 import com.anthropic.models.beta.userprofiles.BetaUserProfile
@@ -43,9 +44,7 @@ import kotlin.jvm.optionals.getOrNull
 class UserProfileServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     UserProfileService {
 
-    private val withRawResponse: UserProfileService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val actionUrls: ActionUrlService by lazy { ActionUrlServiceImpl(clientOptions) }
 
@@ -71,42 +70,42 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         requestOptions: RequestOptions,
     ): BetaUserProfile =
         // post /v1/user_profiles
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: UserProfileRetrieveParams,
         requestOptions: RequestOptions,
     ): BetaUserProfile =
         // get /v1/user_profiles/{user_profile_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun update(
         params: UserProfileUpdateParams,
         requestOptions: RequestOptions,
     ): BetaUserProfile =
         // post /v1/user_profiles/{user_profile_id}
-        withRawResponse().update(params, requestOptions).parse()
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: UserProfileListParams,
         requestOptions: RequestOptions,
     ): UserProfileListPage =
         // get /v1/user_profiles
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun delete(
         params: UserProfileDeleteParams,
         requestOptions: RequestOptions,
     ): BetaDeletedUserProfile =
         // delete /v1/user_profiles/{user_profile_id}
-        withRawResponse().delete(params, requestOptions).parse()
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     override fun createEnrollmentUrl(
         params: UserProfileCreateEnrollmentUrlParams,
         requestOptions: RequestOptions,
     ): BetaUserProfileEnrollmentUrl =
         // post /v1/user_profiles/{user_profile_id}/enrollment_url
-        withRawResponse().createEnrollmentUrl(params, requestOptions).parse()
+        withRawResponse.createEnrollmentUrlCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UserProfileService.WithRawResponse {
@@ -145,7 +144,13 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         override fun create(
             params: UserProfileCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaUserProfile> {
+        ): HttpResponseFor<BetaUserProfile> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: UserProfileCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaUserProfile> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -158,8 +163,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -179,7 +184,13 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         override fun retrieve(
             params: UserProfileRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaUserProfile> {
+        ): HttpResponseFor<BetaUserProfile> = retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: UserProfileRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaUserProfile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -195,8 +206,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -215,7 +226,13 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         override fun update(
             params: UserProfileUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaUserProfile> {
+        ): HttpResponseFor<BetaUserProfile> = updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: UserProfileUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaUserProfile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -232,8 +249,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { updateHandler.handle(it) }
@@ -252,7 +269,13 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         override fun list(
             params: UserProfileListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<UserProfileListPage> {
+        ): HttpResponseFor<UserProfileListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: UserProfileListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<UserProfileListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -264,8 +287,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -291,7 +314,13 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         override fun delete(
             params: UserProfileDeleteParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaDeletedUserProfile> {
+        ): HttpResponseFor<BetaDeletedUserProfile> = deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: UserProfileDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDeletedUserProfile> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -308,8 +337,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { deleteHandler.handle(it) }
@@ -328,7 +357,14 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
         override fun createEnrollmentUrl(
             params: UserProfileCreateEnrollmentUrlParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaUserProfileEnrollmentUrl> {
+        ): HttpResponseFor<BetaUserProfileEnrollmentUrl> =
+            createEnrollmentUrlCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createEnrollmentUrlCall(
+            params: UserProfileCreateEnrollmentUrlParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaUserProfileEnrollmentUrl> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("userProfileId", params.userProfileId().getOrNull())
@@ -346,8 +382,8 @@ class UserProfileServiceImpl internal constructor(private val clientOptions: Cli
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createEnrollmentUrlHandler.handle(it) }

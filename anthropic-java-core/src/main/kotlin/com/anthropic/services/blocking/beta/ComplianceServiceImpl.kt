@@ -8,9 +8,7 @@ import java.util.function.Consumer
 class ComplianceServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     ComplianceService {
 
-    private val withRawResponse: ComplianceService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val review: ReviewService by lazy { ReviewServiceImpl(clientOptions) }
 

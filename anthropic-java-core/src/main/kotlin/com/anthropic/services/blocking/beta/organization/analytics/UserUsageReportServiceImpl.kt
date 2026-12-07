@@ -5,13 +5,14 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.analytics.userusagereport.UserUsageReportListPage
 import com.anthropic.models.beta.organization.analytics.userusagereport.UserUsageReportListPageResponse
@@ -21,9 +22,7 @@ import java.util.function.Consumer
 class UserUsageReportServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     UserUsageReportService {
 
-    private val withRawResponse: UserUsageReportService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): UserUsageReportService.WithRawResponse = withRawResponse
 
@@ -35,7 +34,7 @@ class UserUsageReportServiceImpl internal constructor(private val clientOptions:
         requestOptions: RequestOptions,
     ): UserUsageReportListPage =
         // get /v1/organizations/analytics/user_usage_report
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UserUsageReportService.WithRawResponse {
@@ -56,7 +55,13 @@ class UserUsageReportServiceImpl internal constructor(private val clientOptions:
         override fun list(
             params: UserUsageReportListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<UserUsageReportListPage> {
+        ): HttpResponseFor<UserUsageReportListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: UserUsageReportListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<UserUsageReportListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -68,8 +73,8 @@ class UserUsageReportServiceImpl internal constructor(private val clientOptions:
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }

@@ -8,9 +8,7 @@ import java.util.function.Consumer
 class ProjectServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ProjectServiceAsync {
 
-    private val withRawResponse: ProjectServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val dataControls: DataControlServiceAsync by lazy {
         DataControlServiceAsyncImpl(clientOptions)

@@ -8,6 +8,7 @@ import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.handlers.mapJson
 import com.anthropic.core.handlers.sseHandler
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -17,6 +18,7 @@ import com.anthropic.core.http.StreamResponse
 import com.anthropic.core.http.json
 import com.anthropic.core.http.map
 import com.anthropic.core.http.parseable
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceApiCall
 import com.anthropic.core.prepare
 import com.anthropic.helpers.BetaToolRunner
@@ -30,9 +32,7 @@ import java.util.function.Consumer
 class MessageServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     MessageService {
 
-    private val withRawResponse: MessageService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val batches: BatchService by lazy { BatchServiceImpl(clientOptions) }
 
@@ -45,7 +45,7 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun create(params: MessageCreateParams, requestOptions: RequestOptions): BetaMessage =
         // post /v1/messages
-        withRawResponse().create(params, requestOptions).parse()
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun createStreaming(
         params: MessageCreateParams,
@@ -59,7 +59,7 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
         requestOptions: RequestOptions,
     ): BetaMessageTokensCount =
         // post /v1/messages/count_tokens
-        withRawResponse().countTokens(params, requestOptions).parse()
+        withRawResponse.countTokensCall(params, requestOptions).read()
 
     override fun toolRunner(
         params: ToolRunnerCreateParams,
@@ -95,7 +95,13 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
         override fun create(
             params: MessageCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaMessage> {
+        ): HttpResponseFor<BetaMessage> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: MessageCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaMessage> {
             warnIfThinkingEnabled(params.model().toString(), params.thinking().orElse(null))
 
             val request =
@@ -117,8 +123,8 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
                     .withQualifiers(mapOf("beta" to "true"))
             val recording =
                 startMessagesCreate(clientOptions, requestOptions, params, stream = false)
-            return traceApiCall(clientOptions, recording?.call) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, call = recording?.call)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { createHandler.handle(it) }
@@ -193,7 +199,13 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
         override fun countTokens(
             params: MessageCountTokensParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaMessageTokensCount> {
+        ): HttpResponseFor<BetaMessageTokensCount> = countTokensCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun countTokensCall(
+            params: MessageCountTokensParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaMessageTokensCount> {
             warnIfThinkingEnabled(params.model().toString(), params.thinking().orElse(null))
 
             val request =
@@ -208,8 +220,8 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { countTokensHandler.handle(it) }

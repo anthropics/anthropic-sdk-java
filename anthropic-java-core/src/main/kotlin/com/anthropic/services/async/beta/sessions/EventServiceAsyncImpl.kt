@@ -10,6 +10,7 @@ import com.anthropic.core.handlers.mapJson
 import com.anthropic.core.handlers.sseHandler
 import com.anthropic.core.http.AsyncStreamResponse
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -20,7 +21,7 @@ import com.anthropic.core.http.json
 import com.anthropic.core.http.map
 import com.anthropic.core.http.parseable
 import com.anthropic.core.http.toAsync
-import com.anthropic.core.opentelemetry.thenParse
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.opentelemetry.traceApiCallAsync
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsSendSessionEvents
@@ -43,9 +44,7 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: EventServiceAsync.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     override fun withRawResponse(): EventServiceAsync.WithRawResponse = withRawResponse
 
@@ -57,14 +56,14 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         requestOptions: RequestOptions,
     ): CompletableFuture<EventListPageAsync> =
         // get /v1/sessions/{session_id}/events
-        withRawResponse().list(params, requestOptions).thenParse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun send(
         params: EventSendParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<BetaManagedAgentsSendSessionEvents> =
         // post /v1/sessions/{session_id}/events
-        withRawResponse().send(params, requestOptions).thenParse()
+        withRawResponse.sendCall(params, requestOptions).read()
 
     override fun streamStreaming(
         params: EventStreamParams,
@@ -95,7 +94,14 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun list(
             params: EventListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<EventListPageAsync>> {
+        ): CompletableFuture<HttpResponseFor<EventListPageAsync>> =
+            listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: EventListParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<EventListPageAsync> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("sessionId", params.sessionId().getOrNull())
@@ -113,31 +119,25 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { listHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
-                                .let {
-                                    EventListPageAsync.builder()
-                                        .service(EventServiceAsyncImpl(clientOptions))
-                                        .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
-                                        .params(params)
-                                        .response(it)
-                                        .build()
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                        .let {
+                            EventListPageAsync.builder()
+                                .service(EventServiceAsyncImpl(clientOptions))
+                                .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
             }
         }
 
@@ -147,7 +147,14 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
         override fun send(
             params: EventSendParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsSendSessionEvents>> {
+        ): CompletableFuture<HttpResponseFor<BetaManagedAgentsSendSessionEvents>> =
+            sendCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun sendCall(
+            params: EventSendParams,
+            requestOptions: RequestOptions,
+        ): HttpCallAsync<BetaManagedAgentsSendSessionEvents> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("sessionId", params.sessionId().getOrNull())
@@ -166,23 +173,17 @@ class EventServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true"))
-            return traceApiCallAsync(clientOptions, params) { client ->
-                request
-                    .thenComposeAsync(
-                        { client.executeAsync(it, requestOptions) },
-                        clientOptions.completionExecutor,
-                    )
-                    .thenApply { response ->
-                        errorHandler.handle(response).parseable {
-                            response
-                                .use { sendHandler.handle(it) }
-                                .also {
-                                    if (requestOptions.responseValidation().get()) {
-                                        it.validate()
-                                    }
-                                }
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCallAsync(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { sendHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
-                    }
+                }
             }
         }
 

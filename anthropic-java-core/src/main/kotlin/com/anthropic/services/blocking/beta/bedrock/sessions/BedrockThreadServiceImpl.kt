@@ -7,6 +7,7 @@ import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
@@ -14,7 +15,7 @@ import com.anthropic.core.http.HttpResponse.Handler
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
-import com.anthropic.core.opentelemetry.traceApiCall
+import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.bedrock.sessions.threads.BedrockThreadArchiveParams
 import com.anthropic.models.beta.bedrock.sessions.threads.BedrockThreadListPage
@@ -36,9 +37,7 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
             Headers.builder().put("anthropic-beta", "managed-agents-2026-04-01").build()
     }
 
-    private val withRawResponse: BedrockThreadService.WithRawResponse by lazy {
-        WithRawResponseImpl(clientOptions)
-    }
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
     private val events: BedrockEventService by lazy { BedrockEventServiceImpl(clientOptions) }
 
@@ -54,21 +53,21 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
         requestOptions: RequestOptions,
     ): BetaManagedAgentsBedrockSessionThread =
         // get /v1/sessions/{session_id}/threads/{thread_id}
-        withRawResponse().retrieve(params, requestOptions).parse()
+        withRawResponse.retrieveCall(params, requestOptions).read()
 
     override fun list(
         params: BedrockThreadListParams,
         requestOptions: RequestOptions,
     ): BedrockThreadListPage =
         // get /v1/sessions/{session_id}/threads
-        withRawResponse().list(params, requestOptions).parse()
+        withRawResponse.listCall(params, requestOptions).read()
 
     override fun archive(
         params: BedrockThreadArchiveParams,
         requestOptions: RequestOptions,
     ): BetaManagedAgentsBedrockSessionThread =
         // post /v1/sessions/{session_id}/threads/{thread_id}/archive
-        withRawResponse().archive(params, requestOptions).parse()
+        withRawResponse.archiveCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BedrockThreadService.WithRawResponse {
@@ -95,7 +94,14 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
         override fun retrieve(
             params: BedrockThreadRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsBedrockSessionThread> {
+        ): HttpResponseFor<BetaManagedAgentsBedrockSessionThread> =
+            retrieveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun retrieveCall(
+            params: BedrockThreadRetrieveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsBedrockSessionThread> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("threadId", params.threadId().getOrNull())
@@ -114,8 +120,8 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { retrieveHandler.handle(it) }
@@ -134,7 +140,13 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
         override fun list(
             params: BedrockThreadListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BedrockThreadListPage> {
+        ): HttpResponseFor<BedrockThreadListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: BedrockThreadListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BedrockThreadListPage> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("sessionId", params.sessionId().getOrNull())
@@ -152,8 +164,8 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { listHandler.handle(it) }
@@ -179,7 +191,14 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
         override fun archive(
             params: BedrockThreadArchiveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaManagedAgentsBedrockSessionThread> {
+        ): HttpResponseFor<BetaManagedAgentsBedrockSessionThread> =
+            archiveCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun archiveCall(
+            params: BedrockThreadArchiveParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaManagedAgentsBedrockSessionThread> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("threadId", params.threadId().getOrNull())
@@ -200,8 +219,8 @@ class BedrockThreadServiceImpl internal constructor(private val clientOptions: C
                 requestOptions
                     .applyDefaults(RequestOptions.from(clientOptions))
                     .withQualifiers(mapOf("beta" to "true", "bedrock" to "true"))
-            return traceApiCall(clientOptions, params) { client ->
-                val response = client.execute(request, requestOptions)
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
                 errorHandler.handle(response).parseable {
                     response
                         .use { archiveHandler.handle(it) }
