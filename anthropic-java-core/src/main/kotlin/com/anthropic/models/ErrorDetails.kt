@@ -1725,7 +1725,8 @@ private constructor(
         Optional.ofNullable(pluginNameTaken)
 
     /**
-     * One of the Plugin's skills has the name of an organization skill. `skill_name` is that name.
+     * One of the Plugin's skills has the name of an organization skill that this API does not list.
+     * `skill_name` is that name.
      */
     fun skillNameTaken(): Optional<BetaSkillNameTakenErrorDetails> =
         Optional.ofNullable(skillNameTaken)
@@ -2934,7 +2935,8 @@ private constructor(
         pluginNameTaken.getOrThrow("pluginNameTaken")
 
     /**
-     * One of the Plugin's skills has the name of an organization skill. `skill_name` is that name.
+     * One of the Plugin's skills has the name of an organization skill that this API does not list.
+     * `skill_name` is that name.
      */
     fun asSkillNameTaken(): BetaSkillNameTakenErrorDetails =
         skillNameTaken.getOrThrow("skillNameTaken")
@@ -5323,8 +5325,8 @@ private constructor(
             ErrorDetails(pluginNameTaken = pluginNameTaken)
 
         /**
-         * One of the Plugin's skills has the name of an organization skill. `skill_name` is that
-         * name.
+         * One of the Plugin's skills has the name of an organization skill that this API does not
+         * list. `skill_name` is that name.
          */
         @JvmStatic
         fun ofSkillNameTaken(skillNameTaken: BetaSkillNameTakenErrorDetails) =
@@ -6405,8 +6407,8 @@ private constructor(
         fun visitPluginNameTaken(pluginNameTaken: BetaPluginNameTakenErrorDetails): T
 
         /**
-         * One of the Plugin's skills has the name of an organization skill. `skill_name` is that
-         * name.
+         * One of the Plugin's skills has the name of an organization skill that this API does not
+         * list. `skill_name` is that name.
          */
         fun visitSkillNameTaken(skillNameTaken: BetaSkillNameTakenErrorDetails): T
 
