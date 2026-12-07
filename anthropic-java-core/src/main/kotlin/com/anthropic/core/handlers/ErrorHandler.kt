@@ -151,6 +151,7 @@ import com.anthropic.models.organization.OrgMemberLimitExceededException
 import com.anthropic.models.organization.RbacRoleNotFoundException
 import com.anthropic.models.organization.apikeys.OrgApiKeyLimitExceededException
 import com.anthropic.models.organization.apikeys.WorkspaceApiKeyLimitExceededException
+import com.anthropic.models.organization.compliancesettings.ComplianceApiInUseException
 import com.anthropic.models.organization.externalkeys.ExternalKeyChangedException
 import com.anthropic.models.organization.externalkeys.ExternalKeyInWorkspacePolicyException
 import com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedException
@@ -568,6 +569,10 @@ private val errorCodeExceptions:
                     .body(body)
                     .path(path)
                     .build()
+            },
+        (400 to "compliance_api_in_use") to
+            { headers, body, path ->
+                ComplianceApiInUseException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "email_domain_not_allowed") to
             { headers, body, path ->

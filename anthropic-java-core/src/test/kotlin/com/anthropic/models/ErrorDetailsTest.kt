@@ -105,6 +105,7 @@ import com.anthropic.models.organization.OrgMemberLimitExceededErrorDetails
 import com.anthropic.models.organization.RbacRoleNotFoundErrorDetails
 import com.anthropic.models.organization.apikeys.OrgApiKeyLimitExceededErrorDetails
 import com.anthropic.models.organization.apikeys.WorkspaceApiKeyLimitExceededErrorDetails
+import com.anthropic.models.organization.compliancesettings.ComplianceApiInUseErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyChangedErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyInWorkspacePolicyErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedErrorDetails
@@ -2106,6 +2107,31 @@ internal class ErrorDetailsTest {
             ErrorDetails.ofWorkspaceMemberLimitExceeded(
                 WorkspaceMemberLimitExceededErrorDetails.builder().build()
             )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofComplianceApiInUse() {
+        val complianceApiInUse = ComplianceApiInUseErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofComplianceApiInUse(complianceApiInUse)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("complianceApiInUse" to Optional.of(complianceApiInUse)))
+    }
+
+    @Test
+    fun ofComplianceApiInUseRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofComplianceApiInUse(ComplianceApiInUseErrorDetails.builder().build())
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -4374,6 +4400,7 @@ internal class ErrorDetailsTest {
                 "changeOutcomeUnknown" to errorDetails.changeOutcomeUnknown(),
                 "storageAttachedDuringArchive" to errorDetails.storageAttachedDuringArchive(),
                 "workspaceMemberLimitExceeded" to errorDetails.workspaceMemberLimitExceeded(),
+                "complianceApiInUse" to errorDetails.complianceApiInUse(),
                 "organizationTypeNotSupported" to errorDetails.organizationTypeNotSupported(),
                 "parentOrganizationRequired" to errorDetails.parentOrganizationRequired(),
                 "rbacRoleNotFound" to errorDetails.rbacRoleNotFound(),

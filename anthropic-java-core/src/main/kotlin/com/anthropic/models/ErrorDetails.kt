@@ -110,6 +110,7 @@ import com.anthropic.models.organization.OrgMemberLimitExceededErrorDetails
 import com.anthropic.models.organization.RbacRoleNotFoundErrorDetails
 import com.anthropic.models.organization.apikeys.OrgApiKeyLimitExceededErrorDetails
 import com.anthropic.models.organization.apikeys.WorkspaceApiKeyLimitExceededErrorDetails
+import com.anthropic.models.organization.compliancesettings.ComplianceApiInUseErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyChangedErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyInWorkspacePolicyErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedErrorDetails
@@ -230,6 +231,7 @@ private constructor(
     private val changeOutcomeUnknown: ChangeOutcomeUnknownErrorDetails? = null,
     private val storageAttachedDuringArchive: StorageAttachedDuringArchiveErrorDetails? = null,
     private val workspaceMemberLimitExceeded: WorkspaceMemberLimitExceededErrorDetails? = null,
+    private val complianceApiInUse: ComplianceApiInUseErrorDetails? = null,
     private val organizationTypeNotSupported: OrganizationTypeNotSupportedErrorDetails? = null,
     private val parentOrganizationRequired: ParentOrganizationRequiredErrorDetails? = null,
     private val rbacRoleNotFound: RbacRoleNotFoundErrorDetails? = null,
@@ -406,6 +408,7 @@ private constructor(
             changeOutcomeUnknown != null -> ErrorCode.CHANGE_OUTCOME_UNKNOWN
             storageAttachedDuringArchive != null -> ErrorCode.STORAGE_ATTACHED_DURING_ARCHIVE
             workspaceMemberLimitExceeded != null -> ErrorCode.WORKSPACE_MEMBER_LIMIT_EXCEEDED
+            complianceApiInUse != null -> ErrorCode.COMPLIANCE_API_IN_USE
             organizationTypeNotSupported != null -> ErrorCode.ORGANIZATION_TYPE_NOT_SUPPORTED
             parentOrganizationRequired != null -> ErrorCode.PARENT_ORGANIZATION_REQUIRED
             rbacRoleNotFound != null -> ErrorCode.RBAC_ROLE_NOT_FOUND
@@ -565,6 +568,7 @@ private constructor(
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
@@ -713,6 +717,7 @@ private constructor(
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
@@ -861,6 +866,7 @@ private constructor(
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
@@ -1386,6 +1392,13 @@ private constructor(
     /** The workspace has reached the member limit that Anthropic set for it. */
     fun workspaceMemberLimitExceeded(): Optional<WorkspaceMemberLimitExceededErrorDetails> =
         Optional.ofNullable(workspaceMemberLimitExceeded)
+
+    /**
+     * The Compliance API can't be disabled because the organization has a feature that requires it.
+     * The error message says which feature. For help, contact Anthropic support.
+     */
+    fun complianceApiInUse(): Optional<ComplianceApiInUseErrorDetails> =
+        Optional.ofNullable(complianceApiInUse)
 
     /**
      * The endpoint does not support the organization's type. Each endpoint's description says which
@@ -2010,6 +2023,8 @@ private constructor(
 
     fun isWorkspaceMemberLimitExceeded(): Boolean = workspaceMemberLimitExceeded != null
 
+    fun isComplianceApiInUse(): Boolean = complianceApiInUse != null
+
     fun isOrganizationTypeNotSupported(): Boolean = organizationTypeNotSupported != null
 
     fun isParentOrganizationRequired(): Boolean = parentOrganizationRequired != null
@@ -2606,6 +2621,13 @@ private constructor(
     /** The workspace has reached the member limit that Anthropic set for it. */
     fun asWorkspaceMemberLimitExceeded(): WorkspaceMemberLimitExceededErrorDetails =
         workspaceMemberLimitExceeded.getOrThrow("workspaceMemberLimitExceeded")
+
+    /**
+     * The Compliance API can't be disabled because the organization has a feature that requires it.
+     * The error message says which feature. For help, contact Anthropic support.
+     */
+    fun asComplianceApiInUse(): ComplianceApiInUseErrorDetails =
+        complianceApiInUse.getOrThrow("complianceApiInUse")
 
     /**
      * The endpoint does not support the organization's type. Each endpoint's description says which
@@ -3242,6 +3264,7 @@ private constructor(
                 visitor.visitStorageAttachedDuringArchive(storageAttachedDuringArchive)
             workspaceMemberLimitExceeded != null ->
                 visitor.visitWorkspaceMemberLimitExceeded(workspaceMemberLimitExceeded)
+            complianceApiInUse != null -> visitor.visitComplianceApiInUse(complianceApiInUse)
             organizationTypeNotSupported != null ->
                 visitor.visitOrganizationTypeNotSupported(organizationTypeNotSupported)
             parentOrganizationRequired != null ->
@@ -3458,6 +3481,7 @@ private constructor(
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validate()
             storageAttachedDuringArchive != null -> storageAttachedDuringArchive.validate()
             workspaceMemberLimitExceeded != null -> workspaceMemberLimitExceeded.validate()
+            complianceApiInUse != null -> complianceApiInUse.validate()
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validate()
             parentOrganizationRequired != null -> parentOrganizationRequired.validate()
             rbacRoleNotFound != null -> rbacRoleNotFound.validate()
@@ -3631,6 +3655,7 @@ private constructor(
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validity()
             storageAttachedDuringArchive != null -> storageAttachedDuringArchive.validity()
             workspaceMemberLimitExceeded != null -> workspaceMemberLimitExceeded.validity()
+            complianceApiInUse != null -> complianceApiInUse.validity()
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validity()
             parentOrganizationRequired != null -> parentOrganizationRequired.validity()
             rbacRoleNotFound != null -> rbacRoleNotFound.validity()
@@ -3790,6 +3815,7 @@ private constructor(
             changeOutcomeUnknown == other.changeOutcomeUnknown &&
             storageAttachedDuringArchive == other.storageAttachedDuringArchive &&
             workspaceMemberLimitExceeded == other.workspaceMemberLimitExceeded &&
+            complianceApiInUse == other.complianceApiInUse &&
             organizationTypeNotSupported == other.organizationTypeNotSupported &&
             parentOrganizationRequired == other.parentOrganizationRequired &&
             rbacRoleNotFound == other.rbacRoleNotFound &&
@@ -3938,6 +3964,7 @@ private constructor(
             changeOutcomeUnknown,
             storageAttachedDuringArchive,
             workspaceMemberLimitExceeded,
+            complianceApiInUse,
             organizationTypeNotSupported,
             parentOrganizationRequired,
             rbacRoleNotFound,
@@ -4139,6 +4166,7 @@ private constructor(
                 "ErrorDetails{storageAttachedDuringArchive=$storageAttachedDuringArchive}"
             workspaceMemberLimitExceeded != null ->
                 "ErrorDetails{workspaceMemberLimitExceeded=$workspaceMemberLimitExceeded}"
+            complianceApiInUse != null -> "ErrorDetails{complianceApiInUse=$complianceApiInUse}"
             organizationTypeNotSupported != null ->
                 "ErrorDetails{organizationTypeNotSupported=$organizationTypeNotSupported}"
             parentOrganizationRequired != null ->
@@ -4858,6 +4886,14 @@ private constructor(
         fun ofWorkspaceMemberLimitExceeded(
             workspaceMemberLimitExceeded: WorkspaceMemberLimitExceededErrorDetails
         ) = ErrorDetails(workspaceMemberLimitExceeded = workspaceMemberLimitExceeded)
+
+        /**
+         * The Compliance API can't be disabled because the organization has a feature that requires
+         * it. The error message says which feature. For help, contact Anthropic support.
+         */
+        @JvmStatic
+        fun ofComplianceApiInUse(complianceApiInUse: ComplianceApiInUseErrorDetails) =
+            ErrorDetails(complianceApiInUse = complianceApiInUse)
 
         /**
          * The endpoint does not support the organization's type. Each endpoint's description says
@@ -6082,6 +6118,12 @@ private constructor(
         ): T
 
         /**
+         * The Compliance API can't be disabled because the organization has a feature that requires
+         * it. The error message says which feature. For help, contact Anthropic support.
+         */
+        fun visitComplianceApiInUse(complianceApiInUse: ComplianceApiInUseErrorDetails): T
+
+        /**
          * The endpoint does not support the organization's type. Each endpoint's description says
          * which organization types it supports.
          */
@@ -6818,6 +6860,9 @@ private constructor(
                 }
                 "workspace_member_limit_exceeded" -> {
                     return deserializeWorkspaceMemberLimitExceeded(node, json)
+                }
+                "compliance_api_in_use" -> {
+                    return deserializeComplianceApiInUse(node, json)
                 }
                 "organization_type_not_supported" -> {
                     return deserializeOrganizationTypeNotSupported(node, json)
@@ -7697,6 +7742,15 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeComplianceApiInUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ComplianceApiInUseErrorDetails>())?.let {
+                ErrorDetails(complianceApiInUse = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeOrganizationTypeNotSupported(
             node: JsonNode,
             json: JsonValue,
@@ -8572,6 +8626,7 @@ private constructor(
                     generator.writeObject(value.storageAttachedDuringArchive)
                 value.workspaceMemberLimitExceeded != null ->
                     generator.writeObject(value.workspaceMemberLimitExceeded)
+                value.complianceApiInUse != null -> generator.writeObject(value.complianceApiInUse)
                 value.organizationTypeNotSupported != null ->
                     generator.writeObject(value.organizationTypeNotSupported)
                 value.parentOrganizationRequired != null ->
@@ -8934,6 +8989,8 @@ private constructor(
             val WORKSPACE_MEMBER_LIMIT_EXCEEDED =
                 ErrorCode(JsonField.of("workspace_member_limit_exceeded"))
 
+            @JvmField val COMPLIANCE_API_IN_USE = ErrorCode(JsonField.of("compliance_api_in_use"))
+
             @JvmField
             val ORGANIZATION_TYPE_NOT_SUPPORTED =
                 ErrorCode(JsonField.of("organization_type_not_supported"))
@@ -9233,6 +9290,7 @@ private constructor(
                     "change_outcome_unknown" -> CHANGE_OUTCOME_UNKNOWN
                     "storage_attached_during_archive" -> STORAGE_ATTACHED_DURING_ARCHIVE
                     "workspace_member_limit_exceeded" -> WORKSPACE_MEMBER_LIMIT_EXCEEDED
+                    "compliance_api_in_use" -> COMPLIANCE_API_IN_USE
                     "organization_type_not_supported" -> ORGANIZATION_TYPE_NOT_SUPPORTED
                     "parent_organization_required" -> PARENT_ORGANIZATION_REQUIRED
                     "rbac_role_not_found" -> RBAC_ROLE_NOT_FOUND
@@ -9392,6 +9450,7 @@ private constructor(
             CHANGE_OUTCOME_UNKNOWN,
             STORAGE_ATTACHED_DURING_ARCHIVE,
             WORKSPACE_MEMBER_LIMIT_EXCEEDED,
+            COMPLIANCE_API_IN_USE,
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
@@ -9547,6 +9606,7 @@ private constructor(
             CHANGE_OUTCOME_UNKNOWN,
             STORAGE_ATTACHED_DURING_ARCHIVE,
             WORKSPACE_MEMBER_LIMIT_EXCEEDED,
+            COMPLIANCE_API_IN_USE,
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
@@ -9708,6 +9768,7 @@ private constructor(
                 CHANGE_OUTCOME_UNKNOWN -> Value.CHANGE_OUTCOME_UNKNOWN
                 STORAGE_ATTACHED_DURING_ARCHIVE -> Value.STORAGE_ATTACHED_DURING_ARCHIVE
                 WORKSPACE_MEMBER_LIMIT_EXCEEDED -> Value.WORKSPACE_MEMBER_LIMIT_EXCEEDED
+                COMPLIANCE_API_IN_USE -> Value.COMPLIANCE_API_IN_USE
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Value.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Value.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Value.RBAC_ROLE_NOT_FOUND
@@ -9873,6 +9934,7 @@ private constructor(
                 CHANGE_OUTCOME_UNKNOWN -> Known.CHANGE_OUTCOME_UNKNOWN
                 STORAGE_ATTACHED_DURING_ARCHIVE -> Known.STORAGE_ATTACHED_DURING_ARCHIVE
                 WORKSPACE_MEMBER_LIMIT_EXCEEDED -> Known.WORKSPACE_MEMBER_LIMIT_EXCEEDED
+                COMPLIANCE_API_IN_USE -> Known.COMPLIANCE_API_IN_USE
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Known.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Known.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Known.RBAC_ROLE_NOT_FOUND
