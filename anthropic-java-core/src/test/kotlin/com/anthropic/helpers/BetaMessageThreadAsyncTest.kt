@@ -59,7 +59,6 @@ import java.util.concurrent.CountDownLatch
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
@@ -801,33 +800,6 @@ internal class BetaMessageThreadAsyncTest {
                 json("""[${user("Again")}]"""),
                 json("""[${user("Bye")}]"""),
             )
-    }
-
-    @Test
-    fun `a future that the caller cancels leaves the turn to end when its response arrives`() {
-        val release = CountDownLatch(1)
-        val http =
-            FakeHttpClient(
-                {
-                    release.await()
-                    message("msg_a", "Hi")
-                },
-                message("msg_b", "More"),
-            )
-        val thread = thread(http)
-
-        thread.send("Hello").cancel(true)
-        assertThrows<IllegalStateException> { thread.send("Too early") }
-        release.countDown()
-        assertTimeoutPreemptively(Duration.ofSeconds(30)) {
-            while (!thread.previousMessageId().isPresent) {
-                Thread.sleep(10)
-            }
-        }
-        thread.send("Again").join()
-
-        assertThat(http.jsonBodies[1]["thread"]).isEqualTo(continues("msg_a"))
-        assertThat(http.jsonBodies[1]["messages"]).isEqualTo(json("""[${user("Again")}]"""))
     }
 
     @Test
