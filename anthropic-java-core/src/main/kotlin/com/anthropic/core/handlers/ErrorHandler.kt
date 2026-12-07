@@ -120,6 +120,8 @@ import com.anthropic.models.beta.organization.users.BetaCannotSignOutSelfExcepti
 import com.anthropic.models.beta.organization.workspaces.BetaHumanReviewOnWithExternalStorageException
 import com.anthropic.models.beta.organization.workspaces.BetaTranscriptsStorageRequiredException
 import com.anthropic.models.beta.organization.workspaces.BetaWorkspaceChangedConcurrentlyException
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListFileRetiredException
+import com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListNotFoundException
 import com.anthropic.models.files.FileExpiredException
 import com.anthropic.models.files.FileNotDownloadableException
 import com.anthropic.models.files.StorageQuotaExceededException
@@ -1209,6 +1211,22 @@ private val errorCodeExceptions:
         (403 to "user_profile_not_billable") to
             { headers, body, path ->
                 UserProfileNotBillableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (404 to "eligibility_list_file_retired") to
+            { headers, body, path ->
+                BetaEligibilityListFileRetiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (404 to "eligibility_list_not_found") to
+            { headers, body, path ->
+                BetaEligibilityListNotFoundException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

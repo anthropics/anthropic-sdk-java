@@ -29,6 +29,10 @@ interface EligibilityListService {
     /**
      * Read one version of an eligibility list. Only platforms that Anthropic has approved for this
      * can call it.
+     *
+     * @throws
+     *   com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListNotFoundException
+     * @throws com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
      */
     fun retrieve(eligibilityListId: String): BetaEligibilityList =
         retrieve(eligibilityListId, EligibilityListRetrieveParams.none())
@@ -65,6 +69,8 @@ interface EligibilityListService {
      * List the versions of the eligibility list that `policy` names, newest first. To learn whether
      * the newest version has changed from the one you hold, send `limit=1` and compare the `id`.
      * Only platforms that Anthropic has approved for this can call it.
+     *
+     * @throws com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
      */
     fun list(params: EligibilityListListParams): EligibilityListListPage =
         list(params, RequestOptions.none())
@@ -79,6 +85,12 @@ interface EligibilityListService {
      * Download the file of one version of an eligibility list. Compare the copy's length and
      * SHA-256 with the version's `file.size_bytes` and `file.sha256`, and download again if either
      * differs. Only platforms that Anthropic has approved for this can call it.
+     *
+     * @throws
+     *   com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListFileRetiredException
+     * @throws
+     *   com.anthropic.models.beta.userprofiles.eligibilitylists.BetaEligibilityListNotFoundException
+     * @throws com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
      */
     @MustBeClosed
     fun download(eligibilityListId: String): HttpResponse =
