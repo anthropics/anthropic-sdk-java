@@ -68,8 +68,10 @@ private constructor(
                                 it.asDefinition().toParam()
                             )
                         else ->
-                            throw AnthropicInvalidDataException(
-                                "Unknown Tool: ${it._json().getOrNull()}"
+                            checkNotNull(
+                                it._json()
+                                    .getOrNull()
+                                    ?.convert(jacksonTypeRef<BetaRequestToolAdditionBlock.Tool>())
                             )
                     }
                 }

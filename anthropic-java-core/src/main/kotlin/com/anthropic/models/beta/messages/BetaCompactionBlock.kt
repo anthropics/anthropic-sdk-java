@@ -77,8 +77,12 @@ private constructor(
                                     it.asRemoval().toParam()
                                 )
                             else ->
-                                throw AnthropicInvalidDataException(
-                                    "Unknown ToolChange: ${it._json().getOrNull()}"
+                                checkNotNull(
+                                    it._json()
+                                        .getOrNull()
+                                        ?.convert(
+                                            jacksonTypeRef<BetaCompactionBlockParam.ToolChange>()
+                                        )
                                 )
                         }
                     }

@@ -63,8 +63,12 @@ private constructor(
                                 it.asWebFetchBlock().toParam()
                             )
                         else ->
-                            throw AnthropicInvalidDataException(
-                                "Unknown Content: ${it._json().getOrNull()}"
+                            checkNotNull(
+                                it._json()
+                                    .getOrNull()
+                                    ?.convert(
+                                        jacksonTypeRef<WebFetchToolResultBlockParam.Content>()
+                                    )
                             )
                     }
                 }
@@ -83,8 +87,10 @@ private constructor(
                                 it.asCodeExecution20260120()
                             )
                         else ->
-                            throw AnthropicInvalidDataException(
-                                "Unknown Caller: ${it._json().getOrNull()}"
+                            checkNotNull(
+                                it._json()
+                                    .getOrNull()
+                                    ?.convert(jacksonTypeRef<WebFetchToolResultBlockParam.Caller>())
                             )
                     }
                 }

@@ -65,8 +65,12 @@ private constructor(
                                     it.asBetaAdvisorRedactedResultBlock().toParam()
                                 )
                         else ->
-                            throw AnthropicInvalidDataException(
-                                "Unknown Content: ${it._json().getOrNull()}"
+                            checkNotNull(
+                                it._json()
+                                    .getOrNull()
+                                    ?.convert(
+                                        jacksonTypeRef<BetaAdvisorToolResultBlockParam.Content>()
+                                    )
                             )
                     }
                 }

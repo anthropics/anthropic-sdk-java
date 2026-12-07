@@ -43,7 +43,7 @@ private constructor(
                 BetaTextCitationParam.ofWebSearchResultLocation(webSearchResultLocation.toParam())
             searchResultLocation != null ->
                 BetaTextCitationParam.ofSearchResultLocation(searchResultLocation.toParam())
-            else -> throw AnthropicInvalidDataException("Unknown BetaTextCitation: $_json")
+            else -> checkNotNull(_json?.convert(jacksonTypeRef<BetaTextCitationParam>()))
         }
 
     fun type(): Type =
