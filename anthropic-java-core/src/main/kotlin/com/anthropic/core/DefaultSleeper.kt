@@ -8,6 +8,7 @@ import java.util.concurrent.CompletableFuture
 class DefaultSleeper : Sleeper {
 
     private val timer = Timer("DefaultSleeper", true)
+    private val closed = CompletableFuture<Void>()
 
     // This is the `Sleeper` implementation the rule's reason text points at.
     @Suppress("ForbiddenMethodCall")
@@ -23,8 +24,11 @@ class DefaultSleeper : Sleeper {
             },
             duration.toMillis(),
         )
-        return future
+        return future.runAfterEither(closed) {}
     }
 
-    override fun close() = timer.cancel()
+    override fun close() {
+        timer.cancel()
+        closed.completeExceptionally(IllegalStateException("Sleeper was closed"))
+    }
 }
