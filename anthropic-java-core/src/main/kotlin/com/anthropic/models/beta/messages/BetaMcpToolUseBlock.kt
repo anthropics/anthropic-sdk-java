@@ -42,6 +42,7 @@ private constructor(
             .input(_input())
             .name(_name())
             .serverName(_serverName())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

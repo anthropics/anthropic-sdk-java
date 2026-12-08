@@ -44,6 +44,7 @@ private constructor(
                 }
             )
             .errorMessage(_errorMessage())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

@@ -49,6 +49,7 @@ private constructor(
             .numLines(_numLines())
             .startLine(_startLine())
             .totalLines(_totalLines())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

@@ -50,6 +50,7 @@ private constructor(
             .from(_from().map { it.toParam() })
             .to(_to().map { it.toParam() })
             .trigger(JsonValue.from(_trigger()))
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

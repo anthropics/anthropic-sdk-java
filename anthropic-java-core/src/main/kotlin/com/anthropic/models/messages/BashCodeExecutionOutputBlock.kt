@@ -28,7 +28,10 @@ private constructor(
     ) : this(fileId, type, mutableMapOf())
 
     fun toParam(): BashCodeExecutionOutputBlockParam =
-        BashCodeExecutionOutputBlockParam.builder().fileId(_fileId()).build()
+        BashCodeExecutionOutputBlockParam.builder()
+            .fileId(_fileId())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

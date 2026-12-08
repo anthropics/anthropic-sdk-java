@@ -39,6 +39,7 @@ private constructor(
         BetaAdvisorRedactedResultBlockParam.builder()
             .encryptedContent(_encryptedContent())
             .stopReason(_stopReason())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

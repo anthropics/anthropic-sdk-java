@@ -32,6 +32,7 @@ private constructor(
     fun toParam(): BetaTextEditorCodeExecutionCreateResultBlockParam =
         BetaTextEditorCodeExecutionCreateResultBlockParam.builder()
             .isFileUpdate(_isFileUpdate())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

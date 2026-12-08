@@ -28,7 +28,10 @@ private constructor(
     ) : this(fileId, type, mutableMapOf())
 
     fun toParam(): BetaBashCodeExecutionOutputBlockParam =
-        BetaBashCodeExecutionOutputBlockParam.builder().fileId(_fileId()).build()
+        BetaBashCodeExecutionOutputBlockParam.builder()
+            .fileId(_fileId())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

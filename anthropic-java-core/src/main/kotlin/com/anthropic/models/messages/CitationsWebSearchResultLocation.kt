@@ -43,6 +43,7 @@ private constructor(
             .encryptedIndex(_encryptedIndex())
             .title(_title())
             .url(_url())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

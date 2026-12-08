@@ -31,7 +31,10 @@ private constructor(
     ) : this(errorCode, type, mutableMapOf())
 
     fun toParam(): BetaWebFetchToolResultErrorBlockParam =
-        BetaWebFetchToolResultErrorBlockParam.builder().errorCode(_errorCode()).build()
+        BetaWebFetchToolResultErrorBlockParam.builder()
+            .errorCode(_errorCode())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

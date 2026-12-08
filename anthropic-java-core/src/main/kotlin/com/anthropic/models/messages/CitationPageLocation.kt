@@ -63,6 +63,7 @@ private constructor(
             .documentTitle(_documentTitle())
             .endPageNumber(_endPageNumber())
             .startPageNumber(_startPageNumber())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

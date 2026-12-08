@@ -39,6 +39,7 @@ private constructor(
         BetaTextBlockParam.builder()
             .text(_text())
             .citations(_citations().map { it.map { it.toParam() } })
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

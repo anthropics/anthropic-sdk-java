@@ -44,6 +44,7 @@ private constructor(
             .returnCode(_returnCode())
             .stderr(_stderr())
             .stdout(_stdout())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

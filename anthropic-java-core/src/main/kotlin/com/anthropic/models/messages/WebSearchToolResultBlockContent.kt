@@ -30,7 +30,10 @@ private constructor(
         when {
             error != null ->
                 WebSearchToolResultBlockParamContent.ofRequestError(
-                    WebSearchToolRequestError.builder().errorCode(error._errorCode()).build()
+                    WebSearchToolRequestError.builder()
+                        .errorCode(error._errorCode())
+                        .additionalProperties(error._additionalProperties())
+                        .build()
                 )
             resultBlocks != null ->
                 WebSearchToolResultBlockParamContent.ofItem(resultBlocks.map { it.toParam() })

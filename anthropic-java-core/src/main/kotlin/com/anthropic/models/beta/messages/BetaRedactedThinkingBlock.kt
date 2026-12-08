@@ -28,7 +28,10 @@ private constructor(
     ) : this(data, type, mutableMapOf())
 
     fun toParam(): BetaRedactedThinkingBlockParam =
-        BetaRedactedThinkingBlockParam.builder().data(_data()).build()
+        BetaRedactedThinkingBlockParam.builder()
+            .data(_data())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * The contents of this redacted thinking block, returned when portions of the model's thinking

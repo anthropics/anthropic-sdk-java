@@ -34,7 +34,10 @@ private constructor(
     ) : this(serverName, type, mutableMapOf())
 
     fun toParam(): BetaToolChangeMcpToolsetReference =
-        BetaToolChangeMcpToolsetReference.builder().serverName(_serverName()).build()
+        BetaToolChangeMcpToolsetReference.builder()
+            .serverName(_serverName())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

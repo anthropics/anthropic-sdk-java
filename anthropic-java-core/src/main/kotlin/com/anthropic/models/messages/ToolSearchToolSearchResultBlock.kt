@@ -35,6 +35,7 @@ private constructor(
     fun toParam(): ToolSearchToolSearchResultBlockParam =
         ToolSearchToolSearchResultBlockParam.builder()
             .toolReferences(_toolReferences().map { it.map { it.toParam() } })
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

@@ -43,6 +43,7 @@ private constructor(
             .title(_title())
             .url(_url())
             .pageAge(_pageAge())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

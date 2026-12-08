@@ -79,6 +79,7 @@ private constructor(
                 }
             )
             .toolsetName(_toolsetName())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

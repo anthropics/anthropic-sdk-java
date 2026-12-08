@@ -46,6 +46,7 @@ private constructor(
             .newStart(_newStart())
             .oldLines(_oldLines())
             .oldStart(_oldStart())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

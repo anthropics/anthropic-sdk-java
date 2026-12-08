@@ -39,6 +39,7 @@ private constructor(
         TextEditorCodeExecutionToolResultErrorParam.builder()
             .errorCode(_errorCode())
             .errorMessage(_errorMessage())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

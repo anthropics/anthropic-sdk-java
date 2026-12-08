@@ -63,6 +63,7 @@ private constructor(
             .documentTitle(_documentTitle())
             .endCharIndex(_endCharIndex())
             .startCharIndex(_startCharIndex())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

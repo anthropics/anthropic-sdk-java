@@ -32,6 +32,7 @@ private constructor(
     fun toParam(): TextEditorCodeExecutionCreateResultBlockParam =
         TextEditorCodeExecutionCreateResultBlockParam.builder()
             .isFileUpdate(_isFileUpdate())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

@@ -72,6 +72,7 @@ private constructor(
                 }
             )
             .isError(_isError())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

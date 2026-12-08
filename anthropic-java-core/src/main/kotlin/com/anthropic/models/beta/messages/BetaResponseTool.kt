@@ -105,6 +105,7 @@ private constructor(
             )
             .strict(_strict())
             .type(_type().map { BetaTool.Type.of(it._value()) })
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

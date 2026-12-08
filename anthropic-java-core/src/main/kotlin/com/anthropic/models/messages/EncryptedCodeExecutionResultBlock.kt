@@ -57,6 +57,7 @@ private constructor(
             .encryptedStdout(_encryptedStdout())
             .returnCode(_returnCode())
             .stderr(_stderr())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

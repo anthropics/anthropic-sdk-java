@@ -98,6 +98,7 @@ private constructor(
                     }
                 }
             )
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**
