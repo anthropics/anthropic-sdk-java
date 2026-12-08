@@ -22,6 +22,10 @@ private constructor(private val firstPage: PageAsync<T>, private val defaultExec
     private val state = AtomicReference(State.NEW)
     @Volatile private var nextPage: CompletableFuture<*>? = null
 
+    init {
+        onCompleteFuture.whenComplete { _, _ -> if (onCompleteFuture.isCancelled) close() }
+    }
+
     override fun subscribe(handler: AsyncStreamResponse.Handler<T>): AsyncStreamResponse<T> =
         subscribe(handler, defaultExecutor)
 

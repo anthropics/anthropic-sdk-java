@@ -2,6 +2,7 @@ package com.anthropic.core.http
 
 import com.anthropic.core.http.AsyncStreamResponse.Handler
 import java.util.Optional
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicReference
@@ -34,6 +35,8 @@ interface AsyncStreamResponse<T> {
     /**
      * Returns a future that completes when a stream is fully consumed, errors, or gets closed
      * early.
+     *
+     * Canceling the future closes the stream.
      */
     fun onCompleteFuture(): CompletableFuture<Void?>
 
@@ -76,6 +79,7 @@ internal fun <T> CompletableFuture<StreamResponse<T>>.toAsync(streamHandlerExecu
                     // `onCompleteFuture` even if `subscribe` has not been called.
                     error?.let(onCompleteFuture::completeExceptionally)
                 }
+                onCompleteFuture.whenComplete { _, _ -> if (onCompleteFuture.isCancelled) close() }
             }
 
             override fun subscribe(handler: Handler<T>): AsyncStreamResponse<T> =
@@ -94,8 +98,11 @@ internal fun <T> CompletableFuture<StreamResponse<T>>.toAsync(streamHandlerExecu
                 this@toAsync.whenCompleteAsync(
                     { streamResponse, futureError ->
                         if (state.get() == State.CLOSED) {
-                            // Avoid doing any work if `close` was called before the future
-                            // completed.
+                            handler.onComplete(
+                                Optional.ofNullable(
+                                    futureError?.takeUnless { it.cause is CancellationException }
+                                )
+                            )
                             return@whenCompleteAsync
                         }
 

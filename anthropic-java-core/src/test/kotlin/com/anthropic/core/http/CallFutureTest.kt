@@ -8,6 +8,7 @@ import com.anthropic.models.messages.MessageCreateParams
 import com.anthropic.models.messages.Model
 import io.opentelemetry.api.trace.TracerProvider
 import java.io.IOException
+import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -78,6 +79,7 @@ internal class CallFutureTest {
 
     @Test
     fun closeOfStreamAbortsRequest() {
+        val handler = mock<AsyncStreamResponse.Handler<Any?>>()
         val stream =
             client
                 .messages()
@@ -88,9 +90,12 @@ internal class CallFutureTest {
                         .model(Model.CLAUDE_OPUS_5_5)
                         .build()
                 )
+                .subscribe(handler, tasks::add)
         runTasks()
         stream.close()
         assertThat(responses.single()).isCancelled()
+        runTasks()
+        verify(handler).onComplete(Optional.empty())
     }
 
     @Test
