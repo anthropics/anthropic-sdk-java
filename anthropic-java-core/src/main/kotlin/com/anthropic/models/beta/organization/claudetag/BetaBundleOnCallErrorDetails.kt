@@ -11,7 +11,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
 
-/** This Bundle's instructions are managed in claude.ai and can't be changed through the API. */
+/** This Bundle is managed in claude.ai and can't be changed through the API. */
 class BetaBundleOnCallErrorDetails
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

@@ -12,8 +12,8 @@ import java.util.Collections
 import java.util.Objects
 
 /**
- * The Bundle has an attachment this API does not support editing, so its instructions can be
- * changed only in claude.ai.
+ * The Bundle has an attachment this API does not support editing, so the Bundle can be changed only
+ * in claude.ai.
  */
 class BetaBundleAttachmentNotSupportedErrorDetails
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

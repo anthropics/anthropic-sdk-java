@@ -10,12 +10,15 @@ import com.anthropic.core.getOrThrow
 import com.anthropic.core.getProperty
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.BetaCmekNotApprovedErrorDetails
+import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
+import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
+import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
 import com.anthropic.models.beta.BetaRequestBodyTimeoutErrorDetails
 import com.anthropic.models.beta.BetaStorageInUseErrorDetails
 import com.anthropic.models.beta.BetaStorageNotApprovedErrorDetails
@@ -46,6 +49,12 @@ import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDet
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
@@ -355,6 +364,15 @@ private constructor(
         null,
     private val bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails? = null,
     private val bundleOnCall: BetaBundleOnCallErrorDetails? = null,
+    private val cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails? = null,
+    private val cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails? = null,
+    private val pluginLimitExceeded: BetaPluginLimitExceededErrorDetails? = null,
+    private val pluginNotAvailable: BetaPluginNotAvailableErrorDetails? = null,
+    private val remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails? = null,
+    private val repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails? = null,
+    private val repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails? = null,
+    private val repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails? = null,
+    private val repositoryRenamed: BetaRepositoryRenamedErrorDetails? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -531,6 +549,15 @@ private constructor(
                 ErrorCode.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
             bundleAttachmentNotSupported != null -> ErrorCode.BUNDLE_ATTACHMENT_NOT_SUPPORTED
             bundleOnCall != null -> ErrorCode.BUNDLE_ON_CALL
+            cmekNotRuledOut != null -> ErrorCode.CMEK_NOT_RULED_OUT
+            cmekOperationUnsupported != null -> ErrorCode.CMEK_OPERATION_UNSUPPORTED
+            pluginLimitExceeded != null -> ErrorCode.PLUGIN_LIMIT_EXCEEDED
+            pluginNotAvailable != null -> ErrorCode.PLUGIN_NOT_AVAILABLE
+            remoteSessionsNotEnabled != null -> ErrorCode.REMOTE_SESSIONS_NOT_ENABLED
+            repositoryLimitExceeded != null -> ErrorCode.REPOSITORY_LIMIT_EXCEEDED
+            repositoryNotAvailable != null -> ErrorCode.REPOSITORY_NOT_AVAILABLE
+            repositoryReadOnly != null -> ErrorCode.REPOSITORY_READ_ONLY
+            repositoryRenamed != null -> ErrorCode.REPOSITORY_RENAMED
             else ->
                 ErrorCode.of(_json?.asObject()?.getOrNull()?.get("error_code") ?: JsonMissing.of())
         }
@@ -694,6 +721,15 @@ private constructor(
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
             bundleAttachmentNotSupported != null -> Optional.empty()
             bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("paths").asKnown()
         }
 
@@ -856,6 +892,15 @@ private constructor(
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
             bundleAttachmentNotSupported != null -> Optional.empty()
             bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_id").asKnown()
         }
 
@@ -1018,6 +1063,15 @@ private constructor(
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
             bundleAttachmentNotSupported != null -> Optional.empty()
             bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_version_id").asKnown()
         }
 
@@ -1183,7 +1237,187 @@ private constructor(
                 Optional.of(slackChannelSetUpSettingsConflict.slackChannelId())
             bundleAttachmentNotSupported != null -> Optional.empty()
             bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<String>("slack_channel_id").asKnown()
+        }
+
+    fun repositories(): Optional<List<String>> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.of(repositoryNotAvailable.repositories())
+            repositoryReadOnly != null -> Optional.of(repositoryReadOnly.repositories())
+            repositoryRenamed != null -> Optional.empty()
+            else -> _json.getProperty<List<String>>("repositories").asKnown()
         }
 
     /** The tools available after a message exceed a limit on their number or their size. */
@@ -2212,14 +2446,58 @@ private constructor(
         Optional.ofNullable(slackChannelSetUpSettingsConflict)
 
     /**
-     * The Bundle has an attachment this API does not support editing, so its instructions can be
-     * changed only in claude.ai.
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
      */
     fun bundleAttachmentNotSupported(): Optional<BetaBundleAttachmentNotSupportedErrorDetails> =
         Optional.ofNullable(bundleAttachmentNotSupported)
 
-    /** This Bundle's instructions are managed in claude.ai and can't be changed through the API. */
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
     fun bundleOnCall(): Optional<BetaBundleOnCallErrorDetails> = Optional.ofNullable(bundleOnCall)
+
+    /**
+     * The request is not supported for an organization that may use customer-managed encryption
+     * keys.
+     */
+    fun cmekNotRuledOut(): Optional<BetaCmekNotRuledOutErrorDetails> =
+        Optional.ofNullable(cmekNotRuledOut)
+
+    /**
+     * The request is not supported for an organization that uses customer-managed encryption keys.
+     */
+    fun cmekOperationUnsupported(): Optional<BetaCmekOperationUnsupportedErrorDetails> =
+        Optional.ofNullable(cmekOperationUnsupported)
+
+    /** The update adds an entry, and the list would hold more distinct entries than the limit. */
+    fun pluginLimitExceeded(): Optional<BetaPluginLimitExceededErrorDetails> =
+        Optional.ofNullable(pluginLimitExceeded)
+
+    /** The update adds a Plugin that is not available to the organization. */
+    fun pluginNotAvailable(): Optional<BetaPluginNotAvailableErrorDetails> =
+        Optional.ofNullable(pluginNotAvailable)
+
+    /** Remote sessions are not enabled for the organization. */
+    fun remoteSessionsNotEnabled(): Optional<BetaRemoteSessionsNotEnabledErrorDetails> =
+        Optional.ofNullable(remoteSessionsNotEnabled)
+
+    /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
+    fun repositoryLimitExceeded(): Optional<BetaRepositoryLimitExceededErrorDetails> =
+        Optional.ofNullable(repositoryLimitExceeded)
+
+    /** An added entry names nothing available to the organization. */
+    fun repositoryNotAvailable(): Optional<BetaRepositoryNotAvailableErrorDetails> =
+        Optional.ofNullable(repositoryNotAvailable)
+
+    /**
+     * An added entry would raise read-only access that the Bundle grants. Read-only access is
+     * changed in claude.ai.
+     */
+    fun repositoryReadOnly(): Optional<BetaRepositoryReadOnlyErrorDetails> =
+        Optional.ofNullable(repositoryReadOnly)
+
+    /** An added entry is a former name of a repository that is available to the organization. */
+    fun repositoryRenamed(): Optional<BetaRepositoryRenamedErrorDetails> =
+        Optional.ofNullable(repositoryRenamed)
 
     fun isAvailableToolsLimitExceeded(): Boolean = availableToolsLimitExceeded != null
 
@@ -2541,6 +2819,24 @@ private constructor(
     fun isBundleAttachmentNotSupported(): Boolean = bundleAttachmentNotSupported != null
 
     fun isBundleOnCall(): Boolean = bundleOnCall != null
+
+    fun isCmekNotRuledOut(): Boolean = cmekNotRuledOut != null
+
+    fun isCmekOperationUnsupported(): Boolean = cmekOperationUnsupported != null
+
+    fun isPluginLimitExceeded(): Boolean = pluginLimitExceeded != null
+
+    fun isPluginNotAvailable(): Boolean = pluginNotAvailable != null
+
+    fun isRemoteSessionsNotEnabled(): Boolean = remoteSessionsNotEnabled != null
+
+    fun isRepositoryLimitExceeded(): Boolean = repositoryLimitExceeded != null
+
+    fun isRepositoryNotAvailable(): Boolean = repositoryNotAvailable != null
+
+    fun isRepositoryReadOnly(): Boolean = repositoryReadOnly != null
+
+    fun isRepositoryRenamed(): Boolean = repositoryRenamed != null
 
     /** The tools available after a message exceed a limit on their number or their size. */
     fun asAvailableToolsLimitExceeded(): AvailableToolsLimitExceededErrorDetails =
@@ -3563,14 +3859,58 @@ private constructor(
         slackChannelSetUpSettingsConflict.getOrThrow("slackChannelSetUpSettingsConflict")
 
     /**
-     * The Bundle has an attachment this API does not support editing, so its instructions can be
-     * changed only in claude.ai.
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
      */
     fun asBundleAttachmentNotSupported(): BetaBundleAttachmentNotSupportedErrorDetails =
         bundleAttachmentNotSupported.getOrThrow("bundleAttachmentNotSupported")
 
-    /** This Bundle's instructions are managed in claude.ai and can't be changed through the API. */
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
     fun asBundleOnCall(): BetaBundleOnCallErrorDetails = bundleOnCall.getOrThrow("bundleOnCall")
+
+    /**
+     * The request is not supported for an organization that may use customer-managed encryption
+     * keys.
+     */
+    fun asCmekNotRuledOut(): BetaCmekNotRuledOutErrorDetails =
+        cmekNotRuledOut.getOrThrow("cmekNotRuledOut")
+
+    /**
+     * The request is not supported for an organization that uses customer-managed encryption keys.
+     */
+    fun asCmekOperationUnsupported(): BetaCmekOperationUnsupportedErrorDetails =
+        cmekOperationUnsupported.getOrThrow("cmekOperationUnsupported")
+
+    /** The update adds an entry, and the list would hold more distinct entries than the limit. */
+    fun asPluginLimitExceeded(): BetaPluginLimitExceededErrorDetails =
+        pluginLimitExceeded.getOrThrow("pluginLimitExceeded")
+
+    /** The update adds a Plugin that is not available to the organization. */
+    fun asPluginNotAvailable(): BetaPluginNotAvailableErrorDetails =
+        pluginNotAvailable.getOrThrow("pluginNotAvailable")
+
+    /** Remote sessions are not enabled for the organization. */
+    fun asRemoteSessionsNotEnabled(): BetaRemoteSessionsNotEnabledErrorDetails =
+        remoteSessionsNotEnabled.getOrThrow("remoteSessionsNotEnabled")
+
+    /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
+    fun asRepositoryLimitExceeded(): BetaRepositoryLimitExceededErrorDetails =
+        repositoryLimitExceeded.getOrThrow("repositoryLimitExceeded")
+
+    /** An added entry names nothing available to the organization. */
+    fun asRepositoryNotAvailable(): BetaRepositoryNotAvailableErrorDetails =
+        repositoryNotAvailable.getOrThrow("repositoryNotAvailable")
+
+    /**
+     * An added entry would raise read-only access that the Bundle grants. Read-only access is
+     * changed in claude.ai.
+     */
+    fun asRepositoryReadOnly(): BetaRepositoryReadOnlyErrorDetails =
+        repositoryReadOnly.getOrThrow("repositoryReadOnly")
+
+    /** An added entry is a former name of a repository that is available to the organization. */
+    fun asRepositoryRenamed(): BetaRepositoryRenamedErrorDetails =
+        repositoryRenamed.getOrThrow("repositoryRenamed")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -3878,6 +4218,19 @@ private constructor(
             bundleAttachmentNotSupported != null ->
                 visitor.visitBundleAttachmentNotSupported(bundleAttachmentNotSupported)
             bundleOnCall != null -> visitor.visitBundleOnCall(bundleOnCall)
+            cmekNotRuledOut != null -> visitor.visitCmekNotRuledOut(cmekNotRuledOut)
+            cmekOperationUnsupported != null ->
+                visitor.visitCmekOperationUnsupported(cmekOperationUnsupported)
+            pluginLimitExceeded != null -> visitor.visitPluginLimitExceeded(pluginLimitExceeded)
+            pluginNotAvailable != null -> visitor.visitPluginNotAvailable(pluginNotAvailable)
+            remoteSessionsNotEnabled != null ->
+                visitor.visitRemoteSessionsNotEnabled(remoteSessionsNotEnabled)
+            repositoryLimitExceeded != null ->
+                visitor.visitRepositoryLimitExceeded(repositoryLimitExceeded)
+            repositoryNotAvailable != null ->
+                visitor.visitRepositoryNotAvailable(repositoryNotAvailable)
+            repositoryReadOnly != null -> visitor.visitRepositoryReadOnly(repositoryReadOnly)
+            repositoryRenamed != null -> visitor.visitRepositoryRenamed(repositoryRenamed)
             else -> visitor.unknown(_json)
         }
 
@@ -4063,6 +4416,15 @@ private constructor(
                 slackChannelSetUpSettingsConflict.validate()
             bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validate()
             bundleOnCall != null -> bundleOnCall.validate()
+            cmekNotRuledOut != null -> cmekNotRuledOut.validate()
+            cmekOperationUnsupported != null -> cmekOperationUnsupported.validate()
+            pluginLimitExceeded != null -> pluginLimitExceeded.validate()
+            pluginNotAvailable != null -> pluginNotAvailable.validate()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validate()
+            repositoryLimitExceeded != null -> repositoryLimitExceeded.validate()
+            repositoryNotAvailable != null -> repositoryNotAvailable.validate()
+            repositoryReadOnly != null -> repositoryReadOnly.validate()
+            repositoryRenamed != null -> repositoryRenamed.validate()
             else -> throw AnthropicInvalidDataException("Unknown ErrorDetails: $_json")
         }
         validated = true
@@ -4250,6 +4612,15 @@ private constructor(
                 slackChannelSetUpSettingsConflict.validity()
             bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validity()
             bundleOnCall != null -> bundleOnCall.validity()
+            cmekNotRuledOut != null -> cmekNotRuledOut.validity()
+            cmekOperationUnsupported != null -> cmekOperationUnsupported.validity()
+            pluginLimitExceeded != null -> pluginLimitExceeded.validity()
+            pluginNotAvailable != null -> pluginNotAvailable.validity()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validity()
+            repositoryLimitExceeded != null -> repositoryLimitExceeded.validity()
+            repositoryNotAvailable != null -> repositoryNotAvailable.validity()
+            repositoryReadOnly != null -> repositoryReadOnly.validity()
+            repositoryRenamed != null -> repositoryRenamed.validity()
             else -> 0
         }
 
@@ -4417,7 +4788,16 @@ private constructor(
             slackChannelSetUpEnvironmentNotFound == other.slackChannelSetUpEnvironmentNotFound &&
             slackChannelSetUpSettingsConflict == other.slackChannelSetUpSettingsConflict &&
             bundleAttachmentNotSupported == other.bundleAttachmentNotSupported &&
-            bundleOnCall == other.bundleOnCall
+            bundleOnCall == other.bundleOnCall &&
+            cmekNotRuledOut == other.cmekNotRuledOut &&
+            cmekOperationUnsupported == other.cmekOperationUnsupported &&
+            pluginLimitExceeded == other.pluginLimitExceeded &&
+            pluginNotAvailable == other.pluginNotAvailable &&
+            remoteSessionsNotEnabled == other.remoteSessionsNotEnabled &&
+            repositoryLimitExceeded == other.repositoryLimitExceeded &&
+            repositoryNotAvailable == other.repositoryNotAvailable &&
+            repositoryReadOnly == other.repositoryReadOnly &&
+            repositoryRenamed == other.repositoryRenamed
     }
 
     override fun hashCode(): Int =
@@ -4579,6 +4959,15 @@ private constructor(
             slackChannelSetUpSettingsConflict,
             bundleAttachmentNotSupported,
             bundleOnCall,
+            cmekNotRuledOut,
+            cmekOperationUnsupported,
+            pluginLimitExceeded,
+            pluginNotAvailable,
+            remoteSessionsNotEnabled,
+            repositoryLimitExceeded,
+            repositoryNotAvailable,
+            repositoryReadOnly,
+            repositoryRenamed,
         )
 
     override fun toString(): String =
@@ -4848,6 +5237,19 @@ private constructor(
             bundleAttachmentNotSupported != null ->
                 "ErrorDetails{bundleAttachmentNotSupported=$bundleAttachmentNotSupported}"
             bundleOnCall != null -> "ErrorDetails{bundleOnCall=$bundleOnCall}"
+            cmekNotRuledOut != null -> "ErrorDetails{cmekNotRuledOut=$cmekNotRuledOut}"
+            cmekOperationUnsupported != null ->
+                "ErrorDetails{cmekOperationUnsupported=$cmekOperationUnsupported}"
+            pluginLimitExceeded != null -> "ErrorDetails{pluginLimitExceeded=$pluginLimitExceeded}"
+            pluginNotAvailable != null -> "ErrorDetails{pluginNotAvailable=$pluginNotAvailable}"
+            remoteSessionsNotEnabled != null ->
+                "ErrorDetails{remoteSessionsNotEnabled=$remoteSessionsNotEnabled}"
+            repositoryLimitExceeded != null ->
+                "ErrorDetails{repositoryLimitExceeded=$repositoryLimitExceeded}"
+            repositoryNotAvailable != null ->
+                "ErrorDetails{repositoryNotAvailable=$repositoryNotAvailable}"
+            repositoryReadOnly != null -> "ErrorDetails{repositoryReadOnly=$repositoryReadOnly}"
+            repositoryRenamed != null -> "ErrorDetails{repositoryRenamed=$repositoryRenamed}"
             _json != null -> "ErrorDetails{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ErrorDetails")
         }
@@ -6324,20 +6726,114 @@ private constructor(
             )
 
         /**
-         * The Bundle has an attachment this API does not support editing, so its instructions can
-         * be changed only in claude.ai.
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
          */
         @JvmStatic
         fun ofBundleAttachmentNotSupported(
             bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
         ) = ErrorDetails(bundleAttachmentNotSupported = bundleAttachmentNotSupported)
 
-        /**
-         * This Bundle's instructions are managed in claude.ai and can't be changed through the API.
-         */
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
         @JvmStatic
         fun ofBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails) =
             ErrorDetails(bundleOnCall = bundleOnCall)
+
+        /**
+         * The request is not supported for an organization that may use customer-managed encryption
+         * keys.
+         */
+        @JvmStatic
+        fun ofCmekNotRuledOut(cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails) =
+            ErrorDetails(cmekNotRuledOut = cmekNotRuledOut)
+
+        /**
+         * The request is not supported for an organization that uses customer-managed encryption
+         * keys.
+         */
+        @JvmStatic
+        fun ofCmekOperationUnsupported(
+            cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
+        ) = ErrorDetails(cmekOperationUnsupported = cmekOperationUnsupported)
+
+        /**
+         * The update adds an entry, and the list would hold more distinct entries than the limit.
+         */
+        @JvmStatic
+        fun ofPluginLimitExceeded(pluginLimitExceeded: BetaPluginLimitExceededErrorDetails) =
+            ErrorDetails(pluginLimitExceeded = pluginLimitExceeded)
+
+        /** The update adds a Plugin that is not available to the organization. */
+        @JvmStatic
+        fun ofPluginNotAvailable(pluginNotAvailable: BetaPluginNotAvailableErrorDetails) =
+            ErrorDetails(pluginNotAvailable = pluginNotAvailable)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofPluginNotAvailable] variant is
+         * built from the given required [pluginIds].
+         */
+        @JvmStatic
+        fun ofPluginNotAvailable(pluginIds: List<String>) =
+            ofPluginNotAvailable(BetaPluginNotAvailableErrorDetails.of(pluginIds))
+
+        /** Remote sessions are not enabled for the organization. */
+        @JvmStatic
+        fun ofRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ) = ErrorDetails(remoteSessionsNotEnabled = remoteSessionsNotEnabled)
+
+        /**
+         * The update adds an entry, and the request or the Bundle would hold more than the limit.
+         */
+        @JvmStatic
+        fun ofRepositoryLimitExceeded(
+            repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails
+        ) = ErrorDetails(repositoryLimitExceeded = repositoryLimitExceeded)
+
+        /** An added entry names nothing available to the organization. */
+        @JvmStatic
+        fun ofRepositoryNotAvailable(
+            repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails
+        ) = ErrorDetails(repositoryNotAvailable = repositoryNotAvailable)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofRepositoryNotAvailable] variant
+         * is built from the given required [repositories].
+         */
+        @JvmStatic
+        fun ofRepositoryNotAvailable(repositories: List<String>) =
+            ofRepositoryNotAvailable(BetaRepositoryNotAvailableErrorDetails.of(repositories))
+
+        /**
+         * An added entry would raise read-only access that the Bundle grants. Read-only access is
+         * changed in claude.ai.
+         */
+        @JvmStatic
+        fun ofRepositoryReadOnly(repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails) =
+            ErrorDetails(repositoryReadOnly = repositoryReadOnly)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofRepositoryReadOnly] variant is
+         * built from the given required [repositories].
+         */
+        @JvmStatic
+        fun ofRepositoryReadOnly(repositories: List<String>) =
+            ofRepositoryReadOnly(BetaRepositoryReadOnlyErrorDetails.of(repositories))
+
+        /**
+         * An added entry is a former name of a repository that is available to the organization.
+         */
+        @JvmStatic
+        fun ofRepositoryRenamed(repositoryRenamed: BetaRepositoryRenamedErrorDetails) =
+            ErrorDetails(repositoryRenamed = repositoryRenamed)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofRepositoryRenamed] variant is
+         * built from the given required [currentNames].
+         */
+        @JvmStatic
+        fun ofRepositoryRenamed(currentNames: BetaRepositoryRenamedErrorDetails.CurrentNames) =
+            ofRepositoryRenamed(BetaRepositoryRenamedErrorDetails.of(currentNames))
     }
 
     /**
@@ -7432,17 +7928,65 @@ private constructor(
         ): T
 
         /**
-         * The Bundle has an attachment this API does not support editing, so its instructions can
-         * be changed only in claude.ai.
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
          */
         fun visitBundleAttachmentNotSupported(
             bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
         ): T
 
-        /**
-         * This Bundle's instructions are managed in claude.ai and can't be changed through the API.
-         */
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
         fun visitBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails): T
+
+        /**
+         * The request is not supported for an organization that may use customer-managed encryption
+         * keys.
+         */
+        fun visitCmekNotRuledOut(cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails): T
+
+        /**
+         * The request is not supported for an organization that uses customer-managed encryption
+         * keys.
+         */
+        fun visitCmekOperationUnsupported(
+            cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
+        ): T
+
+        /**
+         * The update adds an entry, and the list would hold more distinct entries than the limit.
+         */
+        fun visitPluginLimitExceeded(pluginLimitExceeded: BetaPluginLimitExceededErrorDetails): T
+
+        /** The update adds a Plugin that is not available to the organization. */
+        fun visitPluginNotAvailable(pluginNotAvailable: BetaPluginNotAvailableErrorDetails): T
+
+        /** Remote sessions are not enabled for the organization. */
+        fun visitRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ): T
+
+        /**
+         * The update adds an entry, and the request or the Bundle would hold more than the limit.
+         */
+        fun visitRepositoryLimitExceeded(
+            repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails
+        ): T
+
+        /** An added entry names nothing available to the organization. */
+        fun visitRepositoryNotAvailable(
+            repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails
+        ): T
+
+        /**
+         * An added entry would raise read-only access that the Bundle grants. Read-only access is
+         * changed in claude.ai.
+         */
+        fun visitRepositoryReadOnly(repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails): T
+
+        /**
+         * An added entry is a former name of a repository that is available to the organization.
+         */
+        fun visitRepositoryRenamed(repositoryRenamed: BetaRepositoryRenamedErrorDetails): T
 
         /**
          * Maps an unknown variant of [ErrorDetails] to a value of type [T].
@@ -7935,6 +8479,33 @@ private constructor(
                 }
                 "bundle_on_call" -> {
                     return deserializeBundleOnCall(node, json)
+                }
+                "cmek_not_ruled_out" -> {
+                    return deserializeCmekNotRuledOut(node, json)
+                }
+                "cmek_operation_unsupported" -> {
+                    return deserializeCmekOperationUnsupported(node, json)
+                }
+                "plugin_limit_exceeded" -> {
+                    return deserializePluginLimitExceeded(node, json)
+                }
+                "plugin_not_available" -> {
+                    return deserializePluginNotAvailable(node, json)
+                }
+                "remote_sessions_not_enabled" -> {
+                    return deserializeRemoteSessionsNotEnabled(node, json)
+                }
+                "repository_limit_exceeded" -> {
+                    return deserializeRepositoryLimitExceeded(node, json)
+                }
+                "repository_not_available" -> {
+                    return deserializeRepositoryNotAvailable(node, json)
+                }
+                "repository_read_only" -> {
+                    return deserializeRepositoryReadOnly(node, json)
+                }
+                "repository_renamed" -> {
+                    return deserializeRepositoryRenamed(node, json)
                 }
             }
 
@@ -9461,6 +10032,87 @@ private constructor(
                 ErrorDetails(bundleOnCall = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
+
+        private fun ObjectCodec.deserializeCmekNotRuledOut(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotRuledOutErrorDetails>())?.let {
+                ErrorDetails(cmekNotRuledOut = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekOperationUnsupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekOperationUnsupportedErrorDetails>())
+                ?.let { ErrorDetails(cmekOperationUnsupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializePluginLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaPluginLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(pluginLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializePluginNotAvailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaPluginNotAvailableErrorDetails>())?.let {
+                ErrorDetails(pluginNotAvailable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRemoteSessionsNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRemoteSessionsNotEnabledErrorDetails>())
+                ?.let { ErrorDetails(remoteSessionsNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(repositoryLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryNotAvailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryNotAvailableErrorDetails>())
+                ?.let { ErrorDetails(repositoryNotAvailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryReadOnly(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryReadOnlyErrorDetails>())?.let {
+                ErrorDetails(repositoryReadOnly = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryRenamed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryRenamedErrorDetails>())?.let {
+                ErrorDetails(repositoryRenamed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
     }
 
     internal class Serializer : BaseSerializer<ErrorDetails>(ErrorDetails::class) {
@@ -9746,6 +10398,20 @@ private constructor(
                 value.bundleAttachmentNotSupported != null ->
                     generator.writeObject(value.bundleAttachmentNotSupported)
                 value.bundleOnCall != null -> generator.writeObject(value.bundleOnCall)
+                value.cmekNotRuledOut != null -> generator.writeObject(value.cmekNotRuledOut)
+                value.cmekOperationUnsupported != null ->
+                    generator.writeObject(value.cmekOperationUnsupported)
+                value.pluginLimitExceeded != null ->
+                    generator.writeObject(value.pluginLimitExceeded)
+                value.pluginNotAvailable != null -> generator.writeObject(value.pluginNotAvailable)
+                value.remoteSessionsNotEnabled != null ->
+                    generator.writeObject(value.remoteSessionsNotEnabled)
+                value.repositoryLimitExceeded != null ->
+                    generator.writeObject(value.repositoryLimitExceeded)
+                value.repositoryNotAvailable != null ->
+                    generator.writeObject(value.repositoryNotAvailable)
+                value.repositoryReadOnly != null -> generator.writeObject(value.repositoryReadOnly)
+                value.repositoryRenamed != null -> generator.writeObject(value.repositoryRenamed)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ErrorDetails")
             }
@@ -10244,6 +10910,28 @@ private constructor(
 
             @JvmField val BUNDLE_ON_CALL = ErrorCode(JsonField.of("bundle_on_call"))
 
+            @JvmField val CMEK_NOT_RULED_OUT = ErrorCode(JsonField.of("cmek_not_ruled_out"))
+
+            @JvmField
+            val CMEK_OPERATION_UNSUPPORTED = ErrorCode(JsonField.of("cmek_operation_unsupported"))
+
+            @JvmField val PLUGIN_LIMIT_EXCEEDED = ErrorCode(JsonField.of("plugin_limit_exceeded"))
+
+            @JvmField val PLUGIN_NOT_AVAILABLE = ErrorCode(JsonField.of("plugin_not_available"))
+
+            @JvmField
+            val REMOTE_SESSIONS_NOT_ENABLED = ErrorCode(JsonField.of("remote_sessions_not_enabled"))
+
+            @JvmField
+            val REPOSITORY_LIMIT_EXCEEDED = ErrorCode(JsonField.of("repository_limit_exceeded"))
+
+            @JvmField
+            val REPOSITORY_NOT_AVAILABLE = ErrorCode(JsonField.of("repository_not_available"))
+
+            @JvmField val REPOSITORY_READ_ONLY = ErrorCode(JsonField.of("repository_read_only"))
+
+            @JvmField val REPOSITORY_RENAMED = ErrorCode(JsonField.of("repository_renamed"))
+
             @JvmStatic
             fun of(value: String): ErrorCode =
                 // Intern known values so `==` works
@@ -10413,6 +11101,15 @@ private constructor(
                         SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
                     "bundle_attachment_not_supported" -> BUNDLE_ATTACHMENT_NOT_SUPPORTED
                     "bundle_on_call" -> BUNDLE_ON_CALL
+                    "cmek_not_ruled_out" -> CMEK_NOT_RULED_OUT
+                    "cmek_operation_unsupported" -> CMEK_OPERATION_UNSUPPORTED
+                    "plugin_limit_exceeded" -> PLUGIN_LIMIT_EXCEEDED
+                    "plugin_not_available" -> PLUGIN_NOT_AVAILABLE
+                    "remote_sessions_not_enabled" -> REMOTE_SESSIONS_NOT_ENABLED
+                    "repository_limit_exceeded" -> REPOSITORY_LIMIT_EXCEEDED
+                    "repository_not_available" -> REPOSITORY_NOT_AVAILABLE
+                    "repository_read_only" -> REPOSITORY_READ_ONLY
+                    "repository_renamed" -> REPOSITORY_RENAMED
                     else -> ErrorCode(JsonField.of(value))
                 }
 
@@ -10581,6 +11278,15 @@ private constructor(
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
             BUNDLE_ATTACHMENT_NOT_SUPPORTED,
             BUNDLE_ON_CALL,
+            CMEK_NOT_RULED_OUT,
+            CMEK_OPERATION_UNSUPPORTED,
+            PLUGIN_LIMIT_EXCEEDED,
+            PLUGIN_NOT_AVAILABLE,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            REPOSITORY_LIMIT_EXCEEDED,
+            REPOSITORY_NOT_AVAILABLE,
+            REPOSITORY_READ_ONLY,
+            REPOSITORY_RENAMED,
         }
 
         /**
@@ -10750,6 +11456,15 @@ private constructor(
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
             BUNDLE_ATTACHMENT_NOT_SUPPORTED,
             BUNDLE_ON_CALL,
+            CMEK_NOT_RULED_OUT,
+            CMEK_OPERATION_UNSUPPORTED,
+            PLUGIN_LIMIT_EXCEEDED,
+            PLUGIN_NOT_AVAILABLE,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            REPOSITORY_LIMIT_EXCEEDED,
+            REPOSITORY_NOT_AVAILABLE,
+            REPOSITORY_READ_ONLY,
+            REPOSITORY_RENAMED,
             /**
              * An enum member indicating that [ErrorCode] was instantiated with an unknown value.
              */
@@ -10930,6 +11645,15 @@ private constructor(
                     Value.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
                 BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Value.BUNDLE_ATTACHMENT_NOT_SUPPORTED
                 BUNDLE_ON_CALL -> Value.BUNDLE_ON_CALL
+                CMEK_NOT_RULED_OUT -> Value.CMEK_NOT_RULED_OUT
+                CMEK_OPERATION_UNSUPPORTED -> Value.CMEK_OPERATION_UNSUPPORTED
+                PLUGIN_LIMIT_EXCEEDED -> Value.PLUGIN_LIMIT_EXCEEDED
+                PLUGIN_NOT_AVAILABLE -> Value.PLUGIN_NOT_AVAILABLE
+                REMOTE_SESSIONS_NOT_ENABLED -> Value.REMOTE_SESSIONS_NOT_ENABLED
+                REPOSITORY_LIMIT_EXCEEDED -> Value.REPOSITORY_LIMIT_EXCEEDED
+                REPOSITORY_NOT_AVAILABLE -> Value.REPOSITORY_NOT_AVAILABLE
+                REPOSITORY_READ_ONLY -> Value.REPOSITORY_READ_ONLY
+                REPOSITORY_RENAMED -> Value.REPOSITORY_RENAMED
                 else -> Value._UNKNOWN
             }
 
@@ -11109,6 +11833,15 @@ private constructor(
                     Known.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
                 BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Known.BUNDLE_ATTACHMENT_NOT_SUPPORTED
                 BUNDLE_ON_CALL -> Known.BUNDLE_ON_CALL
+                CMEK_NOT_RULED_OUT -> Known.CMEK_NOT_RULED_OUT
+                CMEK_OPERATION_UNSUPPORTED -> Known.CMEK_OPERATION_UNSUPPORTED
+                PLUGIN_LIMIT_EXCEEDED -> Known.PLUGIN_LIMIT_EXCEEDED
+                PLUGIN_NOT_AVAILABLE -> Known.PLUGIN_NOT_AVAILABLE
+                REMOTE_SESSIONS_NOT_ENABLED -> Known.REMOTE_SESSIONS_NOT_ENABLED
+                REPOSITORY_LIMIT_EXCEEDED -> Known.REPOSITORY_LIMIT_EXCEEDED
+                REPOSITORY_NOT_AVAILABLE -> Known.REPOSITORY_NOT_AVAILABLE
+                REPOSITORY_READ_ONLY -> Known.REPOSITORY_READ_ONLY
+                REPOSITORY_RENAMED -> Known.REPOSITORY_RENAMED
                 else -> throw AnthropicInvalidDataException("Unknown ErrorCode: $value")
             }
 

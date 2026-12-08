@@ -54,12 +54,15 @@ import com.anthropic.models.SandboxEgressRestrictedException
 import com.anthropic.models.StorageNotReadyException
 import com.anthropic.models.WorkspaceHumanReviewDisabledException
 import com.anthropic.models.beta.BetaCmekNotApprovedException
+import com.anthropic.models.beta.BetaCmekNotRuledOutException
+import com.anthropic.models.beta.BetaCmekOperationUnsupportedException
 import com.anthropic.models.beta.BetaExternalKeyNotFoundException
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchException
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationException
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedException
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaException
 import com.anthropic.models.beta.BetaRegionNotSupportedException
+import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
 import com.anthropic.models.beta.BetaRequestBodyTimeoutException
 import com.anthropic.models.beta.BetaStorageInUseException
 import com.anthropic.models.beta.BetaStorageNotApprovedException
@@ -89,6 +92,12 @@ import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallExceptio
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledException
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedException
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredException
+import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededException
+import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExceededException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedException
@@ -527,6 +536,22 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "cmek_not_ruled_out") to
+            { headers, body, path ->
+                BetaCmekNotRuledOutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "cmek_operation_unsupported") to
+            { headers, body, path ->
+                BetaCmekOperationUnsupportedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "compaction_block_ambiguous") to
             { headers, body, path ->
                 CompactionBlockAmbiguousException.builder()
@@ -887,6 +912,22 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "plugin_limit_exceeded") to
+            { headers, body, path ->
+                BetaPluginLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "plugin_not_available") to
+            { headers, body, path ->
+                BetaPluginNotAvailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "provider_not_allowed") to
             { headers, body, path ->
                 BetaProviderNotAllowedException.builder()
@@ -930,6 +971,38 @@ private val errorCodeExceptions:
         (400 to "report_page_too_large") to
             { headers, body, path ->
                 BetaReportPageTooLargeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_limit_exceeded") to
+            { headers, body, path ->
+                BetaRepositoryLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_not_available") to
+            { headers, body, path ->
+                BetaRepositoryNotAvailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_read_only") to
+            { headers, body, path ->
+                BetaRepositoryReadOnlyException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_renamed") to
+            { headers, body, path ->
+                BetaRepositoryRenamedException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -1294,6 +1367,14 @@ private val errorCodeExceptions:
         (403 to "organization_level_scoped_api_key_required") to
             { headers, body, path ->
                 BetaOrganizationLevelScopedApiKeyRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "remote_sessions_not_enabled") to
+            { headers, body, path ->
+                BetaRemoteSessionsNotEnabledException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

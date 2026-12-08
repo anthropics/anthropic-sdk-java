@@ -23,6 +23,10 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPageRe
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.PluginService
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.PluginServiceImpl
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.RepositoryService
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.RepositoryServiceImpl
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.TargetService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.TargetServiceImpl
 import java.util.function.Consumer
@@ -39,12 +43,20 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
 
     private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
+    private val plugins: PluginService by lazy { PluginServiceImpl(clientOptions) }
+
+    private val repositories: RepositoryService by lazy { RepositoryServiceImpl(clientOptions) }
+
     private val targets: TargetService by lazy { TargetServiceImpl(clientOptions) }
 
     override fun withRawResponse(): BundleService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): BundleService =
         BundleServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun plugins(): PluginService = plugins
+
+    override fun repositories(): RepositoryService = repositories
 
     override fun targets(): TargetService = targets
 
@@ -72,6 +84,14 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val plugins: PluginService.WithRawResponse by lazy {
+            PluginServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val repositories: RepositoryService.WithRawResponse by lazy {
+            RepositoryServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val targets: TargetService.WithRawResponse by lazy {
             TargetServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -82,6 +102,10 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
             BundleServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun plugins(): PluginService.WithRawResponse = plugins
+
+        override fun repositories(): RepositoryService.WithRawResponse = repositories
 
         override fun targets(): TargetService.WithRawResponse = targets
 

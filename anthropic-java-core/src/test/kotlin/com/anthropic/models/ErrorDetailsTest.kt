@@ -4,12 +4,15 @@ import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.BetaCmekNotApprovedErrorDetails
+import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
+import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
+import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
 import com.anthropic.models.beta.BetaRequestBodyTimeoutErrorDetails
 import com.anthropic.models.beta.BetaStorageInUseErrorDetails
 import com.anthropic.models.beta.BetaStorageNotApprovedErrorDetails
@@ -40,6 +43,12 @@ import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDet
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
@@ -4631,6 +4640,259 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofCmekNotRuledOut() {
+        val cmekNotRuledOut = BetaCmekNotRuledOutErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCmekNotRuledOut(cmekNotRuledOut)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("cmekNotRuledOut" to Optional.of(cmekNotRuledOut)))
+    }
+
+    @Test
+    fun ofCmekNotRuledOutRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCmekNotRuledOut(BetaCmekNotRuledOutErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCmekOperationUnsupported() {
+        val cmekOperationUnsupported = BetaCmekOperationUnsupportedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCmekOperationUnsupported(cmekOperationUnsupported)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("cmekOperationUnsupported" to Optional.of(cmekOperationUnsupported)))
+    }
+
+    @Test
+    fun ofCmekOperationUnsupportedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCmekOperationUnsupported(
+                BetaCmekOperationUnsupportedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofPluginLimitExceeded() {
+        val pluginLimitExceeded = BetaPluginLimitExceededErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofPluginLimitExceeded(pluginLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("pluginLimitExceeded" to Optional.of(pluginLimitExceeded)))
+    }
+
+    @Test
+    fun ofPluginLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofPluginLimitExceeded(
+                BetaPluginLimitExceededErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofPluginNotAvailable() {
+        val pluginNotAvailable =
+            BetaPluginNotAvailableErrorDetails.builder().addPluginId("string").build()
+
+        val errorDetails = ErrorDetails.ofPluginNotAvailable(pluginNotAvailable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("pluginNotAvailable" to Optional.of(pluginNotAvailable)))
+    }
+
+    @Test
+    fun ofPluginNotAvailableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofPluginNotAvailable(
+                BetaPluginNotAvailableErrorDetails.builder().addPluginId("string").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofRemoteSessionsNotEnabled() {
+        val remoteSessionsNotEnabled = BetaRemoteSessionsNotEnabledErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofRemoteSessionsNotEnabled(remoteSessionsNotEnabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("remoteSessionsNotEnabled" to Optional.of(remoteSessionsNotEnabled)))
+    }
+
+    @Test
+    fun ofRemoteSessionsNotEnabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRemoteSessionsNotEnabled(
+                BetaRemoteSessionsNotEnabledErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofRepositoryLimitExceeded() {
+        val repositoryLimitExceeded = BetaRepositoryLimitExceededErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofRepositoryLimitExceeded(repositoryLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("repositoryLimitExceeded" to Optional.of(repositoryLimitExceeded)))
+    }
+
+    @Test
+    fun ofRepositoryLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRepositoryLimitExceeded(
+                BetaRepositoryLimitExceededErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofRepositoryNotAvailable() {
+        val repositoryNotAvailable =
+            BetaRepositoryNotAvailableErrorDetails.builder().addRepository("string").build()
+
+        val errorDetails = ErrorDetails.ofRepositoryNotAvailable(repositoryNotAvailable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("repositoryNotAvailable" to Optional.of(repositoryNotAvailable)))
+    }
+
+    @Test
+    fun ofRepositoryNotAvailableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRepositoryNotAvailable(
+                BetaRepositoryNotAvailableErrorDetails.builder().addRepository("string").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofRepositoryReadOnly() {
+        val repositoryReadOnly =
+            BetaRepositoryReadOnlyErrorDetails.builder().addRepository("string").build()
+
+        val errorDetails = ErrorDetails.ofRepositoryReadOnly(repositoryReadOnly)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("repositoryReadOnly" to Optional.of(repositoryReadOnly)))
+    }
+
+    @Test
+    fun ofRepositoryReadOnlyRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRepositoryReadOnly(
+                BetaRepositoryReadOnlyErrorDetails.builder().addRepository("string").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofRepositoryRenamed() {
+        val repositoryRenamed =
+            BetaRepositoryRenamedErrorDetails.of(
+                BetaRepositoryRenamedErrorDetails.CurrentNames.builder()
+                    .putAdditionalProperty("foo", JsonValue.from("string"))
+                    .build()
+            )
+
+        val errorDetails = ErrorDetails.ofRepositoryRenamed(repositoryRenamed)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("repositoryRenamed" to Optional.of(repositoryRenamed)))
+    }
+
+    @Test
+    fun ofRepositoryRenamedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRepositoryRenamed(
+                BetaRepositoryRenamedErrorDetails.of(
+                    BetaRepositoryRenamedErrorDetails.CurrentNames.builder()
+                        .putAdditionalProperty("foo", JsonValue.from("string"))
+                        .build()
+                )
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun unknownVariantCommonProperties() {
         val errorDetails =
             jsonMapper()
@@ -4642,6 +4904,7 @@ internal class ErrorDetailsTest {
                             "plugin_id" to "plugin_id",
                             "plugin_version_id" to "plugin_version_id",
                             "slack_channel_id" to "slack_channel_id",
+                            "repositories" to listOf("string"),
                         )
                     ),
                     jacksonTypeRef<ErrorDetails>(),
@@ -4654,6 +4917,7 @@ internal class ErrorDetailsTest {
         assertThat(errorDetails.pluginId()).contains("plugin_id")
         assertThat(errorDetails.pluginVersionId()).contains("plugin_version_id")
         assertThat(errorDetails.slackChannelId()).contains("slack_channel_id")
+        assertThat(errorDetails.repositories().getOrNull()).containsExactly("string")
 
         val mismatchedErrorDetails =
             jsonMapper()
@@ -4694,6 +4958,7 @@ internal class ErrorDetailsTest {
         assertThat(errorDetails.pluginId()).isEmpty
         assertThat(errorDetails.pluginVersionId()).isEmpty
         assertThat(errorDetails.slackChannelId()).isEmpty
+        assertThat(errorDetails.repositories()).isEmpty
     }
 
     private fun presentVariants(errorDetails: ErrorDetails): Map<String, Optional<*>> =
@@ -4869,6 +5134,15 @@ internal class ErrorDetailsTest {
                     errorDetails.slackChannelSetUpSettingsConflict(),
                 "bundleAttachmentNotSupported" to errorDetails.bundleAttachmentNotSupported(),
                 "bundleOnCall" to errorDetails.bundleOnCall(),
+                "cmekNotRuledOut" to errorDetails.cmekNotRuledOut(),
+                "cmekOperationUnsupported" to errorDetails.cmekOperationUnsupported(),
+                "pluginLimitExceeded" to errorDetails.pluginLimitExceeded(),
+                "pluginNotAvailable" to errorDetails.pluginNotAvailable(),
+                "remoteSessionsNotEnabled" to errorDetails.remoteSessionsNotEnabled(),
+                "repositoryLimitExceeded" to errorDetails.repositoryLimitExceeded(),
+                "repositoryNotAvailable" to errorDetails.repositoryNotAvailable(),
+                "repositoryReadOnly" to errorDetails.repositoryReadOnly(),
+                "repositoryRenamed" to errorDetails.repositoryRenamed(),
             )
             .filterValues { it.isPresent }
 }

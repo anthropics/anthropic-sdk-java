@@ -23,6 +23,10 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPageRe
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.async.beta.organization.claudetag.bundles.PluginServiceAsync
+import com.anthropic.services.async.beta.organization.claudetag.bundles.PluginServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.claudetag.bundles.RepositoryServiceAsync
+import com.anthropic.services.async.beta.organization.claudetag.bundles.RepositoryServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.claudetag.bundles.TargetServiceAsync
 import com.anthropic.services.async.beta.organization.claudetag.bundles.TargetServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
@@ -40,12 +44,22 @@ class BundleServiceAsyncImpl internal constructor(private val clientOptions: Cli
 
     private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
+    private val plugins: PluginServiceAsync by lazy { PluginServiceAsyncImpl(clientOptions) }
+
+    private val repositories: RepositoryServiceAsync by lazy {
+        RepositoryServiceAsyncImpl(clientOptions)
+    }
+
     private val targets: TargetServiceAsync by lazy { TargetServiceAsyncImpl(clientOptions) }
 
     override fun withRawResponse(): BundleServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): BundleServiceAsync =
         BundleServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun plugins(): PluginServiceAsync = plugins
+
+    override fun repositories(): RepositoryServiceAsync = repositories
 
     override fun targets(): TargetServiceAsync = targets
 
@@ -76,6 +90,14 @@ class BundleServiceAsyncImpl internal constructor(private val clientOptions: Cli
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val plugins: PluginServiceAsync.WithRawResponse by lazy {
+            PluginServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val repositories: RepositoryServiceAsync.WithRawResponse by lazy {
+            RepositoryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val targets: TargetServiceAsync.WithRawResponse by lazy {
             TargetServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -86,6 +108,10 @@ class BundleServiceAsyncImpl internal constructor(private val clientOptions: Cli
             BundleServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        override fun plugins(): PluginServiceAsync.WithRawResponse = plugins
+
+        override fun repositories(): RepositoryServiceAsync.WithRawResponse = repositories
 
         override fun targets(): TargetServiceAsync.WithRawResponse = targets
 

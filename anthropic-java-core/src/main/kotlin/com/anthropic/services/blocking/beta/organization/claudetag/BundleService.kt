@@ -8,6 +8,8 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPage
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.PluginService
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.RepositoryService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.TargetService
 import com.google.errorprone.annotations.MustBeClosed
 import java.util.function.Consumer
@@ -26,11 +28,15 @@ interface BundleService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): BundleService
 
+    fun plugins(): PluginService
+
+    fun repositories(): RepositoryService
+
     fun targets(): TargetService
 
     /**
-     * Get one Bundle. What the Bundle grants (connectors, repositories and credentials) is never
-     * returned.
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle
+     * Repositories return its Plugins and repositories.
      *
      * @throws com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
      * @throws
@@ -156,6 +162,10 @@ interface BundleService {
          * The original service is not modified.
          */
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): BundleService.WithRawResponse
+
+        fun plugins(): PluginService.WithRawResponse
+
+        fun repositories(): RepositoryService.WithRawResponse
 
         fun targets(): TargetService.WithRawResponse
 
