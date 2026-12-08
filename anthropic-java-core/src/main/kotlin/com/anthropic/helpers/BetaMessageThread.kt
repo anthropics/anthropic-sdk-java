@@ -234,7 +234,7 @@ internal constructor(
             try {
                 return call(state.plan(turn))
             } catch (e: AnthropicServiceException) {
-                if (!state.recoversFrom(e)) throw e
+                if (!state.recoversFrom(turn, e)) throw e
             }
         }
     }

@@ -15,6 +15,7 @@ import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.BadRequestException
 import com.anthropic.errors.InternalServerException
+import com.anthropic.helpers.BetaMessageThreadTest.AfterReplay
 import com.anthropic.helpers.BetaMessageThreadTest.City
 import com.anthropic.helpers.BetaMessageThreadTest.Companion.CITY_FORMAT
 import com.anthropic.helpers.BetaMessageThreadTest.Companion.CREATE
@@ -584,6 +585,57 @@ internal class BetaMessageThreadAsyncTest {
             .containsExactly("create", "continue", "create", "continue", null, null)
         assertThat(http.jsonBodies[4]["messages"]).hasSize(5)
         assertThat(http.jsonBodies[5]["messages"]).hasSize(7)
+    }
+
+    @ParameterizedTest
+    @EnumSource(AfterReplay::class)
+    fun `a thread that is gone again right after a replay stops threading unless a field changed`(
+        caller: AfterReplay
+    ) {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                message("msg_b", "Hi again"),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+                message("msg_d", "Gone"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello").join()
+        thread.send { it.addUserMessage("Again").apply(caller.replayed) }.join()
+        thread.update { it.apply(caller.update) }
+
+        thread.send({ it.addUserMessage("Bye").apply(caller.next) }, caller.nextOptions).join()
+        thread.send("Gone").join()
+
+        assertThat(http.jsonBodies.map { it["thread"]?.get("type")?.asText() })
+            .isEqualTo(listOf("create", "continue", "create", "continue") + caller.threadsAfter)
+    }
+
+    @Test
+    fun `an update while the replayed turn streams changes the fields of the next turn`() {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                reply("msg_b", "Hi again", streaming = true),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello").join()
+        thread
+            .sendStreaming("Again")
+            .subscribe { thread.update { it.maxTokens(16) } }
+            .onCompleteFuture()
+            .join()
+
+        thread.send("Bye").join()
+
+        assertThat(http.jsonBodies.map { it["max_tokens"].asInt() })
+            .containsExactly(1024, 1024, 1024, 16, 16)
+        assertThat(http.jsonBodies.last()["thread"]).isEqualTo(CREATE)
     }
 
     @ParameterizedTest

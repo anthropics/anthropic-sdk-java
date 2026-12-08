@@ -218,7 +218,7 @@ internal constructor(
                             state.end(turn)
                             throw e
                         }
-                    error is AnthropicServiceException && state.recoversFrom(error) ->
+                    error is AnthropicServiceException && state.recoversFrom(turn, error) ->
                         request(turn, call, cancellation, answered)
                     else -> {
                         state.end(turn)

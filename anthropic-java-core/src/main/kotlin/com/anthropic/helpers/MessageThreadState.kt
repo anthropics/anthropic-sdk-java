@@ -40,14 +40,15 @@ internal sealed interface Link {
     /**
      * The request continues the thread from the reply [previousMessageId]. The API holds the first
      * [held] messages of the history and the [system] and [tools] of the thread, so the request
-     * leaves them out. It comes [afterNotFound] when it is the first to continue such a thread.
+     * leaves them out.
      */
     class Continue(
         val previousMessageId: String,
         val held: Int,
         private val system: JsonField<MessageCreateParams.System>,
         private val tools: JsonField<List<BetaToolUnion>>,
-        val afterNotFound: Boolean,
+        /** The fields of the [Create] before it, if that one came [Create.afterNotFound]. */
+        val fieldsAfterNotFound: MessageCreateParams?,
     ) : Link {
 
         /** The API cannot see a change of what the request leaves out, so it is refused here. */
@@ -338,11 +339,12 @@ internal class MessageThreadState(
         if (link != Link.Unthreaded) {
             val system = turn.fields._system()
             val tools = turn.fields._tools()
-            val afterNotFound = (link as? Link.Create)?.afterNotFound == true
+            val fieldsAfterNotFound =
+                turn.fields.takeIf { (link as? Link.Create)?.afterNotFound == true }
             // The API holds no turn that a fallback model wrote.
             link =
                 if (reply.isFromFallbackModel()) Link.Create()
-                else Link.Continue(reply.id(), history.size, system, tools, afterNotFound)
+                else Link.Continue(reply.id(), history.size, system, tools, fieldsAfterNotFound)
             // The thread keeps what the turn that created it gave.
             fields = fields.toBuilder().system(system).tools(tools).build()
         }
@@ -383,11 +385,11 @@ internal class MessageThreadState(
     }
 
     /**
-     * Whether the request that failed with [error] should be planned and sent again, because the
-     * API rejected its thread in a way that the state has now adjusted for.
+     * Whether the request of [turn] that failed with [error] should be planned and sent again,
+     * because the API rejected its thread in a way that the state has now adjusted for.
      */
     @Synchronized
-    fun recoversFrom(error: AnthropicServiceException): Boolean {
+    fun recoversFrom(turn: Turn, error: AnthropicServiceException): Boolean {
         val code = error.body().field("error")?.field("details")?.field("error_code")?.asString()
         val continued = link as? Link.Continue
         val continuesUnthreaded =
@@ -395,9 +397,11 @@ internal class MessageThreadState(
         link =
             when (code?.getOrNull()) {
                 "thread_not_found" ->
-                    // The API may be unable to store a thread that is gone right after its start.
+                    // The API may be unable to store a thread that is gone right after its start,
+                    // unless the fields changed since, which can be why it is gone.
                     continued?.let {
-                        if (it.afterNotFound && continuesUnthreaded) Link.Unthreaded
+                        if (it.fieldsAfterNotFound == turn.fields && continuesUnthreaded)
+                            Link.Unthreaded
                         else Link.Create(afterNotFound = true)
                     }
                 "thread_already_continued",
