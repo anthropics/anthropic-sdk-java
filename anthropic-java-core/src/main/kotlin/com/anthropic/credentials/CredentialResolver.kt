@@ -23,6 +23,7 @@ import com.anthropic.internal.config.CredentialsCache
 import com.anthropic.internal.credentials.UserOAuthCredentials
 import com.anthropic.internal.credentials.WorkloadIdentityCredentials
 import com.fasterxml.jackson.databind.json.JsonMapper
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -653,14 +654,7 @@ private constructor(
                 cache.read()?.let { cached -> if (!cached.isExpired()) return cached }
             }
             val token = delegate.get(baseUrl, forceRefresh)
-            cache.writeRecord(
-                CachedTokenData(
-                    type = "oauth_token",
-                    accessToken = token.token,
-                    expiresAt = token.expiresAt?.epochSecond,
-                    refreshToken = null,
-                )
-            )
+            write(token)
             return token
         }
 
@@ -678,18 +672,25 @@ private constructor(
                 .getAsync(baseUrl, forceRefresh, executor)
                 .thenApplyAsync(
                     { token ->
-                        cache.writeRecord(
-                            CachedTokenData(
-                                type = "oauth_token",
-                                accessToken = token.token,
-                                expiresAt = token.expiresAt?.epochSecond,
-                                refreshToken = null,
-                            )
-                        )
+                        write(token)
                         token
                     },
                     executor,
                 )
+        }
+
+        /** The file only spares a later process an exchange, so a failed write is ignored. */
+        private fun write(token: AccessToken) {
+            try {
+                cache.writeRecord(
+                    CachedTokenData(
+                        type = "oauth_token",
+                        accessToken = token.token,
+                        expiresAt = token.expiresAt?.epochSecond,
+                        refreshToken = null,
+                    )
+                )
+            } catch (_: IOException) {}
         }
     }
 }

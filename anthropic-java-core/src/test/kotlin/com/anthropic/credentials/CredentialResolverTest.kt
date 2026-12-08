@@ -5,11 +5,13 @@ import com.anthropic.config.AuthenticationType
 import com.anthropic.config.IdentityTokenConfig
 import com.anthropic.config.ProfileConfig
 import com.anthropic.config.ProfileConfigProvider
+import com.anthropic.core.ClientOptions
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.auth.AccessToken
 import com.anthropic.core.auth.AccessTokenProvider
 import com.anthropic.core.auth.CredentialResult
 import com.anthropic.core.http.HttpClient
+import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.jsonMapper
@@ -823,6 +825,77 @@ internal class CredentialResolverTest {
 
         assertThat(writeThreadName).isCompletedWithValue("executor")
         executor.shutdown()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun profileResolutionSendsRequestsWhenFileCacheCannotBeWritten(
+        async: Boolean,
+        @TempDir tempDir: Path,
+    ) {
+        val configsDir = tempDir.resolve("configs")
+        Files.createDirectories(configsDir)
+        Files.write(
+            configsDir.resolve("read-only-profile.json"),
+            """
+            {
+                "organization_id": "org_read_only",
+                "authentication": {
+                    "type": "oidc_federation",
+                    "federation_rule_id": "fdrl_read_only",
+                    "identity_token": {
+                        "source": "value",
+                        "path": "test-jwt-token"
+                    }
+                }
+            }
+            """
+                .trimIndent()
+                .toByteArray(),
+        )
+        // Unlike a folder without write permission, this also fails for root.
+        Files.write(tempDir.resolve("credentials"), ByteArray(0))
+        val requests = mutableListOf<HttpRequest>()
+        val mockHttpClient = MockHttpClient { request ->
+            requests += request
+            createResponse(200, """{"access_token": "new-wif-token", "expires_in": 3600}""")
+        }
+        val httpClient =
+            ClientOptions.builder()
+                .httpClient(mockHttpClient)
+                .credentials(
+                    CredentialResolver.builder()
+                        .envProfile("read-only-profile")
+                        .configDir(tempDir)
+                        .httpClient(mockHttpClient)
+                        .jsonMapper(jsonMapper())
+                        .build()
+                        .resolve()
+                )
+                .build()
+                .httpClient
+        val modelsRequest =
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl("https://api.anthropic.com")
+                .addPathSegments("v1", "models")
+                .build()
+
+        repeat(2) {
+            if (async) {
+                httpClient
+                    .executeAsync(modelsRequest, RequestOptions.none())
+                    .get(1, TimeUnit.MINUTES)
+                    .close()
+            } else {
+                httpClient.execute(modelsRequest, RequestOptions.none()).close()
+            }
+        }
+
+        assertThat(requests.map { it.pathSegments.last() })
+            .containsExactly("token", "models", "models")
+        assertThat(requests.drop(1).flatMap { it.headers.values("Authorization") })
+            .containsExactly("Bearer new-wif-token", "Bearer new-wif-token")
     }
 
     @Test
