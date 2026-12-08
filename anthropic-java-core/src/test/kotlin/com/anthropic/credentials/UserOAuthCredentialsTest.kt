@@ -357,6 +357,54 @@ internal class UserOAuthCredentialsTest {
         assertThat(roundTrip!!.refreshToken).isEqualTo("rt-kept")
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun refreshMode_keepsOtherFields(async: Boolean, @TempDir tempDir: Path) {
+        val credFile = tempDir.resolve("creds.json")
+        val saved =
+            mapOf(
+                "version" to "1.0",
+                "type" to "oauth_token",
+                "access_token" to "expired",
+                "expires_at" to 1000,
+                "refresh_token" to "rt-old",
+                "scope" to "user:inference org:admin",
+                "organization_uuid" to "org-uuid",
+                "organization_name" to "Org Name",
+                "account_email" to "user@example.com",
+                "workspace_id" to "wrkspc_1",
+                "workspace_name" to "Workspace Name",
+                "unknown" to mapOf("list" to listOf(1, null, 1.5)),
+            )
+        credFile.toFile().writeText(jsonMapper().writeValueAsString(saved))
+        val client = MockHttpClient { _ ->
+            createResponse(
+                200,
+                """{"access_token": "refreshed", "expires_in": 3600, "refresh_token": "rt-new"}""",
+            )
+        }
+        val creds =
+            UserOAuthCredentials(
+                credentialsCache = CredentialsCache(credFile, jsonMapper()),
+                profileName = "default",
+                clientId = "client_abc",
+                httpClient = client,
+                jsonMapper = jsonMapper(),
+            )
+
+        val token = creds.get("https://api.anthropic.com", false, async)
+
+        assertThat(jsonMapper().readValue(credFile.toFile(), Map::class.java))
+            .isEqualTo(
+                saved +
+                    mapOf(
+                        "access_token" to "refreshed",
+                        "expires_at" to token.expiresAt!!.epochSecond.toInt(),
+                        "refresh_token" to "rt-new",
+                    )
+            )
+    }
+
     @Test
     fun refreshMode_serverOmitsExpiresIn_usesDefault(@TempDir tempDir: Path) {
         val credFile = tempDir.resolve("creds.json")
