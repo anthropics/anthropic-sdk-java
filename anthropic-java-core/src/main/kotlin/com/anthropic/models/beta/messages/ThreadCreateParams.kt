@@ -166,7 +166,9 @@ private constructor(
      *   server responded with an unexpected value).
      * @see MessageCreateParams.outputFormat
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun outputFormat(): Optional<BetaJsonOutputFormat> = delegate.outputFormat()
 
     /**
@@ -331,7 +333,9 @@ private constructor(
      *
      * Unlike [outputFormat], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun _outputFormat(): JsonField<BetaJsonOutputFormat> = delegate._outputFormat()
 
     /**
@@ -893,13 +897,17 @@ private constructor(
         }
 
         /** @see MessageCreateParams.Builder.outputFormat */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         fun outputFormat(outputFormat: BetaJsonOutputFormat?) = apply {
             delegate.outputFormat(outputFormat)
         }
 
         /** Alias for calling [Builder.outputFormat] with `outputFormat.orElse(null)`. */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         fun outputFormat(outputFormat: Optional<BetaJsonOutputFormat>) =
             outputFormat(outputFormat.getOrNull())
 
@@ -910,7 +918,9 @@ private constructor(
          * value instead. This method is primarily for setting the field to an undocumented or not
          * yet supported value.
          */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         fun outputFormat(outputFormat: JsonField<BetaJsonOutputFormat>) = apply {
             delegate.outputFormat(outputFormat)
         }

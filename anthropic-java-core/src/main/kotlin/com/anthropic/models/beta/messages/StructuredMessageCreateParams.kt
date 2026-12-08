@@ -158,7 +158,9 @@ internal constructor(
      *   server responded with an unexpected value).
      * @see MessageCreateParams.outputFormat
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun outputFormat(): Optional<BetaJsonOutputFormat> = delegate.outputFormat()
 
     /**
@@ -330,7 +332,9 @@ internal constructor(
      *
      * Unlike [outputFormat], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun _outputFormat(): JsonField<BetaJsonOutputFormat> = delegate._outputFormat()
 
     /**

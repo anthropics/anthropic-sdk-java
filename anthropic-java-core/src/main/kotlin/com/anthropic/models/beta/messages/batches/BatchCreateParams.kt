@@ -1235,16 +1235,16 @@ private constructor(
                 outputConfig.getOptional("output_config")
 
             /**
-             * Deprecated: Use `output_config.format` instead. See
+             * A schema to specify Claude's output format in responses. `output_config.format`
+             * replaces this parameter. See
              * [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-             *
-             * A schema to specify Claude's output format in responses. This parameter will be
-             * removed in a future release.
              *
              * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g.
              *   if the server responded with an unexpected value).
              */
-            @Deprecated("deprecated")
+            @Deprecated(
+                "Use `output_config.format` instead. This parameter will be removed in a future release."
+            )
             fun outputFormat(): Optional<BetaJsonOutputFormat> =
                 outputFormat.getOptional("output_format")
 
@@ -1585,7 +1585,9 @@ private constructor(
              * Unlike [outputFormat], this method doesn't throw if the JSON field has an unexpected
              * type.
              */
-            @Deprecated("deprecated")
+            @Deprecated(
+                "Use `output_config.format` instead. This parameter will be removed in a future release."
+            )
             @JsonProperty("output_format")
             @ExcludeMissing
             fun _outputFormat(): JsonField<BetaJsonOutputFormat> = outputFormat
@@ -2342,18 +2344,20 @@ private constructor(
                 }
 
                 /**
-                 * Deprecated: Use `output_config.format` instead. See
+                 * A schema to specify Claude's output format in responses. `output_config.format`
+                 * replaces this parameter. See
                  * [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-                 *
-                 * A schema to specify Claude's output format in responses. This parameter will be
-                 * removed in a future release.
                  */
-                @Deprecated("deprecated")
+                @Deprecated(
+                    "Use `output_config.format` instead. This parameter will be removed in a future release."
+                )
                 fun outputFormat(outputFormat: BetaJsonOutputFormat?) =
                     outputFormat(JsonField.ofNullable(outputFormat))
 
                 /** Alias for calling [Builder.outputFormat] with `outputFormat.orElse(null)`. */
-                @Deprecated("deprecated")
+                @Deprecated(
+                    "Use `output_config.format` instead. This parameter will be removed in a future release."
+                )
                 fun outputFormat(outputFormat: Optional<BetaJsonOutputFormat>) =
                     outputFormat(outputFormat.getOrNull())
 
@@ -2364,7 +2368,9 @@ private constructor(
                  * [BetaJsonOutputFormat] value instead. This method is primarily for setting the
                  * field to an undocumented or not yet supported value.
                  */
-                @Deprecated("deprecated")
+                @Deprecated(
+                    "Use `output_config.format` instead. This parameter will be removed in a future release."
+                )
                 fun outputFormat(outputFormat: JsonField<BetaJsonOutputFormat>) = apply {
                     this.outputFormat = outputFormat
                 }
