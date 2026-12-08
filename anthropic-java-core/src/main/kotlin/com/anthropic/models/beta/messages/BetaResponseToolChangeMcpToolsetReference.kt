@@ -36,6 +36,7 @@ private constructor(
     fun toParam(): BetaToolChangeMcpToolsetReference =
         BetaToolChangeMcpToolsetReference.builder()
             .serverName(_serverName())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

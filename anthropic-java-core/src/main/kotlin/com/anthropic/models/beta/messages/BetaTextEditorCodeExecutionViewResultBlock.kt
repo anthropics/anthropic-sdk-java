@@ -46,6 +46,7 @@ private constructor(
                     BetaTextEditorCodeExecutionViewResultBlockParam.FileType.of(it._value())
                 }
             )
+            .type(_type())
             .numLines(_numLines())
             .startLine(_startLine())
             .totalLines(_totalLines())

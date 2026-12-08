@@ -61,6 +61,7 @@ private constructor(
 
     fun toParam(): BetaCompactionBlockParam =
         BetaCompactionBlockParam.builder()
+            .type(_type())
             .content(_content())
             .encryptedContent(_encryptedContent())
             .signature(_signature())

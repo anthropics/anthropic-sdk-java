@@ -36,6 +36,7 @@ private constructor(
             .errorCode(
                 _errorCode().map { BetaAdvisorToolResultErrorParam.ErrorCode.of(it._value()) }
             )
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

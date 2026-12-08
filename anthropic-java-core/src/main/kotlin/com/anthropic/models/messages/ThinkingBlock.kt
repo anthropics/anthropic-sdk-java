@@ -33,6 +33,7 @@ private constructor(
         ThinkingBlockParam.builder()
             .signature(_signature())
             .thinking(_thinking())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

@@ -41,6 +41,7 @@ private constructor(
             .errorCode(
                 _errorCode().map { BetaToolSearchToolResultErrorParam.ErrorCode.of(it._value()) }
             )
+            .type(_type())
             .errorMessage(_errorMessage())
             .additionalProperties(_additionalProperties())
             .build()

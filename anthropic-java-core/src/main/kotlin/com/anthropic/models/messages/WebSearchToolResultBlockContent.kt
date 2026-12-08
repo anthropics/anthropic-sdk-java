@@ -32,6 +32,7 @@ private constructor(
                 WebSearchToolResultBlockParamContent.ofRequestError(
                     WebSearchToolRequestError.builder()
                         .errorCode(error._errorCode())
+                        .type(error._type())
                         .additionalProperties(error._additionalProperties())
                         .build()
                 )

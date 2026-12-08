@@ -42,6 +42,7 @@ private constructor(
             .citedText(_citedText())
             .encryptedIndex(_encryptedIndex())
             .title(_title())
+            .type(_type())
             .url(_url())
             .additionalProperties(_additionalProperties())
             .build()

@@ -60,6 +60,7 @@ private constructor(
                                 }
                             }
                         )
+                        .type(it._type())
                         .citations(
                             it._citations().map {
                                 CitationsConfigParam.builder()
@@ -73,6 +74,7 @@ private constructor(
                         .build()
                 }
             )
+            .type(_type())
             .url(_url())
             .retrievedAt(_retrievedAt())
             .additionalProperties(_additionalProperties())

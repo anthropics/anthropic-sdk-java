@@ -38,6 +38,7 @@ private constructor(
     fun toParam(): BetaAdvisorRedactedResultBlockParam =
         BetaAdvisorRedactedResultBlockParam.builder()
             .encryptedContent(_encryptedContent())
+            .type(_type())
             .stopReason(_stopReason())
             .additionalProperties(_additionalProperties())
             .build()

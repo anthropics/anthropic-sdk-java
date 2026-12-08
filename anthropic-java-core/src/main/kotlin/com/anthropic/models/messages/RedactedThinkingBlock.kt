@@ -30,6 +30,7 @@ private constructor(
     fun toParam(): RedactedThinkingBlockParam =
         RedactedThinkingBlockParam.builder()
             .data(_data())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

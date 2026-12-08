@@ -75,6 +75,7 @@ private constructor(
             .inputSchema(
                 _inputSchema().map {
                     BetaTool.InputSchema.builder()
+                        .type(it._type())
                         .properties(
                             it._properties().map {
                                 BetaTool.InputSchema.Properties.builder()

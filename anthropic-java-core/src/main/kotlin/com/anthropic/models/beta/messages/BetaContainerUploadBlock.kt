@@ -31,6 +31,7 @@ private constructor(
     fun toParam(): BetaContainerUploadBlockParam =
         BetaContainerUploadBlockParam.builder()
             .fileId(_fileId())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

@@ -35,6 +35,7 @@ private constructor(
     fun toParam(): BetaToolSearchToolSearchResultBlockParam =
         BetaToolSearchToolSearchResultBlockParam.builder()
             .toolReferences(_toolReferences().map { it.map { it.toParam() } })
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

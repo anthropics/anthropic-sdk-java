@@ -41,6 +41,7 @@ private constructor(
 
     fun toParam(): BetaTextEditorCodeExecutionStrReplaceResultBlockParam =
         BetaTextEditorCodeExecutionStrReplaceResultBlockParam.builder()
+            .type(_type())
             .lines(_lines())
             .newLines(_newLines())
             .newStart(_newStart())

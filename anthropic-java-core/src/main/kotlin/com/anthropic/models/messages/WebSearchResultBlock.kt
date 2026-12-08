@@ -41,6 +41,7 @@ private constructor(
         WebSearchResultBlockParam.builder()
             .encryptedContent(_encryptedContent())
             .title(_title())
+            .type(_type())
             .url(_url())
             .pageAge(_pageAge())
             .additionalProperties(_additionalProperties())

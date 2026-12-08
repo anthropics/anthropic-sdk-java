@@ -33,6 +33,7 @@ private constructor(
     fun toParam(): WebFetchToolResultErrorBlockParam =
         WebFetchToolResultErrorBlockParam.builder()
             .errorCode(_errorCode())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

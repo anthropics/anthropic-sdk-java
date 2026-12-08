@@ -30,6 +30,7 @@ private constructor(
     fun toParam(): BashCodeExecutionOutputBlockParam =
         BashCodeExecutionOutputBlockParam.builder()
             .fileId(_fileId())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

@@ -38,6 +38,7 @@ private constructor(
     fun toParam(): BetaToolChangeToolDefinitionParam =
         BetaToolChangeToolDefinitionParam.builder()
             .definition(_definition().map { it.toParam() })
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

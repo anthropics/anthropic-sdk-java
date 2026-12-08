@@ -30,6 +30,7 @@ private constructor(
     fun toParam(): BetaBashCodeExecutionOutputBlockParam =
         BetaBashCodeExecutionOutputBlockParam.builder()
             .fileId(_fileId())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

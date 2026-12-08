@@ -30,6 +30,7 @@ private constructor(
     fun toParam(): BetaRedactedThinkingBlockParam =
         BetaRedactedThinkingBlockParam.builder()
             .data(_data())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

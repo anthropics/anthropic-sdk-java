@@ -36,6 +36,7 @@ private constructor(
     fun toParam(): BetaAdvisorResultBlockParam =
         BetaAdvisorResultBlockParam.builder()
             .text(_text())
+            .type(_type())
             .stopReason(_stopReason())
             .additionalProperties(_additionalProperties())
             .build()

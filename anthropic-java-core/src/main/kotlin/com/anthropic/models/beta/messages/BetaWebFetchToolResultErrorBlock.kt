@@ -33,6 +33,7 @@ private constructor(
     fun toParam(): BetaWebFetchToolResultErrorBlockParam =
         BetaWebFetchToolResultErrorBlockParam.builder()
             .errorCode(_errorCode())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

@@ -30,6 +30,7 @@ private constructor(
     fun toParam(): BetaToolReferenceBlockParam =
         BetaToolReferenceBlockParam.builder()
             .toolName(_toolName())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

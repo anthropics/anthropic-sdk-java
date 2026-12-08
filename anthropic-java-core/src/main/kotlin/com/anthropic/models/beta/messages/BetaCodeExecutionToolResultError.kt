@@ -33,6 +33,7 @@ private constructor(
     fun toParam(): BetaCodeExecutionToolResultErrorParam =
         BetaCodeExecutionToolResultErrorParam.builder()
             .errorCode(_errorCode())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

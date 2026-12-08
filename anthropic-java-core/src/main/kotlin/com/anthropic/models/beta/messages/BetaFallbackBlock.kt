@@ -49,6 +49,7 @@ private constructor(
         BetaFallbackBlockParam.builder()
             .from(_from().map { it.toParam() })
             .to(_to().map { it.toParam() })
+            .type(_type())
             .trigger(JsonValue.from(_trigger()))
             .additionalProperties(_additionalProperties())
             .build()

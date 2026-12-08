@@ -33,6 +33,7 @@ private constructor(
         BetaThinkingBlockParam.builder()
             .signature(_signature())
             .thinking(_thinking())
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 

@@ -32,6 +32,7 @@ private constructor(
                 BetaWebSearchToolResultBlockParamContent.ofRequestError(
                     BetaWebSearchToolRequestError.builder()
                         .errorCode(error._errorCode())
+                        .type(error._type())
                         .additionalProperties(error._additionalProperties())
                         .build()
                 )

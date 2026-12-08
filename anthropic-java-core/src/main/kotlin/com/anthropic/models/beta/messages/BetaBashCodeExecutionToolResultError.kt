@@ -38,6 +38,7 @@ private constructor(
                     BetaBashCodeExecutionToolResultErrorParam.ErrorCode.of(it._value())
                 }
             )
+            .type(_type())
             .additionalProperties(_additionalProperties())
             .build()
 
