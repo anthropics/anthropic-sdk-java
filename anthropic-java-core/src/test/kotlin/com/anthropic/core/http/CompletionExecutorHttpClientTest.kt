@@ -44,4 +44,19 @@ internal class CompletionExecutorHttpClientTest {
             .hasCauseInstanceOf(RejectedExecutionException::class.java)
         verify(response).close()
     }
+
+    @Test
+    fun executeAsync_whenCanceledAfterCompletion_closesResponse() {
+        val httpClient =
+            CompletionExecutorHttpClient(
+                httpClient = mock { on { executeAsync(any(), any()) } doReturn responseFuture },
+                completionExecutor = { it.run() },
+            )
+        httpClient.executeAsync(request, RequestOptions.none())
+        responseFuture.complete(response)
+
+        request.cancellation.complete(null)
+
+        verify(response).close()
+    }
 }

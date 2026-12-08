@@ -146,6 +146,8 @@ internal fun <T> CompletableFuture<StreamResponse<T>>.toAsync(streamHandlerExecu
                 // to an error, then we will have already completed the future earlier, and this
                 // will be a no-op.
                 onCompleteFuture.complete(null)
+                // On Java 8, canceling `this@toAsync` itself would leave a late response open.
+                this@toAsync.thenRun {}.cancel(false)
             }
         }
     )

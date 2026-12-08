@@ -20,6 +20,7 @@ private constructor(private val firstPage: PageAsync<T>, private val defaultExec
 
     private val onCompleteFuture = CompletableFuture<Void?>()
     private val state = AtomicReference(State.NEW)
+    @Volatile private var nextPage: CompletableFuture<*>? = null
 
     override fun subscribe(handler: AsyncStreamResponse.Handler<T>): AsyncStreamResponse<T> =
         subscribe(handler, defaultExecutor)
@@ -40,7 +41,13 @@ private constructor(private val firstPage: PageAsync<T>, private val defaultExec
             }
 
             items().forEach { handler.onNext(it) }
-            return if (hasNextPage()) nextPage().thenComposeAsync({ it.handle() }, executor)
+            return if (hasNextPage() && state.get() != State.CLOSED)
+                nextPage()
+                    .also {
+                        nextPage = it
+                        if (state.get() == State.CLOSED) it.cancel(false)
+                    }
+                    .thenComposeAsync({ it.handle() }, executor)
             else CompletableFuture.completedFuture(null)
         }
 
@@ -52,7 +59,9 @@ private constructor(private val firstPage: PageAsync<T>, private val defaultExec
                 .whenCompleteAsync(
                     { _, error ->
                         val actualError =
-                            if (error is CompletionException && error.cause != null) error.cause
+                            if (nextPage?.isCancelled == true) null
+                            else if (error is CompletionException && error.cause != null)
+                                error.cause
                             else error
                         try {
                             handler.onComplete(Optional.ofNullable(actualError))
@@ -92,6 +101,7 @@ private constructor(private val firstPage: PageAsync<T>, private val defaultExec
         // to an error, then we will have already completed the future earlier, and this
         // will be a no-op.
         onCompleteFuture.complete(null)
+        nextPage?.cancel(false)
     }
 }
 

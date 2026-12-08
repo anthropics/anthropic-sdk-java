@@ -15,6 +15,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import java.util.concurrent.ThreadLocalRandom
@@ -109,7 +110,12 @@ private constructor(
                     val backoffDuration = getRetryBackoffDuration(retries + 1, response)
                     // All responses must be closed, so close the failed one before retrying.
                     response?.close()
-                    sleeper.sleepAsync(backoffDuration).thenCompose { attempt(retries + 1) }
+                    sleeper
+                        .sleepAsync(backoffDuration)
+                        .runAfterEither(request.cancellation) {
+                            if (request.cancellation.isDone) throw CancellationException()
+                        }
+                        .thenCompose { attempt(retries + 1) }
                 }
                 .thenCompose(Function.identity())
 

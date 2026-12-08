@@ -8,6 +8,7 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLEncoder
 import java.util.Optional
+import java.util.concurrent.CompletableFuture
 
 class HttpRequest
 private constructor(
@@ -17,6 +18,8 @@ private constructor(
     @get:JvmName("headers") val headers: Headers,
     @get:JvmName("queryParams") val queryParams: QueryParams,
     private val body: HttpRequestBody?,
+    /** Completes when the API call that sends this request is canceled. */
+    @get:JvmSynthetic internal val cancellation: CompletableFuture<Void?>,
 ) {
 
     fun body(): Optional<HttpRequestBody> = Optional.ofNullable(body)
@@ -78,6 +81,7 @@ private constructor(
         private var headers: Headers.Builder = Headers.builder()
         private var queryParams: QueryParams.Builder = QueryParams.builder()
         private var body: HttpRequestBody? = null
+        private var cancellation = CompletableFuture<Void?>()
 
         @JvmSynthetic
         internal fun from(request: HttpRequest) = apply {
@@ -87,6 +91,7 @@ private constructor(
             headers = request.headers.toBuilder()
             queryParams = request.queryParams.toBuilder()
             body = request.body
+            cancellation = request.cancellation
         }
 
         fun method(method: HttpMethod) = apply { this.method = method }
@@ -207,6 +212,7 @@ private constructor(
                 headers.build(),
                 queryParams.build(),
                 body,
+                cancellation,
             )
     }
 }

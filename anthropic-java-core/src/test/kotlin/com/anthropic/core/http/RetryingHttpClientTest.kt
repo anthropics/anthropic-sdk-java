@@ -864,6 +864,29 @@ internal class RetryingHttpClientTest {
         verify(1, postRequestedFor(urlPathEqualTo("/something")))
     }
 
+    @Test
+    fun executeAsync_whenCanceledWhileReading_doesNotRetry() {
+        stubFor(post(urlPathEqualTo("/something")).willReturn(ok()))
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.POST)
+                .baseUrl(baseUrl)
+                .addPathSegment("something")
+                .build()
+
+        val future =
+            retryingHttpClientBuilder(RecordingSleeper()).build().executeAsync<Unit>(
+                request,
+                RequestOptions.none(),
+            ) {
+                request.cancellation.complete(null)
+                throw IOException()
+            }
+
+        assertThrows<ExecutionException> { future.get() }
+        verify(1, postRequestedFor(urlPathEqualTo("/something")))
+    }
+
     private class DroppedBody : InputStream() {
         override fun read(): Int = throw IOException("Connection reset")
     }
