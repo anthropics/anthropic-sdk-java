@@ -220,6 +220,10 @@ private constructor(
                 .readTimeout(it.read())
                 .writeTimeout(it.write())
                 .callTimeout(it.request())
+
+            if (request.headers.values("Accept").any(STREAM_CONTENT_TYPES::contains)) {
+                it.streamIdle()?.let(clientBuilder::streamIdleTimeout)
+            }
         }
 
         requestOptions.followRedirects().getOrNull()?.let { clientBuilder.followRedirects(it) }
@@ -639,6 +643,18 @@ private class ResponseBodyInputStream(private val body: ResponseBody, private va
         }
     }
 }
+
+@get:JvmSynthetic
+internal val STREAM_CONTENT_TYPES = setOf("text/event-stream", "application/x-jsonl")
+
+/** Limits how long a stream that has opened can go silent, instead of how long the call takes. */
+@JvmSynthetic
+internal fun okhttp3.OkHttpClient.Builder.streamIdleTimeout(timeout: Duration) =
+    callTimeout(Duration.ZERO).addInterceptor { chain ->
+        chain.proceed(chain.request()).apply {
+            body?.source()?.timeout()?.timeout(timeout.toNanos(), TimeUnit.NANOSECONDS)
+        }
+    }
 
 private fun Call.toIoException(e: IOException): AnthropicIoException {
     if (e is RequestBodyException) {
