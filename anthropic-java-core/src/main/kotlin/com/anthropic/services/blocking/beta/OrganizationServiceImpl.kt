@@ -26,6 +26,12 @@ import com.anthropic.services.blocking.beta.organization.ClaudeTagService
 import com.anthropic.services.blocking.beta.organization.ClaudeTagServiceImpl
 import com.anthropic.services.blocking.beta.organization.ComplianceSettingService
 import com.anthropic.services.blocking.beta.organization.ComplianceSettingServiceImpl
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestBlockService
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestBlockServiceImpl
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestService
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestServiceImpl
+import com.anthropic.services.blocking.beta.organization.ConnectorService
+import com.anthropic.services.blocking.beta.organization.ConnectorServiceImpl
 import com.anthropic.services.blocking.beta.organization.ExternalKeyService
 import com.anthropic.services.blocking.beta.organization.ExternalKeyServiceImpl
 import com.anthropic.services.blocking.beta.organization.ExternalStorageService
@@ -107,6 +113,16 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         PluginMarketplaceServiceImpl(clientOptions)
     }
 
+    private val connectors: ConnectorService by lazy { ConnectorServiceImpl(clientOptions) }
+
+    private val connectorRequests: ConnectorRequestService by lazy {
+        ConnectorRequestServiceImpl(clientOptions)
+    }
+
+    private val connectorRequestBlocks: ConnectorRequestBlockService by lazy {
+        ConnectorRequestBlockServiceImpl(clientOptions)
+    }
+
     private val telemetryDestinations: TelemetryDestinationService by lazy {
         TelemetryDestinationServiceImpl(clientOptions)
     }
@@ -155,6 +171,12 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun plugins(): PluginService = plugins
 
     override fun pluginMarketplaces(): PluginMarketplaceService = pluginMarketplaces
+
+    override fun connectors(): ConnectorService = connectors
+
+    override fun connectorRequests(): ConnectorRequestService = connectorRequests
+
+    override fun connectorRequestBlocks(): ConnectorRequestBlockService = connectorRequestBlocks
 
     override fun telemetryDestinations(): TelemetryDestinationService = telemetryDestinations
 
@@ -245,6 +267,18 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             PluginMarketplaceServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val connectors: ConnectorService.WithRawResponse by lazy {
+            ConnectorServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val connectorRequests: ConnectorRequestService.WithRawResponse by lazy {
+            ConnectorRequestServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val connectorRequestBlocks: ConnectorRequestBlockService.WithRawResponse by lazy {
+            ConnectorRequestBlockServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val telemetryDestinations: TelemetryDestinationService.WithRawResponse by lazy {
             TelemetryDestinationServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -303,6 +337,14 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
         override fun pluginMarketplaces(): PluginMarketplaceService.WithRawResponse =
             pluginMarketplaces
+
+        override fun connectors(): ConnectorService.WithRawResponse = connectors
+
+        override fun connectorRequests(): ConnectorRequestService.WithRawResponse =
+            connectorRequests
+
+        override fun connectorRequestBlocks(): ConnectorRequestBlockService.WithRawResponse =
+            connectorRequestBlocks
 
         override fun telemetryDestinations(): TelemetryDestinationService.WithRawResponse =
             telemetryDestinations

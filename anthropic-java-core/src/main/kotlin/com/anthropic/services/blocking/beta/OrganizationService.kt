@@ -10,6 +10,9 @@ import com.anthropic.services.blocking.beta.organization.ApiKeyService
 import com.anthropic.services.blocking.beta.organization.ClaudeCodeService
 import com.anthropic.services.blocking.beta.organization.ClaudeTagService
 import com.anthropic.services.blocking.beta.organization.ComplianceSettingService
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestBlockService
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestService
+import com.anthropic.services.blocking.beta.organization.ConnectorService
 import com.anthropic.services.blocking.beta.organization.ExternalKeyService
 import com.anthropic.services.blocking.beta.organization.ExternalStorageService
 import com.anthropic.services.blocking.beta.organization.FederationService
@@ -76,6 +79,12 @@ interface OrganizationService {
     fun plugins(): PluginService
 
     fun pluginMarketplaces(): PluginMarketplaceService
+
+    fun connectors(): ConnectorService
+
+    fun connectorRequests(): ConnectorRequestService
+
+    fun connectorRequestBlocks(): ConnectorRequestBlockService
 
     fun telemetryDestinations(): TelemetryDestinationService
 
@@ -150,6 +159,12 @@ interface OrganizationService {
         fun plugins(): PluginService.WithRawResponse
 
         fun pluginMarketplaces(): PluginMarketplaceService.WithRawResponse
+
+        fun connectors(): ConnectorService.WithRawResponse
+
+        fun connectorRequests(): ConnectorRequestService.WithRawResponse
+
+        fun connectorRequestBlocks(): ConnectorRequestBlockService.WithRawResponse
 
         fun telemetryDestinations(): TelemetryDestinationService.WithRawResponse
 

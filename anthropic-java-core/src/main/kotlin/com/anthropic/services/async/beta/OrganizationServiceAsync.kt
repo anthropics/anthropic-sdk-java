@@ -10,6 +10,9 @@ import com.anthropic.services.async.beta.organization.ApiKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ClaudeCodeServiceAsync
 import com.anthropic.services.async.beta.organization.ClaudeTagServiceAsync
 import com.anthropic.services.async.beta.organization.ComplianceSettingServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestBlockServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorServiceAsync
 import com.anthropic.services.async.beta.organization.ExternalKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ExternalStorageServiceAsync
 import com.anthropic.services.async.beta.organization.FederationServiceAsync
@@ -76,6 +79,12 @@ interface OrganizationServiceAsync {
     fun plugins(): PluginServiceAsync
 
     fun pluginMarketplaces(): PluginMarketplaceServiceAsync
+
+    fun connectors(): ConnectorServiceAsync
+
+    fun connectorRequests(): ConnectorRequestServiceAsync
+
+    fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync
 
     fun telemetryDestinations(): TelemetryDestinationServiceAsync
 
@@ -152,6 +161,12 @@ interface OrganizationServiceAsync {
         fun plugins(): PluginServiceAsync.WithRawResponse
 
         fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse
+
+        fun connectors(): ConnectorServiceAsync.WithRawResponse
+
+        fun connectorRequests(): ConnectorRequestServiceAsync.WithRawResponse
+
+        fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync.WithRawResponse
 
         fun telemetryDestinations(): TelemetryDestinationServiceAsync.WithRawResponse
 

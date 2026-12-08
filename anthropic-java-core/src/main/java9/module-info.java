@@ -87,6 +87,11 @@ open module com.anthropic.core {
     exports com.anthropic.models.beta.organization.claudetag.slackchannels;
     exports com.anthropic.models.beta.organization.claudetag.slackworkspaces;
     exports com.anthropic.models.beta.organization.compliancesettings;
+    exports com.anthropic.models.beta.organization.connectorrequestblocks;
+    exports com.anthropic.models.beta.organization.connectorrequests;
+    exports com.anthropic.models.beta.organization.connectorrequests.requesters;
+    exports com.anthropic.models.beta.organization.connectors;
+    exports com.anthropic.models.beta.organization.connectors.rbacroles;
     exports com.anthropic.models.beta.organization.externalkeys;
     exports com.anthropic.models.beta.organization.externalstorage;
     exports com.anthropic.models.beta.organization.federation.issuers;
@@ -193,6 +198,8 @@ open module com.anthropic.core {
     exports com.anthropic.services.async.beta.organization.claudecode.managedsettings;
     exports com.anthropic.services.async.beta.organization.claudetag;
     exports com.anthropic.services.async.beta.organization.claudetag.bundles;
+    exports com.anthropic.services.async.beta.organization.connectorrequests;
+    exports com.anthropic.services.async.beta.organization.connectors;
     exports com.anthropic.services.async.beta.organization.federation;
     exports com.anthropic.services.async.beta.organization.federation.rules;
     exports com.anthropic.services.async.beta.organization.plugins;
@@ -248,6 +255,8 @@ open module com.anthropic.core {
     exports com.anthropic.services.blocking.beta.organization.claudecode.managedsettings;
     exports com.anthropic.services.blocking.beta.organization.claudetag;
     exports com.anthropic.services.blocking.beta.organization.claudetag.bundles;
+    exports com.anthropic.services.blocking.beta.organization.connectorrequests;
+    exports com.anthropic.services.blocking.beta.organization.connectors;
     exports com.anthropic.services.blocking.beta.organization.federation;
     exports com.anthropic.services.blocking.beta.organization.federation.rules;
     exports com.anthropic.services.blocking.beta.organization.plugins;

@@ -74,6 +74,7 @@ import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFail
 import com.anthropic.models.beta.organization.BetaApprovalRequiredException
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableException
+import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredException
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleException
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeException
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsException
@@ -91,6 +92,15 @@ import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelSco
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedException
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRecordedException
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRemovedException
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestApprovedException
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestDeniedException
+import com.anthropic.models.beta.organization.connectorrequests.BetaTooManyConnectorRequestsException
+import com.anthropic.models.beta.organization.connectors.BetaConnectorPreviouslyRemovedException
+import com.anthropic.models.beta.organization.connectors.BetaConnectorRequiresSetupException
+import com.anthropic.models.beta.organization.connectors.BetaConnectorUnavailableException
+import com.anthropic.models.beta.organization.connectors.BetaTooManyConnectorsException
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInUseException
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInWorkspacePolicyException
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageNotAvailableException
@@ -585,6 +595,46 @@ private val errorCodeExceptions:
             { headers, body, path ->
                 ComplianceApiInUseException.builder().headers(headers).body(body).path(path).build()
             },
+        (400 to "connector_previously_removed") to
+            { headers, body, path ->
+                BetaConnectorPreviouslyRemovedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_request_approved") to
+            { headers, body, path ->
+                BetaConnectorRequestApprovedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_request_denied") to
+            { headers, body, path ->
+                BetaConnectorRequestDeniedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_requires_setup") to
+            { headers, body, path ->
+                BetaConnectorRequiresSetupException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_unavailable") to
+            { headers, body, path ->
+                BetaConnectorUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "email_domain_not_allowed") to
             { headers, body, path ->
                 EmailDomainNotAllowedException.builder()
@@ -752,6 +802,14 @@ private val errorCodeExceptions:
         (400 to "key_profile_mismatch") to
             { headers, body, path ->
                 KeyProfileMismatchException.builder().headers(headers).body(body).path(path).build()
+            },
+        (400 to "legal_attestation_required") to
+            { headers, body, path ->
+                BetaLegalAttestationRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "media_download_failed") to
             { headers, body, path ->
@@ -1020,6 +1078,22 @@ private val errorCodeExceptions:
         (400 to "thread_unsupported_request") to
             { headers, body, path ->
                 ThreadUnsupportedRequestException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "too_many_connector_requests") to
+            { headers, body, path ->
+                BetaTooManyConnectorRequestsException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "too_many_connectors") to
+            { headers, body, path ->
+                BetaTooManyConnectorsException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -1444,6 +1518,22 @@ private val errorCodeExceptions:
         (503 to "authorization_check_unavailable") to
             { headers, body, path ->
                 BetaAuthorizationCheckUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (503 to "block_not_recorded") to
+            { headers, body, path ->
+                BetaBlockNotRecordedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (503 to "block_not_removed") to
+            { headers, body, path ->
+                BetaBlockNotRemovedException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

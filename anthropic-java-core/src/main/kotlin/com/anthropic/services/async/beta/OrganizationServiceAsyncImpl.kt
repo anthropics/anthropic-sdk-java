@@ -26,6 +26,12 @@ import com.anthropic.services.async.beta.organization.ClaudeTagServiceAsync
 import com.anthropic.services.async.beta.organization.ClaudeTagServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ComplianceSettingServiceAsync
 import com.anthropic.services.async.beta.organization.ComplianceSettingServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.ConnectorRequestBlockServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestBlockServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.ConnectorRequestServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.ConnectorServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ExternalKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ExternalKeyServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ExternalStorageServiceAsync
@@ -122,6 +128,18 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         PluginMarketplaceServiceAsyncImpl(clientOptions)
     }
 
+    private val connectors: ConnectorServiceAsync by lazy {
+        ConnectorServiceAsyncImpl(clientOptions)
+    }
+
+    private val connectorRequests: ConnectorRequestServiceAsync by lazy {
+        ConnectorRequestServiceAsyncImpl(clientOptions)
+    }
+
+    private val connectorRequestBlocks: ConnectorRequestBlockServiceAsync by lazy {
+        ConnectorRequestBlockServiceAsyncImpl(clientOptions)
+    }
+
     private val telemetryDestinations: TelemetryDestinationServiceAsync by lazy {
         TelemetryDestinationServiceAsyncImpl(clientOptions)
     }
@@ -174,6 +192,13 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun plugins(): PluginServiceAsync = plugins
 
     override fun pluginMarketplaces(): PluginMarketplaceServiceAsync = pluginMarketplaces
+
+    override fun connectors(): ConnectorServiceAsync = connectors
+
+    override fun connectorRequests(): ConnectorRequestServiceAsync = connectorRequests
+
+    override fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync =
+        connectorRequestBlocks
 
     override fun telemetryDestinations(): TelemetryDestinationServiceAsync = telemetryDestinations
 
@@ -264,6 +289,19 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             PluginMarketplaceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val connectors: ConnectorServiceAsync.WithRawResponse by lazy {
+            ConnectorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val connectorRequests: ConnectorRequestServiceAsync.WithRawResponse by lazy {
+            ConnectorRequestServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val connectorRequestBlocks:
+            ConnectorRequestBlockServiceAsync.WithRawResponse by lazy {
+            ConnectorRequestBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val telemetryDestinations:
             TelemetryDestinationServiceAsync.WithRawResponse by lazy {
             TelemetryDestinationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
@@ -324,6 +362,14 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         override fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse =
             pluginMarketplaces
+
+        override fun connectors(): ConnectorServiceAsync.WithRawResponse = connectors
+
+        override fun connectorRequests(): ConnectorRequestServiceAsync.WithRawResponse =
+            connectorRequests
+
+        override fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync.WithRawResponse =
+            connectorRequestBlocks
 
         override fun telemetryDestinations(): TelemetryDestinationServiceAsync.WithRawResponse =
             telemetryDestinations

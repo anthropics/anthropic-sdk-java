@@ -31,6 +31,7 @@ import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
@@ -48,6 +49,15 @@ import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelSco
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRecordedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRemovedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestApprovedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestDeniedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaTooManyConnectorRequestsErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorPreviouslyRemovedErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorRequiresSetupErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorUnavailableErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaTooManyConnectorsErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageFailedCheck
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInUseErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInWorkspacePolicyErrorDetails
@@ -305,6 +315,16 @@ private constructor(
     private val registrationPending: BetaRegistrationPendingErrorDetails? = null,
     private val scanFailed: BetaScanFailedErrorDetails? = null,
     private val scanPending: BetaScanPendingErrorDetails? = null,
+    private val tooManyConnectors: BetaTooManyConnectorsErrorDetails? = null,
+    private val tooManyConnectorRequests: BetaTooManyConnectorRequestsErrorDetails? = null,
+    private val connectorPreviouslyRemoved: BetaConnectorPreviouslyRemovedErrorDetails? = null,
+    private val connectorRequestDenied: BetaConnectorRequestDeniedErrorDetails? = null,
+    private val connectorRequiresSetup: BetaConnectorRequiresSetupErrorDetails? = null,
+    private val connectorUnavailable: BetaConnectorUnavailableErrorDetails? = null,
+    private val legalAttestationRequired: BetaLegalAttestationRequiredErrorDetails? = null,
+    private val blockNotRemoved: BetaBlockNotRemovedErrorDetails? = null,
+    private val connectorRequestApproved: BetaConnectorRequestApprovedErrorDetails? = null,
+    private val blockNotRecorded: BetaBlockNotRecordedErrorDetails? = null,
     private val requestBodyTimeout: BetaRequestBodyTimeoutErrorDetails? = null,
     private val settingsDocumentLimitExceeded: BetaSettingsDocumentLimitExceededErrorDetails? =
         null,
@@ -478,6 +498,16 @@ private constructor(
             registrationPending != null -> ErrorCode.REGISTRATION_PENDING
             scanFailed != null -> ErrorCode.SCAN_FAILED
             scanPending != null -> ErrorCode.SCAN_PENDING
+            tooManyConnectors != null -> ErrorCode.TOO_MANY_CONNECTORS
+            tooManyConnectorRequests != null -> ErrorCode.TOO_MANY_CONNECTOR_REQUESTS
+            connectorPreviouslyRemoved != null -> ErrorCode.CONNECTOR_PREVIOUSLY_REMOVED
+            connectorRequestDenied != null -> ErrorCode.CONNECTOR_REQUEST_DENIED
+            connectorRequiresSetup != null -> ErrorCode.CONNECTOR_REQUIRES_SETUP
+            connectorUnavailable != null -> ErrorCode.CONNECTOR_UNAVAILABLE
+            legalAttestationRequired != null -> ErrorCode.LEGAL_ATTESTATION_REQUIRED
+            blockNotRemoved != null -> ErrorCode.BLOCK_NOT_REMOVED
+            connectorRequestApproved != null -> ErrorCode.CONNECTOR_REQUEST_APPROVED
+            blockNotRecorded != null -> ErrorCode.BLOCK_NOT_RECORDED
             requestBodyTimeout != null -> ErrorCode.REQUEST_BODY_TIMEOUT
             settingsDocumentLimitExceeded != null -> ErrorCode.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
             settingsHistoryLimitExceeded != null -> ErrorCode.SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -637,6 +667,16 @@ private constructor(
             registrationPending != null -> Optional.empty()
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -789,6 +829,16 @@ private constructor(
             registrationPending != null -> Optional.of(registrationPending.pluginId())
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -941,6 +991,16 @@ private constructor(
             registrationPending != null -> Optional.of(registrationPending.pluginVersionId())
             scanFailed != null -> Optional.of(scanFailed.pluginVersionId())
             scanPending != null -> Optional.of(scanPending.pluginVersionId())
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -1093,6 +1153,16 @@ private constructor(
             registrationPending != null -> Optional.empty()
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -1968,6 +2038,82 @@ private constructor(
     fun scanPending(): Optional<BetaScanPendingErrorDetails> = Optional.ofNullable(scanPending)
 
     /**
+     * The organization has more connectors than this endpoint can list or, with the `enabled`
+     * filter, more connector tool restrictions than it can filter by, and retrying will not help.
+     * The message says whether listing without `enabled` will.
+     */
+    fun tooManyConnectors(): Optional<BetaTooManyConnectorsErrorDetails> =
+        Optional.ofNullable(tooManyConnectors)
+
+    /**
+     * There are more connector requests than this endpoint can read in one call, and retrying will
+     * not help. The message says which filter, if any, narrows the call.
+     */
+    fun tooManyConnectorRequests(): Optional<BetaTooManyConnectorRequestsErrorDetails> =
+        Optional.ofNullable(tooManyConnectorRequests)
+
+    /**
+     * The organization enabled this connector earlier and has since removed it, and only an owner
+     * in claude.ai can enable it again, which approves the Connector Request.
+     */
+    fun connectorPreviouslyRemoved(): Optional<BetaConnectorPreviouslyRemovedErrorDetails> =
+        Optional.ofNullable(connectorPreviouslyRemoved)
+
+    /**
+     * The Connector Request was denied and no member is waiting on it, so it cannot be approved.
+     * Enable the connector in claude.ai's settings, or remove any Connector Request Block and
+     * approve after a member asks again.
+     */
+    fun connectorRequestDenied(): Optional<BetaConnectorRequestDeniedErrorDetails> =
+        Optional.ofNullable(connectorRequestDenied)
+
+    /**
+     * Enabling the connector needs input that only claude.ai's settings can take, so it cannot be
+     * enabled through this API. An owner who enables it in claude.ai approves the Connector
+     * Request.
+     */
+    fun connectorRequiresSetup(): Optional<BetaConnectorRequiresSetupErrorDetails> =
+        Optional.ofNullable(connectorRequiresSetup)
+
+    /**
+     * The connector cannot be enabled for the organization, through this API or in claude.ai: for
+     * example, the connector directory no longer lists it or does not offer it to the organization.
+     * Deny the Connector Request so that the members waiting on it are answered.
+     */
+    fun connectorUnavailable(): Optional<BetaConnectorUnavailableErrorDetails> =
+        Optional.ofNullable(connectorUnavailable)
+
+    /**
+     * The organization must accept legal terms each time it enables a connector, which only a
+     * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+     * enables it in claude.ai approves the Connector Request.
+     */
+    fun legalAttestationRequired(): Optional<BetaLegalAttestationRequiredErrorDetails> =
+        Optional.ofNullable(legalAttestationRequired)
+
+    /**
+     * The connector was enabled and the Connector Request approved, but its Connector Request Block
+     * could not be removed. Repeat the request, or delete the block, to finish.
+     */
+    fun blockNotRemoved(): Optional<BetaBlockNotRemovedErrorDetails> =
+        Optional.ofNullable(blockNotRemoved)
+
+    /**
+     * The Connector Request is already approved and no member is waiting on it, so it cannot be
+     * denied. Set a Connector Request Block if members should not be able to ask for the connector
+     * again.
+     */
+    fun connectorRequestApproved(): Optional<BetaConnectorRequestApprovedErrorDetails> =
+        Optional.ofNullable(connectorRequestApproved)
+
+    /**
+     * The members waiting on the connector were denied, but the Connector Request Block could not
+     * be recorded. Repeat the request to finish.
+     */
+    fun blockNotRecorded(): Optional<BetaBlockNotRecordedErrorDetails> =
+        Optional.ofNullable(blockNotRecorded)
+
+    /**
      * The request body did not finish arriving in time, so nothing was done. Send a smaller body,
      * or send it over a faster connection.
      */
@@ -2339,6 +2485,26 @@ private constructor(
     fun isScanFailed(): Boolean = scanFailed != null
 
     fun isScanPending(): Boolean = scanPending != null
+
+    fun isTooManyConnectors(): Boolean = tooManyConnectors != null
+
+    fun isTooManyConnectorRequests(): Boolean = tooManyConnectorRequests != null
+
+    fun isConnectorPreviouslyRemoved(): Boolean = connectorPreviouslyRemoved != null
+
+    fun isConnectorRequestDenied(): Boolean = connectorRequestDenied != null
+
+    fun isConnectorRequiresSetup(): Boolean = connectorRequiresSetup != null
+
+    fun isConnectorUnavailable(): Boolean = connectorUnavailable != null
+
+    fun isLegalAttestationRequired(): Boolean = legalAttestationRequired != null
+
+    fun isBlockNotRemoved(): Boolean = blockNotRemoved != null
+
+    fun isConnectorRequestApproved(): Boolean = connectorRequestApproved != null
+
+    fun isBlockNotRecorded(): Boolean = blockNotRecorded != null
 
     fun isRequestBodyTimeout(): Boolean = requestBodyTimeout != null
 
@@ -3227,6 +3393,82 @@ private constructor(
     fun asScanPending(): BetaScanPendingErrorDetails = scanPending.getOrThrow("scanPending")
 
     /**
+     * The organization has more connectors than this endpoint can list or, with the `enabled`
+     * filter, more connector tool restrictions than it can filter by, and retrying will not help.
+     * The message says whether listing without `enabled` will.
+     */
+    fun asTooManyConnectors(): BetaTooManyConnectorsErrorDetails =
+        tooManyConnectors.getOrThrow("tooManyConnectors")
+
+    /**
+     * There are more connector requests than this endpoint can read in one call, and retrying will
+     * not help. The message says which filter, if any, narrows the call.
+     */
+    fun asTooManyConnectorRequests(): BetaTooManyConnectorRequestsErrorDetails =
+        tooManyConnectorRequests.getOrThrow("tooManyConnectorRequests")
+
+    /**
+     * The organization enabled this connector earlier and has since removed it, and only an owner
+     * in claude.ai can enable it again, which approves the Connector Request.
+     */
+    fun asConnectorPreviouslyRemoved(): BetaConnectorPreviouslyRemovedErrorDetails =
+        connectorPreviouslyRemoved.getOrThrow("connectorPreviouslyRemoved")
+
+    /**
+     * The Connector Request was denied and no member is waiting on it, so it cannot be approved.
+     * Enable the connector in claude.ai's settings, or remove any Connector Request Block and
+     * approve after a member asks again.
+     */
+    fun asConnectorRequestDenied(): BetaConnectorRequestDeniedErrorDetails =
+        connectorRequestDenied.getOrThrow("connectorRequestDenied")
+
+    /**
+     * Enabling the connector needs input that only claude.ai's settings can take, so it cannot be
+     * enabled through this API. An owner who enables it in claude.ai approves the Connector
+     * Request.
+     */
+    fun asConnectorRequiresSetup(): BetaConnectorRequiresSetupErrorDetails =
+        connectorRequiresSetup.getOrThrow("connectorRequiresSetup")
+
+    /**
+     * The connector cannot be enabled for the organization, through this API or in claude.ai: for
+     * example, the connector directory no longer lists it or does not offer it to the organization.
+     * Deny the Connector Request so that the members waiting on it are answered.
+     */
+    fun asConnectorUnavailable(): BetaConnectorUnavailableErrorDetails =
+        connectorUnavailable.getOrThrow("connectorUnavailable")
+
+    /**
+     * The organization must accept legal terms each time it enables a connector, which only a
+     * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+     * enables it in claude.ai approves the Connector Request.
+     */
+    fun asLegalAttestationRequired(): BetaLegalAttestationRequiredErrorDetails =
+        legalAttestationRequired.getOrThrow("legalAttestationRequired")
+
+    /**
+     * The connector was enabled and the Connector Request approved, but its Connector Request Block
+     * could not be removed. Repeat the request, or delete the block, to finish.
+     */
+    fun asBlockNotRemoved(): BetaBlockNotRemovedErrorDetails =
+        blockNotRemoved.getOrThrow("blockNotRemoved")
+
+    /**
+     * The Connector Request is already approved and no member is waiting on it, so it cannot be
+     * denied. Set a Connector Request Block if members should not be able to ask for the connector
+     * again.
+     */
+    fun asConnectorRequestApproved(): BetaConnectorRequestApprovedErrorDetails =
+        connectorRequestApproved.getOrThrow("connectorRequestApproved")
+
+    /**
+     * The members waiting on the connector were denied, but the Connector Request Block could not
+     * be recorded. Repeat the request to finish.
+     */
+    fun asBlockNotRecorded(): BetaBlockNotRecordedErrorDetails =
+        blockNotRecorded.getOrThrow("blockNotRecorded")
+
+    /**
      * The request body did not finish arriving in time, so nothing was done. Send a smaller body,
      * or send it over a faster connection.
      */
@@ -3587,6 +3829,22 @@ private constructor(
             registrationPending != null -> visitor.visitRegistrationPending(registrationPending)
             scanFailed != null -> visitor.visitScanFailed(scanFailed)
             scanPending != null -> visitor.visitScanPending(scanPending)
+            tooManyConnectors != null -> visitor.visitTooManyConnectors(tooManyConnectors)
+            tooManyConnectorRequests != null ->
+                visitor.visitTooManyConnectorRequests(tooManyConnectorRequests)
+            connectorPreviouslyRemoved != null ->
+                visitor.visitConnectorPreviouslyRemoved(connectorPreviouslyRemoved)
+            connectorRequestDenied != null ->
+                visitor.visitConnectorRequestDenied(connectorRequestDenied)
+            connectorRequiresSetup != null ->
+                visitor.visitConnectorRequiresSetup(connectorRequiresSetup)
+            connectorUnavailable != null -> visitor.visitConnectorUnavailable(connectorUnavailable)
+            legalAttestationRequired != null ->
+                visitor.visitLegalAttestationRequired(legalAttestationRequired)
+            blockNotRemoved != null -> visitor.visitBlockNotRemoved(blockNotRemoved)
+            connectorRequestApproved != null ->
+                visitor.visitConnectorRequestApproved(connectorRequestApproved)
+            blockNotRecorded != null -> visitor.visitBlockNotRecorded(blockNotRecorded)
             requestBodyTimeout != null -> visitor.visitRequestBodyTimeout(requestBodyTimeout)
             settingsDocumentLimitExceeded != null ->
                 visitor.visitSettingsDocumentLimitExceeded(settingsDocumentLimitExceeded)
@@ -3774,6 +4032,16 @@ private constructor(
             registrationPending != null -> registrationPending.validate()
             scanFailed != null -> scanFailed.validate()
             scanPending != null -> scanPending.validate()
+            tooManyConnectors != null -> tooManyConnectors.validate()
+            tooManyConnectorRequests != null -> tooManyConnectorRequests.validate()
+            connectorPreviouslyRemoved != null -> connectorPreviouslyRemoved.validate()
+            connectorRequestDenied != null -> connectorRequestDenied.validate()
+            connectorRequiresSetup != null -> connectorRequiresSetup.validate()
+            connectorUnavailable != null -> connectorUnavailable.validate()
+            legalAttestationRequired != null -> legalAttestationRequired.validate()
+            blockNotRemoved != null -> blockNotRemoved.validate()
+            connectorRequestApproved != null -> connectorRequestApproved.validate()
+            blockNotRecorded != null -> blockNotRecorded.validate()
             requestBodyTimeout != null -> requestBodyTimeout.validate()
             settingsDocumentLimitExceeded != null -> settingsDocumentLimitExceeded.validate()
             settingsHistoryLimitExceeded != null -> settingsHistoryLimitExceeded.validate()
@@ -3951,6 +4219,16 @@ private constructor(
             registrationPending != null -> registrationPending.validity()
             scanFailed != null -> scanFailed.validity()
             scanPending != null -> scanPending.validity()
+            tooManyConnectors != null -> tooManyConnectors.validity()
+            tooManyConnectorRequests != null -> tooManyConnectorRequests.validity()
+            connectorPreviouslyRemoved != null -> connectorPreviouslyRemoved.validity()
+            connectorRequestDenied != null -> connectorRequestDenied.validity()
+            connectorRequiresSetup != null -> connectorRequiresSetup.validity()
+            connectorUnavailable != null -> connectorUnavailable.validity()
+            legalAttestationRequired != null -> legalAttestationRequired.validity()
+            blockNotRemoved != null -> blockNotRemoved.validity()
+            connectorRequestApproved != null -> connectorRequestApproved.validity()
+            blockNotRecorded != null -> blockNotRecorded.validity()
             requestBodyTimeout != null -> requestBodyTimeout.validity()
             settingsDocumentLimitExceeded != null -> settingsDocumentLimitExceeded.validity()
             settingsHistoryLimitExceeded != null -> settingsHistoryLimitExceeded.validity()
@@ -4113,6 +4391,16 @@ private constructor(
             registrationPending == other.registrationPending &&
             scanFailed == other.scanFailed &&
             scanPending == other.scanPending &&
+            tooManyConnectors == other.tooManyConnectors &&
+            tooManyConnectorRequests == other.tooManyConnectorRequests &&
+            connectorPreviouslyRemoved == other.connectorPreviouslyRemoved &&
+            connectorRequestDenied == other.connectorRequestDenied &&
+            connectorRequiresSetup == other.connectorRequiresSetup &&
+            connectorUnavailable == other.connectorUnavailable &&
+            legalAttestationRequired == other.legalAttestationRequired &&
+            blockNotRemoved == other.blockNotRemoved &&
+            connectorRequestApproved == other.connectorRequestApproved &&
+            blockNotRecorded == other.blockNotRecorded &&
             requestBodyTimeout == other.requestBodyTimeout &&
             settingsDocumentLimitExceeded == other.settingsDocumentLimitExceeded &&
             settingsHistoryLimitExceeded == other.settingsHistoryLimitExceeded &&
@@ -4264,6 +4552,16 @@ private constructor(
             registrationPending,
             scanFailed,
             scanPending,
+            tooManyConnectors,
+            tooManyConnectorRequests,
+            connectorPreviouslyRemoved,
+            connectorRequestDenied,
+            connectorRequiresSetup,
+            connectorUnavailable,
+            legalAttestationRequired,
+            blockNotRemoved,
+            connectorRequestApproved,
+            blockNotRecorded,
             requestBodyTimeout,
             settingsDocumentLimitExceeded,
             settingsHistoryLimitExceeded,
@@ -4504,6 +4802,23 @@ private constructor(
             registrationPending != null -> "ErrorDetails{registrationPending=$registrationPending}"
             scanFailed != null -> "ErrorDetails{scanFailed=$scanFailed}"
             scanPending != null -> "ErrorDetails{scanPending=$scanPending}"
+            tooManyConnectors != null -> "ErrorDetails{tooManyConnectors=$tooManyConnectors}"
+            tooManyConnectorRequests != null ->
+                "ErrorDetails{tooManyConnectorRequests=$tooManyConnectorRequests}"
+            connectorPreviouslyRemoved != null ->
+                "ErrorDetails{connectorPreviouslyRemoved=$connectorPreviouslyRemoved}"
+            connectorRequestDenied != null ->
+                "ErrorDetails{connectorRequestDenied=$connectorRequestDenied}"
+            connectorRequiresSetup != null ->
+                "ErrorDetails{connectorRequiresSetup=$connectorRequiresSetup}"
+            connectorUnavailable != null ->
+                "ErrorDetails{connectorUnavailable=$connectorUnavailable}"
+            legalAttestationRequired != null ->
+                "ErrorDetails{legalAttestationRequired=$legalAttestationRequired}"
+            blockNotRemoved != null -> "ErrorDetails{blockNotRemoved=$blockNotRemoved}"
+            connectorRequestApproved != null ->
+                "ErrorDetails{connectorRequestApproved=$connectorRequestApproved}"
+            blockNotRecorded != null -> "ErrorDetails{blockNotRecorded=$blockNotRecorded}"
             requestBodyTimeout != null -> "ErrorDetails{requestBodyTimeout=$requestBodyTimeout}"
             settingsDocumentLimitExceeded != null ->
                 "ErrorDetails{settingsDocumentLimitExceeded=$settingsDocumentLimitExceeded}"
@@ -5747,6 +6062,106 @@ private constructor(
             ofScanPending(BetaScanPendingErrorDetails.of(pluginVersionId))
 
         /**
+         * The organization has more connectors than this endpoint can list or, with the `enabled`
+         * filter, more connector tool restrictions than it can filter by, and retrying will not
+         * help. The message says whether listing without `enabled` will.
+         */
+        @JvmStatic
+        fun ofTooManyConnectors(tooManyConnectors: BetaTooManyConnectorsErrorDetails) =
+            ErrorDetails(tooManyConnectors = tooManyConnectors)
+
+        /**
+         * There are more connector requests than this endpoint can read in one call, and retrying
+         * will not help. The message says which filter, if any, narrows the call.
+         */
+        @JvmStatic
+        fun ofTooManyConnectorRequests(
+            tooManyConnectorRequests: BetaTooManyConnectorRequestsErrorDetails
+        ) = ErrorDetails(tooManyConnectorRequests = tooManyConnectorRequests)
+
+        /**
+         * The organization enabled this connector earlier and has since removed it, and only an
+         * owner in claude.ai can enable it again, which approves the Connector Request.
+         */
+        @JvmStatic
+        fun ofConnectorPreviouslyRemoved(
+            connectorPreviouslyRemoved: BetaConnectorPreviouslyRemovedErrorDetails
+        ) = ErrorDetails(connectorPreviouslyRemoved = connectorPreviouslyRemoved)
+
+        /**
+         * The Connector Request was denied and no member is waiting on it, so it cannot be
+         * approved. Enable the connector in claude.ai's settings, or remove any Connector Request
+         * Block and approve after a member asks again.
+         */
+        @JvmStatic
+        fun ofConnectorRequestDenied(
+            connectorRequestDenied: BetaConnectorRequestDeniedErrorDetails
+        ) = ErrorDetails(connectorRequestDenied = connectorRequestDenied)
+
+        /**
+         * Enabling the connector needs input that only claude.ai's settings can take, so it cannot
+         * be enabled through this API. An owner who enables it in claude.ai approves the Connector
+         * Request.
+         */
+        @JvmStatic
+        fun ofConnectorRequiresSetup(
+            connectorRequiresSetup: BetaConnectorRequiresSetupErrorDetails
+        ) = ErrorDetails(connectorRequiresSetup = connectorRequiresSetup)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofConnectorRequiresSetup] variant
+         * is built from the given required [setup].
+         */
+        @JvmStatic
+        fun ofConnectorRequiresSetup(setup: BetaConnectorRequiresSetupErrorDetails.Setup) =
+            ofConnectorRequiresSetup(BetaConnectorRequiresSetupErrorDetails.of(setup))
+
+        /**
+         * The connector cannot be enabled for the organization, through this API or in claude.ai:
+         * for example, the connector directory no longer lists it or does not offer it to the
+         * organization. Deny the Connector Request so that the members waiting on it are answered.
+         */
+        @JvmStatic
+        fun ofConnectorUnavailable(connectorUnavailable: BetaConnectorUnavailableErrorDetails) =
+            ErrorDetails(connectorUnavailable = connectorUnavailable)
+
+        /**
+         * The organization must accept legal terms each time it enables a connector, which only a
+         * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+         * enables it in claude.ai approves the Connector Request.
+         */
+        @JvmStatic
+        fun ofLegalAttestationRequired(
+            legalAttestationRequired: BetaLegalAttestationRequiredErrorDetails
+        ) = ErrorDetails(legalAttestationRequired = legalAttestationRequired)
+
+        /**
+         * The connector was enabled and the Connector Request approved, but its Connector Request
+         * Block could not be removed. Repeat the request, or delete the block, to finish.
+         */
+        @JvmStatic
+        fun ofBlockNotRemoved(blockNotRemoved: BetaBlockNotRemovedErrorDetails) =
+            ErrorDetails(blockNotRemoved = blockNotRemoved)
+
+        /**
+         * The Connector Request is already approved and no member is waiting on it, so it cannot be
+         * denied. Set a Connector Request Block if members should not be able to ask for the
+         * connector again.
+         */
+        @JvmStatic
+        fun ofConnectorRequestApproved(
+            connectorRequestApproved: BetaConnectorRequestApprovedErrorDetails
+        ) = ErrorDetails(connectorRequestApproved = connectorRequestApproved)
+
+        /**
+         * The members waiting on the connector were denied, but the Connector Request Block could
+         * not be recorded. Repeat the request to finish.
+         */
+        @JvmStatic
+        fun ofBlockNotRecorded(blockNotRecorded: BetaBlockNotRecordedErrorDetails) =
+            ErrorDetails(blockNotRecorded = blockNotRecorded)
+
+        /**
          * The request body did not finish arriving in time, so nothing was done. Send a smaller
          * body, or send it over a faster connection.
          */
@@ -6835,6 +7250,84 @@ private constructor(
         fun visitScanPending(scanPending: BetaScanPendingErrorDetails): T
 
         /**
+         * The organization has more connectors than this endpoint can list or, with the `enabled`
+         * filter, more connector tool restrictions than it can filter by, and retrying will not
+         * help. The message says whether listing without `enabled` will.
+         */
+        fun visitTooManyConnectors(tooManyConnectors: BetaTooManyConnectorsErrorDetails): T
+
+        /**
+         * There are more connector requests than this endpoint can read in one call, and retrying
+         * will not help. The message says which filter, if any, narrows the call.
+         */
+        fun visitTooManyConnectorRequests(
+            tooManyConnectorRequests: BetaTooManyConnectorRequestsErrorDetails
+        ): T
+
+        /**
+         * The organization enabled this connector earlier and has since removed it, and only an
+         * owner in claude.ai can enable it again, which approves the Connector Request.
+         */
+        fun visitConnectorPreviouslyRemoved(
+            connectorPreviouslyRemoved: BetaConnectorPreviouslyRemovedErrorDetails
+        ): T
+
+        /**
+         * The Connector Request was denied and no member is waiting on it, so it cannot be
+         * approved. Enable the connector in claude.ai's settings, or remove any Connector Request
+         * Block and approve after a member asks again.
+         */
+        fun visitConnectorRequestDenied(
+            connectorRequestDenied: BetaConnectorRequestDeniedErrorDetails
+        ): T
+
+        /**
+         * Enabling the connector needs input that only claude.ai's settings can take, so it cannot
+         * be enabled through this API. An owner who enables it in claude.ai approves the Connector
+         * Request.
+         */
+        fun visitConnectorRequiresSetup(
+            connectorRequiresSetup: BetaConnectorRequiresSetupErrorDetails
+        ): T
+
+        /**
+         * The connector cannot be enabled for the organization, through this API or in claude.ai:
+         * for example, the connector directory no longer lists it or does not offer it to the
+         * organization. Deny the Connector Request so that the members waiting on it are answered.
+         */
+        fun visitConnectorUnavailable(connectorUnavailable: BetaConnectorUnavailableErrorDetails): T
+
+        /**
+         * The organization must accept legal terms each time it enables a connector, which only a
+         * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+         * enables it in claude.ai approves the Connector Request.
+         */
+        fun visitLegalAttestationRequired(
+            legalAttestationRequired: BetaLegalAttestationRequiredErrorDetails
+        ): T
+
+        /**
+         * The connector was enabled and the Connector Request approved, but its Connector Request
+         * Block could not be removed. Repeat the request, or delete the block, to finish.
+         */
+        fun visitBlockNotRemoved(blockNotRemoved: BetaBlockNotRemovedErrorDetails): T
+
+        /**
+         * The Connector Request is already approved and no member is waiting on it, so it cannot be
+         * denied. Set a Connector Request Block if members should not be able to ask for the
+         * connector again.
+         */
+        fun visitConnectorRequestApproved(
+            connectorRequestApproved: BetaConnectorRequestApprovedErrorDetails
+        ): T
+
+        /**
+         * The members waiting on the connector were denied, but the Connector Request Block could
+         * not be recorded. Repeat the request to finish.
+         */
+        fun visitBlockNotRecorded(blockNotRecorded: BetaBlockNotRecordedErrorDetails): T
+
+        /**
          * The request body did not finish arriving in time, so nothing was done. Send a smaller
          * body, or send it over a faster connection.
          */
@@ -7361,6 +7854,36 @@ private constructor(
                 }
                 "scan_pending" -> {
                     return deserializeScanPending(node, json)
+                }
+                "too_many_connectors" -> {
+                    return deserializeTooManyConnectors(node, json)
+                }
+                "too_many_connector_requests" -> {
+                    return deserializeTooManyConnectorRequests(node, json)
+                }
+                "connector_previously_removed" -> {
+                    return deserializeConnectorPreviouslyRemoved(node, json)
+                }
+                "connector_request_denied" -> {
+                    return deserializeConnectorRequestDenied(node, json)
+                }
+                "connector_requires_setup" -> {
+                    return deserializeConnectorRequiresSetup(node, json)
+                }
+                "connector_unavailable" -> {
+                    return deserializeConnectorUnavailable(node, json)
+                }
+                "legal_attestation_required" -> {
+                    return deserializeLegalAttestationRequired(node, json)
+                }
+                "block_not_removed" -> {
+                    return deserializeBlockNotRemoved(node, json)
+                }
+                "connector_request_approved" -> {
+                    return deserializeConnectorRequestApproved(node, json)
+                }
+                "block_not_recorded" -> {
+                    return deserializeBlockNotRecorded(node, json)
                 }
                 "request_body_timeout" -> {
                     return deserializeRequestBodyTimeout(node, json)
@@ -8663,6 +9186,99 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeTooManyConnectors(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTooManyConnectorsErrorDetails>())?.let {
+                ErrorDetails(tooManyConnectors = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTooManyConnectorRequests(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTooManyConnectorRequestsErrorDetails>())
+                ?.let { ErrorDetails(tooManyConnectorRequests = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorPreviouslyRemoved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaConnectorPreviouslyRemovedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(connectorPreviouslyRemoved = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorRequestDenied(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorRequestDeniedErrorDetails>())
+                ?.let { ErrorDetails(connectorRequestDenied = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorRequiresSetup(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorRequiresSetupErrorDetails>())
+                ?.let { ErrorDetails(connectorRequiresSetup = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorUnavailableErrorDetails>())
+                ?.let { ErrorDetails(connectorUnavailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeLegalAttestationRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaLegalAttestationRequiredErrorDetails>())
+                ?.let { ErrorDetails(legalAttestationRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeBlockNotRemoved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaBlockNotRemovedErrorDetails>())?.let {
+                ErrorDetails(blockNotRemoved = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorRequestApproved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorRequestApprovedErrorDetails>())
+                ?.let { ErrorDetails(connectorRequestApproved = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeBlockNotRecorded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaBlockNotRecordedErrorDetails>())?.let {
+                ErrorDetails(blockNotRecorded = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeRequestBodyTimeout(
             node: JsonNode,
             json: JsonValue,
@@ -9083,6 +9699,23 @@ private constructor(
                     generator.writeObject(value.registrationPending)
                 value.scanFailed != null -> generator.writeObject(value.scanFailed)
                 value.scanPending != null -> generator.writeObject(value.scanPending)
+                value.tooManyConnectors != null -> generator.writeObject(value.tooManyConnectors)
+                value.tooManyConnectorRequests != null ->
+                    generator.writeObject(value.tooManyConnectorRequests)
+                value.connectorPreviouslyRemoved != null ->
+                    generator.writeObject(value.connectorPreviouslyRemoved)
+                value.connectorRequestDenied != null ->
+                    generator.writeObject(value.connectorRequestDenied)
+                value.connectorRequiresSetup != null ->
+                    generator.writeObject(value.connectorRequiresSetup)
+                value.connectorUnavailable != null ->
+                    generator.writeObject(value.connectorUnavailable)
+                value.legalAttestationRequired != null ->
+                    generator.writeObject(value.legalAttestationRequired)
+                value.blockNotRemoved != null -> generator.writeObject(value.blockNotRemoved)
+                value.connectorRequestApproved != null ->
+                    generator.writeObject(value.connectorRequestApproved)
+                value.blockNotRecorded != null -> generator.writeObject(value.blockNotRecorded)
                 value.requestBodyTimeout != null -> generator.writeObject(value.requestBodyTimeout)
                 value.settingsDocumentLimitExceeded != null ->
                     generator.writeObject(value.settingsDocumentLimitExceeded)
@@ -9527,6 +10160,33 @@ private constructor(
 
             @JvmField val SCAN_PENDING = ErrorCode(JsonField.of("scan_pending"))
 
+            @JvmField val TOO_MANY_CONNECTORS = ErrorCode(JsonField.of("too_many_connectors"))
+
+            @JvmField
+            val TOO_MANY_CONNECTOR_REQUESTS = ErrorCode(JsonField.of("too_many_connector_requests"))
+
+            @JvmField
+            val CONNECTOR_PREVIOUSLY_REMOVED =
+                ErrorCode(JsonField.of("connector_previously_removed"))
+
+            @JvmField
+            val CONNECTOR_REQUEST_DENIED = ErrorCode(JsonField.of("connector_request_denied"))
+
+            @JvmField
+            val CONNECTOR_REQUIRES_SETUP = ErrorCode(JsonField.of("connector_requires_setup"))
+
+            @JvmField val CONNECTOR_UNAVAILABLE = ErrorCode(JsonField.of("connector_unavailable"))
+
+            @JvmField
+            val LEGAL_ATTESTATION_REQUIRED = ErrorCode(JsonField.of("legal_attestation_required"))
+
+            @JvmField val BLOCK_NOT_REMOVED = ErrorCode(JsonField.of("block_not_removed"))
+
+            @JvmField
+            val CONNECTOR_REQUEST_APPROVED = ErrorCode(JsonField.of("connector_request_approved"))
+
+            @JvmField val BLOCK_NOT_RECORDED = ErrorCode(JsonField.of("block_not_recorded"))
+
             @JvmField val REQUEST_BODY_TIMEOUT = ErrorCode(JsonField.of("request_body_timeout"))
 
             @JvmField
@@ -9723,6 +10383,16 @@ private constructor(
                     "registration_pending" -> REGISTRATION_PENDING
                     "scan_failed" -> SCAN_FAILED
                     "scan_pending" -> SCAN_PENDING
+                    "too_many_connectors" -> TOO_MANY_CONNECTORS
+                    "too_many_connector_requests" -> TOO_MANY_CONNECTOR_REQUESTS
+                    "connector_previously_removed" -> CONNECTOR_PREVIOUSLY_REMOVED
+                    "connector_request_denied" -> CONNECTOR_REQUEST_DENIED
+                    "connector_requires_setup" -> CONNECTOR_REQUIRES_SETUP
+                    "connector_unavailable" -> CONNECTOR_UNAVAILABLE
+                    "legal_attestation_required" -> LEGAL_ATTESTATION_REQUIRED
+                    "block_not_removed" -> BLOCK_NOT_REMOVED
+                    "connector_request_approved" -> CONNECTOR_REQUEST_APPROVED
+                    "block_not_recorded" -> BLOCK_NOT_RECORDED
                     "request_body_timeout" -> REQUEST_BODY_TIMEOUT
                     "settings_document_limit_exceeded" -> SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                     "settings_history_limit_exceeded" -> SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -9884,6 +10554,16 @@ private constructor(
             REGISTRATION_PENDING,
             SCAN_FAILED,
             SCAN_PENDING,
+            TOO_MANY_CONNECTORS,
+            TOO_MANY_CONNECTOR_REQUESTS,
+            CONNECTOR_PREVIOUSLY_REMOVED,
+            CONNECTOR_REQUEST_DENIED,
+            CONNECTOR_REQUIRES_SETUP,
+            CONNECTOR_UNAVAILABLE,
+            LEGAL_ATTESTATION_REQUIRED,
+            BLOCK_NOT_REMOVED,
+            CONNECTOR_REQUEST_APPROVED,
+            BLOCK_NOT_RECORDED,
             REQUEST_BODY_TIMEOUT,
             SETTINGS_DOCUMENT_LIMIT_EXCEEDED,
             SETTINGS_HISTORY_LIMIT_EXCEEDED,
@@ -10043,6 +10723,16 @@ private constructor(
             REGISTRATION_PENDING,
             SCAN_FAILED,
             SCAN_PENDING,
+            TOO_MANY_CONNECTORS,
+            TOO_MANY_CONNECTOR_REQUESTS,
+            CONNECTOR_PREVIOUSLY_REMOVED,
+            CONNECTOR_REQUEST_DENIED,
+            CONNECTOR_REQUIRES_SETUP,
+            CONNECTOR_UNAVAILABLE,
+            LEGAL_ATTESTATION_REQUIRED,
+            BLOCK_NOT_REMOVED,
+            CONNECTOR_REQUEST_APPROVED,
+            BLOCK_NOT_RECORDED,
             REQUEST_BODY_TIMEOUT,
             SETTINGS_DOCUMENT_LIMIT_EXCEEDED,
             SETTINGS_HISTORY_LIMIT_EXCEEDED,
@@ -10210,6 +10900,16 @@ private constructor(
                 REGISTRATION_PENDING -> Value.REGISTRATION_PENDING
                 SCAN_FAILED -> Value.SCAN_FAILED
                 SCAN_PENDING -> Value.SCAN_PENDING
+                TOO_MANY_CONNECTORS -> Value.TOO_MANY_CONNECTORS
+                TOO_MANY_CONNECTOR_REQUESTS -> Value.TOO_MANY_CONNECTOR_REQUESTS
+                CONNECTOR_PREVIOUSLY_REMOVED -> Value.CONNECTOR_PREVIOUSLY_REMOVED
+                CONNECTOR_REQUEST_DENIED -> Value.CONNECTOR_REQUEST_DENIED
+                CONNECTOR_REQUIRES_SETUP -> Value.CONNECTOR_REQUIRES_SETUP
+                CONNECTOR_UNAVAILABLE -> Value.CONNECTOR_UNAVAILABLE
+                LEGAL_ATTESTATION_REQUIRED -> Value.LEGAL_ATTESTATION_REQUIRED
+                BLOCK_NOT_REMOVED -> Value.BLOCK_NOT_REMOVED
+                CONNECTOR_REQUEST_APPROVED -> Value.CONNECTOR_REQUEST_APPROVED
+                BLOCK_NOT_RECORDED -> Value.BLOCK_NOT_RECORDED
                 REQUEST_BODY_TIMEOUT -> Value.REQUEST_BODY_TIMEOUT
                 SETTINGS_DOCUMENT_LIMIT_EXCEEDED -> Value.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                 SETTINGS_HISTORY_LIMIT_EXCEEDED -> Value.SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -10379,6 +11079,16 @@ private constructor(
                 REGISTRATION_PENDING -> Known.REGISTRATION_PENDING
                 SCAN_FAILED -> Known.SCAN_FAILED
                 SCAN_PENDING -> Known.SCAN_PENDING
+                TOO_MANY_CONNECTORS -> Known.TOO_MANY_CONNECTORS
+                TOO_MANY_CONNECTOR_REQUESTS -> Known.TOO_MANY_CONNECTOR_REQUESTS
+                CONNECTOR_PREVIOUSLY_REMOVED -> Known.CONNECTOR_PREVIOUSLY_REMOVED
+                CONNECTOR_REQUEST_DENIED -> Known.CONNECTOR_REQUEST_DENIED
+                CONNECTOR_REQUIRES_SETUP -> Known.CONNECTOR_REQUIRES_SETUP
+                CONNECTOR_UNAVAILABLE -> Known.CONNECTOR_UNAVAILABLE
+                LEGAL_ATTESTATION_REQUIRED -> Known.LEGAL_ATTESTATION_REQUIRED
+                BLOCK_NOT_REMOVED -> Known.BLOCK_NOT_REMOVED
+                CONNECTOR_REQUEST_APPROVED -> Known.CONNECTOR_REQUEST_APPROVED
+                BLOCK_NOT_RECORDED -> Known.BLOCK_NOT_RECORDED
                 REQUEST_BODY_TIMEOUT -> Known.REQUEST_BODY_TIMEOUT
                 SETTINGS_DOCUMENT_LIMIT_EXCEEDED -> Known.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                 SETTINGS_HISTORY_LIMIT_EXCEEDED -> Known.SETTINGS_HISTORY_LIMIT_EXCEEDED

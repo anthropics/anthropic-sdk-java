@@ -1,0 +1,112 @@
+package com.anthropic.services.blocking.beta.organization.connectors
+
+import com.anthropic.core.ClientOptions
+import com.anthropic.core.RequestOptions
+import com.anthropic.core.checkRequired
+import com.anthropic.core.handlers.errorBodyHandler
+import com.anthropic.core.handlers.errorHandler
+import com.anthropic.core.handlers.jsonHandler
+import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpCall
+import com.anthropic.core.http.HttpMethod
+import com.anthropic.core.http.HttpRequest
+import com.anthropic.core.http.HttpResponse
+import com.anthropic.core.http.HttpResponse.Handler
+import com.anthropic.core.http.HttpResponseFor
+import com.anthropic.core.http.parseable
+import com.anthropic.core.opentelemetry.ApiCallClient
+import com.anthropic.core.prepare
+import com.anthropic.models.beta.organization.connectors.rbacroles.RbacRoleListPage
+import com.anthropic.models.beta.organization.connectors.rbacroles.RbacRoleListPageResponse
+import com.anthropic.models.beta.organization.connectors.rbacroles.RbacRoleListParams
+import java.util.function.Consumer
+import kotlin.jvm.optionals.getOrNull
+
+class RbacRoleServiceImpl internal constructor(private val clientOptions: ClientOptions) :
+    RbacRoleService {
+
+    companion object {
+
+        private val DEFAULT_HEADERS =
+            Headers.builder().put("anthropic-beta", "ce-connectors-2026-09-16").build()
+    }
+
+    private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
+
+    override fun withRawResponse(): RbacRoleService.WithRawResponse = withRawResponse
+
+    override fun withOptions(modifier: Consumer<ClientOptions.Builder>): RbacRoleService =
+        RbacRoleServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun list(
+        params: RbacRoleListParams,
+        requestOptions: RequestOptions,
+    ): RbacRoleListPage =
+        // get /v1/organizations/connectors/{connector_id}/rbac_roles
+        withRawResponse.listCall(params, requestOptions).read()
+
+    class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
+        RbacRoleService.WithRawResponse {
+
+        private val errorHandler: Handler<HttpResponse> =
+            errorHandler(errorBodyHandler(clientOptions.jsonMapper))
+
+        override fun withOptions(
+            modifier: Consumer<ClientOptions.Builder>
+        ): RbacRoleService.WithRawResponse =
+            RbacRoleServiceImpl.WithRawResponseImpl(
+                clientOptions.toBuilder().apply(modifier::accept).build()
+            )
+
+        private val listHandler: Handler<RbacRoleListPageResponse> =
+            jsonHandler<RbacRoleListPageResponse>(clientOptions.jsonMapper)
+
+        override fun list(
+            params: RbacRoleListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<RbacRoleListPage> = listCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun listCall(
+            params: RbacRoleListParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<RbacRoleListPage> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("connectorId", params.connectorId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v1", "organizations", "connectors")
+                    .addPathParam("connectorId", params._pathParam(0))
+                    .addPathSegments("rbac_roles")
+                    .putAllHeaders(DEFAULT_HEADERS)
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions =
+                requestOptions
+                    .applyDefaults(RequestOptions.from(clientOptions))
+                    .withQualifiers(mapOf("beta" to "true"))
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { listHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
+                        }
+                        .let {
+                            RbacRoleListPage.builder()
+                                .service(RbacRoleServiceImpl(clientOptions))
+                                .params(params)
+                                .response(it)
+                                .build()
+                        }
+                }
+            }
+        }
+    }
+}

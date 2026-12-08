@@ -25,6 +25,7 @@ import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
@@ -42,6 +43,15 @@ import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelSco
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRecordedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRemovedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestApprovedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestDeniedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaTooManyConnectorRequestsErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorPreviouslyRemovedErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorRequiresSetupErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorUnavailableErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaTooManyConnectorsErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageFailedCheck
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInUseErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInWorkspacePolicyErrorDetails
@@ -3839,6 +3849,278 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofTooManyConnectors() {
+        val tooManyConnectors = BetaTooManyConnectorsErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTooManyConnectors(tooManyConnectors)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tooManyConnectors" to Optional.of(tooManyConnectors)))
+    }
+
+    @Test
+    fun ofTooManyConnectorsRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTooManyConnectors(BetaTooManyConnectorsErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTooManyConnectorRequests() {
+        val tooManyConnectorRequests = BetaTooManyConnectorRequestsErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTooManyConnectorRequests(tooManyConnectorRequests)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tooManyConnectorRequests" to Optional.of(tooManyConnectorRequests)))
+    }
+
+    @Test
+    fun ofTooManyConnectorRequestsRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTooManyConnectorRequests(
+                BetaTooManyConnectorRequestsErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofConnectorPreviouslyRemoved() {
+        val connectorPreviouslyRemoved =
+            BetaConnectorPreviouslyRemovedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofConnectorPreviouslyRemoved(connectorPreviouslyRemoved)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("connectorPreviouslyRemoved" to Optional.of(connectorPreviouslyRemoved))
+            )
+    }
+
+    @Test
+    fun ofConnectorPreviouslyRemovedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofConnectorPreviouslyRemoved(
+                BetaConnectorPreviouslyRemovedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofConnectorRequestDenied() {
+        val connectorRequestDenied = BetaConnectorRequestDeniedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofConnectorRequestDenied(connectorRequestDenied)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("connectorRequestDenied" to Optional.of(connectorRequestDenied)))
+    }
+
+    @Test
+    fun ofConnectorRequestDeniedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofConnectorRequestDenied(
+                BetaConnectorRequestDeniedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofConnectorRequiresSetup() {
+        val connectorRequiresSetup =
+            BetaConnectorRequiresSetupErrorDetails.of(
+                BetaConnectorRequiresSetupErrorDetails.Setup.OAUTH_CLIENT
+            )
+
+        val errorDetails = ErrorDetails.ofConnectorRequiresSetup(connectorRequiresSetup)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("connectorRequiresSetup" to Optional.of(connectorRequiresSetup)))
+    }
+
+    @Test
+    fun ofConnectorRequiresSetupRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofConnectorRequiresSetup(
+                BetaConnectorRequiresSetupErrorDetails.of(
+                    BetaConnectorRequiresSetupErrorDetails.Setup.OAUTH_CLIENT
+                )
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofConnectorUnavailable() {
+        val connectorUnavailable = BetaConnectorUnavailableErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofConnectorUnavailable(connectorUnavailable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("connectorUnavailable" to Optional.of(connectorUnavailable)))
+    }
+
+    @Test
+    fun ofConnectorUnavailableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofConnectorUnavailable(
+                BetaConnectorUnavailableErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofLegalAttestationRequired() {
+        val legalAttestationRequired = BetaLegalAttestationRequiredErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofLegalAttestationRequired(legalAttestationRequired)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("legalAttestationRequired" to Optional.of(legalAttestationRequired)))
+    }
+
+    @Test
+    fun ofLegalAttestationRequiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofLegalAttestationRequired(
+                BetaLegalAttestationRequiredErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofBlockNotRemoved() {
+        val blockNotRemoved = BetaBlockNotRemovedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofBlockNotRemoved(blockNotRemoved)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("blockNotRemoved" to Optional.of(blockNotRemoved)))
+    }
+
+    @Test
+    fun ofBlockNotRemovedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofBlockNotRemoved(BetaBlockNotRemovedErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofConnectorRequestApproved() {
+        val connectorRequestApproved = BetaConnectorRequestApprovedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofConnectorRequestApproved(connectorRequestApproved)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("connectorRequestApproved" to Optional.of(connectorRequestApproved)))
+    }
+
+    @Test
+    fun ofConnectorRequestApprovedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofConnectorRequestApproved(
+                BetaConnectorRequestApprovedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofBlockNotRecorded() {
+        val blockNotRecorded = BetaBlockNotRecordedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofBlockNotRecorded(blockNotRecorded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("blockNotRecorded" to Optional.of(blockNotRecorded)))
+    }
+
+    @Test
+    fun ofBlockNotRecordedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofBlockNotRecorded(BetaBlockNotRecordedErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofRequestBodyTimeout() {
         val requestBodyTimeout = BetaRequestBodyTimeoutErrorDetails.builder().build()
 
@@ -4554,6 +4836,16 @@ internal class ErrorDetailsTest {
                 "registrationPending" to errorDetails.registrationPending(),
                 "scanFailed" to errorDetails.scanFailed(),
                 "scanPending" to errorDetails.scanPending(),
+                "tooManyConnectors" to errorDetails.tooManyConnectors(),
+                "tooManyConnectorRequests" to errorDetails.tooManyConnectorRequests(),
+                "connectorPreviouslyRemoved" to errorDetails.connectorPreviouslyRemoved(),
+                "connectorRequestDenied" to errorDetails.connectorRequestDenied(),
+                "connectorRequiresSetup" to errorDetails.connectorRequiresSetup(),
+                "connectorUnavailable" to errorDetails.connectorUnavailable(),
+                "legalAttestationRequired" to errorDetails.legalAttestationRequired(),
+                "blockNotRemoved" to errorDetails.blockNotRemoved(),
+                "connectorRequestApproved" to errorDetails.connectorRequestApproved(),
+                "blockNotRecorded" to errorDetails.blockNotRecorded(),
                 "requestBodyTimeout" to errorDetails.requestBodyTimeout(),
                 "settingsDocumentLimitExceeded" to errorDetails.settingsDocumentLimitExceeded(),
                 "settingsHistoryLimitExceeded" to errorDetails.settingsHistoryLimitExceeded(),
