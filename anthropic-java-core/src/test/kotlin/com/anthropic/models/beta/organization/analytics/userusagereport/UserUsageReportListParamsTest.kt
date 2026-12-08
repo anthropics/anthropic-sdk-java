@@ -14,7 +14,7 @@ internal class UserUsageReportListParamsTest {
     @Test
     fun create() {
         UserUsageReportListParams.builder()
-            .startingAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+            .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
             .bucketWidth(UserUsageReportListParams.BucketWidth.DAY)
             .addClaudeTagCategory(BetaAnalyticsClaudeTagCategory.ENGAGED)
             .addClaudeTagUserId("U0123ABCDEF")
@@ -40,7 +40,7 @@ internal class UserUsageReportListParamsTest {
     fun queryParams() {
         val params =
             UserUsageReportListParams.builder()
-                .startingAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
                 .bucketWidth(UserUsageReportListParams.BucketWidth.DAY)
                 .addClaudeTagCategory(BetaAnalyticsClaudeTagCategory.ENGAGED)
                 .addClaudeTagUserId("U0123ABCDEF")
@@ -66,7 +66,7 @@ internal class UserUsageReportListParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
-                    .put("starting_at", "2019-12-27T18:11:19.117Z")
+                    .put("starting_at", "2026-09-01T00:00:00Z")
                     .put("bucket_width", "1d")
                     .put("claude_tag_categories[]", "engaged")
                     .put("claude_tag_user_ids[]", "U0123ABCDEF")
@@ -93,12 +93,12 @@ internal class UserUsageReportListParamsTest {
     fun queryParamsWithoutOptionalFields() {
         val params =
             UserUsageReportListParams.builder()
-                .startingAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
                 .build()
 
         val queryParams = params._queryParams()
 
         assertThat(queryParams)
-            .isEqualTo(QueryParams.builder().put("starting_at", "2019-12-27T18:11:19.117Z").build())
+            .isEqualTo(QueryParams.builder().put("starting_at", "2026-09-01T00:00:00Z").build())
     }
 }

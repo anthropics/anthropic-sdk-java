@@ -10,7 +10,7 @@ internal class SummaryListParamsTest {
     @Test
     fun create() {
         SummaryListParams.builder()
-            .startingDate(LocalDate.parse("2019-12-27"))
+            .startingDate(LocalDate.parse("2026-09-01"))
             .endingDate(LocalDate.parse("2019-12-27"))
             .addFilter("string")
             .limit(1L)
@@ -22,7 +22,7 @@ internal class SummaryListParamsTest {
     fun queryParams() {
         val params =
             SummaryListParams.builder()
-                .startingDate(LocalDate.parse("2019-12-27"))
+                .startingDate(LocalDate.parse("2026-09-01"))
                 .endingDate(LocalDate.parse("2019-12-27"))
                 .addFilter("string")
                 .limit(1L)
@@ -34,7 +34,7 @@ internal class SummaryListParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
-                    .put("starting_date", "2019-12-27")
+                    .put("starting_date", "2026-09-01")
                     .put("ending_date", "2019-12-27")
                     .put("filter[]", "string")
                     .put("limit", "1")
@@ -45,11 +45,11 @@ internal class SummaryListParamsTest {
 
     @Test
     fun queryParamsWithoutOptionalFields() {
-        val params = SummaryListParams.builder().startingDate(LocalDate.parse("2019-12-27")).build()
+        val params = SummaryListParams.builder().startingDate(LocalDate.parse("2026-09-01")).build()
 
         val queryParams = params._queryParams()
 
         assertThat(queryParams)
-            .isEqualTo(QueryParams.builder().put("starting_date", "2019-12-27").build())
+            .isEqualTo(QueryParams.builder().put("starting_date", "2026-09-01").build())
     }
 }

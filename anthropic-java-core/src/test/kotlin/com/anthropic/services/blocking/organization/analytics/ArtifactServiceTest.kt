@@ -22,7 +22,7 @@ internal class ArtifactServiceTest {
 
         val page =
             artifactService.list(
-                ArtifactListParams.builder().date(LocalDate.parse("2019-12-27")).build()
+                ArtifactListParams.builder().date(LocalDate.parse("2026-09-01")).build()
             )
 
         page.response().validate()
