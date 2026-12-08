@@ -57,6 +57,8 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
      * @throws com.anthropic.models.InferenceGeoRequiredException
+     * @throws com.anthropic.models.messages.MediaDownloadFailedException
+     * @throws com.anthropic.models.messages.MediaProcessingFailedException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
@@ -141,6 +143,8 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
      * @throws com.anthropic.models.InferenceGeoRequiredException
+     * @throws com.anthropic.models.messages.MediaDownloadFailedException
+     * @throws com.anthropic.models.messages.MediaProcessingFailedException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
@@ -213,6 +217,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionNothingToSummarizeException
      * @throws com.anthropic.models.messages.CompactionSignatureInvalidException
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
+     * @throws com.anthropic.models.messages.MediaProcessingFailedException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException

@@ -96,6 +96,8 @@ import com.anthropic.models.messages.CompactionTooManyToolReferencesErrorDetails
 import com.anthropic.models.messages.CompactionToolChangesMismatchErrorDetails
 import com.anthropic.models.messages.CompactionUnavailableErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
+import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
+import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
 import com.anthropic.models.messages.ThreadAlreadyContinuedErrorDetails
 import com.anthropic.models.messages.ThreadContinueInFlightErrorDetails
 import com.anthropic.models.messages.ThreadFingerprintMismatchErrorDetails
@@ -167,6 +169,8 @@ private constructor(
     private val compactionToolChangesMismatch: CompactionToolChangesMismatchErrorDetails? = null,
     private val imageDimensionsTooLarge: ImageDimensionsTooLargeErrorDetails? = null,
     private val inferenceGeoRequired: InferenceGeoRequiredErrorDetails? = null,
+    private val mediaDownloadFailed: MediaDownloadFailedErrorDetails? = null,
+    private val mediaProcessingFailed: MediaProcessingFailedErrorDetails? = null,
     private val organizationOnHold: OrganizationOnHoldErrorDetails? = null,
     private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
@@ -349,6 +353,8 @@ private constructor(
             compactionToolChangesMismatch != null -> ErrorCode.COMPACTION_TOOL_CHANGES_MISMATCH
             imageDimensionsTooLarge != null -> ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE
             inferenceGeoRequired != null -> ErrorCode.INFERENCE_GEO_REQUIRED
+            mediaDownloadFailed != null -> ErrorCode.MEDIA_DOWNLOAD_FAILED
+            mediaProcessingFailed != null -> ErrorCode.MEDIA_PROCESSING_FAILED
             organizationOnHold != null -> ErrorCode.ORGANIZATION_ON_HOLD
             organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
@@ -496,6 +502,157 @@ private constructor(
                 ErrorCode.of(_json?.asObject()?.getOrNull()?.get("error_code") ?: JsonMissing.of())
         }
 
+    fun paths(): Optional<List<String>> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.of(imageDimensionsTooLarge.paths())
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.of(mediaDownloadFailed.paths())
+            mediaProcessingFailed != null -> Optional.of(mediaProcessingFailed.paths())
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            else -> _json.getProperty<List<String>>("paths").asKnown()
+        }
+
     fun pluginId(): Optional<String> =
         when {
             availableToolsLimitExceeded != null -> Optional.empty()
@@ -513,6 +670,8 @@ private constructor(
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
             inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -662,6 +821,8 @@ private constructor(
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
             inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -811,6 +972,8 @@ private constructor(
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
             inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1030,6 +1193,22 @@ private constructor(
      */
     fun inferenceGeoRequired(): Optional<InferenceGeoRequiredErrorDetails> =
         Optional.ofNullable(inferenceGeoRequired)
+
+    /**
+     * One or more images or documents in the request could not be downloaded from their URLs, and
+     * trying again is not expected to help. Fix the URL of each block in `paths`, send its content
+     * another way, or remove it, then retry.
+     */
+    fun mediaDownloadFailed(): Optional<MediaDownloadFailedErrorDetails> =
+        Optional.ofNullable(mediaDownloadFailed)
+
+    /**
+     * The content of one or more images or documents in the request is corrupt, is not the kind of
+     * file that the block takes, or cannot be rendered. Replace or remove each block in `paths`,
+     * then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+     */
+    fun mediaProcessingFailed(): Optional<MediaProcessingFailedErrorDetails> =
+        Optional.ofNullable(mediaProcessingFailed)
 
     /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -1911,6 +2090,10 @@ private constructor(
 
     fun isInferenceGeoRequired(): Boolean = inferenceGeoRequired != null
 
+    fun isMediaDownloadFailed(): Boolean = mediaDownloadFailed != null
+
+    fun isMediaProcessingFailed(): Boolean = mediaProcessingFailed != null
+
     fun isOrganizationOnHold(): Boolean = organizationOnHold != null
 
     fun isOrganizationUrlFetchDisabled(): Boolean = organizationUrlFetchDisabled != null
@@ -2260,6 +2443,22 @@ private constructor(
      */
     fun asInferenceGeoRequired(): InferenceGeoRequiredErrorDetails =
         inferenceGeoRequired.getOrThrow("inferenceGeoRequired")
+
+    /**
+     * One or more images or documents in the request could not be downloaded from their URLs, and
+     * trying again is not expected to help. Fix the URL of each block in `paths`, send its content
+     * another way, or remove it, then retry.
+     */
+    fun asMediaDownloadFailed(): MediaDownloadFailedErrorDetails =
+        mediaDownloadFailed.getOrThrow("mediaDownloadFailed")
+
+    /**
+     * The content of one or more images or documents in the request is corrupt, is not the kind of
+     * file that the block takes, or cannot be rendered. Replace or remove each block in `paths`,
+     * then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+     */
+    fun asMediaProcessingFailed(): MediaProcessingFailedErrorDetails =
+        mediaProcessingFailed.getOrThrow("mediaProcessingFailed")
 
     /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -3167,6 +3366,9 @@ private constructor(
             imageDimensionsTooLarge != null ->
                 visitor.visitImageDimensionsTooLarge(imageDimensionsTooLarge)
             inferenceGeoRequired != null -> visitor.visitInferenceGeoRequired(inferenceGeoRequired)
+            mediaDownloadFailed != null -> visitor.visitMediaDownloadFailed(mediaDownloadFailed)
+            mediaProcessingFailed != null ->
+                visitor.visitMediaProcessingFailed(mediaProcessingFailed)
             organizationOnHold != null -> visitor.visitOrganizationOnHold(organizationOnHold)
             organizationUrlFetchDisabled != null ->
                 visitor.visitOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
@@ -3425,6 +3627,8 @@ private constructor(
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validate()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validate()
             inferenceGeoRequired != null -> inferenceGeoRequired.validate()
+            mediaDownloadFailed != null -> mediaDownloadFailed.validate()
+            mediaProcessingFailed != null -> mediaProcessingFailed.validate()
             organizationOnHold != null -> organizationOnHold.validate()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
@@ -3599,6 +3803,8 @@ private constructor(
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validity()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validity()
             inferenceGeoRequired != null -> inferenceGeoRequired.validity()
+            mediaDownloadFailed != null -> mediaDownloadFailed.validity()
+            mediaProcessingFailed != null -> mediaProcessingFailed.validity()
             organizationOnHold != null -> organizationOnHold.validity()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
@@ -3761,6 +3967,8 @@ private constructor(
             compactionToolChangesMismatch == other.compactionToolChangesMismatch &&
             imageDimensionsTooLarge == other.imageDimensionsTooLarge &&
             inferenceGeoRequired == other.inferenceGeoRequired &&
+            mediaDownloadFailed == other.mediaDownloadFailed &&
+            mediaProcessingFailed == other.mediaProcessingFailed &&
             organizationOnHold == other.organizationOnHold &&
             organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
@@ -3911,6 +4119,8 @@ private constructor(
             compactionToolChangesMismatch,
             imageDimensionsTooLarge,
             inferenceGeoRequired,
+            mediaDownloadFailed,
+            mediaProcessingFailed,
             organizationOnHold,
             organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
@@ -4073,6 +4283,9 @@ private constructor(
                 "ErrorDetails{imageDimensionsTooLarge=$imageDimensionsTooLarge}"
             inferenceGeoRequired != null ->
                 "ErrorDetails{inferenceGeoRequired=$inferenceGeoRequired}"
+            mediaDownloadFailed != null -> "ErrorDetails{mediaDownloadFailed=$mediaDownloadFailed}"
+            mediaProcessingFailed != null ->
+                "ErrorDetails{mediaProcessingFailed=$mediaProcessingFailed}"
             organizationOnHold != null -> "ErrorDetails{organizationOnHold=$organizationOnHold}"
             organizationUrlFetchDisabled != null ->
                 "ErrorDetails{organizationUrlFetchDisabled=$organizationUrlFetchDisabled}"
@@ -4406,6 +4619,41 @@ private constructor(
         @JvmStatic
         fun ofInferenceGeoRequired(inferenceGeoRequired: InferenceGeoRequiredErrorDetails) =
             ErrorDetails(inferenceGeoRequired = inferenceGeoRequired)
+
+        /**
+         * One or more images or documents in the request could not be downloaded from their URLs,
+         * and trying again is not expected to help. Fix the URL of each block in `paths`, send its
+         * content another way, or remove it, then retry.
+         */
+        @JvmStatic
+        fun ofMediaDownloadFailed(mediaDownloadFailed: MediaDownloadFailedErrorDetails) =
+            ErrorDetails(mediaDownloadFailed = mediaDownloadFailed)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofMediaDownloadFailed] variant is
+         * built from the given required [paths].
+         */
+        @JvmStatic
+        fun ofMediaDownloadFailed(paths: List<String>) =
+            ofMediaDownloadFailed(MediaDownloadFailedErrorDetails.of(paths))
+
+        /**
+         * The content of one or more images or documents in the request is corrupt, is not the kind
+         * of file that the block takes, or cannot be rendered. Replace or remove each block in
+         * `paths`, then retry. Token counting stops at the first PDF that fails, and then lists
+         * only that block.
+         */
+        @JvmStatic
+        fun ofMediaProcessingFailed(mediaProcessingFailed: MediaProcessingFailedErrorDetails) =
+            ErrorDetails(mediaProcessingFailed = mediaProcessingFailed)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofMediaProcessingFailed] variant
+         * is built from the given required [paths].
+         */
+        @JvmStatic
+        fun ofMediaProcessingFailed(paths: List<String>) =
+            ofMediaProcessingFailed(MediaProcessingFailedErrorDetails.of(paths))
 
         /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -5735,6 +5983,21 @@ private constructor(
         fun visitInferenceGeoRequired(inferenceGeoRequired: InferenceGeoRequiredErrorDetails): T
 
         /**
+         * One or more images or documents in the request could not be downloaded from their URLs,
+         * and trying again is not expected to help. Fix the URL of each block in `paths`, send its
+         * content another way, or remove it, then retry.
+         */
+        fun visitMediaDownloadFailed(mediaDownloadFailed: MediaDownloadFailedErrorDetails): T
+
+        /**
+         * The content of one or more images or documents in the request is corrupt, is not the kind
+         * of file that the block takes, or cannot be rendered. Replace or remove each block in
+         * `paths`, then retry. Token counting stops at the first PDF that fails, and then lists
+         * only that block.
+         */
+        fun visitMediaProcessingFailed(mediaProcessingFailed: MediaProcessingFailedErrorDetails): T
+
+        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -6700,6 +6963,12 @@ private constructor(
                 "inference_geo_required" -> {
                     return deserializeInferenceGeoRequired(node, json)
                 }
+                "media_download_failed" -> {
+                    return deserializeMediaDownloadFailed(node, json)
+                }
+                "media_processing_failed" -> {
+                    return deserializeMediaProcessingFailed(node, json)
+                }
                 "organization_on_hold" -> {
                     return deserializeOrganizationOnHold(node, json)
                 }
@@ -7227,6 +7496,24 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<InferenceGeoRequiredErrorDetails>())?.let {
                 ErrorDetails(inferenceGeoRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMediaDownloadFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<MediaDownloadFailedErrorDetails>())?.let {
+                ErrorDetails(mediaDownloadFailed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMediaProcessingFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<MediaProcessingFailedErrorDetails>())?.let {
+                ErrorDetails(mediaProcessingFailed = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
 
@@ -8531,6 +8818,10 @@ private constructor(
                     generator.writeObject(value.imageDimensionsTooLarge)
                 value.inferenceGeoRequired != null ->
                     generator.writeObject(value.inferenceGeoRequired)
+                value.mediaDownloadFailed != null ->
+                    generator.writeObject(value.mediaDownloadFailed)
+                value.mediaProcessingFailed != null ->
+                    generator.writeObject(value.mediaProcessingFailed)
                 value.organizationOnHold != null -> generator.writeObject(value.organizationOnHold)
                 value.organizationUrlFetchDisabled != null ->
                     generator.writeObject(value.organizationUrlFetchDisabled)
@@ -8822,6 +9113,11 @@ private constructor(
             val IMAGE_DIMENSIONS_TOO_LARGE = ErrorCode(JsonField.of("image_dimensions_too_large"))
 
             @JvmField val INFERENCE_GEO_REQUIRED = ErrorCode(JsonField.of("inference_geo_required"))
+
+            @JvmField val MEDIA_DOWNLOAD_FAILED = ErrorCode(JsonField.of("media_download_failed"))
+
+            @JvmField
+            val MEDIA_PROCESSING_FAILED = ErrorCode(JsonField.of("media_processing_failed"))
 
             @JvmField val ORGANIZATION_ON_HOLD = ErrorCode(JsonField.of("organization_on_hold"))
 
@@ -9236,6 +9532,8 @@ private constructor(
                     "compaction_tool_changes_mismatch" -> COMPACTION_TOOL_CHANGES_MISMATCH
                     "image_dimensions_too_large" -> IMAGE_DIMENSIONS_TOO_LARGE
                     "inference_geo_required" -> INFERENCE_GEO_REQUIRED
+                    "media_download_failed" -> MEDIA_DOWNLOAD_FAILED
+                    "media_processing_failed" -> MEDIA_PROCESSING_FAILED
                     "organization_on_hold" -> ORGANIZATION_ON_HOLD
                     "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
@@ -9399,6 +9697,8 @@ private constructor(
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
             INFERENCE_GEO_REQUIRED,
+            MEDIA_DOWNLOAD_FAILED,
+            MEDIA_PROCESSING_FAILED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -9555,6 +9855,8 @@ private constructor(
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
             INFERENCE_GEO_REQUIRED,
+            MEDIA_DOWNLOAD_FAILED,
+            MEDIA_PROCESSING_FAILED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -9714,6 +10016,8 @@ private constructor(
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Value.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Value.IMAGE_DIMENSIONS_TOO_LARGE
                 INFERENCE_GEO_REQUIRED -> Value.INFERENCE_GEO_REQUIRED
+                MEDIA_DOWNLOAD_FAILED -> Value.MEDIA_DOWNLOAD_FAILED
+                MEDIA_PROCESSING_FAILED -> Value.MEDIA_PROCESSING_FAILED
                 ORGANIZATION_ON_HOLD -> Value.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
@@ -9880,6 +10184,8 @@ private constructor(
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Known.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Known.IMAGE_DIMENSIONS_TOO_LARGE
                 INFERENCE_GEO_REQUIRED -> Known.INFERENCE_GEO_REQUIRED
+                MEDIA_DOWNLOAD_FAILED -> Known.MEDIA_DOWNLOAD_FAILED
+                MEDIA_PROCESSING_FAILED -> Known.MEDIA_PROCESSING_FAILED
                 ORGANIZATION_ON_HOLD -> Known.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID

@@ -90,6 +90,8 @@ import com.anthropic.models.messages.CompactionTooManyToolReferencesErrorDetails
 import com.anthropic.models.messages.CompactionToolChangesMismatchErrorDetails
 import com.anthropic.models.messages.CompactionUnavailableErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
+import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
+import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
 import com.anthropic.models.messages.ThreadAlreadyContinuedErrorDetails
 import com.anthropic.models.messages.ThreadContinueInFlightErrorDetails
 import com.anthropic.models.messages.ThreadFingerprintMismatchErrorDetails
@@ -132,6 +134,7 @@ import com.anthropic.models.userprofiles.UserProfileNotFoundErrorDetails
 import com.anthropic.models.userprofiles.UserProfileRequiredErrorDetails
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -560,6 +563,62 @@ internal class ErrorDetailsTest {
         val jsonMapper = jsonMapper()
         val errorDetails =
             ErrorDetails.ofInferenceGeoRequired(InferenceGeoRequiredErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofMediaDownloadFailed() {
+        val mediaDownloadFailed =
+            MediaDownloadFailedErrorDetails.builder().addPath("string").build()
+
+        val errorDetails = ErrorDetails.ofMediaDownloadFailed(mediaDownloadFailed)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("mediaDownloadFailed" to Optional.of(mediaDownloadFailed)))
+    }
+
+    @Test
+    fun ofMediaDownloadFailedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofMediaDownloadFailed(
+                MediaDownloadFailedErrorDetails.builder().addPath("string").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofMediaProcessingFailed() {
+        val mediaProcessingFailed =
+            MediaProcessingFailedErrorDetails.builder().addPath("string").build()
+
+        val errorDetails = ErrorDetails.ofMediaProcessingFailed(mediaProcessingFailed)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("mediaProcessingFailed" to Optional.of(mediaProcessingFailed)))
+    }
+
+    @Test
+    fun ofMediaProcessingFailedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofMediaProcessingFailed(
+                MediaProcessingFailedErrorDetails.builder().addPath("string").build()
+            )
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -4269,6 +4328,7 @@ internal class ErrorDetailsTest {
                     JsonValue.from(
                         mapOf(
                             "error_code" to "unknown_variant",
+                            "paths" to listOf("string"),
                             "plugin_id" to "plugin_id",
                             "plugin_version_id" to "plugin_version_id",
                             "slack_channel_id" to "slack_channel_id",
@@ -4280,6 +4340,7 @@ internal class ErrorDetailsTest {
         val e = assertThrows<AnthropicInvalidDataException> { errorDetails.validate() }
         assertThat(e).hasMessageStartingWith("Unknown ")
 
+        assertThat(errorDetails.paths().getOrNull()).containsExactly("string")
         assertThat(errorDetails.pluginId()).contains("plugin_id")
         assertThat(errorDetails.pluginVersionId()).contains("plugin_version_id")
         assertThat(errorDetails.slackChannelId()).contains("slack_channel_id")
@@ -4319,6 +4380,7 @@ internal class ErrorDetailsTest {
         val e = assertThrows<AnthropicInvalidDataException> { errorDetails.validate() }
         assertThat(e).hasMessageStartingWith("Unknown ")
 
+        assertThat(errorDetails.paths()).isEmpty
         assertThat(errorDetails.pluginId()).isEmpty
         assertThat(errorDetails.pluginVersionId()).isEmpty
         assertThat(errorDetails.slackChannelId()).isEmpty
@@ -4341,6 +4403,8 @@ internal class ErrorDetailsTest {
                 "compactionToolChangesMismatch" to errorDetails.compactionToolChangesMismatch(),
                 "imageDimensionsTooLarge" to errorDetails.imageDimensionsTooLarge(),
                 "inferenceGeoRequired" to errorDetails.inferenceGeoRequired(),
+                "mediaDownloadFailed" to errorDetails.mediaDownloadFailed(),
+                "mediaProcessingFailed" to errorDetails.mediaProcessingFailed(),
                 "organizationOnHold" to errorDetails.organizationOnHold(),
                 "organizationUrlFetchDisabled" to errorDetails.organizationUrlFetchDisabled(),
                 "requestBodyEncodingInvalid" to errorDetails.requestBodyEncodingInvalid(),

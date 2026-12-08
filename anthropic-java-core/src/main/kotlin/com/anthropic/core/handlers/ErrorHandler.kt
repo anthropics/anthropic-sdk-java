@@ -137,6 +137,8 @@ import com.anthropic.models.messages.CompactionTooManyToolReferencesException
 import com.anthropic.models.messages.CompactionToolChangesMismatchException
 import com.anthropic.models.messages.CompactionUnavailableException
 import com.anthropic.models.messages.ImageDimensionsTooLargeException
+import com.anthropic.models.messages.MediaDownloadFailedException
+import com.anthropic.models.messages.MediaProcessingFailedException
 import com.anthropic.models.messages.ThreadAlreadyContinuedException
 import com.anthropic.models.messages.ThreadContinueInFlightException
 import com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -741,6 +743,22 @@ private val errorCodeExceptions:
         (400 to "key_profile_mismatch") to
             { headers, body, path ->
                 KeyProfileMismatchException.builder().headers(headers).body(body).path(path).build()
+            },
+        (400 to "media_download_failed") to
+            { headers, body, path ->
+                MediaDownloadFailedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "media_processing_failed") to
+            { headers, body, path ->
+                MediaProcessingFailedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "org_api_key_limit_exceeded") to
             { headers, body, path ->
