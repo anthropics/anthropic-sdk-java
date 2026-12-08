@@ -165,6 +165,7 @@ import com.anthropic.models.organization.invites.InviteAlreadyExistsException
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessException
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedException
 import com.anthropic.models.organization.users.CannotRemoveLastMemberException
+import com.anthropic.models.organization.workspaces.BaaConfirmationRequiredException
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchException
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveException
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchException
@@ -415,6 +416,14 @@ private val errorCodeExceptions:
         (400 to "available_tools_limit_exceeded") to
             { headers, body, path ->
                 AvailableToolsLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "baa_confirmation_required") to
+            { headers, body, path ->
+                BaaConfirmationRequiredException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

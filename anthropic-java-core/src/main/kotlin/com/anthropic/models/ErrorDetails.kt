@@ -124,6 +124,7 @@ import com.anthropic.models.organization.invites.InviteAlreadyExistsErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedErrorDetails
 import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetails
+import com.anthropic.models.organization.workspaces.BaaConfirmationRequiredErrorDetails
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchErrorDetails
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveErrorDetails
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchErrorDetails
@@ -230,6 +231,7 @@ private constructor(
     private val workspacePolicyViolation: WorkspacePolicyViolationErrorDetails? = null,
     private val externalKeyChanged: ExternalKeyChangedErrorDetails? = null,
     private val workspaceCreatedIncomplete: WorkspaceCreatedIncompleteErrorDetails? = null,
+    private val baaConfirmationRequired: BaaConfirmationRequiredErrorDetails? = null,
     private val storageProfileMismatch: StorageProfileMismatchErrorDetails? = null,
     private val userProfileCleared: UserProfileClearedErrorDetails? = null,
     private val changeOutcomeUnknown: ChangeOutcomeUnknownErrorDetails? = null,
@@ -409,6 +411,7 @@ private constructor(
             workspacePolicyViolation != null -> ErrorCode.WORKSPACE_POLICY_VIOLATION
             externalKeyChanged != null -> ErrorCode.EXTERNAL_KEY_CHANGED
             workspaceCreatedIncomplete != null -> ErrorCode.WORKSPACE_CREATED_INCOMPLETE
+            baaConfirmationRequired != null -> ErrorCode.BAA_CONFIRMATION_REQUIRED
             storageProfileMismatch != null -> ErrorCode.STORAGE_PROFILE_MISMATCH
             userProfileCleared != null -> ErrorCode.USER_PROFILE_CLEARED
             changeOutcomeUnknown != null -> ErrorCode.CHANGE_OUTCOME_UNKNOWN
@@ -571,6 +574,7 @@ private constructor(
             workspacePolicyViolation != null -> Optional.empty()
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
             userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
@@ -722,6 +726,7 @@ private constructor(
             workspacePolicyViolation != null -> Optional.empty()
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
             userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
@@ -873,6 +878,7 @@ private constructor(
             workspacePolicyViolation != null -> Optional.empty()
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
             userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
@@ -1024,6 +1030,7 @@ private constructor(
             workspacePolicyViolation != null -> Optional.empty()
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
             userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
@@ -1539,6 +1546,14 @@ private constructor(
      */
     fun workspaceCreatedIncomplete(): Optional<WorkspaceCreatedIncompleteErrorDetails> =
         Optional.ofNullable(workspaceCreatedIncomplete)
+
+    /**
+     * The organization has a Business Associate Agreement (BAA), which does not cover Enterprise
+     * Frontier Safeguards, so the request changed nothing. Make the change in the Claude Console
+     * and confirm that no protected health information (PHI) will be sent to the Workspace.
+     */
+    fun baaConfirmationRequired(): Optional<BaaConfirmationRequiredErrorDetails> =
+        Optional.ofNullable(baaConfirmationRequired)
 
     /**
      * The Workspace's storage and its user profile don't match: the Workspace and its storage must
@@ -2197,6 +2212,8 @@ private constructor(
 
     fun isWorkspaceCreatedIncomplete(): Boolean = workspaceCreatedIncomplete != null
 
+    fun isBaaConfirmationRequired(): Boolean = baaConfirmationRequired != null
+
     fun isStorageProfileMismatch(): Boolean = storageProfileMismatch != null
 
     fun isUserProfileCleared(): Boolean = userProfileCleared != null
@@ -2789,6 +2806,14 @@ private constructor(
      */
     fun asWorkspaceCreatedIncomplete(): WorkspaceCreatedIncompleteErrorDetails =
         workspaceCreatedIncomplete.getOrThrow("workspaceCreatedIncomplete")
+
+    /**
+     * The organization has a Business Associate Agreement (BAA), which does not cover Enterprise
+     * Frontier Safeguards, so the request changed nothing. Make the change in the Claude Console
+     * and confirm that no protected health information (PHI) will be sent to the Workspace.
+     */
+    fun asBaaConfirmationRequired(): BaaConfirmationRequiredErrorDetails =
+        baaConfirmationRequired.getOrThrow("baaConfirmationRequired")
 
     /**
      * The Workspace's storage and its user profile don't match: the Workspace and its storage must
@@ -3460,6 +3485,8 @@ private constructor(
             externalKeyChanged != null -> visitor.visitExternalKeyChanged(externalKeyChanged)
             workspaceCreatedIncomplete != null ->
                 visitor.visitWorkspaceCreatedIncomplete(workspaceCreatedIncomplete)
+            baaConfirmationRequired != null ->
+                visitor.visitBaaConfirmationRequired(baaConfirmationRequired)
             storageProfileMismatch != null ->
                 visitor.visitStorageProfileMismatch(storageProfileMismatch)
             userProfileCleared != null -> visitor.visitUserProfileCleared(userProfileCleared)
@@ -3682,6 +3709,7 @@ private constructor(
             workspacePolicyViolation != null -> workspacePolicyViolation.validate()
             externalKeyChanged != null -> externalKeyChanged.validate()
             workspaceCreatedIncomplete != null -> workspaceCreatedIncomplete.validate()
+            baaConfirmationRequired != null -> baaConfirmationRequired.validate()
             storageProfileMismatch != null -> storageProfileMismatch.validate()
             userProfileCleared != null -> userProfileCleared.validate()
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validate()
@@ -3858,6 +3886,7 @@ private constructor(
             workspacePolicyViolation != null -> workspacePolicyViolation.validity()
             externalKeyChanged != null -> externalKeyChanged.validity()
             workspaceCreatedIncomplete != null -> workspaceCreatedIncomplete.validity()
+            baaConfirmationRequired != null -> baaConfirmationRequired.validity()
             storageProfileMismatch != null -> storageProfileMismatch.validity()
             userProfileCleared != null -> userProfileCleared.validity()
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validity()
@@ -4020,6 +4049,7 @@ private constructor(
             workspacePolicyViolation == other.workspacePolicyViolation &&
             externalKeyChanged == other.externalKeyChanged &&
             workspaceCreatedIncomplete == other.workspaceCreatedIncomplete &&
+            baaConfirmationRequired == other.baaConfirmationRequired &&
             storageProfileMismatch == other.storageProfileMismatch &&
             userProfileCleared == other.userProfileCleared &&
             changeOutcomeUnknown == other.changeOutcomeUnknown &&
@@ -4171,6 +4201,7 @@ private constructor(
             workspacePolicyViolation,
             externalKeyChanged,
             workspaceCreatedIncomplete,
+            baaConfirmationRequired,
             storageProfileMismatch,
             userProfileCleared,
             changeOutcomeUnknown,
@@ -4372,6 +4403,8 @@ private constructor(
             externalKeyChanged != null -> "ErrorDetails{externalKeyChanged=$externalKeyChanged}"
             workspaceCreatedIncomplete != null ->
                 "ErrorDetails{workspaceCreatedIncomplete=$workspaceCreatedIncomplete}"
+            baaConfirmationRequired != null ->
+                "ErrorDetails{baaConfirmationRequired=$baaConfirmationRequired}"
             storageProfileMismatch != null ->
                 "ErrorDetails{storageProfileMismatch=$storageProfileMismatch}"
             userProfileCleared != null -> "ErrorDetails{userProfileCleared=$userProfileCleared}"
@@ -5089,6 +5122,17 @@ private constructor(
         @JvmStatic
         fun ofWorkspaceCreatedIncomplete(workspaceId: String) =
             ofWorkspaceCreatedIncomplete(WorkspaceCreatedIncompleteErrorDetails.of(workspaceId))
+
+        /**
+         * The organization has a Business Associate Agreement (BAA), which does not cover
+         * Enterprise Frontier Safeguards, so the request changed nothing. Make the change in the
+         * Claude Console and confirm that no protected health information (PHI) will be sent to the
+         * Workspace.
+         */
+        @JvmStatic
+        fun ofBaaConfirmationRequired(
+            baaConfirmationRequired: BaaConfirmationRequiredErrorDetails
+        ) = ErrorDetails(baaConfirmationRequired = baaConfirmationRequired)
 
         /**
          * The Workspace's storage and its user profile don't match: the Workspace and its storage
@@ -6351,6 +6395,16 @@ private constructor(
         ): T
 
         /**
+         * The organization has a Business Associate Agreement (BAA), which does not cover
+         * Enterprise Frontier Safeguards, so the request changed nothing. Make the change in the
+         * Claude Console and confirm that no protected health information (PHI) will be sent to the
+         * Workspace.
+         */
+        fun visitBaaConfirmationRequired(
+            baaConfirmationRequired: BaaConfirmationRequiredErrorDetails
+        ): T
+
+        /**
          * The Workspace's storage and its user profile don't match: the Workspace and its storage
          * must have the same user profile, or both have none.
          */
@@ -7118,6 +7172,9 @@ private constructor(
                 }
                 "workspace_created_incomplete" -> {
                     return deserializeWorkspaceCreatedIncomplete(node, json)
+                }
+                "baa_confirmation_required" -> {
+                    return deserializeBaaConfirmationRequired(node, json)
                 }
                 "storage_profile_mismatch" -> {
                     return deserializeStorageProfileMismatch(node, json)
@@ -7985,6 +8042,15 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<WorkspaceCreatedIncompleteErrorDetails>())
                 ?.let { ErrorDetails(workspaceCreatedIncomplete = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeBaaConfirmationRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BaaConfirmationRequiredErrorDetails>())
+                ?.let { ErrorDetails(baaConfirmationRequired = it, _json = json) }
                 ?: ErrorDetails(_json = json)
         }
 
@@ -8912,6 +8978,8 @@ private constructor(
                 value.externalKeyChanged != null -> generator.writeObject(value.externalKeyChanged)
                 value.workspaceCreatedIncomplete != null ->
                     generator.writeObject(value.workspaceCreatedIncomplete)
+                value.baaConfirmationRequired != null ->
+                    generator.writeObject(value.baaConfirmationRequired)
                 value.storageProfileMismatch != null ->
                     generator.writeObject(value.storageProfileMismatch)
                 value.userProfileCleared != null -> generator.writeObject(value.userProfileCleared)
@@ -9275,6 +9343,9 @@ private constructor(
                 ErrorCode(JsonField.of("workspace_created_incomplete"))
 
             @JvmField
+            val BAA_CONFIRMATION_REQUIRED = ErrorCode(JsonField.of("baa_confirmation_required"))
+
+            @JvmField
             val STORAGE_PROFILE_MISMATCH = ErrorCode(JsonField.of("storage_profile_mismatch"))
 
             @JvmField val USER_PROFILE_CLEARED = ErrorCode(JsonField.of("user_profile_cleared"))
@@ -9587,6 +9658,7 @@ private constructor(
                     "workspace_policy_violation" -> WORKSPACE_POLICY_VIOLATION
                     "external_key_changed" -> EXTERNAL_KEY_CHANGED
                     "workspace_created_incomplete" -> WORKSPACE_CREATED_INCOMPLETE
+                    "baa_confirmation_required" -> BAA_CONFIRMATION_REQUIRED
                     "storage_profile_mismatch" -> STORAGE_PROFILE_MISMATCH
                     "user_profile_cleared" -> USER_PROFILE_CLEARED
                     "change_outcome_unknown" -> CHANGE_OUTCOME_UNKNOWN
@@ -9749,6 +9821,7 @@ private constructor(
             WORKSPACE_POLICY_VIOLATION,
             EXTERNAL_KEY_CHANGED,
             WORKSPACE_CREATED_INCOMPLETE,
+            BAA_CONFIRMATION_REQUIRED,
             STORAGE_PROFILE_MISMATCH,
             USER_PROFILE_CLEARED,
             CHANGE_OUTCOME_UNKNOWN,
@@ -9907,6 +9980,7 @@ private constructor(
             WORKSPACE_POLICY_VIOLATION,
             EXTERNAL_KEY_CHANGED,
             WORKSPACE_CREATED_INCOMPLETE,
+            BAA_CONFIRMATION_REQUIRED,
             STORAGE_PROFILE_MISMATCH,
             USER_PROFILE_CLEARED,
             CHANGE_OUTCOME_UNKNOWN,
@@ -10071,6 +10145,7 @@ private constructor(
                 WORKSPACE_POLICY_VIOLATION -> Value.WORKSPACE_POLICY_VIOLATION
                 EXTERNAL_KEY_CHANGED -> Value.EXTERNAL_KEY_CHANGED
                 WORKSPACE_CREATED_INCOMPLETE -> Value.WORKSPACE_CREATED_INCOMPLETE
+                BAA_CONFIRMATION_REQUIRED -> Value.BAA_CONFIRMATION_REQUIRED
                 STORAGE_PROFILE_MISMATCH -> Value.STORAGE_PROFILE_MISMATCH
                 USER_PROFILE_CLEARED -> Value.USER_PROFILE_CLEARED
                 CHANGE_OUTCOME_UNKNOWN -> Value.CHANGE_OUTCOME_UNKNOWN
@@ -10239,6 +10314,7 @@ private constructor(
                 WORKSPACE_POLICY_VIOLATION -> Known.WORKSPACE_POLICY_VIOLATION
                 EXTERNAL_KEY_CHANGED -> Known.EXTERNAL_KEY_CHANGED
                 WORKSPACE_CREATED_INCOMPLETE -> Known.WORKSPACE_CREATED_INCOMPLETE
+                BAA_CONFIRMATION_REQUIRED -> Known.BAA_CONFIRMATION_REQUIRED
                 STORAGE_PROFILE_MISMATCH -> Known.STORAGE_PROFILE_MISMATCH
                 USER_PROFILE_CLEARED -> Known.USER_PROFILE_CLEARED
                 CHANGE_OUTCOME_UNKNOWN -> Known.CHANGE_OUTCOME_UNKNOWN

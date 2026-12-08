@@ -119,6 +119,7 @@ import com.anthropic.models.organization.invites.InviteAlreadyExistsErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedErrorDetails
 import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetails
+import com.anthropic.models.organization.workspaces.BaaConfirmationRequiredErrorDetails
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchErrorDetails
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveErrorDetails
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchErrorDetails
@@ -2030,6 +2031,33 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofWorkspaceCreatedIncomplete(
                 WorkspaceCreatedIncompleteErrorDetails.of("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofBaaConfirmationRequired() {
+        val baaConfirmationRequired = BaaConfirmationRequiredErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofBaaConfirmationRequired(baaConfirmationRequired)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("baaConfirmationRequired" to Optional.of(baaConfirmationRequired)))
+    }
+
+    @Test
+    fun ofBaaConfirmationRequiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofBaaConfirmationRequired(
+                BaaConfirmationRequiredErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -4459,6 +4487,7 @@ internal class ErrorDetailsTest {
                 "workspacePolicyViolation" to errorDetails.workspacePolicyViolation(),
                 "externalKeyChanged" to errorDetails.externalKeyChanged(),
                 "workspaceCreatedIncomplete" to errorDetails.workspaceCreatedIncomplete(),
+                "baaConfirmationRequired" to errorDetails.baaConfirmationRequired(),
                 "storageProfileMismatch" to errorDetails.storageProfileMismatch(),
                 "userProfileCleared" to errorDetails.userProfileCleared(),
                 "changeOutcomeUnknown" to errorDetails.changeOutcomeUnknown(),

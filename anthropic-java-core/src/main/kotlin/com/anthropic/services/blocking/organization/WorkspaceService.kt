@@ -90,6 +90,7 @@ interface WorkspaceService {
     /**
      * Update Workspace
      *
+     * @throws com.anthropic.models.organization.workspaces.BaaConfirmationRequiredException
      * @throws com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedException
      * @throws com.anthropic.models.organization.externalkeys.ExternalKeyValidationTimedOutException
      * @throws com.anthropic.models.organization.workspaces.KeyProfileMismatchException

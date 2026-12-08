@@ -40,6 +40,7 @@ interface WorkspaceServiceAsync {
      * Create Workspace
      *
      * @throws com.anthropic.models.beta.organization.BetaApprovalRequiredException
+     * @throws com.anthropic.models.organization.workspaces.BaaConfirmationRequiredException
      * @throws com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedException
      * @throws com.anthropic.models.organization.externalkeys.ExternalKeyValidationTimedOutException
      * @throws
@@ -115,6 +116,7 @@ interface WorkspaceServiceAsync {
      * Update Workspace
      *
      * @throws com.anthropic.models.beta.organization.BetaApprovalRequiredException
+     * @throws com.anthropic.models.organization.workspaces.BaaConfirmationRequiredException
      * @throws com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedException
      * @throws com.anthropic.models.organization.externalkeys.ExternalKeyValidationTimedOutException
      * @throws
