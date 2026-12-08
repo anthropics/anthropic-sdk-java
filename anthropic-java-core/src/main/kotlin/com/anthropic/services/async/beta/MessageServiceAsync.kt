@@ -68,6 +68,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
+     * @throws com.anthropic.models.RequestJsonValuesLimitExceededException
      * @throws com.anthropic.models.messages.ThreadAlreadyContinuedException
      * @throws com.anthropic.models.messages.ThreadContinueInFlightException
      * @throws com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -154,6 +155,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
+     * @throws com.anthropic.models.RequestJsonValuesLimitExceededException
      * @throws com.anthropic.models.messages.ThreadAlreadyContinuedException
      * @throws com.anthropic.models.messages.ThreadContinueInFlightException
      * @throws com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -261,11 +263,13 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionNothingToSummarizeException
      * @throws com.anthropic.models.messages.CompactionSignatureInvalidException
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
+     * @throws com.anthropic.models.messages.DocumentTextLimitExceededException
      * @throws com.anthropic.models.messages.MediaProcessingFailedException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
+     * @throws com.anthropic.models.RequestJsonValuesLimitExceededException
      * @throws com.anthropic.models.messages.ToolNameConflictException
      * @throws com.anthropic.models.messages.ToolReferenceUnresolvedException
      * @throws com.anthropic.models.RequestBodyTooLargeAfterDecodingException

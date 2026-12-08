@@ -114,6 +114,7 @@ import com.anthropic.models.messages.CompactionSignatureInvalidErrorDetails
 import com.anthropic.models.messages.CompactionTooManyToolReferencesErrorDetails
 import com.anthropic.models.messages.CompactionToolChangesMismatchErrorDetails
 import com.anthropic.models.messages.CompactionUnavailableErrorDetails
+import com.anthropic.models.messages.DocumentTextLimitExceededErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
 import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
 import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
@@ -195,6 +196,7 @@ private constructor(
     private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
     private val requestBodyEncodingUnsupported: RequestBodyEncodingUnsupportedErrorDetails? = null,
+    private val requestJsonValuesLimitExceeded: RequestJsonValuesLimitExceededErrorDetails? = null,
     private val threadAlreadyContinued: ThreadAlreadyContinuedErrorDetails? = null,
     private val threadContinueInFlight: ThreadContinueInFlightErrorDetails? = null,
     private val threadFingerprintMismatch: ThreadFingerprintMismatchErrorDetails? = null,
@@ -221,6 +223,7 @@ private constructor(
     private val cmekKeyUnreachable: CmekKeyUnreachableErrorDetails? = null,
     private val storageNotReady: StorageNotReadyErrorDetails? = null,
     private val compactionUnavailable: CompactionUnavailableErrorDetails? = null,
+    private val documentTextLimitExceeded: DocumentTextLimitExceededErrorDetails? = null,
     private val workspaceHumanReviewDisabled: WorkspaceHumanReviewDisabledErrorDetails? = null,
     private val storageQuotaExceeded: StorageQuotaExceededErrorDetails? = null,
     private val fileNotDownloadable: FileNotDownloadableErrorDetails? = null,
@@ -399,6 +402,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
             requestBodyEncodingUnsupported != null -> ErrorCode.REQUEST_BODY_ENCODING_UNSUPPORTED
+            requestJsonValuesLimitExceeded != null -> ErrorCode.REQUEST_JSON_VALUES_LIMIT_EXCEEDED
             threadAlreadyContinued != null -> ErrorCode.THREAD_ALREADY_CONTINUED
             threadContinueInFlight != null -> ErrorCode.THREAD_CONTINUE_IN_FLIGHT
             threadFingerprintMismatch != null -> ErrorCode.THREAD_FINGERPRINT_MISMATCH
@@ -422,6 +426,7 @@ private constructor(
             cmekKeyUnreachable != null -> ErrorCode.CMEK_KEY_UNREACHABLE
             storageNotReady != null -> ErrorCode.STORAGE_NOT_READY
             compactionUnavailable != null -> ErrorCode.COMPACTION_UNAVAILABLE
+            documentTextLimitExceeded != null -> ErrorCode.DOCUMENT_TEXT_LIMIT_EXCEEDED
             workspaceHumanReviewDisabled != null -> ErrorCode.WORKSPACE_HUMAN_REVIEW_DISABLED
             storageQuotaExceeded != null -> ErrorCode.STORAGE_QUOTA_EXCEEDED
             fileNotDownloadable != null -> ErrorCode.FILE_NOT_DOWNLOADABLE
@@ -585,6 +590,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -605,6 +611,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -756,6 +763,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -776,6 +784,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -927,6 +936,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -947,6 +957,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -1098,6 +1109,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -1118,6 +1130,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -1272,6 +1285,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -1292,6 +1306,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -1545,6 +1560,13 @@ private constructor(
         Optional.ofNullable(requestBodyEncodingUnsupported)
 
     /**
+     * The request body holds more JSON values than the limit. Each string, number, boolean, null,
+     * array and object counts, at any depth; object keys do not. Send a request with fewer values.
+     */
+    fun requestJsonValuesLimitExceeded(): Optional<RequestJsonValuesLimitExceededErrorDetails> =
+        Optional.ofNullable(requestJsonValuesLimitExceeded)
+
+    /**
      * The response that `previous_message_id` names has already been continued, and each response
      * can be continued only once. Continue from the Thread's most recent response `id`.
      */
@@ -1679,6 +1701,13 @@ private constructor(
     /** The compaction could not be completed for a transient server reason. Retry the request. */
     fun compactionUnavailable(): Optional<CompactionUnavailableErrorDetails> =
         Optional.ofNullable(compactionUnavailable)
+
+    /**
+     * The request's PDFs hold too much text, or its cited documents and web search results could be
+     * split into too many sentences. Send less text.
+     */
+    fun documentTextLimitExceeded(): Optional<DocumentTextLimitExceededErrorDetails> =
+        Optional.ofNullable(documentTextLimitExceeded)
 
     /**
      * The request's Workspace has Human Review turned off, and this operation is not available
@@ -2541,6 +2570,8 @@ private constructor(
 
     fun isRequestBodyEncodingUnsupported(): Boolean = requestBodyEncodingUnsupported != null
 
+    fun isRequestJsonValuesLimitExceeded(): Boolean = requestJsonValuesLimitExceeded != null
+
     fun isThreadAlreadyContinued(): Boolean = threadAlreadyContinued != null
 
     fun isThreadContinueInFlight(): Boolean = threadContinueInFlight != null
@@ -2582,6 +2613,8 @@ private constructor(
     fun isStorageNotReady(): Boolean = storageNotReady != null
 
     fun isCompactionUnavailable(): Boolean = compactionUnavailable != null
+
+    fun isDocumentTextLimitExceeded(): Boolean = documentTextLimitExceeded != null
 
     fun isWorkspaceHumanReviewDisabled(): Boolean = workspaceHumanReviewDisabled != null
 
@@ -2963,6 +2996,13 @@ private constructor(
         requestBodyEncodingUnsupported.getOrThrow("requestBodyEncodingUnsupported")
 
     /**
+     * The request body holds more JSON values than the limit. Each string, number, boolean, null,
+     * array and object counts, at any depth; object keys do not. Send a request with fewer values.
+     */
+    fun asRequestJsonValuesLimitExceeded(): RequestJsonValuesLimitExceededErrorDetails =
+        requestJsonValuesLimitExceeded.getOrThrow("requestJsonValuesLimitExceeded")
+
+    /**
      * The response that `previous_message_id` names has already been continued, and each response
      * can be continued only once. Continue from the Thread's most recent response `id`.
      */
@@ -3095,6 +3135,13 @@ private constructor(
     /** The compaction could not be completed for a transient server reason. Retry the request. */
     fun asCompactionUnavailable(): CompactionUnavailableErrorDetails =
         compactionUnavailable.getOrThrow("compactionUnavailable")
+
+    /**
+     * The request's PDFs hold too much text, or its cited documents and web search results could be
+     * split into too many sentences. Send less text.
+     */
+    fun asDocumentTextLimitExceeded(): DocumentTextLimitExceededErrorDetails =
+        documentTextLimitExceeded.getOrThrow("documentTextLimitExceeded")
 
     /**
      * The request's Workspace has Human Review turned off, and this operation is not available
@@ -3983,6 +4030,8 @@ private constructor(
                 visitor.visitRequestBodyEncodingInvalid(requestBodyEncodingInvalid)
             requestBodyEncodingUnsupported != null ->
                 visitor.visitRequestBodyEncodingUnsupported(requestBodyEncodingUnsupported)
+            requestJsonValuesLimitExceeded != null ->
+                visitor.visitRequestJsonValuesLimitExceeded(requestJsonValuesLimitExceeded)
             threadAlreadyContinued != null ->
                 visitor.visitThreadAlreadyContinued(threadAlreadyContinued)
             threadContinueInFlight != null ->
@@ -4021,6 +4070,8 @@ private constructor(
             storageNotReady != null -> visitor.visitStorageNotReady(storageNotReady)
             compactionUnavailable != null ->
                 visitor.visitCompactionUnavailable(compactionUnavailable)
+            documentTextLimitExceeded != null ->
+                visitor.visitDocumentTextLimitExceeded(documentTextLimitExceeded)
             workspaceHumanReviewDisabled != null ->
                 visitor.visitWorkspaceHumanReviewDisabled(workspaceHumanReviewDisabled)
             storageQuotaExceeded != null -> visitor.visitStorageQuotaExceeded(storageQuotaExceeded)
@@ -4271,6 +4322,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
             requestBodyEncodingUnsupported != null -> requestBodyEncodingUnsupported.validate()
+            requestJsonValuesLimitExceeded != null -> requestJsonValuesLimitExceeded.validate()
             threadAlreadyContinued != null -> threadAlreadyContinued.validate()
             threadContinueInFlight != null -> threadContinueInFlight.validate()
             threadFingerprintMismatch != null -> threadFingerprintMismatch.validate()
@@ -4293,6 +4345,7 @@ private constructor(
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validate()
             storageNotReady != null -> storageNotReady.validate()
             compactionUnavailable != null -> compactionUnavailable.validate()
+            documentTextLimitExceeded != null -> documentTextLimitExceeded.validate()
             workspaceHumanReviewDisabled != null -> workspaceHumanReviewDisabled.validate()
             storageQuotaExceeded != null -> storageQuotaExceeded.validate()
             fileNotDownloadable != null -> fileNotDownloadable.validate()
@@ -4467,6 +4520,7 @@ private constructor(
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
             requestBodyEncodingUnsupported != null -> requestBodyEncodingUnsupported.validity()
+            requestJsonValuesLimitExceeded != null -> requestJsonValuesLimitExceeded.validity()
             threadAlreadyContinued != null -> threadAlreadyContinued.validity()
             threadContinueInFlight != null -> threadContinueInFlight.validity()
             threadFingerprintMismatch != null -> threadFingerprintMismatch.validity()
@@ -4489,6 +4543,7 @@ private constructor(
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validity()
             storageNotReady != null -> storageNotReady.validity()
             compactionUnavailable != null -> compactionUnavailable.validity()
+            documentTextLimitExceeded != null -> documentTextLimitExceeded.validity()
             workspaceHumanReviewDisabled != null -> workspaceHumanReviewDisabled.validity()
             storageQuotaExceeded != null -> storageQuotaExceeded.validity()
             fileNotDownloadable != null -> fileNotDownloadable.validity()
@@ -4651,6 +4706,7 @@ private constructor(
             organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
             requestBodyEncodingUnsupported == other.requestBodyEncodingUnsupported &&
+            requestJsonValuesLimitExceeded == other.requestJsonValuesLimitExceeded &&
             threadAlreadyContinued == other.threadAlreadyContinued &&
             threadContinueInFlight == other.threadContinueInFlight &&
             threadFingerprintMismatch == other.threadFingerprintMismatch &&
@@ -4671,6 +4727,7 @@ private constructor(
             cmekKeyUnreachable == other.cmekKeyUnreachable &&
             storageNotReady == other.storageNotReady &&
             compactionUnavailable == other.compactionUnavailable &&
+            documentTextLimitExceeded == other.documentTextLimitExceeded &&
             workspaceHumanReviewDisabled == other.workspaceHumanReviewDisabled &&
             storageQuotaExceeded == other.storageQuotaExceeded &&
             fileNotDownloadable == other.fileNotDownloadable &&
@@ -4823,6 +4880,7 @@ private constructor(
             organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
             requestBodyEncodingUnsupported,
+            requestJsonValuesLimitExceeded,
             threadAlreadyContinued,
             threadContinueInFlight,
             threadFingerprintMismatch,
@@ -4843,6 +4901,7 @@ private constructor(
             cmekKeyUnreachable,
             storageNotReady,
             compactionUnavailable,
+            documentTextLimitExceeded,
             workspaceHumanReviewDisabled,
             storageQuotaExceeded,
             fileNotDownloadable,
@@ -5011,6 +5070,8 @@ private constructor(
                 "ErrorDetails{requestBodyEncodingInvalid=$requestBodyEncodingInvalid}"
             requestBodyEncodingUnsupported != null ->
                 "ErrorDetails{requestBodyEncodingUnsupported=$requestBodyEncodingUnsupported}"
+            requestJsonValuesLimitExceeded != null ->
+                "ErrorDetails{requestJsonValuesLimitExceeded=$requestJsonValuesLimitExceeded}"
             threadAlreadyContinued != null ->
                 "ErrorDetails{threadAlreadyContinued=$threadAlreadyContinued}"
             threadContinueInFlight != null ->
@@ -5045,6 +5106,8 @@ private constructor(
             storageNotReady != null -> "ErrorDetails{storageNotReady=$storageNotReady}"
             compactionUnavailable != null ->
                 "ErrorDetails{compactionUnavailable=$compactionUnavailable}"
+            documentTextLimitExceeded != null ->
+                "ErrorDetails{documentTextLimitExceeded=$documentTextLimitExceeded}"
             workspaceHumanReviewDisabled != null ->
                 "ErrorDetails{workspaceHumanReviewDisabled=$workspaceHumanReviewDisabled}"
             storageQuotaExceeded != null ->
@@ -5436,6 +5499,16 @@ private constructor(
         ) = ErrorDetails(requestBodyEncodingUnsupported = requestBodyEncodingUnsupported)
 
         /**
+         * The request body holds more JSON values than the limit. Each string, number, boolean,
+         * null, array and object counts, at any depth; object keys do not. Send a request with
+         * fewer values.
+         */
+        @JvmStatic
+        fun ofRequestJsonValuesLimitExceeded(
+            requestJsonValuesLimitExceeded: RequestJsonValuesLimitExceededErrorDetails
+        ) = ErrorDetails(requestJsonValuesLimitExceeded = requestJsonValuesLimitExceeded)
+
+        /**
          * The response that `previous_message_id` names has already been continued, and each
          * response can be continued only once. Continue from the Thread's most recent response
          * `id`.
@@ -5605,6 +5678,15 @@ private constructor(
         @JvmStatic
         fun ofCompactionUnavailable(compactionUnavailable: CompactionUnavailableErrorDetails) =
             ErrorDetails(compactionUnavailable = compactionUnavailable)
+
+        /**
+         * The request's PDFs hold too much text, or its cited documents and web search results
+         * could be split into too many sentences. Send less text.
+         */
+        @JvmStatic
+        fun ofDocumentTextLimitExceeded(
+            documentTextLimitExceeded: DocumentTextLimitExceededErrorDetails
+        ) = ErrorDetails(documentTextLimitExceeded = documentTextLimitExceeded)
 
         /**
          * The request's Workspace has Human Review turned off, and this operation is not available
@@ -6978,6 +7060,15 @@ private constructor(
         ): T
 
         /**
+         * The request body holds more JSON values than the limit. Each string, number, boolean,
+         * null, array and object counts, at any depth; object keys do not. Send a request with
+         * fewer values.
+         */
+        fun visitRequestJsonValuesLimitExceeded(
+            requestJsonValuesLimitExceeded: RequestJsonValuesLimitExceededErrorDetails
+        ): T
+
+        /**
          * The response that `previous_message_id` names has already been continued, and each
          * response can be continued only once. Continue from the Thread's most recent response
          * `id`.
@@ -7120,6 +7211,14 @@ private constructor(
          * The compaction could not be completed for a transient server reason. Retry the request.
          */
         fun visitCompactionUnavailable(compactionUnavailable: CompactionUnavailableErrorDetails): T
+
+        /**
+         * The request's PDFs hold too much text, or its cited documents and web search results
+         * could be split into too many sentences. Send less text.
+         */
+        fun visitDocumentTextLimitExceeded(
+            documentTextLimitExceeded: DocumentTextLimitExceededErrorDetails
+        ): T
 
         /**
          * The request's Workspace has Human Review turned off, and this operation is not available
@@ -8072,6 +8171,9 @@ private constructor(
                 "request_body_encoding_unsupported" -> {
                     return deserializeRequestBodyEncodingUnsupported(node, json)
                 }
+                "request_json_values_limit_exceeded" -> {
+                    return deserializeRequestJsonValuesLimitExceeded(node, json)
+                }
                 "thread_already_continued" -> {
                     return deserializeThreadAlreadyContinued(node, json)
                 }
@@ -8131,6 +8233,9 @@ private constructor(
                 }
                 "compaction_unavailable" -> {
                     return deserializeCompactionUnavailable(node, json)
+                }
+                "document_text_limit_exceeded" -> {
+                    return deserializeDocumentTextLimitExceeded(node, json)
                 }
                 "workspace_human_review_disabled" -> {
                     return deserializeWorkspaceHumanReviewDisabled(node, json)
@@ -8707,6 +8812,18 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeRequestJsonValuesLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<RequestJsonValuesLimitExceededErrorDetails>(),
+                )
+                ?.let { ErrorDetails(requestJsonValuesLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeThreadAlreadyContinued(
             node: JsonNode,
             json: JsonValue,
@@ -8897,6 +9014,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<CompactionUnavailableErrorDetails>())?.let {
                 ErrorDetails(compactionUnavailable = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDocumentTextLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<DocumentTextLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(documentTextLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeWorkspaceHumanReviewDisabled(
@@ -10163,6 +10289,8 @@ private constructor(
                     generator.writeObject(value.requestBodyEncodingInvalid)
                 value.requestBodyEncodingUnsupported != null ->
                     generator.writeObject(value.requestBodyEncodingUnsupported)
+                value.requestJsonValuesLimitExceeded != null ->
+                    generator.writeObject(value.requestJsonValuesLimitExceeded)
                 value.threadAlreadyContinued != null ->
                     generator.writeObject(value.threadAlreadyContinued)
                 value.threadContinueInFlight != null ->
@@ -10198,6 +10326,8 @@ private constructor(
                 value.storageNotReady != null -> generator.writeObject(value.storageNotReady)
                 value.compactionUnavailable != null ->
                     generator.writeObject(value.compactionUnavailable)
+                value.documentTextLimitExceeded != null ->
+                    generator.writeObject(value.documentTextLimitExceeded)
                 value.workspaceHumanReviewDisabled != null ->
                     generator.writeObject(value.workspaceHumanReviewDisabled)
                 value.storageQuotaExceeded != null ->
@@ -10501,6 +10631,10 @@ private constructor(
                 ErrorCode(JsonField.of("request_body_encoding_unsupported"))
 
             @JvmField
+            val REQUEST_JSON_VALUES_LIMIT_EXCEEDED =
+                ErrorCode(JsonField.of("request_json_values_limit_exceeded"))
+
+            @JvmField
             val THREAD_ALREADY_CONTINUED = ErrorCode(JsonField.of("thread_already_continued"))
 
             @JvmField
@@ -10559,6 +10693,10 @@ private constructor(
             @JvmField val STORAGE_NOT_READY = ErrorCode(JsonField.of("storage_not_ready"))
 
             @JvmField val COMPACTION_UNAVAILABLE = ErrorCode(JsonField.of("compaction_unavailable"))
+
+            @JvmField
+            val DOCUMENT_TEXT_LIMIT_EXCEEDED =
+                ErrorCode(JsonField.of("document_text_limit_exceeded"))
 
             @JvmField
             val WORKSPACE_HUMAN_REVIEW_DISABLED =
@@ -10957,6 +11095,7 @@ private constructor(
                     "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
                     "request_body_encoding_unsupported" -> REQUEST_BODY_ENCODING_UNSUPPORTED
+                    "request_json_values_limit_exceeded" -> REQUEST_JSON_VALUES_LIMIT_EXCEEDED
                     "thread_already_continued" -> THREAD_ALREADY_CONTINUED
                     "thread_continue_in_flight" -> THREAD_CONTINUE_IN_FLIGHT
                     "thread_fingerprint_mismatch" -> THREAD_FINGERPRINT_MISMATCH
@@ -10979,6 +11118,7 @@ private constructor(
                     "cmek_key_unreachable" -> CMEK_KEY_UNREACHABLE
                     "storage_not_ready" -> STORAGE_NOT_READY
                     "compaction_unavailable" -> COMPACTION_UNAVAILABLE
+                    "document_text_limit_exceeded" -> DOCUMENT_TEXT_LIMIT_EXCEEDED
                     "workspace_human_review_disabled" -> WORKSPACE_HUMAN_REVIEW_DISABLED
                     "storage_quota_exceeded" -> STORAGE_QUOTA_EXCEEDED
                     "file_not_downloadable" -> FILE_NOT_DOWNLOADABLE
@@ -11142,6 +11282,7 @@ private constructor(
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
             REQUEST_BODY_ENCODING_UNSUPPORTED,
+            REQUEST_JSON_VALUES_LIMIT_EXCEEDED,
             THREAD_ALREADY_CONTINUED,
             THREAD_CONTINUE_IN_FLIGHT,
             THREAD_FINGERPRINT_MISMATCH,
@@ -11162,6 +11303,7 @@ private constructor(
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
+            DOCUMENT_TEXT_LIMIT_EXCEEDED,
             WORKSPACE_HUMAN_REVIEW_DISABLED,
             STORAGE_QUOTA_EXCEEDED,
             FILE_NOT_DOWNLOADABLE,
@@ -11320,6 +11462,7 @@ private constructor(
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
             REQUEST_BODY_ENCODING_UNSUPPORTED,
+            REQUEST_JSON_VALUES_LIMIT_EXCEEDED,
             THREAD_ALREADY_CONTINUED,
             THREAD_CONTINUE_IN_FLIGHT,
             THREAD_FINGERPRINT_MISMATCH,
@@ -11340,6 +11483,7 @@ private constructor(
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
+            DOCUMENT_TEXT_LIMIT_EXCEEDED,
             WORKSPACE_HUMAN_REVIEW_DISABLED,
             STORAGE_QUOTA_EXCEEDED,
             FILE_NOT_DOWNLOADABLE,
@@ -11501,6 +11645,7 @@ private constructor(
                 ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
                 REQUEST_BODY_ENCODING_UNSUPPORTED -> Value.REQUEST_BODY_ENCODING_UNSUPPORTED
+                REQUEST_JSON_VALUES_LIMIT_EXCEEDED -> Value.REQUEST_JSON_VALUES_LIMIT_EXCEEDED
                 THREAD_ALREADY_CONTINUED -> Value.THREAD_ALREADY_CONTINUED
                 THREAD_CONTINUE_IN_FLIGHT -> Value.THREAD_CONTINUE_IN_FLIGHT
                 THREAD_FINGERPRINT_MISMATCH -> Value.THREAD_FINGERPRINT_MISMATCH
@@ -11523,6 +11668,7 @@ private constructor(
                 CMEK_KEY_UNREACHABLE -> Value.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Value.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Value.COMPACTION_UNAVAILABLE
+                DOCUMENT_TEXT_LIMIT_EXCEEDED -> Value.DOCUMENT_TEXT_LIMIT_EXCEEDED
                 WORKSPACE_HUMAN_REVIEW_DISABLED -> Value.WORKSPACE_HUMAN_REVIEW_DISABLED
                 STORAGE_QUOTA_EXCEEDED -> Value.STORAGE_QUOTA_EXCEEDED
                 FILE_NOT_DOWNLOADABLE -> Value.FILE_NOT_DOWNLOADABLE
@@ -11689,6 +11835,7 @@ private constructor(
                 ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID
                 REQUEST_BODY_ENCODING_UNSUPPORTED -> Known.REQUEST_BODY_ENCODING_UNSUPPORTED
+                REQUEST_JSON_VALUES_LIMIT_EXCEEDED -> Known.REQUEST_JSON_VALUES_LIMIT_EXCEEDED
                 THREAD_ALREADY_CONTINUED -> Known.THREAD_ALREADY_CONTINUED
                 THREAD_CONTINUE_IN_FLIGHT -> Known.THREAD_CONTINUE_IN_FLIGHT
                 THREAD_FINGERPRINT_MISMATCH -> Known.THREAD_FINGERPRINT_MISMATCH
@@ -11711,6 +11858,7 @@ private constructor(
                 CMEK_KEY_UNREACHABLE -> Known.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Known.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Known.COMPACTION_UNAVAILABLE
+                DOCUMENT_TEXT_LIMIT_EXCEEDED -> Known.DOCUMENT_TEXT_LIMIT_EXCEEDED
                 WORKSPACE_HUMAN_REVIEW_DISABLED -> Known.WORKSPACE_HUMAN_REVIEW_DISABLED
                 STORAGE_QUOTA_EXCEEDED -> Known.STORAGE_QUOTA_EXCEEDED
                 FILE_NOT_DOWNLOADABLE -> Known.FILE_NOT_DOWNLOADABLE

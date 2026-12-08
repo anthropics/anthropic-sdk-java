@@ -50,6 +50,7 @@ import com.anthropic.models.RampLimitExceededException
 import com.anthropic.models.RequestBodyEncodingInvalidException
 import com.anthropic.models.RequestBodyEncodingUnsupportedException
 import com.anthropic.models.RequestBodyTooLargeAfterDecodingException
+import com.anthropic.models.RequestJsonValuesLimitExceededException
 import com.anthropic.models.SandboxEgressRestrictedException
 import com.anthropic.models.StorageNotReadyException
 import com.anthropic.models.WorkspaceHumanReviewDisabledException
@@ -155,6 +156,7 @@ import com.anthropic.models.messages.CompactionSignatureInvalidException
 import com.anthropic.models.messages.CompactionTooManyToolReferencesException
 import com.anthropic.models.messages.CompactionToolChangesMismatchException
 import com.anthropic.models.messages.CompactionUnavailableException
+import com.anthropic.models.messages.DocumentTextLimitExceededException
 import com.anthropic.models.messages.ImageDimensionsTooLargeException
 import com.anthropic.models.messages.MediaDownloadFailedException
 import com.anthropic.models.messages.MediaProcessingFailedException
@@ -660,6 +662,14 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "document_text_limit_exceeded") to
+            { headers, body, path ->
+                DocumentTextLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "email_domain_not_allowed") to
             { headers, body, path ->
                 EmailDomainNotAllowedException.builder()
@@ -1027,6 +1037,14 @@ private val errorCodeExceptions:
         (400 to "request_body_timeout") to
             { headers, body, path ->
                 BetaRequestBodyTimeoutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "request_json_values_limit_exceeded") to
+            { headers, body, path ->
+                RequestJsonValuesLimitExceededException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

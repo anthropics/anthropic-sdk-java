@@ -108,6 +108,7 @@ import com.anthropic.models.messages.CompactionSignatureInvalidErrorDetails
 import com.anthropic.models.messages.CompactionTooManyToolReferencesErrorDetails
 import com.anthropic.models.messages.CompactionToolChangesMismatchErrorDetails
 import com.anthropic.models.messages.CompactionUnavailableErrorDetails
+import com.anthropic.models.messages.DocumentTextLimitExceededErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
 import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
 import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
@@ -770,6 +771,39 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofRequestJsonValuesLimitExceeded() {
+        val requestJsonValuesLimitExceeded =
+            RequestJsonValuesLimitExceededErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofRequestJsonValuesLimitExceeded(requestJsonValuesLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf(
+                    "requestJsonValuesLimitExceeded" to Optional.of(requestJsonValuesLimitExceeded)
+                )
+            )
+    }
+
+    @Test
+    fun ofRequestJsonValuesLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRequestJsonValuesLimitExceeded(
+                RequestJsonValuesLimitExceededErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofThreadAlreadyContinued() {
         val threadAlreadyContinued = ThreadAlreadyContinuedErrorDetails.builder().build()
 
@@ -1325,6 +1359,33 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofCompactionUnavailable(
                 CompactionUnavailableErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofDocumentTextLimitExceeded() {
+        val documentTextLimitExceeded = DocumentTextLimitExceededErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofDocumentTextLimitExceeded(documentTextLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("documentTextLimitExceeded" to Optional.of(documentTextLimitExceeded)))
+    }
+
+    @Test
+    fun ofDocumentTextLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofDocumentTextLimitExceeded(
+                DocumentTextLimitExceededErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -4984,6 +5045,7 @@ internal class ErrorDetailsTest {
                 "organizationUrlFetchDisabled" to errorDetails.organizationUrlFetchDisabled(),
                 "requestBodyEncodingInvalid" to errorDetails.requestBodyEncodingInvalid(),
                 "requestBodyEncodingUnsupported" to errorDetails.requestBodyEncodingUnsupported(),
+                "requestJsonValuesLimitExceeded" to errorDetails.requestJsonValuesLimitExceeded(),
                 "threadAlreadyContinued" to errorDetails.threadAlreadyContinued(),
                 "threadContinueInFlight" to errorDetails.threadContinueInFlight(),
                 "threadFingerprintMismatch" to errorDetails.threadFingerprintMismatch(),
@@ -5007,6 +5069,7 @@ internal class ErrorDetailsTest {
                 "cmekKeyUnreachable" to errorDetails.cmekKeyUnreachable(),
                 "storageNotReady" to errorDetails.storageNotReady(),
                 "compactionUnavailable" to errorDetails.compactionUnavailable(),
+                "documentTextLimitExceeded" to errorDetails.documentTextLimitExceeded(),
                 "workspaceHumanReviewDisabled" to errorDetails.workspaceHumanReviewDisabled(),
                 "storageQuotaExceeded" to errorDetails.storageQuotaExceeded(),
                 "fileNotDownloadable" to errorDetails.fileNotDownloadable(),
