@@ -1385,7 +1385,7 @@ private constructor(
     /**
      * The Workspace was archived, but External Storage was attached to it during the archive and is
      * still attached. To detach it, archive the Workspace again as a caller with the
-     * `org:external-storage:use` permission.
+     * `data-controls:external-storage:attach` permission.
      */
     fun storageAttachedDuringArchive(): Optional<StorageAttachedDuringArchiveErrorDetails> =
         Optional.ofNullable(storageAttachedDuringArchive)
@@ -2615,7 +2615,7 @@ private constructor(
     /**
      * The Workspace was archived, but External Storage was attached to it during the archive and is
      * still attached. To detach it, archive the Workspace again as a caller with the
-     * `org:external-storage:use` permission.
+     * `data-controls:external-storage:attach` permission.
      */
     fun asStorageAttachedDuringArchive(): StorageAttachedDuringArchiveErrorDetails =
         storageAttachedDuringArchive.getOrThrow("storageAttachedDuringArchive")
@@ -4877,7 +4877,7 @@ private constructor(
         /**
          * The Workspace was archived, but External Storage was attached to it during the archive
          * and is still attached. To detach it, archive the Workspace again as a caller with the
-         * `org:external-storage:use` permission.
+         * `data-controls:external-storage:attach` permission.
          */
         @JvmStatic
         fun ofStorageAttachedDuringArchive(
@@ -6110,7 +6110,7 @@ private constructor(
         /**
          * The Workspace was archived, but External Storage was attached to it during the archive
          * and is still attached. To detach it, archive the Workspace again as a caller with the
-         * `org:external-storage:use` permission.
+         * `data-controls:external-storage:attach` permission.
          */
         fun visitStorageAttachedDuringArchive(
             storageAttachedDuringArchive: StorageAttachedDuringArchiveErrorDetails

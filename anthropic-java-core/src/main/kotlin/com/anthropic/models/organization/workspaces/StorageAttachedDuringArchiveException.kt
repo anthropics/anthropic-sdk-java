@@ -14,7 +14,7 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * The Workspace was archived, but External Storage was attached to it during the archive and is
  * still attached. To detach it, archive the Workspace again as a caller with the
- * `org:external-storage:use` permission.
+ * `data-controls:external-storage:attach` permission.
  */
 class StorageAttachedDuringArchiveException
 private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
