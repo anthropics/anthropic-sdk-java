@@ -958,8 +958,8 @@ private fun withoutRejectedFastSpeed(
  *
  * The spliced body is produced lazily as it's read: the refused stream's events pass through in
  * their original wire bytes until a chainable refusal, then each fallback hop's request is issued
- * and its events are spliced on. Closing the [response] tears down whichever stream is being read;
- * an in-flight hop's response is closed once it resolves.
+ * and its events are spliced on. Closing the [response] tears down whichever stream is being read
+ * and aborts an in-flight async hop; a sync hop's response is closed once it resolves.
  *
  * Events flowing through the splice — and the partial output resent as the continuation prefill —
  * are handled as raw JSON rather than the typed models: the credit token is only redeemable when
@@ -1042,6 +1042,7 @@ private class FallbackStreamSplicer(
         override fun close() {
             closed.set(true)
             currentResponse.getAndSet(null)?.close()
+            initialRequest.cancellation.complete(null)
         }
     }
 
@@ -1146,6 +1147,7 @@ private class FallbackStreamSplicer(
             }
 
             if (failed) {
+                if (closed.get()) return@sequence
                 if (initialRequest.cancellation.isDone) throw CancellationException()
                 // The token was never redeemed — retry it against the next entry.
                 if (hasNext) {

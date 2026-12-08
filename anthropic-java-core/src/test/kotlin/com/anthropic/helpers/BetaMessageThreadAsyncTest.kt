@@ -7,6 +7,8 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.Timeout
 import com.anthropic.core.http.AsyncStreamResponse
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpResponseFor
+import com.anthropic.core.http.StreamResponse
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
@@ -804,6 +806,31 @@ internal class BetaMessageThreadAsyncTest {
         thread.send("Hello").join()
 
         assertThat(sentAgain).isCancelled
+        assertThat(wire(thread.messages())).isEqualTo(json("[$HELLO,${assistant("Hi")}]"))
+    }
+
+    @Test
+    fun `closing a stream before its response arrives cancels its request and allows the next turn`() {
+        val pending =
+            CompletableFuture<HttpResponseFor<StreamResponse<BetaRawMessageStreamEvent>>>()
+        val rawService = mock<MessageServiceAsync.WithRawResponse>()
+        whenever(rawService.createStreaming(any<MessageCreateParams>(), any())).thenReturn(pending)
+        val service = mock<MessageServiceAsync>()
+        whenever(service.thread(any<ThreadCreateParams>())).thenCallRealMethod()
+        whenever(service.thread(any<ThreadCreateParams>(), any())).thenCallRealMethod()
+        whenever(service.withRawResponse()).thenReturn(rawService)
+        whenever(service.create(any<MessageCreateParams>(), any()))
+            .thenReturn(answer(message("msg_a", "Hi")))
+        val thread =
+            service.thread(
+                ThreadCreateParams.builder().model("claude-sonnet-4-5").maxTokens(1024).build()
+            )
+
+        thread.sendStreaming("Stop").close()
+
+        assertThat(pending).isCancelled
+        assertThat(thread.messages()).isEmpty()
+        thread.send("Hello").join()
         assertThat(wire(thread.messages())).isEqualTo(json("[$HELLO,${assistant("Hi")}]"))
     }
 
