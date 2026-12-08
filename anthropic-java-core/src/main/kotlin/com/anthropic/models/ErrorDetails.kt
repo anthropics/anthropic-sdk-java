@@ -1179,8 +1179,9 @@ private constructor(
         Optional.ofNullable(cmekKeyUnreachable)
 
     /**
-     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-     * minute.
+     * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10
+     * minutes, check its status under Storage destinations in the Claude Console, then contact your
+     * Anthropic account team.
      */
     fun storageNotReady(): Optional<StorageNotReadyErrorDetails> =
         Optional.ofNullable(storageNotReady)
@@ -2406,8 +2407,9 @@ private constructor(
         cmekKeyUnreachable.getOrThrow("cmekKeyUnreachable")
 
     /**
-     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-     * minute.
+     * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10
+     * minutes, check its status under Storage destinations in the Claude Console, then contact your
+     * Anthropic account team.
      */
     fun asStorageNotReady(): StorageNotReadyErrorDetails =
         storageNotReady.getOrThrow("storageNotReady")
@@ -4591,8 +4593,9 @@ private constructor(
             ErrorDetails(cmekKeyUnreachable = cmekKeyUnreachable)
 
         /**
-         * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-         * minute.
+         * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready
+         * after 10 minutes, check its status under Storage destinations in the Claude Console, then
+         * contact your Anthropic account team.
          */
         @JvmStatic
         fun ofStorageNotReady(storageNotReady: StorageNotReadyErrorDetails) =
@@ -5889,8 +5892,9 @@ private constructor(
         fun visitCmekKeyUnreachable(cmekKeyUnreachable: CmekKeyUnreachableErrorDetails): T
 
         /**
-         * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-         * minute.
+         * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready
+         * after 10 minutes, check its status under Storage destinations in the Claude Console, then
+         * contact your Anthropic account team.
          */
         fun visitStorageNotReady(storageNotReady: StorageNotReadyErrorDetails): T
 
