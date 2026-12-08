@@ -2,6 +2,7 @@ package com.anthropic.helpers
 
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.http.AsyncStreamResponse
+import com.anthropic.core.http.CallFuture
 import com.anthropic.core.http.StreamResponse
 import com.anthropic.core.http.toAsync
 import com.anthropic.core.toImmutable
@@ -192,6 +193,7 @@ internal constructor(
     private fun <T, R> request(
         turn: Turn,
         call: (MessageCreateParams) -> CompletableFuture<T>,
+        cancellation: CompletableFuture<Void?> = CompletableFuture(),
         answered: (T) -> R,
     ): CompletableFuture<R> {
         val response =
@@ -201,8 +203,11 @@ internal constructor(
                 state.end(turn)
                 throw e
             }
+        cancellation.runAfterEither(response) { response.cancel(false) }
 
-        return response
+        return CallFuture<Unit>(cancellation)
+            .apply { complete(Unit) }
+            .thenCompose { response }
             .handle { value, thrown ->
                 val error = (thrown as? CompletionException)?.cause ?: thrown
                 when {
@@ -214,7 +219,7 @@ internal constructor(
                             throw e
                         }
                     error is AnthropicServiceException && state.recoversFrom(error) ->
-                        request(turn, call, answered)
+                        request(turn, call, cancellation, answered)
                     else -> {
                         state.end(turn)
                         CompletableFuture<R>().apply { completeExceptionally(error) }

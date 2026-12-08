@@ -64,6 +64,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import java.util.Optional
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import java.util.concurrent.ConcurrentHashMap
@@ -958,7 +959,7 @@ private fun withoutRejectedFastSpeed(
  * The spliced body is produced lazily as it's read: the refused stream's events pass through in
  * their original wire bytes until a chainable refusal, then each fallback hop's request is issued
  * and its events are spliced on. Closing the [response] tears down whichever stream is being read;
- * an in-flight hop request can't be cancelled, but its response is closed once it resolves.
+ * an in-flight hop's response is closed once it resolves.
  *
  * Events flowing through the splice — and the partial output resent as the continuation prefill —
  * are handled as raw JSON rather than the typed models: the credit token is only redeemable when
@@ -1145,6 +1146,7 @@ private class FallbackStreamSplicer(
             }
 
             if (failed) {
+                if (initialRequest.cancellation.isDone) throw CancellationException()
                 // The token was never redeemed — retry it against the next entry.
                 if (hasNext) {
                     continue
@@ -1477,6 +1479,7 @@ private class FallbackStreamSplicer(
         }
 
     private fun warn(message: String) {
+        if (initialRequest.cancellation.isDone) return
         System.err.println("WARNING: `BetaRefusalFallbackInterceptor`: $message")
     }
 

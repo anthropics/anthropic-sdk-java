@@ -1696,8 +1696,8 @@ internal class ApiCallSpansTest : TracingTestSupport() {
         val client = asyncClient()
 
         val future = client.messages().create(messageParams())
-        // Canceling the future doesn't stop the HTTP request, so one that reaches the server after
-        // this test ends is counted by the next test, fromEnv_appliesThePropagationSystemProperty.
+        // A request that reaches the server after this test ends is counted by the next test,
+        // fromEnv_appliesThePropagationSystemProperty.
         val sent = postRequestedFor(urlPathEqualTo("/v1/messages"))
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
         while (findAll(sent).isEmpty() && System.nanoTime() < deadline) {

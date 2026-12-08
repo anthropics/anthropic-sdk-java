@@ -20,9 +20,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.IOException
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.api.parallel.Resources
 import org.junit.jupiter.params.ParameterizedTest
@@ -812,6 +815,29 @@ internal class BetaRefusalFallbackInterceptorStreamingTest {
         assertThat(reader.isAlive).isFalse()
         assertThat(httpClient.requests).hasSize(2)
         assertThat(httpClient.issued[1].closed.get()).isTrue()
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_ERR)
+    fun aHopAbortedByCancelingTheCallIsNotReportedAsFailed() {
+        val request = streamingRequest()
+        val httpClient =
+            FakeHttpClient(
+                sse(STREAM_A),
+                {
+                    request.cancellation.complete(null)
+                    Failure(IOException("canceled"))
+                },
+            )
+        val interceptedClient = httpClient.intercepted(FALLBACK_MODEL, SECOND_MODEL)
+
+        val stderr = captureStderr {
+            assertThatThrownBy { consume(interceptedClient, async = true, request = request) }
+                .isInstanceOf(CancellationException::class.java)
+        }
+
+        assertThat(stderr).doesNotContain("fallback request to")
+        assertThat(httpClient.requests).hasSize(2)
     }
 
     @ParameterizedTest

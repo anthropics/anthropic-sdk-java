@@ -2,9 +2,11 @@ package com.anthropic.helpers
 
 import com.anthropic.client.AnthropicClientAsyncImpl
 import com.anthropic.core.ClientOptions
+import com.anthropic.core.JsonValue
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.Timeout
 import com.anthropic.core.http.AsyncStreamResponse
+import com.anthropic.core.http.Headers
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
@@ -767,6 +769,42 @@ internal class BetaMessageThreadAsyncTest {
         assertThat(http.jsonBodies[4]["thread"]).isEqualTo(CREATE)
         assertThat(http.jsonBodies[4]["messages"].last()).isEqualTo(json(user("Next")))
         assertThat(thread.previousMessageId()).hasValue("msg_d")
+    }
+
+    @Test
+    fun `canceling a turn cancels the request that was sent again and allows the next turn`() {
+        val rejection =
+            BadRequestException.builder()
+                .headers(Headers.builder().build())
+                .body(
+                    jsonMapper()
+                        .readValue(threadError("thread_unsupported_request"), JsonValue::class.java)
+                )
+                .build()
+        val sentAgain = CompletableFuture<BetaMessage>()
+        val service = mock<MessageServiceAsync>()
+        whenever(service.thread(any<ThreadCreateParams>())).thenCallRealMethod()
+        whenever(service.thread(any<ThreadCreateParams>(), any())).thenCallRealMethod()
+        whenever(service.create(any<MessageCreateParams>(), any()))
+            .thenReturn(
+                CompletableFuture<BetaMessage>().apply { completeExceptionally(rejection) },
+                sentAgain,
+                answer(message("msg_a", "Hi")),
+            )
+        val thread =
+            service.thread(
+                ThreadCreateParams.builder()
+                    .model("claude-sonnet-4-5")
+                    .maxTokens(1024)
+                    .unsupportedRequestBehavior(UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+                    .build()
+            )
+
+        thread.send("Stop").thenApply { it }.cancel(false)
+        thread.send("Hello").join()
+
+        assertThat(sentAgain).isCancelled
+        assertThat(wire(thread.messages())).isEqualTo(json("[$HELLO,${assistant("Hi")}]"))
     }
 
     @Test
