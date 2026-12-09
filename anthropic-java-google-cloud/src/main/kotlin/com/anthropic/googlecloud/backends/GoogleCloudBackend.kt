@@ -22,8 +22,8 @@ import java.util.function.Supplier
  *
  * When the base URL is derived, a workspace ID set via [Builder.workspaceId] or the
  * `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` environment variable is required for every route outside
- * `/v1/organizations` and `/v1/user_profiles`. Those organization-level routes are sent to the
- * project's organization endpoint and need none.
+ * `/v1/organizations`, `/v1/user_profiles` and `/v1/compliance`. Those organization-level routes
+ * are sent to the project's organization endpoint and need none.
  *
  * See the Google Cloud documentation for details on how to configure Google credentials.
  */
@@ -76,6 +76,8 @@ private constructor(
 
         private const val USER_PROFILES_PATH = "/v1/user_profiles"
 
+        private const val COMPLIANCE_PATH_PREFIX = "/v1/compliance/"
+
         @JvmStatic fun builder() = Builder()
 
         /**
@@ -118,6 +120,7 @@ private constructor(
     private fun isOrganizationRoute(request: HttpRequest): Boolean {
         val path = request.pathSegments.joinToString(separator = "/", prefix = "/")
         return path.startsWith(ORGANIZATION_PATH_PREFIX) ||
+            path.startsWith(COMPLIANCE_PATH_PREFIX) ||
             path == USER_PROFILES_PATH ||
             path.startsWith("$USER_PROFILES_PATH/")
     }
