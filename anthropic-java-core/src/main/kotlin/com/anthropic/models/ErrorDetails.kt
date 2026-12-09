@@ -35,10 +35,18 @@ import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.BetaInvalidTagValueErrorDetails
 import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagKeyArchivedErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagKeyNotListErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagValueArchivedErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagValueNotOnListErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTooManyListedTagValuesErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTooManyUnlistedTagValuesErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaUnknownTagKeyErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededErrorDetails
@@ -360,6 +368,14 @@ private constructor(
     private val blockNotRemoved: BetaBlockNotRemovedErrorDetails? = null,
     private val connectorRequestApproved: BetaConnectorRequestApprovedErrorDetails? = null,
     private val blockNotRecorded: BetaBlockNotRecordedErrorDetails? = null,
+    private val tagKeyNotList: BetaTagKeyNotListErrorDetails? = null,
+    private val invalidTagValue: BetaInvalidTagValueErrorDetails? = null,
+    private val tagKeyArchived: BetaTagKeyArchivedErrorDetails? = null,
+    private val tooManyListedTagValues: BetaTooManyListedTagValuesErrorDetails? = null,
+    private val tagValueArchived: BetaTagValueArchivedErrorDetails? = null,
+    private val tagValueNotOnList: BetaTagValueNotOnListErrorDetails? = null,
+    private val tooManyUnlistedTagValues: BetaTooManyUnlistedTagValuesErrorDetails? = null,
+    private val unknownTagKey: BetaUnknownTagKeyErrorDetails? = null,
     private val requestBodyTimeout: BetaRequestBodyTimeoutErrorDetails? = null,
     private val settingsDocumentLimitExceeded: BetaSettingsDocumentLimitExceededErrorDetails? =
         null,
@@ -566,6 +582,14 @@ private constructor(
             blockNotRemoved != null -> ErrorCode.BLOCK_NOT_REMOVED
             connectorRequestApproved != null -> ErrorCode.CONNECTOR_REQUEST_APPROVED
             blockNotRecorded != null -> ErrorCode.BLOCK_NOT_RECORDED
+            tagKeyNotList != null -> ErrorCode.TAG_KEY_NOT_LIST
+            invalidTagValue != null -> ErrorCode.INVALID_TAG_VALUE
+            tagKeyArchived != null -> ErrorCode.TAG_KEY_ARCHIVED
+            tooManyListedTagValues != null -> ErrorCode.TOO_MANY_LISTED_TAG_VALUES
+            tagValueArchived != null -> ErrorCode.TAG_VALUE_ARCHIVED
+            tagValueNotOnList != null -> ErrorCode.TAG_VALUE_NOT_ON_LIST
+            tooManyUnlistedTagValues != null -> ErrorCode.TOO_MANY_UNLISTED_TAG_VALUES
+            unknownTagKey != null -> ErrorCode.UNKNOWN_TAG_KEY
             requestBodyTimeout != null -> ErrorCode.REQUEST_BODY_TIMEOUT
             settingsDocumentLimitExceeded != null -> ErrorCode.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
             settingsHistoryLimitExceeded != null -> ErrorCode.SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -757,6 +781,14 @@ private constructor(
             blockNotRemoved != null -> Optional.empty()
             connectorRequestApproved != null -> Optional.empty()
             blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -941,6 +973,14 @@ private constructor(
             blockNotRemoved != null -> Optional.empty()
             connectorRequestApproved != null -> Optional.empty()
             blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -1125,6 +1165,14 @@ private constructor(
             blockNotRemoved != null -> Optional.empty()
             connectorRequestApproved != null -> Optional.empty()
             blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -1309,6 +1357,14 @@ private constructor(
             blockNotRemoved != null -> Optional.empty()
             connectorRequestApproved != null -> Optional.empty()
             blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -1493,6 +1549,14 @@ private constructor(
             blockNotRemoved != null -> Optional.empty()
             connectorRequestApproved != null -> Optional.empty()
             blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -1680,6 +1744,14 @@ private constructor(
             blockNotRemoved != null -> Optional.empty()
             connectorRequestApproved != null -> Optional.empty()
             blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -2714,6 +2786,65 @@ private constructor(
         Optional.ofNullable(blockNotRecorded)
 
     /**
+     * The tag key accepts any value, so this API does not list its values or add values to it. An
+     * owner can switch it to a list in claude.ai's settings.
+     */
+    fun tagKeyNotList(): Optional<BetaTagKeyNotListErrorDetails> =
+        Optional.ofNullable(tagKeyNotList)
+
+    /**
+     * A tag value is not a string of 1 to 256 characters with no leading or trailing whitespace, no
+     * `anthropic:` prefix in any letter case, and no control, line-break, invisible or
+     * blank-looking characters. A project's tags also take `null`, which removes a key's value.
+     */
+    fun invalidTagValue(): Optional<BetaInvalidTagValueErrorDetails> =
+        Optional.ofNullable(invalidTagValue)
+
+    /**
+     * The tag key is archived. Values cannot be added to it, and a project's value for it can only
+     * be removed or sent back unchanged.
+     */
+    fun tagKeyArchived(): Optional<BetaTagKeyArchivedErrorDetails> =
+        Optional.ofNullable(tagKeyArchived)
+
+    /**
+     * The tag key already has the maximum number of active values on its list. Archive values in
+     * claude.ai's settings first.
+     */
+    fun tooManyListedTagValues(): Optional<BetaTooManyListedTagValuesErrorDetails> =
+        Optional.ofNullable(tooManyListedTagValues)
+
+    /**
+     * The tag key accepts any value except the archived values on its list, and this is one of
+     * them, so only a project that already has it can keep it. Use another value.
+     */
+    fun tagValueArchived(): Optional<BetaTagValueArchivedErrorDetails> =
+        Optional.ofNullable(tagValueArchived)
+
+    /**
+     * The tag key accepts only its active listed values, or the value the project already has. Add
+     * the value to the list first; an archived value must be made active again in claude.ai's
+     * settings.
+     */
+    fun tagValueNotOnList(): Optional<BetaTagValueNotOnListErrorDetails> =
+        Optional.ofNullable(tagValueNotOnList)
+
+    /**
+     * The tag key accepts any value and has reached its limit of different values that are not on
+     * its list. Use a value it has had before, use another tag key, or have an owner switch it to a
+     * list in claude.ai's settings and add the value to the list.
+     */
+    fun tooManyUnlistedTagValues(): Optional<BetaTooManyUnlistedTagValuesErrorDetails> =
+        Optional.ofNullable(tooManyUnlistedTagValues)
+
+    /**
+     * A key in `tags` does not exactly match the name of one of the organization's tag keys
+     * (case-sensitive).
+     */
+    fun unknownTagKey(): Optional<BetaUnknownTagKeyErrorDetails> =
+        Optional.ofNullable(unknownTagKey)
+
+    /**
      * The request body did not finish arriving in time, so nothing was done. Send a smaller body,
      * or send it over a faster connection.
      */
@@ -3175,6 +3306,22 @@ private constructor(
     fun isConnectorRequestApproved(): Boolean = connectorRequestApproved != null
 
     fun isBlockNotRecorded(): Boolean = blockNotRecorded != null
+
+    fun isTagKeyNotList(): Boolean = tagKeyNotList != null
+
+    fun isInvalidTagValue(): Boolean = invalidTagValue != null
+
+    fun isTagKeyArchived(): Boolean = tagKeyArchived != null
+
+    fun isTooManyListedTagValues(): Boolean = tooManyListedTagValues != null
+
+    fun isTagValueArchived(): Boolean = tagValueArchived != null
+
+    fun isTagValueNotOnList(): Boolean = tagValueNotOnList != null
+
+    fun isTooManyUnlistedTagValues(): Boolean = tooManyUnlistedTagValues != null
+
+    fun isUnknownTagKey(): Boolean = unknownTagKey != null
 
     fun isRequestBodyTimeout(): Boolean = requestBodyTimeout != null
 
@@ -4233,6 +4380,63 @@ private constructor(
         blockNotRecorded.getOrThrow("blockNotRecorded")
 
     /**
+     * The tag key accepts any value, so this API does not list its values or add values to it. An
+     * owner can switch it to a list in claude.ai's settings.
+     */
+    fun asTagKeyNotList(): BetaTagKeyNotListErrorDetails = tagKeyNotList.getOrThrow("tagKeyNotList")
+
+    /**
+     * A tag value is not a string of 1 to 256 characters with no leading or trailing whitespace, no
+     * `anthropic:` prefix in any letter case, and no control, line-break, invisible or
+     * blank-looking characters. A project's tags also take `null`, which removes a key's value.
+     */
+    fun asInvalidTagValue(): BetaInvalidTagValueErrorDetails =
+        invalidTagValue.getOrThrow("invalidTagValue")
+
+    /**
+     * The tag key is archived. Values cannot be added to it, and a project's value for it can only
+     * be removed or sent back unchanged.
+     */
+    fun asTagKeyArchived(): BetaTagKeyArchivedErrorDetails =
+        tagKeyArchived.getOrThrow("tagKeyArchived")
+
+    /**
+     * The tag key already has the maximum number of active values on its list. Archive values in
+     * claude.ai's settings first.
+     */
+    fun asTooManyListedTagValues(): BetaTooManyListedTagValuesErrorDetails =
+        tooManyListedTagValues.getOrThrow("tooManyListedTagValues")
+
+    /**
+     * The tag key accepts any value except the archived values on its list, and this is one of
+     * them, so only a project that already has it can keep it. Use another value.
+     */
+    fun asTagValueArchived(): BetaTagValueArchivedErrorDetails =
+        tagValueArchived.getOrThrow("tagValueArchived")
+
+    /**
+     * The tag key accepts only its active listed values, or the value the project already has. Add
+     * the value to the list first; an archived value must be made active again in claude.ai's
+     * settings.
+     */
+    fun asTagValueNotOnList(): BetaTagValueNotOnListErrorDetails =
+        tagValueNotOnList.getOrThrow("tagValueNotOnList")
+
+    /**
+     * The tag key accepts any value and has reached its limit of different values that are not on
+     * its list. Use a value it has had before, use another tag key, or have an owner switch it to a
+     * list in claude.ai's settings and add the value to the list.
+     */
+    fun asTooManyUnlistedTagValues(): BetaTooManyUnlistedTagValuesErrorDetails =
+        tooManyUnlistedTagValues.getOrThrow("tooManyUnlistedTagValues")
+
+    /**
+     * A key in `tags` does not exactly match the name of one of the organization's tag keys
+     * (case-sensitive).
+     */
+    fun asUnknownTagKey(): BetaUnknownTagKeyErrorDetails = unknownTagKey.getOrThrow("unknownTagKey")
+
+    /**
      * The request body did not finish arriving in time, so nothing was done. Send a smaller body,
      * or send it over a faster connection.
      */
@@ -4677,6 +4881,16 @@ private constructor(
             connectorRequestApproved != null ->
                 visitor.visitConnectorRequestApproved(connectorRequestApproved)
             blockNotRecorded != null -> visitor.visitBlockNotRecorded(blockNotRecorded)
+            tagKeyNotList != null -> visitor.visitTagKeyNotList(tagKeyNotList)
+            invalidTagValue != null -> visitor.visitInvalidTagValue(invalidTagValue)
+            tagKeyArchived != null -> visitor.visitTagKeyArchived(tagKeyArchived)
+            tooManyListedTagValues != null ->
+                visitor.visitTooManyListedTagValues(tooManyListedTagValues)
+            tagValueArchived != null -> visitor.visitTagValueArchived(tagValueArchived)
+            tagValueNotOnList != null -> visitor.visitTagValueNotOnList(tagValueNotOnList)
+            tooManyUnlistedTagValues != null ->
+                visitor.visitTooManyUnlistedTagValues(tooManyUnlistedTagValues)
+            unknownTagKey != null -> visitor.visitUnknownTagKey(unknownTagKey)
             requestBodyTimeout != null -> visitor.visitRequestBodyTimeout(requestBodyTimeout)
             settingsDocumentLimitExceeded != null ->
                 visitor.visitSettingsDocumentLimitExceeded(settingsDocumentLimitExceeded)
@@ -4900,6 +5114,14 @@ private constructor(
             blockNotRemoved != null -> blockNotRemoved.validate()
             connectorRequestApproved != null -> connectorRequestApproved.validate()
             blockNotRecorded != null -> blockNotRecorded.validate()
+            tagKeyNotList != null -> tagKeyNotList.validate()
+            invalidTagValue != null -> invalidTagValue.validate()
+            tagKeyArchived != null -> tagKeyArchived.validate()
+            tooManyListedTagValues != null -> tooManyListedTagValues.validate()
+            tagValueArchived != null -> tagValueArchived.validate()
+            tagValueNotOnList != null -> tagValueNotOnList.validate()
+            tooManyUnlistedTagValues != null -> tooManyUnlistedTagValues.validate()
+            unknownTagKey != null -> unknownTagKey.validate()
             requestBodyTimeout != null -> requestBodyTimeout.validate()
             settingsDocumentLimitExceeded != null -> settingsDocumentLimitExceeded.validate()
             settingsHistoryLimitExceeded != null -> settingsHistoryLimitExceeded.validate()
@@ -5109,6 +5331,14 @@ private constructor(
             blockNotRemoved != null -> blockNotRemoved.validity()
             connectorRequestApproved != null -> connectorRequestApproved.validity()
             blockNotRecorded != null -> blockNotRecorded.validity()
+            tagKeyNotList != null -> tagKeyNotList.validity()
+            invalidTagValue != null -> invalidTagValue.validity()
+            tagKeyArchived != null -> tagKeyArchived.validity()
+            tooManyListedTagValues != null -> tooManyListedTagValues.validity()
+            tagValueArchived != null -> tagValueArchived.validity()
+            tagValueNotOnList != null -> tagValueNotOnList.validity()
+            tooManyUnlistedTagValues != null -> tooManyUnlistedTagValues.validity()
+            unknownTagKey != null -> unknownTagKey.validity()
             requestBodyTimeout != null -> requestBodyTimeout.validity()
             settingsDocumentLimitExceeded != null -> settingsDocumentLimitExceeded.validity()
             settingsHistoryLimitExceeded != null -> settingsHistoryLimitExceeded.validity()
@@ -5303,6 +5533,14 @@ private constructor(
             blockNotRemoved == other.blockNotRemoved &&
             connectorRequestApproved == other.connectorRequestApproved &&
             blockNotRecorded == other.blockNotRecorded &&
+            tagKeyNotList == other.tagKeyNotList &&
+            invalidTagValue == other.invalidTagValue &&
+            tagKeyArchived == other.tagKeyArchived &&
+            tooManyListedTagValues == other.tooManyListedTagValues &&
+            tagValueArchived == other.tagValueArchived &&
+            tagValueNotOnList == other.tagValueNotOnList &&
+            tooManyUnlistedTagValues == other.tooManyUnlistedTagValues &&
+            unknownTagKey == other.unknownTagKey &&
             requestBodyTimeout == other.requestBodyTimeout &&
             settingsDocumentLimitExceeded == other.settingsDocumentLimitExceeded &&
             settingsHistoryLimitExceeded == other.settingsHistoryLimitExceeded &&
@@ -5486,6 +5724,14 @@ private constructor(
             blockNotRemoved,
             connectorRequestApproved,
             blockNotRecorded,
+            tagKeyNotList,
+            invalidTagValue,
+            tagKeyArchived,
+            tooManyListedTagValues,
+            tagValueArchived,
+            tagValueNotOnList,
+            tooManyUnlistedTagValues,
+            unknownTagKey,
             requestBodyTimeout,
             settingsDocumentLimitExceeded,
             settingsHistoryLimitExceeded,
@@ -5776,6 +6022,16 @@ private constructor(
             connectorRequestApproved != null ->
                 "ErrorDetails{connectorRequestApproved=$connectorRequestApproved}"
             blockNotRecorded != null -> "ErrorDetails{blockNotRecorded=$blockNotRecorded}"
+            tagKeyNotList != null -> "ErrorDetails{tagKeyNotList=$tagKeyNotList}"
+            invalidTagValue != null -> "ErrorDetails{invalidTagValue=$invalidTagValue}"
+            tagKeyArchived != null -> "ErrorDetails{tagKeyArchived=$tagKeyArchived}"
+            tooManyListedTagValues != null ->
+                "ErrorDetails{tooManyListedTagValues=$tooManyListedTagValues}"
+            tagValueArchived != null -> "ErrorDetails{tagValueArchived=$tagValueArchived}"
+            tagValueNotOnList != null -> "ErrorDetails{tagValueNotOnList=$tagValueNotOnList}"
+            tooManyUnlistedTagValues != null ->
+                "ErrorDetails{tooManyUnlistedTagValues=$tooManyUnlistedTagValues}"
+            unknownTagKey != null -> "ErrorDetails{unknownTagKey=$unknownTagKey}"
             requestBodyTimeout != null -> "ErrorDetails{requestBodyTimeout=$requestBodyTimeout}"
             settingsDocumentLimitExceeded != null ->
                 "ErrorDetails{settingsDocumentLimitExceeded=$settingsDocumentLimitExceeded}"
@@ -7260,6 +7516,76 @@ private constructor(
             ErrorDetails(blockNotRecorded = blockNotRecorded)
 
         /**
+         * The tag key accepts any value, so this API does not list its values or add values to it.
+         * An owner can switch it to a list in claude.ai's settings.
+         */
+        @JvmStatic
+        fun ofTagKeyNotList(tagKeyNotList: BetaTagKeyNotListErrorDetails) =
+            ErrorDetails(tagKeyNotList = tagKeyNotList)
+
+        /**
+         * A tag value is not a string of 1 to 256 characters with no leading or trailing
+         * whitespace, no `anthropic:` prefix in any letter case, and no control, line-break,
+         * invisible or blank-looking characters. A project's tags also take `null`, which removes a
+         * key's value.
+         */
+        @JvmStatic
+        fun ofInvalidTagValue(invalidTagValue: BetaInvalidTagValueErrorDetails) =
+            ErrorDetails(invalidTagValue = invalidTagValue)
+
+        /**
+         * The tag key is archived. Values cannot be added to it, and a project's value for it can
+         * only be removed or sent back unchanged.
+         */
+        @JvmStatic
+        fun ofTagKeyArchived(tagKeyArchived: BetaTagKeyArchivedErrorDetails) =
+            ErrorDetails(tagKeyArchived = tagKeyArchived)
+
+        /**
+         * The tag key already has the maximum number of active values on its list. Archive values
+         * in claude.ai's settings first.
+         */
+        @JvmStatic
+        fun ofTooManyListedTagValues(
+            tooManyListedTagValues: BetaTooManyListedTagValuesErrorDetails
+        ) = ErrorDetails(tooManyListedTagValues = tooManyListedTagValues)
+
+        /**
+         * The tag key accepts any value except the archived values on its list, and this is one of
+         * them, so only a project that already has it can keep it. Use another value.
+         */
+        @JvmStatic
+        fun ofTagValueArchived(tagValueArchived: BetaTagValueArchivedErrorDetails) =
+            ErrorDetails(tagValueArchived = tagValueArchived)
+
+        /**
+         * The tag key accepts only its active listed values, or the value the project already has.
+         * Add the value to the list first; an archived value must be made active again in
+         * claude.ai's settings.
+         */
+        @JvmStatic
+        fun ofTagValueNotOnList(tagValueNotOnList: BetaTagValueNotOnListErrorDetails) =
+            ErrorDetails(tagValueNotOnList = tagValueNotOnList)
+
+        /**
+         * The tag key accepts any value and has reached its limit of different values that are not
+         * on its list. Use a value it has had before, use another tag key, or have an owner switch
+         * it to a list in claude.ai's settings and add the value to the list.
+         */
+        @JvmStatic
+        fun ofTooManyUnlistedTagValues(
+            tooManyUnlistedTagValues: BetaTooManyUnlistedTagValuesErrorDetails
+        ) = ErrorDetails(tooManyUnlistedTagValues = tooManyUnlistedTagValues)
+
+        /**
+         * A key in `tags` does not exactly match the name of one of the organization's tag keys
+         * (case-sensitive).
+         */
+        @JvmStatic
+        fun ofUnknownTagKey(unknownTagKey: BetaUnknownTagKeyErrorDetails) =
+            ErrorDetails(unknownTagKey = unknownTagKey)
+
+        /**
          * The request body did not finish arriving in time, so nothing was done. Send a smaller
          * body, or send it over a faster connection.
          */
@@ -8608,6 +8934,62 @@ private constructor(
         fun visitBlockNotRecorded(blockNotRecorded: BetaBlockNotRecordedErrorDetails): T
 
         /**
+         * The tag key accepts any value, so this API does not list its values or add values to it.
+         * An owner can switch it to a list in claude.ai's settings.
+         */
+        fun visitTagKeyNotList(tagKeyNotList: BetaTagKeyNotListErrorDetails): T
+
+        /**
+         * A tag value is not a string of 1 to 256 characters with no leading or trailing
+         * whitespace, no `anthropic:` prefix in any letter case, and no control, line-break,
+         * invisible or blank-looking characters. A project's tags also take `null`, which removes a
+         * key's value.
+         */
+        fun visitInvalidTagValue(invalidTagValue: BetaInvalidTagValueErrorDetails): T
+
+        /**
+         * The tag key is archived. Values cannot be added to it, and a project's value for it can
+         * only be removed or sent back unchanged.
+         */
+        fun visitTagKeyArchived(tagKeyArchived: BetaTagKeyArchivedErrorDetails): T
+
+        /**
+         * The tag key already has the maximum number of active values on its list. Archive values
+         * in claude.ai's settings first.
+         */
+        fun visitTooManyListedTagValues(
+            tooManyListedTagValues: BetaTooManyListedTagValuesErrorDetails
+        ): T
+
+        /**
+         * The tag key accepts any value except the archived values on its list, and this is one of
+         * them, so only a project that already has it can keep it. Use another value.
+         */
+        fun visitTagValueArchived(tagValueArchived: BetaTagValueArchivedErrorDetails): T
+
+        /**
+         * The tag key accepts only its active listed values, or the value the project already has.
+         * Add the value to the list first; an archived value must be made active again in
+         * claude.ai's settings.
+         */
+        fun visitTagValueNotOnList(tagValueNotOnList: BetaTagValueNotOnListErrorDetails): T
+
+        /**
+         * The tag key accepts any value and has reached its limit of different values that are not
+         * on its list. Use a value it has had before, use another tag key, or have an owner switch
+         * it to a list in claude.ai's settings and add the value to the list.
+         */
+        fun visitTooManyUnlistedTagValues(
+            tooManyUnlistedTagValues: BetaTooManyUnlistedTagValuesErrorDetails
+        ): T
+
+        /**
+         * A key in `tags` does not exactly match the name of one of the organization's tag keys
+         * (case-sensitive).
+         */
+        fun visitUnknownTagKey(unknownTagKey: BetaUnknownTagKeyErrorDetails): T
+
+        /**
          * The request body did not finish arriving in time, so nothing was done. Send a smaller
          * body, or send it over a faster connection.
          */
@@ -9251,6 +9633,30 @@ private constructor(
                 }
                 "block_not_recorded" -> {
                     return deserializeBlockNotRecorded(node, json)
+                }
+                "tag_key_not_list" -> {
+                    return deserializeTagKeyNotList(node, json)
+                }
+                "invalid_tag_value" -> {
+                    return deserializeInvalidTagValue(node, json)
+                }
+                "tag_key_archived" -> {
+                    return deserializeTagKeyArchived(node, json)
+                }
+                "too_many_listed_tag_values" -> {
+                    return deserializeTooManyListedTagValues(node, json)
+                }
+                "tag_value_archived" -> {
+                    return deserializeTagValueArchived(node, json)
+                }
+                "tag_value_not_on_list" -> {
+                    return deserializeTagValueNotOnList(node, json)
+                }
+                "too_many_unlisted_tag_values" -> {
+                    return deserializeTooManyUnlistedTagValues(node, json)
+                }
+                "unknown_tag_key" -> {
+                    return deserializeUnknownTagKey(node, json)
                 }
                 "request_body_timeout" -> {
                     return deserializeRequestBodyTimeout(node, json)
@@ -10802,6 +11208,78 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeTagKeyNotList(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTagKeyNotListErrorDetails>())?.let {
+                ErrorDetails(tagKeyNotList = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeInvalidTagValue(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaInvalidTagValueErrorDetails>())?.let {
+                ErrorDetails(invalidTagValue = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTagKeyArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTagKeyArchivedErrorDetails>())?.let {
+                ErrorDetails(tagKeyArchived = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTooManyListedTagValues(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTooManyListedTagValuesErrorDetails>())
+                ?.let { ErrorDetails(tooManyListedTagValues = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTagValueArchived(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTagValueArchivedErrorDetails>())?.let {
+                ErrorDetails(tagValueArchived = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTagValueNotOnList(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTagValueNotOnListErrorDetails>())?.let {
+                ErrorDetails(tagValueNotOnList = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTooManyUnlistedTagValues(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTooManyUnlistedTagValuesErrorDetails>())
+                ?.let { ErrorDetails(tooManyUnlistedTagValues = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeUnknownTagKey(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaUnknownTagKeyErrorDetails>())?.let {
+                ErrorDetails(unknownTagKey = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeRequestBodyTimeout(
             node: JsonNode,
             json: JsonValue,
@@ -11345,6 +11823,16 @@ private constructor(
                 value.connectorRequestApproved != null ->
                     generator.writeObject(value.connectorRequestApproved)
                 value.blockNotRecorded != null -> generator.writeObject(value.blockNotRecorded)
+                value.tagKeyNotList != null -> generator.writeObject(value.tagKeyNotList)
+                value.invalidTagValue != null -> generator.writeObject(value.invalidTagValue)
+                value.tagKeyArchived != null -> generator.writeObject(value.tagKeyArchived)
+                value.tooManyListedTagValues != null ->
+                    generator.writeObject(value.tooManyListedTagValues)
+                value.tagValueArchived != null -> generator.writeObject(value.tagValueArchived)
+                value.tagValueNotOnList != null -> generator.writeObject(value.tagValueNotOnList)
+                value.tooManyUnlistedTagValues != null ->
+                    generator.writeObject(value.tooManyUnlistedTagValues)
+                value.unknownTagKey != null -> generator.writeObject(value.unknownTagKey)
                 value.requestBodyTimeout != null -> generator.writeObject(value.requestBodyTimeout)
                 value.settingsDocumentLimitExceeded != null ->
                     generator.writeObject(value.settingsDocumentLimitExceeded)
@@ -11877,6 +12365,25 @@ private constructor(
 
             @JvmField val BLOCK_NOT_RECORDED = ErrorCode(JsonField.of("block_not_recorded"))
 
+            @JvmField val TAG_KEY_NOT_LIST = ErrorCode(JsonField.of("tag_key_not_list"))
+
+            @JvmField val INVALID_TAG_VALUE = ErrorCode(JsonField.of("invalid_tag_value"))
+
+            @JvmField val TAG_KEY_ARCHIVED = ErrorCode(JsonField.of("tag_key_archived"))
+
+            @JvmField
+            val TOO_MANY_LISTED_TAG_VALUES = ErrorCode(JsonField.of("too_many_listed_tag_values"))
+
+            @JvmField val TAG_VALUE_ARCHIVED = ErrorCode(JsonField.of("tag_value_archived"))
+
+            @JvmField val TAG_VALUE_NOT_ON_LIST = ErrorCode(JsonField.of("tag_value_not_on_list"))
+
+            @JvmField
+            val TOO_MANY_UNLISTED_TAG_VALUES =
+                ErrorCode(JsonField.of("too_many_unlisted_tag_values"))
+
+            @JvmField val UNKNOWN_TAG_KEY = ErrorCode(JsonField.of("unknown_tag_key"))
+
             @JvmField val REQUEST_BODY_TIMEOUT = ErrorCode(JsonField.of("request_body_timeout"))
 
             @JvmField
@@ -12118,6 +12625,14 @@ private constructor(
                     "block_not_removed" -> BLOCK_NOT_REMOVED
                     "connector_request_approved" -> CONNECTOR_REQUEST_APPROVED
                     "block_not_recorded" -> BLOCK_NOT_RECORDED
+                    "tag_key_not_list" -> TAG_KEY_NOT_LIST
+                    "invalid_tag_value" -> INVALID_TAG_VALUE
+                    "tag_key_archived" -> TAG_KEY_ARCHIVED
+                    "too_many_listed_tag_values" -> TOO_MANY_LISTED_TAG_VALUES
+                    "tag_value_archived" -> TAG_VALUE_ARCHIVED
+                    "tag_value_not_on_list" -> TAG_VALUE_NOT_ON_LIST
+                    "too_many_unlisted_tag_values" -> TOO_MANY_UNLISTED_TAG_VALUES
+                    "unknown_tag_key" -> UNKNOWN_TAG_KEY
                     "request_body_timeout" -> REQUEST_BODY_TIMEOUT
                     "settings_document_limit_exceeded" -> SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                     "settings_history_limit_exceeded" -> SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -12311,6 +12826,14 @@ private constructor(
             BLOCK_NOT_REMOVED,
             CONNECTOR_REQUEST_APPROVED,
             BLOCK_NOT_RECORDED,
+            TAG_KEY_NOT_LIST,
+            INVALID_TAG_VALUE,
+            TAG_KEY_ARCHIVED,
+            TOO_MANY_LISTED_TAG_VALUES,
+            TAG_VALUE_ARCHIVED,
+            TAG_VALUE_NOT_ON_LIST,
+            TOO_MANY_UNLISTED_TAG_VALUES,
+            UNKNOWN_TAG_KEY,
             REQUEST_BODY_TIMEOUT,
             SETTINGS_DOCUMENT_LIMIT_EXCEEDED,
             SETTINGS_HISTORY_LIMIT_EXCEEDED,
@@ -12502,6 +13025,14 @@ private constructor(
             BLOCK_NOT_REMOVED,
             CONNECTOR_REQUEST_APPROVED,
             BLOCK_NOT_RECORDED,
+            TAG_KEY_NOT_LIST,
+            INVALID_TAG_VALUE,
+            TAG_KEY_ARCHIVED,
+            TOO_MANY_LISTED_TAG_VALUES,
+            TAG_VALUE_ARCHIVED,
+            TAG_VALUE_NOT_ON_LIST,
+            TOO_MANY_UNLISTED_TAG_VALUES,
+            UNKNOWN_TAG_KEY,
             REQUEST_BODY_TIMEOUT,
             SETTINGS_DOCUMENT_LIMIT_EXCEEDED,
             SETTINGS_HISTORY_LIMIT_EXCEEDED,
@@ -12701,6 +13232,14 @@ private constructor(
                 BLOCK_NOT_REMOVED -> Value.BLOCK_NOT_REMOVED
                 CONNECTOR_REQUEST_APPROVED -> Value.CONNECTOR_REQUEST_APPROVED
                 BLOCK_NOT_RECORDED -> Value.BLOCK_NOT_RECORDED
+                TAG_KEY_NOT_LIST -> Value.TAG_KEY_NOT_LIST
+                INVALID_TAG_VALUE -> Value.INVALID_TAG_VALUE
+                TAG_KEY_ARCHIVED -> Value.TAG_KEY_ARCHIVED
+                TOO_MANY_LISTED_TAG_VALUES -> Value.TOO_MANY_LISTED_TAG_VALUES
+                TAG_VALUE_ARCHIVED -> Value.TAG_VALUE_ARCHIVED
+                TAG_VALUE_NOT_ON_LIST -> Value.TAG_VALUE_NOT_ON_LIST
+                TOO_MANY_UNLISTED_TAG_VALUES -> Value.TOO_MANY_UNLISTED_TAG_VALUES
+                UNKNOWN_TAG_KEY -> Value.UNKNOWN_TAG_KEY
                 REQUEST_BODY_TIMEOUT -> Value.REQUEST_BODY_TIMEOUT
                 SETTINGS_DOCUMENT_LIMIT_EXCEEDED -> Value.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                 SETTINGS_HISTORY_LIMIT_EXCEEDED -> Value.SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -12902,6 +13441,14 @@ private constructor(
                 BLOCK_NOT_REMOVED -> Known.BLOCK_NOT_REMOVED
                 CONNECTOR_REQUEST_APPROVED -> Known.CONNECTOR_REQUEST_APPROVED
                 BLOCK_NOT_RECORDED -> Known.BLOCK_NOT_RECORDED
+                TAG_KEY_NOT_LIST -> Known.TAG_KEY_NOT_LIST
+                INVALID_TAG_VALUE -> Known.INVALID_TAG_VALUE
+                TAG_KEY_ARCHIVED -> Known.TAG_KEY_ARCHIVED
+                TOO_MANY_LISTED_TAG_VALUES -> Known.TOO_MANY_LISTED_TAG_VALUES
+                TAG_VALUE_ARCHIVED -> Known.TAG_VALUE_ARCHIVED
+                TAG_VALUE_NOT_ON_LIST -> Known.TAG_VALUE_NOT_ON_LIST
+                TOO_MANY_UNLISTED_TAG_VALUES -> Known.TOO_MANY_UNLISTED_TAG_VALUES
+                UNKNOWN_TAG_KEY -> Known.UNKNOWN_TAG_KEY
                 REQUEST_BODY_TIMEOUT -> Known.REQUEST_BODY_TIMEOUT
                 SETTINGS_DOCUMENT_LIMIT_EXCEEDED -> Known.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                 SETTINGS_HISTORY_LIMIT_EXCEEDED -> Known.SETTINGS_HISTORY_LIMIT_EXCEEDED

@@ -29,10 +29,18 @@ import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.BetaInvalidTagValueErrorDetails
 import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagKeyArchivedErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagKeyNotListErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagValueArchivedErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagValueNotOnListErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTooManyListedTagValuesErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTooManyUnlistedTagValuesErrorDetails
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaUnknownTagKeyErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededErrorDetails
@@ -4523,6 +4531,210 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofTagKeyNotList() {
+        val tagKeyNotList = BetaTagKeyNotListErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTagKeyNotList(tagKeyNotList)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tagKeyNotList" to Optional.of(tagKeyNotList)))
+    }
+
+    @Test
+    fun ofTagKeyNotListRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTagKeyNotList(BetaTagKeyNotListErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofInvalidTagValue() {
+        val invalidTagValue = BetaInvalidTagValueErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofInvalidTagValue(invalidTagValue)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("invalidTagValue" to Optional.of(invalidTagValue)))
+    }
+
+    @Test
+    fun ofInvalidTagValueRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofInvalidTagValue(BetaInvalidTagValueErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTagKeyArchived() {
+        val tagKeyArchived = BetaTagKeyArchivedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTagKeyArchived(tagKeyArchived)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tagKeyArchived" to Optional.of(tagKeyArchived)))
+    }
+
+    @Test
+    fun ofTagKeyArchivedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTagKeyArchived(BetaTagKeyArchivedErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTooManyListedTagValues() {
+        val tooManyListedTagValues = BetaTooManyListedTagValuesErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTooManyListedTagValues(tooManyListedTagValues)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tooManyListedTagValues" to Optional.of(tooManyListedTagValues)))
+    }
+
+    @Test
+    fun ofTooManyListedTagValuesRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTooManyListedTagValues(
+                BetaTooManyListedTagValuesErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTagValueArchived() {
+        val tagValueArchived = BetaTagValueArchivedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTagValueArchived(tagValueArchived)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tagValueArchived" to Optional.of(tagValueArchived)))
+    }
+
+    @Test
+    fun ofTagValueArchivedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTagValueArchived(BetaTagValueArchivedErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTagValueNotOnList() {
+        val tagValueNotOnList = BetaTagValueNotOnListErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTagValueNotOnList(tagValueNotOnList)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tagValueNotOnList" to Optional.of(tagValueNotOnList)))
+    }
+
+    @Test
+    fun ofTagValueNotOnListRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTagValueNotOnList(BetaTagValueNotOnListErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofTooManyUnlistedTagValues() {
+        val tooManyUnlistedTagValues = BetaTooManyUnlistedTagValuesErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofTooManyUnlistedTagValues(tooManyUnlistedTagValues)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("tooManyUnlistedTagValues" to Optional.of(tooManyUnlistedTagValues)))
+    }
+
+    @Test
+    fun ofTooManyUnlistedTagValuesRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofTooManyUnlistedTagValues(
+                BetaTooManyUnlistedTagValuesErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofUnknownTagKey() {
+        val unknownTagKey = BetaUnknownTagKeyErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofUnknownTagKey(unknownTagKey)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("unknownTagKey" to Optional.of(unknownTagKey)))
+    }
+
+    @Test
+    fun ofUnknownTagKeyRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofUnknownTagKey(BetaUnknownTagKeyErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofRequestBodyTimeout() {
         val requestBodyTimeout = BetaRequestBodyTimeoutErrorDetails.builder().build()
 
@@ -5523,6 +5735,14 @@ internal class ErrorDetailsTest {
                 "blockNotRemoved" to errorDetails.blockNotRemoved(),
                 "connectorRequestApproved" to errorDetails.connectorRequestApproved(),
                 "blockNotRecorded" to errorDetails.blockNotRecorded(),
+                "tagKeyNotList" to errorDetails.tagKeyNotList(),
+                "invalidTagValue" to errorDetails.invalidTagValue(),
+                "tagKeyArchived" to errorDetails.tagKeyArchived(),
+                "tooManyListedTagValues" to errorDetails.tooManyListedTagValues(),
+                "tagValueArchived" to errorDetails.tagValueArchived(),
+                "tagValueNotOnList" to errorDetails.tagValueNotOnList(),
+                "tooManyUnlistedTagValues" to errorDetails.tooManyUnlistedTagValues(),
+                "unknownTagKey" to errorDetails.unknownTagKey(),
                 "requestBodyTimeout" to errorDetails.requestBodyTimeout(),
                 "settingsDocumentLimitExceeded" to errorDetails.settingsDocumentLimitExceeded(),
                 "settingsHistoryLimitExceeded" to errorDetails.settingsHistoryLimitExceeded(),

@@ -20,6 +20,8 @@ import com.anthropic.services.async.beta.organization.AnalyticsServiceAsync
 import com.anthropic.services.async.beta.organization.AnalyticsServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ApiKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ApiKeyServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.AppServiceAsync
+import com.anthropic.services.async.beta.organization.AppServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ClaudeCodeServiceAsync
 import com.anthropic.services.async.beta.organization.ClaudeCodeServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ClaudeTagServiceAsync
@@ -152,6 +154,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
     private val webhooks: WebhookServiceAsync by lazy { WebhookServiceAsyncImpl(clientOptions) }
 
+    private val apps: AppServiceAsync by lazy { AppServiceAsyncImpl(clientOptions) }
+
     private val claudeCode: ClaudeCodeServiceAsync by lazy {
         ClaudeCodeServiceAsyncImpl(clientOptions)
     }
@@ -211,6 +215,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun telemetryDestinations(): TelemetryDestinationServiceAsync = telemetryDestinations
 
     override fun webhooks(): WebhookServiceAsync = webhooks
+
+    override fun apps(): AppServiceAsync = apps
 
     override fun claudeCode(): ClaudeCodeServiceAsync = claudeCode
 
@@ -323,6 +329,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             WebhookServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val apps: AppServiceAsync.WithRawResponse by lazy {
+            AppServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val claudeCode: ClaudeCodeServiceAsync.WithRawResponse by lazy {
             ClaudeCodeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -389,6 +399,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             telemetryDestinations
 
         override fun webhooks(): WebhookServiceAsync.WithRawResponse = webhooks
+
+        override fun apps(): AppServiceAsync.WithRawResponse = apps
 
         override fun claudeCode(): ClaudeCodeServiceAsync.WithRawResponse = claudeCode
 

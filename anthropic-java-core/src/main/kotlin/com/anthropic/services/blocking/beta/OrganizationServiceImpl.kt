@@ -20,6 +20,8 @@ import com.anthropic.services.blocking.beta.organization.AnalyticsService
 import com.anthropic.services.blocking.beta.organization.AnalyticsServiceImpl
 import com.anthropic.services.blocking.beta.organization.ApiKeyService
 import com.anthropic.services.blocking.beta.organization.ApiKeyServiceImpl
+import com.anthropic.services.blocking.beta.organization.AppService
+import com.anthropic.services.blocking.beta.organization.AppServiceImpl
 import com.anthropic.services.blocking.beta.organization.ClaudeCodeService
 import com.anthropic.services.blocking.beta.organization.ClaudeCodeServiceImpl
 import com.anthropic.services.blocking.beta.organization.ClaudeTagService
@@ -133,6 +135,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
     private val webhooks: WebhookService by lazy { WebhookServiceImpl(clientOptions) }
 
+    private val apps: AppService by lazy { AppServiceImpl(clientOptions) }
+
     private val claudeCode: ClaudeCodeService by lazy { ClaudeCodeServiceImpl(clientOptions) }
 
     private val claudeTag: ClaudeTagService by lazy { ClaudeTagServiceImpl(clientOptions) }
@@ -187,6 +191,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun telemetryDestinations(): TelemetryDestinationService = telemetryDestinations
 
     override fun webhooks(): WebhookService = webhooks
+
+    override fun apps(): AppService = apps
 
     override fun claudeCode(): ClaudeCodeService = claudeCode
 
@@ -297,6 +303,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             WebhookServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val apps: AppService.WithRawResponse by lazy {
+            AppServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val claudeCode: ClaudeCodeService.WithRawResponse by lazy {
             ClaudeCodeServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -362,6 +372,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             telemetryDestinations
 
         override fun webhooks(): WebhookService.WithRawResponse = webhooks
+
+        override fun apps(): AppService.WithRawResponse = apps
 
         override fun claudeCode(): ClaudeCodeService.WithRawResponse = claudeCode
 
