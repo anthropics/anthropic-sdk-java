@@ -167,7 +167,9 @@ internal constructor(
      *   server responded with an unexpected value).
      * @see MessageCreateParams.outputFormat
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun outputFormat(): Optional<BetaJsonOutputFormat> = delegate.outputFormat()
 
     /**
@@ -332,7 +334,9 @@ internal constructor(
      *
      * Unlike [outputFormat], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun _outputFormat(): JsonField<BetaJsonOutputFormat> = delegate._outputFormat()
 
     /**
@@ -1308,6 +1312,14 @@ internal constructor(
 
         /** Alias for calling [addTool] with `BetaResponseToolUnion.ofMcpToolset(mcpToolset)`. */
         fun addTool(mcpToolset: BetaMcpToolset) = apply { delegate.addTool(mcpToolset) }
+
+        /**
+         * Alias for calling [addTool] with
+         * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+         */
+        fun addTool(waitTool20261101: BetaWaitTool20261101) = apply {
+            delegate.addTool(waitTool20261101)
+        }
 
         /** Alias for calling [addTool] with `BetaToolUnion.ofBetaTool(betaTool)`. */
         fun addTool(betaTool: BetaTool) = apply { delegate.addTool(betaTool) }

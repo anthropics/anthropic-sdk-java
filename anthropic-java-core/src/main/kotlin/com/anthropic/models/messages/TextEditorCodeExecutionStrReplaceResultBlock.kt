@@ -41,11 +41,13 @@ private constructor(
 
     fun toParam(): TextEditorCodeExecutionStrReplaceResultBlockParam =
         TextEditorCodeExecutionStrReplaceResultBlockParam.builder()
+            .type(_type())
             .lines(_lines())
             .newLines(_newLines())
             .newStart(_newStart())
             .oldLines(_oldLines())
             .oldStart(_oldStart())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

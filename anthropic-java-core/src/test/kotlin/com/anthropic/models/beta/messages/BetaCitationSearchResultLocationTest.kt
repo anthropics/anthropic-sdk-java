@@ -12,20 +12,21 @@ internal class BetaCitationSearchResultLocationTest {
         val betaCitationSearchResultLocation =
             BetaCitationSearchResultLocation.builder()
                 .citedText("The grass is green. The sky is blue.")
-                .endBlockIndex(0L)
+                .endBlockIndex(1L)
                 .searchResultIndex(0L)
-                .source("source")
+                .source("https://example.com/colors-of-nature")
                 .startBlockIndex(0L)
-                .title("title")
+                .title("Colors of nature")
                 .build()
 
         assertThat(betaCitationSearchResultLocation.citedText())
             .isEqualTo("The grass is green. The sky is blue.")
-        assertThat(betaCitationSearchResultLocation.endBlockIndex()).isEqualTo(0L)
+        assertThat(betaCitationSearchResultLocation.endBlockIndex()).isEqualTo(1L)
         assertThat(betaCitationSearchResultLocation.searchResultIndex()).isEqualTo(0L)
-        assertThat(betaCitationSearchResultLocation.source()).isEqualTo("source")
+        assertThat(betaCitationSearchResultLocation.source())
+            .isEqualTo("https://example.com/colors-of-nature")
         assertThat(betaCitationSearchResultLocation.startBlockIndex()).isEqualTo(0L)
-        assertThat(betaCitationSearchResultLocation.title()).contains("title")
+        assertThat(betaCitationSearchResultLocation.title()).contains("Colors of nature")
     }
 
     @Test
@@ -34,11 +35,11 @@ internal class BetaCitationSearchResultLocationTest {
         val betaCitationSearchResultLocation =
             BetaCitationSearchResultLocation.builder()
                 .citedText("The grass is green. The sky is blue.")
-                .endBlockIndex(0L)
+                .endBlockIndex(1L)
                 .searchResultIndex(0L)
-                .source("source")
+                .source("https://example.com/colors-of-nature")
                 .startBlockIndex(0L)
-                .title("title")
+                .title("Colors of nature")
                 .build()
 
         val roundtrippedBetaCitationSearchResultLocation =

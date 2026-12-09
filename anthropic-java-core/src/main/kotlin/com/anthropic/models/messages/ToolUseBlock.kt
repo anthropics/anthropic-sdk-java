@@ -57,6 +57,7 @@ private constructor(
             .id(_id())
             .input(_input())
             .name(_name())
+            .type(_type())
             .caller(
                 _caller().map {
                     when {
@@ -79,6 +80,7 @@ private constructor(
                 }
             )
             .toolsetName(_toolsetName())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

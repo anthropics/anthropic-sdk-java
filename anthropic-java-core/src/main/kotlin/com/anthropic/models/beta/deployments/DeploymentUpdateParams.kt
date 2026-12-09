@@ -24,6 +24,9 @@ import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
 import com.anthropic.models.beta.sessions.BetaManagedAgentsFileResourceParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsGitHubRepositoryResourceParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsMemoryStoreResourceParam
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsDisabledParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabledParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsSystemContentBlock
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsSystemMessageEventParams
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserDefineOutcomeEventParams
@@ -78,6 +81,16 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun agent(): Optional<Agent> = body.agent()
+
+    /**
+     * Whether the agent in future sessions can keep working and respond to messages while its tool
+     * calls run. With `enabled`, the request gets a 400 if a model that the agent can use does not
+     * support async tools. Omit to preserve; cannot be null. Applies from the next run.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun asyncTools(): Optional<BetaManagedAgentsSessionAsyncToolsParams> = body.asyncTools()
 
     /**
      * Spend ceiling for future sessions. Full replacement. Omit to preserve; send null to clear
@@ -166,6 +179,13 @@ private constructor(
      * Unlike [agent], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _agent(): JsonField<Agent> = body._agent()
+
+    /**
+     * Returns the raw JSON value of [asyncTools].
+     *
+     * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _asyncTools(): JsonField<BetaManagedAgentsSessionAsyncToolsParams> = body._asyncTools()
 
     /**
      * Returns the raw JSON value of [budget].
@@ -319,10 +339,10 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [agent]
+         * - [asyncTools]
          * - [budget]
          * - [description]
          * - [environmentId]
-         * - [initialEvents]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -351,6 +371,43 @@ private constructor(
          */
         fun agent(betaManagedAgentsAgentParams: BetaManagedAgentsAgentParams) = apply {
             body.agent(betaManagedAgentsAgentParams)
+        }
+
+        /**
+         * Whether the agent in future sessions can keep working and respond to messages while its
+         * tool calls run. With `enabled`, the request gets a 400 if a model that the agent can use
+         * does not support async tools. Omit to preserve; cannot be null. Applies from the next
+         * run.
+         */
+        fun asyncTools(asyncTools: BetaManagedAgentsSessionAsyncToolsParams) = apply {
+            body.asyncTools(asyncTools)
+        }
+
+        /**
+         * Sets [Builder.asyncTools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.asyncTools] with a well-typed
+         * [BetaManagedAgentsSessionAsyncToolsParams] value instead. This method is primarily for
+         * setting the field to an undocumented or not yet supported value.
+         */
+        fun asyncTools(asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams>) = apply {
+            body.asyncTools(asyncTools)
+        }
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(enabled)`.
+         */
+        fun asyncTools(enabled: BetaManagedAgentsSessionAsyncToolsEnabledParams) = apply {
+            body.asyncTools(enabled)
+        }
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncToolsParams.ofDisabled(disabled)`.
+         */
+        fun asyncTools(disabled: BetaManagedAgentsSessionAsyncToolsDisabledParams) = apply {
+            body.asyncTools(disabled)
         }
 
         /**
@@ -816,6 +873,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val agent: JsonField<Agent>,
+        private val asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams>,
         private val budget: JsonField<BetaManagedAgentsBudgetLimit>,
         private val description: JsonField<String>,
         private val environmentId: JsonField<String>,
@@ -831,6 +889,9 @@ private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("agent") @ExcludeMissing agent: JsonField<Agent> = JsonMissing.of(),
+            @JsonProperty("async_tools")
+            @ExcludeMissing
+            asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams> = JsonMissing.of(),
             @JsonProperty("budget")
             @ExcludeMissing
             budget: JsonField<BetaManagedAgentsBudgetLimit> = JsonMissing.of(),
@@ -859,6 +920,7 @@ private constructor(
             vaultIds: JsonField<List<String>> = JsonMissing.of(),
         ) : this(
             agent,
+            asyncTools,
             budget,
             description,
             environmentId,
@@ -880,6 +942,18 @@ private constructor(
          *   the server responded with an unexpected value).
          */
         fun agent(): Optional<Agent> = agent.getOptional("agent")
+
+        /**
+         * Whether the agent in future sessions can keep working and respond to messages while its
+         * tool calls run. With `enabled`, the request gets a 400 if a model that the agent can use
+         * does not support async tools. Omit to preserve; cannot be null. Applies from the next
+         * run.
+         *
+         * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun asyncTools(): Optional<BetaManagedAgentsSessionAsyncToolsParams> =
+            asyncTools.getOptional("async_tools")
 
         /**
          * Spend ceiling for future sessions. Full replacement. Omit to preserve; send null to clear
@@ -969,6 +1043,15 @@ private constructor(
          * Unlike [agent], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("agent") @ExcludeMissing fun _agent(): JsonField<Agent> = agent
+
+        /**
+         * Returns the raw JSON value of [asyncTools].
+         *
+         * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("async_tools")
+        @ExcludeMissing
+        fun _asyncTools(): JsonField<BetaManagedAgentsSessionAsyncToolsParams> = asyncTools
 
         /**
          * Returns the raw JSON value of [budget].
@@ -1072,6 +1155,8 @@ private constructor(
         class Builder internal constructor() {
 
             private var agent: JsonField<Agent> = JsonMissing.of()
+            private var asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams> =
+                JsonMissing.of()
             private var budget: JsonField<BetaManagedAgentsBudgetLimit> = JsonMissing.of()
             private var description: JsonField<String> = JsonMissing.of()
             private var environmentId: JsonField<String> = JsonMissing.of()
@@ -1088,6 +1173,7 @@ private constructor(
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 agent = body.agent
+                asyncTools = body.asyncTools
                 budget = body.budget
                 description = body.description
                 environmentId = body.environmentId
@@ -1126,6 +1212,41 @@ private constructor(
              */
             fun agent(betaManagedAgentsAgentParams: BetaManagedAgentsAgentParams) =
                 agent(Agent.ofBetaManagedAgentsAgentParams(betaManagedAgentsAgentParams))
+
+            /**
+             * Whether the agent in future sessions can keep working and respond to messages while
+             * its tool calls run. With `enabled`, the request gets a 400 if a model that the agent
+             * can use does not support async tools. Omit to preserve; cannot be null. Applies from
+             * the next run.
+             */
+            fun asyncTools(asyncTools: BetaManagedAgentsSessionAsyncToolsParams) =
+                asyncTools(JsonField.of(asyncTools))
+
+            /**
+             * Sets [Builder.asyncTools] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.asyncTools] with a well-typed
+             * [BetaManagedAgentsSessionAsyncToolsParams] value instead. This method is primarily
+             * for setting the field to an undocumented or not yet supported value.
+             */
+            fun asyncTools(asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams>) =
+                apply {
+                    this.asyncTools = asyncTools
+                }
+
+            /**
+             * Alias for calling [asyncTools] with
+             * `BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(enabled)`.
+             */
+            fun asyncTools(enabled: BetaManagedAgentsSessionAsyncToolsEnabledParams) =
+                asyncTools(BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(enabled))
+
+            /**
+             * Alias for calling [asyncTools] with
+             * `BetaManagedAgentsSessionAsyncToolsParams.ofDisabled(disabled)`.
+             */
+            fun asyncTools(disabled: BetaManagedAgentsSessionAsyncToolsDisabledParams) =
+                asyncTools(BetaManagedAgentsSessionAsyncToolsParams.ofDisabled(disabled))
 
             /**
              * Spend ceiling for future sessions. Full replacement. Omit to preserve; send null to
@@ -1476,6 +1597,7 @@ private constructor(
             fun build(): Body =
                 Body(
                     agent,
+                    asyncTools,
                     budget,
                     description,
                     environmentId,
@@ -1506,6 +1628,7 @@ private constructor(
             }
 
             agent().ifPresent { it.validate() }
+            asyncTools().ifPresent { it.validate() }
             budget().ifPresent { it.validate() }
             description()
             environmentId()
@@ -1535,6 +1658,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (agent.asKnown().getOrNull()?.validity() ?: 0) +
+                (asyncTools.asKnown().getOrNull()?.validity() ?: 0) +
                 (budget.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (description.asKnown().isPresent) 1 else 0) +
                 (if (environmentId.asKnown().isPresent) 1 else 0) +
@@ -1552,6 +1676,7 @@ private constructor(
 
             return other is Body &&
                 agent == other.agent &&
+                asyncTools == other.asyncTools &&
                 budget == other.budget &&
                 description == other.description &&
                 environmentId == other.environmentId &&
@@ -1567,6 +1692,7 @@ private constructor(
         private val hashCode: Int by lazy {
             Objects.hash(
                 agent,
+                asyncTools,
                 budget,
                 description,
                 environmentId,
@@ -1583,7 +1709,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{agent=$agent, budget=$budget, description=$description, environmentId=$environmentId, initialEvents=$initialEvents, metadata=$metadata, name=$name, resources=$resources, schedule=$schedule, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
+            "Body{agent=$agent, asyncTools=$asyncTools, budget=$budget, description=$description, environmentId=$environmentId, initialEvents=$initialEvents, metadata=$metadata, name=$name, resources=$resources, schedule=$schedule, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
     }
 
     /**

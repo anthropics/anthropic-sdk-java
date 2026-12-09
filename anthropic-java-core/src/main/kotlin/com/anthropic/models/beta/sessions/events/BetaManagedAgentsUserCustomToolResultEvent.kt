@@ -81,10 +81,11 @@ private constructor(
     fun id(): String = id.getRequired("id")
 
     /**
-     * The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in
-     * the last `session.status_idle`
+     * The id of the `agent.custom_tool_use` event this result corresponds to. A
+     * `session.status_idle`
      * [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list#beta_managed_agents_session_requires_action.event_ids)
-     * `stop_reason.event_ids` field.
+     * `stop_reason.event_ids` field can also list the id, but that event can come much later, or
+     * never.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -252,10 +253,11 @@ private constructor(
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
-         * The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed
-         * in the last `session.status_idle`
+         * The id of the `agent.custom_tool_use` event this result corresponds to. A
+         * `session.status_idle`
          * [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list#beta_managed_agents_session_requires_action.event_ids)
-         * `stop_reason.event_ids` field.
+         * `stop_reason.event_ids` field can also list the id, but that event can come much later,
+         * or never.
          */
         fun customToolUseId(customToolUseId: String) =
             customToolUseId(JsonField.of(customToolUseId))

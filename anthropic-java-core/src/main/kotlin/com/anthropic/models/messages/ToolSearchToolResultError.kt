@@ -38,7 +38,9 @@ private constructor(
     fun toParam(): ToolSearchToolResultErrorParam =
         ToolSearchToolResultErrorParam.builder()
             .errorCode(_errorCode())
+            .type(_type())
             .errorMessage(_errorMessage())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

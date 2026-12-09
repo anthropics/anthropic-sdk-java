@@ -34,7 +34,12 @@ private constructor(
     ) : this(stopReason, text, type, mutableMapOf())
 
     fun toParam(): BetaAdvisorResultBlockParam =
-        BetaAdvisorResultBlockParam.builder().text(_text()).stopReason(_stopReason()).build()
+        BetaAdvisorResultBlockParam.builder()
+            .text(_text())
+            .type(_type())
+            .stopReason(_stopReason())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * The advisor sub-inference's stop reason (same values as the top-level message `stop_reason`).

@@ -948,6 +948,11 @@ internal constructor(
             delegate.addTool(searchToolRegex20251119)
         }
 
+        /** Alias for calling [addTool] with `ToolUnion.ofWaitTool20261101(waitTool20261101)`. */
+        fun addTool(waitTool20261101: WaitTool20261101) = apply {
+            delegate.addTool(waitTool20261101)
+        }
+
         /** @see MessageCreateParams.Builder.body */
         fun body(body: MessageCreateParams.Body) = apply { delegate.body(body) }
 

@@ -14,7 +14,7 @@ internal class CostReportListParamsTest {
     @Test
     fun create() {
         CostReportListParams.builder()
-            .startingAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+            .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
             .bucketWidth(CostReportListParams.BucketWidth.DAY)
             .addClaudeTagCategory(BetaAnalyticsClaudeTagCategory.ENGAGED)
             .addClaudeTagUserId("U0123ABCDEF")
@@ -37,7 +37,7 @@ internal class CostReportListParamsTest {
     fun queryParams() {
         val params =
             CostReportListParams.builder()
-                .startingAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
                 .bucketWidth(CostReportListParams.BucketWidth.DAY)
                 .addClaudeTagCategory(BetaAnalyticsClaudeTagCategory.ENGAGED)
                 .addClaudeTagUserId("U0123ABCDEF")
@@ -60,7 +60,7 @@ internal class CostReportListParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
-                    .put("starting_at", "2019-12-27T18:11:19.117Z")
+                    .put("starting_at", "2026-09-01T00:00:00Z")
                     .put("bucket_width", "1d")
                     .put("claude_tag_categories[]", "engaged")
                     .put("claude_tag_user_ids[]", "U0123ABCDEF")
@@ -84,12 +84,12 @@ internal class CostReportListParamsTest {
     fun queryParamsWithoutOptionalFields() {
         val params =
             CostReportListParams.builder()
-                .startingAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
                 .build()
 
         val queryParams = params._queryParams()
 
         assertThat(queryParams)
-            .isEqualTo(QueryParams.builder().put("starting_at", "2019-12-27T18:11:19.117Z").build())
+            .isEqualTo(QueryParams.builder().put("starting_at", "2026-09-01T00:00:00Z").build())
     }
 }

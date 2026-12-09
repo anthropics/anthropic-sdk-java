@@ -85,9 +85,9 @@ private constructor(
     fun order(): Optional<AnalyticsOrder> = Optional.ofNullable(order)
 
     /**
-     * Sort field. Restricted to the endpoint's sort column plus its rankable metrics (metrics
-     * default to descending; a few metrics rank in date-range mode only, per the endpoint's
-     * documented orderable set).
+     * Sort field. Supported on this endpoint: `project_id`. An unsupported value returns 400. The
+     * default is `project_id`. Sending it, or `order` without `order_by`, returns 400 if the
+     * request also has `group_by[]` or a filter on `rbac_group_id` or `user_id`.
      */
     fun orderBy(): Optional<String> = Optional.ofNullable(orderBy)
 
@@ -248,9 +248,9 @@ private constructor(
         fun order(order: Optional<AnalyticsOrder>) = order(order.getOrNull())
 
         /**
-         * Sort field. Restricted to the endpoint's sort column plus its rankable metrics (metrics
-         * default to descending; a few metrics rank in date-range mode only, per the endpoint's
-         * documented orderable set).
+         * Sort field. Supported on this endpoint: `project_id`. An unsupported value returns 400.
+         * The default is `project_id`. Sending it, or `order` without `order_by`, returns 400 if
+         * the request also has `group_by[]` or a filter on `rbac_group_id` or `user_id`.
          */
         fun orderBy(orderBy: String?) = apply { this.orderBy = orderBy }
 

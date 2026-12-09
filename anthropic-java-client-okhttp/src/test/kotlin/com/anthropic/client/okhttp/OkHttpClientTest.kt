@@ -243,6 +243,54 @@ internal class OkHttpClientTest {
     }
 
     @TestFactory
+    fun limitsTheWholeCallUnlessItIsAStreamWithNoRequestTimeout(): List<DynamicTest> {
+        val oneSecond = Duration.ofSeconds(1)
+        val default = Timeout.default()
+        val stream = STREAM_CONTENT_TYPES.first()
+        return listOf(
+                Triple(stream, default, Duration.ZERO),
+                Triple(stream, Timeout.builder().read(oneSecond).build(), Duration.ZERO),
+                Triple(stream, Timeout.builder().request(oneSecond).build(), oneSecond),
+                Triple("application/json", default, default.request()),
+            )
+            .map { (accept, timeout, callTimeout) ->
+                dynamicTest("$accept with $timeout") {
+                    stubFor(get(anyUrl()).willReturn(ok().withFixedDelay(5000)))
+                    val request =
+                        HttpRequest.builder()
+                            .method(HttpMethod.GET)
+                            .baseUrl(baseUrl)
+                            .putHeader("Accept", accept)
+                            .build()
+
+                    val future =
+                        httpClient.executeAsync(
+                            request,
+                            RequestOptions.builder().timeout(timeout).build(),
+                        )
+                    val call = httpClient.okHttpClient.dispatcher.runningCalls().last()
+                    future.cancel(true)
+
+                    assertThat(call.timeout().timeoutNanos()).isEqualTo(callTimeout.toNanos())
+                }
+            }
+    }
+
+    @Test
+    fun streamIdleTimeout_doesNotLimitTheWaitForTheHeaders() {
+        stubFor(
+            get(anyUrl()).willReturn(ok("ab").withFixedDelay(600).withChunkedDribbleDelay(2, 2000))
+        )
+        val okHttpClient =
+            httpClient.okHttpClient.newBuilder().streamIdleTimeout(Duration.ofMillis(200)).build()
+        val request = okhttp3.Request.Builder().url(baseUrl).build()
+
+        okHttpClient.newCall(request).execute().use { response ->
+            assertThatThrownBy { response.body?.string() }.isInstanceOf(IOException::class.java)
+        }
+    }
+
+    @TestFactory
     fun executeAsync_printsTheTextOfTheInnermostCauseOnlyIfItIsAnIOException(
         wmRuntimeInfo: WireMockRuntimeInfo
     ): List<DynamicTest> =

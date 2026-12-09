@@ -12,7 +12,6 @@ import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.UnexpectedStatusCodeException
-import com.anthropic.internal.config.CachedTokenData
 import com.anthropic.internal.config.CredentialsCache
 import com.fasterxml.jackson.databind.json.JsonMapper
 import java.io.OutputStream
@@ -90,7 +89,7 @@ internal class UserOAuthCredentials(
         val newRefreshToken = refreshed.refreshToken ?: refreshToken
 
         credentialsCache.writeRecord(
-            CachedTokenData(
+            record.copy(
                 type = "oauth_token",
                 accessToken = refreshed.accessToken,
                 expiresAt = newExpiresAt.epochSecond,
@@ -150,7 +149,7 @@ internal class UserOAuthCredentials(
                     Instant.now().plusSeconds(refreshed.expiresIn ?: DEFAULT_EXPIRES_IN_SECONDS)
                 val newRefreshToken = refreshed.refreshToken ?: refreshToken
                 credentialsCache.writeRecord(
-                    CachedTokenData(
+                    record.copy(
                         type = "oauth_token",
                         accessToken = refreshed.accessToken,
                         expiresAt = newExpiresAt.epochSecond,

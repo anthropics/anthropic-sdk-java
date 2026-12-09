@@ -63,6 +63,8 @@ private constructor(
             .documentTitle(_documentTitle())
             .endBlockIndex(_endBlockIndex())
             .startBlockIndex(_startBlockIndex())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

@@ -53,6 +53,7 @@ private constructor(
         WebSearchToolResultBlockParam.builder()
             .content(_content().map { it.toParam() })
             .toolUseId(_toolUseId())
+            .type(_type())
             .caller(
                 _caller().map {
                     when {
@@ -77,6 +78,7 @@ private constructor(
                     }
                 }
             )
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

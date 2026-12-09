@@ -502,6 +502,8 @@ private constructor(
         /**
          * The agent is idle waiting on one or more blocking user-input events (tool confirmation,
          * custom tool result, etc.). Resolving all of them transitions the session back to running.
+         * If the session has `async_tools` enabled, it can also go back to running after some of
+         * them are resolved, after an accepted `user.message`, or with no input from the client.
          */
         fun requiresAction(): Optional<BetaManagedAgentsSessionRequiresAction> =
             Optional.ofNullable(requiresAction)
@@ -544,6 +546,8 @@ private constructor(
         /**
          * The agent is idle waiting on one or more blocking user-input events (tool confirmation,
          * custom tool result, etc.). Resolving all of them transitions the session back to running.
+         * If the session has `async_tools` enabled, it can also go back to running after some of
+         * them are resolved, after an accepted `user.message`, or with no input from the client.
          */
         fun asRequiresAction(): BetaManagedAgentsSessionRequiresAction =
             requiresAction.getOrThrow("requiresAction")
@@ -699,7 +703,9 @@ private constructor(
             /**
              * The agent is idle waiting on one or more blocking user-input events (tool
              * confirmation, custom tool result, etc.). Resolving all of them transitions the
-             * session back to running.
+             * session back to running. If the session has `async_tools` enabled, it can also go
+             * back to running after some of them are resolved, after an accepted `user.message`, or
+             * with no input from the client.
              */
             @JvmStatic
             fun ofRequiresAction(requiresAction: BetaManagedAgentsSessionRequiresAction) =
@@ -750,7 +756,9 @@ private constructor(
             /**
              * The agent is idle waiting on one or more blocking user-input events (tool
              * confirmation, custom tool result, etc.). Resolving all of them transitions the
-             * session back to running.
+             * session back to running. If the session has `async_tools` enabled, it can also go
+             * back to running after some of them are resolved, after an accepted `user.message`, or
+             * with no input from the client.
              */
             fun visitRequiresAction(requiresAction: BetaManagedAgentsSessionRequiresAction): T
 

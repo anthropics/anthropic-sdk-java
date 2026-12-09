@@ -10,10 +10,14 @@ import com.anthropic.services.blocking.beta.organization.ApiKeyService
 import com.anthropic.services.blocking.beta.organization.ClaudeCodeService
 import com.anthropic.services.blocking.beta.organization.ClaudeTagService
 import com.anthropic.services.blocking.beta.organization.ComplianceSettingService
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestBlockService
+import com.anthropic.services.blocking.beta.organization.ConnectorRequestService
+import com.anthropic.services.blocking.beta.organization.ConnectorService
 import com.anthropic.services.blocking.beta.organization.ExternalKeyService
 import com.anthropic.services.blocking.beta.organization.ExternalStorageService
 import com.anthropic.services.blocking.beta.organization.FederationService
 import com.anthropic.services.blocking.beta.organization.InviteService
+import com.anthropic.services.blocking.beta.organization.IpAllowlistService
 import com.anthropic.services.blocking.beta.organization.PluginMarketplaceService
 import com.anthropic.services.blocking.beta.organization.PluginService
 import com.anthropic.services.blocking.beta.organization.ProviderService
@@ -65,6 +69,8 @@ interface OrganizationService {
 
     fun complianceSettings(): ComplianceSettingService
 
+    fun ipAllowlist(): IpAllowlistService
+
     fun analytics(): AnalyticsService
 
     fun spendLimits(): SpendLimitService
@@ -76,6 +82,12 @@ interface OrganizationService {
     fun plugins(): PluginService
 
     fun pluginMarketplaces(): PluginMarketplaceService
+
+    fun connectors(): ConnectorService
+
+    fun connectorRequests(): ConnectorRequestService
+
+    fun connectorRequestBlocks(): ConnectorRequestBlockService
 
     fun telemetryDestinations(): TelemetryDestinationService
 
@@ -139,6 +151,8 @@ interface OrganizationService {
 
         fun complianceSettings(): ComplianceSettingService.WithRawResponse
 
+        fun ipAllowlist(): IpAllowlistService.WithRawResponse
+
         fun analytics(): AnalyticsService.WithRawResponse
 
         fun spendLimits(): SpendLimitService.WithRawResponse
@@ -150,6 +164,12 @@ interface OrganizationService {
         fun plugins(): PluginService.WithRawResponse
 
         fun pluginMarketplaces(): PluginMarketplaceService.WithRawResponse
+
+        fun connectors(): ConnectorService.WithRawResponse
+
+        fun connectorRequests(): ConnectorRequestService.WithRawResponse
+
+        fun connectorRequestBlocks(): ConnectorRequestBlockService.WithRawResponse
 
         fun telemetryDestinations(): TelemetryDestinationService.WithRawResponse
 

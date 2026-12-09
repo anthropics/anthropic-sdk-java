@@ -197,4 +197,37 @@ internal class AutoPagerAsyncTest {
 
         assertThat(onCompletableFuture).isCompleted
     }
+
+    @Test
+    fun close_whenNextPageFutureNotCompleted_cancelsNextPageFuture() {
+        val page = PageAsyncImpl(listOf("chunk1", "chunk2"))
+        val autoPagerAsync = AutoPagerAsync.from(page, executor)
+        autoPagerAsync.subscribe(handler)
+
+        autoPagerAsync.close()
+
+        assertThat(page.nextPageFuture).isCancelled
+        verify(handler, times(1)).onComplete(Optional.empty())
+    }
+
+    @Test
+    fun onCompleteFuture_whenCanceled_cancelsNextPageFuture() {
+        val page = PageAsyncImpl(listOf("chunk1", "chunk2"))
+        val autoPagerAsync = AutoPagerAsync.from(page, executor)
+        autoPagerAsync.subscribe {}
+
+        autoPagerAsync.onCompleteFuture().cancel(false)
+
+        assertThat(page.nextPageFuture).isCancelled
+    }
+
+    @Test
+    fun close_whenCalledByHandler_requestsNoNextPage() {
+        val page = PageAsyncImpl(listOf("chunk1", "chunk2"))
+        val autoPagerAsync = AutoPagerAsync.from(page, executor)
+
+        autoPagerAsync.subscribe { autoPagerAsync.close() }
+
+        assertThat(page.nextPageFuture).isNotDone
+    }
 }

@@ -62,12 +62,13 @@ private constructor(
     fun region(): Optional<String> = region.getOptional("region")
 
     /**
-     * IAM role ARN. Deprecated; this field is ignored.
+     * IAM role ARN. This field is ignored.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    @Deprecated("deprecated") fun roleArn(): Optional<String> = roleArn.getOptional("role_arn")
+    @Deprecated("Leave this field out.")
+    fun roleArn(): Optional<String> = roleArn.getOptional("role_arn")
 
     /**
      * Returns the raw JSON value of [kmsArn].
@@ -88,7 +89,7 @@ private constructor(
      *
      * Unlike [roleArn], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @Deprecated("deprecated")
+    @Deprecated("Leave this field out.")
     @JsonProperty("role_arn")
     @ExcludeMissing
     fun _roleArn(): JsonField<String> = roleArn
@@ -184,12 +185,12 @@ private constructor(
          */
         fun region(region: JsonField<String>) = apply { this.region = region }
 
-        /** IAM role ARN. Deprecated; this field is ignored. */
-        @Deprecated("deprecated")
+        /** IAM role ARN. This field is ignored. */
+        @Deprecated("Leave this field out.")
         fun roleArn(roleArn: String?) = roleArn(JsonField.ofNullable(roleArn))
 
         /** Alias for calling [Builder.roleArn] with `roleArn.orElse(null)`. */
-        @Deprecated("deprecated")
+        @Deprecated("Leave this field out.")
         fun roleArn(roleArn: Optional<String>) = roleArn(roleArn.getOrNull())
 
         /**
@@ -198,7 +199,7 @@ private constructor(
          * You should usually call [Builder.roleArn] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        @Deprecated("deprecated")
+        @Deprecated("Leave this field out.")
         fun roleArn(roleArn: JsonField<String>) = apply { this.roleArn = roleArn }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {

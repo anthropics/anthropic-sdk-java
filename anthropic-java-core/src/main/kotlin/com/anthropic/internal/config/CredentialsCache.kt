@@ -1,7 +1,10 @@
 package com.anthropic.internal.config
 
+import com.anthropic.core.JsonValue
 import com.anthropic.core.auth.AccessToken
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.annotation.JsonAnyGetter
+import com.fasterxml.jackson.annotation.JsonAnySetter
+import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.json.JsonMapper
 import java.nio.file.Files
@@ -9,16 +12,33 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermissions
 import java.time.Instant
+import java.util.Collections
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 internal data class CachedTokenData(
-    @get:JsonProperty("type") @JsonProperty("type") val type: String? = null,
-    @get:JsonProperty("access_token") @JsonProperty("access_token") val accessToken: String? = null,
-    @get:JsonProperty("expires_at") @JsonProperty("expires_at") val expiresAt: Long? = null,
-    @get:JsonProperty("refresh_token")
-    @JsonProperty("refresh_token")
-    val refreshToken: String? = null,
-)
+    @get:JsonProperty("type") val type: String? = null,
+    @get:JsonProperty("access_token") val accessToken: String? = null,
+    @get:JsonProperty("expires_at") val expiresAt: Long? = null,
+    @get:JsonProperty("refresh_token") val refreshToken: String? = null,
+    private val additionalProperties: MutableMap<String, JsonValue> = mutableMapOf(),
+) {
+
+    @JsonCreator
+    private constructor(
+        @JsonProperty("type") type: String?,
+        @JsonProperty("access_token") accessToken: String?,
+        @JsonProperty("expires_at") expiresAt: Long?,
+        @JsonProperty("refresh_token") refreshToken: String?,
+    ) : this(type, accessToken, expiresAt, refreshToken, mutableMapOf())
+
+    @JsonAnySetter
+    private fun putAdditionalProperty(key: String, value: JsonValue) {
+        additionalProperties.put(key, value)
+    }
+
+    @JsonAnyGetter
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+}
 
 internal open class CredentialsCache(private val path: Path, private val mapper: JsonMapper) {
     /**

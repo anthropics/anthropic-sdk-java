@@ -20,7 +20,7 @@ internal class BetaTextCitationTest {
                 .citedText("The grass is green. The sky is blue.")
                 .documentIndex(0L)
                 .documentTitle("My Document")
-                .endCharIndex(0L)
+                .endCharIndex(36L)
                 .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                 .startCharIndex(0L)
                 .build()
@@ -40,7 +40,7 @@ internal class BetaTextCitationTest {
                     .citedText("The grass is green. The sky is blue.")
                     .documentIndex(0L)
                     .documentTitle("My Document")
-                    .endCharIndex(0L)
+                    .endCharIndex(36L)
                     .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                     .startCharIndex(0L)
                     .build()
@@ -62,7 +62,7 @@ internal class BetaTextCitationTest {
                 .citedText("The grass is green. The sky is blue.")
                 .documentIndex(0L)
                 .documentTitle("My Document")
-                .endPageNumber(0L)
+                .endPageNumber(2L)
                 .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                 .startPageNumber(1L)
                 .build()
@@ -82,7 +82,7 @@ internal class BetaTextCitationTest {
                     .citedText("The grass is green. The sky is blue.")
                     .documentIndex(0L)
                     .documentTitle("My Document")
-                    .endPageNumber(0L)
+                    .endPageNumber(2L)
                     .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                     .startPageNumber(1L)
                     .build()
@@ -104,7 +104,7 @@ internal class BetaTextCitationTest {
                 .citedText("The grass is green. The sky is blue.")
                 .documentIndex(0L)
                 .documentTitle("My Document")
-                .endBlockIndex(0L)
+                .endBlockIndex(1L)
                 .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                 .startBlockIndex(0L)
                 .build()
@@ -124,7 +124,7 @@ internal class BetaTextCitationTest {
                     .citedText("The grass is green. The sky is blue.")
                     .documentIndex(0L)
                     .documentTitle("My Document")
-                    .endBlockIndex(0L)
+                    .endBlockIndex(1L)
                     .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
                     .startBlockIndex(0L)
                     .build()
@@ -182,11 +182,11 @@ internal class BetaTextCitationTest {
         val searchResultLocation =
             BetaCitationSearchResultLocation.builder()
                 .citedText("The grass is green. The sky is blue.")
-                .endBlockIndex(0L)
+                .endBlockIndex(1L)
                 .searchResultIndex(0L)
-                .source("source")
+                .source("https://example.com/colors-of-nature")
                 .startBlockIndex(0L)
-                .title("title")
+                .title("Colors of nature")
                 .build()
 
         val betaTextCitation = BetaTextCitation.ofSearchResultLocation(searchResultLocation)
@@ -202,11 +202,11 @@ internal class BetaTextCitationTest {
             BetaTextCitation.ofSearchResultLocation(
                 BetaCitationSearchResultLocation.builder()
                     .citedText("The grass is green. The sky is blue.")
-                    .endBlockIndex(0L)
+                    .endBlockIndex(1L)
                     .searchResultIndex(0L)
-                    .source("source")
+                    .source("https://example.com/colors-of-nature")
                     .startBlockIndex(0L)
-                    .title("title")
+                    .title("Colors of nature")
                     .build()
             )
 
@@ -231,7 +231,7 @@ internal class BetaTextCitationTest {
                             "document_index" to 0,
                             "document_title" to "My Document",
                             "file_id" to "file_011CNha8iCJcU1wXNR6q4V8w",
-                            "end_block_index" to 0,
+                            "end_block_index" to 1,
                             "start_block_index" to 0,
                             "title" to "title",
                         )
@@ -246,7 +246,7 @@ internal class BetaTextCitationTest {
         assertThat(betaTextCitation.documentIndex()).contains(0L)
         assertThat(betaTextCitation.documentTitle()).contains("My Document")
         assertThat(betaTextCitation.fileId()).contains("file_011CNha8iCJcU1wXNR6q4V8w")
-        assertThat(betaTextCitation.endBlockIndex()).contains(0L)
+        assertThat(betaTextCitation.endBlockIndex()).contains(1L)
         assertThat(betaTextCitation.startBlockIndex()).contains(0L)
         assertThat(betaTextCitation.title()).contains("title")
 

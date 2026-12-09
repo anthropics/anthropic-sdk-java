@@ -11,7 +11,7 @@ internal class ArtifactListParamsTest {
     @Test
     fun create() {
         ArtifactListParams.builder()
-            .date(LocalDate.parse("2019-12-27"))
+            .date(LocalDate.parse("2026-09-01"))
             .addFilter("string")
             .addGroupBy(BetaAnalyticsArtifactGroupBy.PRODUCT)
             .limit(1L)
@@ -23,7 +23,7 @@ internal class ArtifactListParamsTest {
     fun queryParams() {
         val params =
             ArtifactListParams.builder()
-                .date(LocalDate.parse("2019-12-27"))
+                .date(LocalDate.parse("2026-09-01"))
                 .addFilter("string")
                 .addGroupBy(BetaAnalyticsArtifactGroupBy.PRODUCT)
                 .limit(1L)
@@ -35,7 +35,7 @@ internal class ArtifactListParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
-                    .put("date", "2019-12-27")
+                    .put("date", "2026-09-01")
                     .put("filter[]", "string")
                     .put("group_by[]", "product")
                     .put("limit", "1")
@@ -46,10 +46,10 @@ internal class ArtifactListParamsTest {
 
     @Test
     fun queryParamsWithoutOptionalFields() {
-        val params = ArtifactListParams.builder().date(LocalDate.parse("2019-12-27")).build()
+        val params = ArtifactListParams.builder().date(LocalDate.parse("2026-09-01")).build()
 
         val queryParams = params._queryParams()
 
-        assertThat(queryParams).isEqualTo(QueryParams.builder().put("date", "2019-12-27").build())
+        assertThat(queryParams).isEqualTo(QueryParams.builder().put("date", "2026-09-01").build())
     }
 }

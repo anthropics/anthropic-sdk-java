@@ -1364,6 +1364,9 @@ private constructor(
             body.addTool(searchToolRegex20251119)
         }
 
+        /** Alias for calling [addTool] with `ToolUnion.ofWaitTool20261101(waitTool20261101)`. */
+        fun addTool(waitTool20261101: WaitTool20261101) = apply { body.addTool(waitTool20261101) }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -3040,6 +3043,12 @@ private constructor(
              */
             fun addTool(searchToolRegex20251119: ToolSearchToolRegex20251119) =
                 addTool(ToolUnion.ofSearchToolRegex20251119(searchToolRegex20251119))
+
+            /**
+             * Alias for calling [addTool] with `ToolUnion.ofWaitTool20261101(waitTool20261101)`.
+             */
+            fun addTool(waitTool20261101: WaitTool20261101) =
+                addTool(ToolUnion.ofWaitTool20261101(waitTool20261101))
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()

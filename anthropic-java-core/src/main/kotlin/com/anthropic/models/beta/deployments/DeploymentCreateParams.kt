@@ -25,6 +25,9 @@ import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
 import com.anthropic.models.beta.sessions.BetaManagedAgentsFileResourceParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsGitHubRepositoryResourceParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsMemoryStoreResourceParam
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsDisabledParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabledParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsSystemContentBlock
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsSystemMessageEventParams
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserDefineOutcomeEventParams
@@ -100,6 +103,17 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun name(): String = body.name()
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Applies
+     * to each session created from this deployment. With `enabled`, the request gets a 400 if a
+     * model that the agent can use does not support async tools. Defaults to `{"type":
+     * "disabled"}`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun asyncTools(): Optional<BetaManagedAgentsSessionAsyncToolsParams> = body.asyncTools()
 
     /**
      * Enforced spend ceiling stamped onto each session created from this deployment, copied at
@@ -182,6 +196,13 @@ private constructor(
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _name(): JsonField<String> = body._name()
+
+    /**
+     * Returns the raw JSON value of [asyncTools].
+     *
+     * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _asyncTools(): JsonField<BetaManagedAgentsSessionAsyncToolsParams> = body._asyncTools()
 
     /**
      * Returns the raw JSON value of [budget].
@@ -316,7 +337,7 @@ private constructor(
          * - [environmentId]
          * - [initialEvents]
          * - [name]
-         * - [budget]
+         * - [asyncTools]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -450,6 +471,43 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
+
+        /**
+         * Whether the agent can keep working and respond to messages while its tool calls run.
+         * Applies to each session created from this deployment. With `enabled`, the request gets a
+         * 400 if a model that the agent can use does not support async tools. Defaults to `{"type":
+         * "disabled"}`.
+         */
+        fun asyncTools(asyncTools: BetaManagedAgentsSessionAsyncToolsParams) = apply {
+            body.asyncTools(asyncTools)
+        }
+
+        /**
+         * Sets [Builder.asyncTools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.asyncTools] with a well-typed
+         * [BetaManagedAgentsSessionAsyncToolsParams] value instead. This method is primarily for
+         * setting the field to an undocumented or not yet supported value.
+         */
+        fun asyncTools(asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams>) = apply {
+            body.asyncTools(asyncTools)
+        }
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(enabled)`.
+         */
+        fun asyncTools(enabled: BetaManagedAgentsSessionAsyncToolsEnabledParams) = apply {
+            body.asyncTools(enabled)
+        }
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncToolsParams.ofDisabled(disabled)`.
+         */
+        fun asyncTools(disabled: BetaManagedAgentsSessionAsyncToolsDisabledParams) = apply {
+            body.asyncTools(disabled)
+        }
 
         /**
          * Enforced spend ceiling stamped onto each session created from this deployment, copied at
@@ -799,6 +857,7 @@ private constructor(
         private val environmentId: JsonField<String>,
         private val initialEvents: JsonField<List<BetaManagedAgentsDeploymentInitialEventParams>>,
         private val name: JsonField<String>,
+        private val asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams>,
         private val budget: JsonField<BetaManagedAgentsBudgetLimit>,
         private val description: JsonField<String>,
         private val metadata: JsonField<Metadata>,
@@ -819,6 +878,9 @@ private constructor(
             initialEvents: JsonField<List<BetaManagedAgentsDeploymentInitialEventParams>> =
                 JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("async_tools")
+            @ExcludeMissing
+            asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams> = JsonMissing.of(),
             @JsonProperty("budget")
             @ExcludeMissing
             budget: JsonField<BetaManagedAgentsBudgetLimit> = JsonMissing.of(),
@@ -842,6 +904,7 @@ private constructor(
             environmentId,
             initialEvents,
             name,
+            asyncTools,
             budget,
             description,
             metadata,
@@ -886,6 +949,18 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun name(): String = name.getRequired("name")
+
+        /**
+         * Whether the agent can keep working and respond to messages while its tool calls run.
+         * Applies to each session created from this deployment. With `enabled`, the request gets a
+         * 400 if a model that the agent can use does not support async tools. Defaults to `{"type":
+         * "disabled"}`.
+         *
+         * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun asyncTools(): Optional<BetaManagedAgentsSessionAsyncToolsParams> =
+            asyncTools.getOptional("async_tools")
 
         /**
          * Enforced spend ceiling stamped onto each session created from this deployment, copied at
@@ -977,6 +1052,15 @@ private constructor(
         @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
         /**
+         * Returns the raw JSON value of [asyncTools].
+         *
+         * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("async_tools")
+        @ExcludeMissing
+        fun _asyncTools(): JsonField<BetaManagedAgentsSessionAsyncToolsParams> = asyncTools
+
+        /**
          * Returns the raw JSON value of [budget].
          *
          * Unlike [budget], this method doesn't throw if the JSON field has an unexpected type.
@@ -1065,6 +1149,8 @@ private constructor(
                 JsonField<MutableList<BetaManagedAgentsDeploymentInitialEventParams>>? =
                 null
             private var name: JsonField<String>? = null
+            private var asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams> =
+                JsonMissing.of()
             private var budget: JsonField<BetaManagedAgentsBudgetLimit> = JsonMissing.of()
             private var description: JsonField<String> = JsonMissing.of()
             private var metadata: JsonField<Metadata> = JsonMissing.of()
@@ -1080,6 +1166,7 @@ private constructor(
                 initialEvents =
                     body.initialEvents.map { it.toMutableList() }.takeUnless { it.isMissing() }
                 name = body.name
+                asyncTools = body.asyncTools
                 budget = body.budget
                 description = body.description
                 metadata = body.metadata
@@ -1230,6 +1317,41 @@ private constructor(
              * value.
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
+
+            /**
+             * Whether the agent can keep working and respond to messages while its tool calls run.
+             * Applies to each session created from this deployment. With `enabled`, the request
+             * gets a 400 if a model that the agent can use does not support async tools. Defaults
+             * to `{"type": "disabled"}`.
+             */
+            fun asyncTools(asyncTools: BetaManagedAgentsSessionAsyncToolsParams) =
+                asyncTools(JsonField.of(asyncTools))
+
+            /**
+             * Sets [Builder.asyncTools] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.asyncTools] with a well-typed
+             * [BetaManagedAgentsSessionAsyncToolsParams] value instead. This method is primarily
+             * for setting the field to an undocumented or not yet supported value.
+             */
+            fun asyncTools(asyncTools: JsonField<BetaManagedAgentsSessionAsyncToolsParams>) =
+                apply {
+                    this.asyncTools = asyncTools
+                }
+
+            /**
+             * Alias for calling [asyncTools] with
+             * `BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(enabled)`.
+             */
+            fun asyncTools(enabled: BetaManagedAgentsSessionAsyncToolsEnabledParams) =
+                asyncTools(BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(enabled))
+
+            /**
+             * Alias for calling [asyncTools] with
+             * `BetaManagedAgentsSessionAsyncToolsParams.ofDisabled(disabled)`.
+             */
+            fun asyncTools(disabled: BetaManagedAgentsSessionAsyncToolsDisabledParams) =
+                asyncTools(BetaManagedAgentsSessionAsyncToolsParams.ofDisabled(disabled))
 
             /**
              * Enforced spend ceiling stamped onto each session created from this deployment, copied
@@ -1470,6 +1592,7 @@ private constructor(
                     checkRequired("environmentId", environmentId),
                     checkRequired("initialEvents", initialEvents).map { it.toImmutable() },
                     checkRequired("name", name),
+                    asyncTools,
                     budget,
                     description,
                     metadata,
@@ -1500,6 +1623,7 @@ private constructor(
             environmentId()
             initialEvents().forEach { it.validate() }
             name()
+            asyncTools().ifPresent { it.validate() }
             budget().ifPresent { it.validate() }
             description()
             metadata().ifPresent { it.validate() }
@@ -1529,6 +1653,7 @@ private constructor(
                 (if (environmentId.asKnown().isPresent) 1 else 0) +
                 (initialEvents.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (name.asKnown().isPresent) 1 else 0) +
+                (asyncTools.asKnown().getOrNull()?.validity() ?: 0) +
                 (budget.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (description.asKnown().isPresent) 1 else 0) +
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1546,6 +1671,7 @@ private constructor(
                 environmentId == other.environmentId &&
                 initialEvents == other.initialEvents &&
                 name == other.name &&
+                asyncTools == other.asyncTools &&
                 budget == other.budget &&
                 description == other.description &&
                 metadata == other.metadata &&
@@ -1561,6 +1687,7 @@ private constructor(
                 environmentId,
                 initialEvents,
                 name,
+                asyncTools,
                 budget,
                 description,
                 metadata,
@@ -1574,7 +1701,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{agent=$agent, environmentId=$environmentId, initialEvents=$initialEvents, name=$name, budget=$budget, description=$description, metadata=$metadata, resources=$resources, schedule=$schedule, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
+            "Body{agent=$agent, environmentId=$environmentId, initialEvents=$initialEvents, name=$name, asyncTools=$asyncTools, budget=$budget, description=$description, metadata=$metadata, resources=$resources, schedule=$schedule, vaultIds=$vaultIds, additionalProperties=$additionalProperties}"
     }
 
     /**

@@ -33,7 +33,11 @@ private constructor(
     ) : this(name, type, mutableMapOf())
 
     fun toParam(): BetaToolChangeToolReference =
-        BetaToolChangeToolReference.builder().name(_name()).build()
+        BetaToolChangeToolReference.builder()
+            .name(_name())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

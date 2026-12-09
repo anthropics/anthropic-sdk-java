@@ -2,15 +2,20 @@ package com.anthropic.helpers
 
 import com.anthropic.client.AnthropicClientAsyncImpl
 import com.anthropic.core.ClientOptions
+import com.anthropic.core.JsonValue
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.Timeout
 import com.anthropic.core.http.AsyncStreamResponse
+import com.anthropic.core.http.Headers
+import com.anthropic.core.http.HttpResponseFor
+import com.anthropic.core.http.StreamResponse
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.BadRequestException
 import com.anthropic.errors.InternalServerException
+import com.anthropic.helpers.BetaMessageThreadTest.AfterReplay
 import com.anthropic.helpers.BetaMessageThreadTest.City
 import com.anthropic.helpers.BetaMessageThreadTest.Companion.CITY_FORMAT
 import com.anthropic.helpers.BetaMessageThreadTest.Companion.CREATE
@@ -59,7 +64,6 @@ import java.util.concurrent.CountDownLatch
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
@@ -584,6 +588,57 @@ internal class BetaMessageThreadAsyncTest {
     }
 
     @ParameterizedTest
+    @EnumSource(AfterReplay::class)
+    fun `a thread that is gone again right after a replay stops threading unless a field changed`(
+        caller: AfterReplay
+    ) {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                message("msg_b", "Hi again"),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+                message("msg_d", "Gone"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello").join()
+        thread.send { it.addUserMessage("Again").apply(caller.replayed) }.join()
+        thread.update { it.apply(caller.update) }
+
+        thread.send({ it.addUserMessage("Bye").apply(caller.next) }, caller.nextOptions).join()
+        thread.send("Gone").join()
+
+        assertThat(http.jsonBodies.map { it["thread"]?.get("type")?.asText() })
+            .isEqualTo(listOf("create", "continue", "create", "continue") + caller.threadsAfter)
+    }
+
+    @Test
+    fun `an update while the replayed turn streams changes the fields of the next turn`() {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                reply("msg_b", "Hi again", streaming = true),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello").join()
+        thread
+            .sendStreaming("Again")
+            .subscribe { thread.update { it.maxTokens(16) } }
+            .onCompleteFuture()
+            .join()
+
+        thread.send("Bye").join()
+
+        assertThat(http.jsonBodies.map { it["max_tokens"].asInt() })
+            .containsExactly(1024, 1024, 1024, 16, 16)
+        assertThat(http.jsonBodies.last()["thread"]).isEqualTo(CREATE)
+    }
+
+    @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun `an unsupported request continues without a thread when asked to`(streaming: Boolean) {
         val http =
@@ -771,6 +826,67 @@ internal class BetaMessageThreadAsyncTest {
     }
 
     @Test
+    fun `canceling a turn cancels the request that was sent again and allows the next turn`() {
+        val rejection =
+            BadRequestException.builder()
+                .headers(Headers.builder().build())
+                .body(
+                    jsonMapper()
+                        .readValue(threadError("thread_unsupported_request"), JsonValue::class.java)
+                )
+                .build()
+        val sentAgain = CompletableFuture<BetaMessage>()
+        val service = mock<MessageServiceAsync>()
+        whenever(service.thread(any<ThreadCreateParams>())).thenCallRealMethod()
+        whenever(service.thread(any<ThreadCreateParams>(), any())).thenCallRealMethod()
+        whenever(service.create(any<MessageCreateParams>(), any()))
+            .thenReturn(
+                CompletableFuture<BetaMessage>().apply { completeExceptionally(rejection) },
+                sentAgain,
+                answer(message("msg_a", "Hi")),
+            )
+        val thread =
+            service.thread(
+                ThreadCreateParams.builder()
+                    .model("claude-sonnet-4-5")
+                    .maxTokens(1024)
+                    .unsupportedRequestBehavior(UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+                    .build()
+            )
+
+        thread.send("Stop").thenApply { it }.cancel(false)
+        thread.send("Hello").join()
+
+        assertThat(sentAgain).isCancelled
+        assertThat(wire(thread.messages())).isEqualTo(json("[$HELLO,${assistant("Hi")}]"))
+    }
+
+    @Test
+    fun `closing a stream before its response arrives cancels its request and allows the next turn`() {
+        val pending =
+            CompletableFuture<HttpResponseFor<StreamResponse<BetaRawMessageStreamEvent>>>()
+        val rawService = mock<MessageServiceAsync.WithRawResponse>()
+        whenever(rawService.createStreaming(any<MessageCreateParams>(), any())).thenReturn(pending)
+        val service = mock<MessageServiceAsync>()
+        whenever(service.thread(any<ThreadCreateParams>())).thenCallRealMethod()
+        whenever(service.thread(any<ThreadCreateParams>(), any())).thenCallRealMethod()
+        whenever(service.withRawResponse()).thenReturn(rawService)
+        whenever(service.create(any<MessageCreateParams>(), any()))
+            .thenReturn(answer(message("msg_a", "Hi")))
+        val thread =
+            service.thread(
+                ThreadCreateParams.builder().model("claude-sonnet-4-5").maxTokens(1024).build()
+            )
+
+        thread.sendStreaming("Stop").close()
+
+        assertThat(pending).isCancelled
+        assertThat(thread.messages()).isEmpty()
+        thread.send("Hello").join()
+        assertThat(wire(thread.messages())).isEqualTo(json("[$HELLO,${assistant("Hi")}]"))
+    }
+
+    @Test
     fun `a turn is refused while a future or a stream is open, and stages nothing`() {
         val release = CountDownLatch(1)
         val http =
@@ -801,33 +917,6 @@ internal class BetaMessageThreadAsyncTest {
                 json("""[${user("Again")}]"""),
                 json("""[${user("Bye")}]"""),
             )
-    }
-
-    @Test
-    fun `a future that the caller cancels leaves the turn to end when its response arrives`() {
-        val release = CountDownLatch(1)
-        val http =
-            FakeHttpClient(
-                {
-                    release.await()
-                    message("msg_a", "Hi")
-                },
-                message("msg_b", "More"),
-            )
-        val thread = thread(http)
-
-        thread.send("Hello").cancel(true)
-        assertThrows<IllegalStateException> { thread.send("Too early") }
-        release.countDown()
-        assertTimeoutPreemptively(Duration.ofSeconds(30)) {
-            while (!thread.previousMessageId().isPresent) {
-                Thread.sleep(10)
-            }
-        }
-        thread.send("Again").join()
-
-        assertThat(http.jsonBodies[1]["thread"]).isEqualTo(continues("msg_a"))
-        assertThat(http.jsonBodies[1]["messages"]).isEqualTo(json("""[${user("Again")}]"""))
     }
 
     @Test

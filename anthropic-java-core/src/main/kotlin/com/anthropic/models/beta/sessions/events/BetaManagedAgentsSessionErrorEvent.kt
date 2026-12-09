@@ -243,6 +243,31 @@ private constructor(
         fun error(repositoryClone: BetaManagedAgentsRepositoryCloneError) =
             error(Error.ofRepositoryClone(repositoryClone))
 
+        /** Alias for calling [error] with `Error.ofMediaDownloadFailed(mediaDownloadFailed)`. */
+        fun error(mediaDownloadFailed: BetaManagedAgentsMediaDownloadFailedError) =
+            error(Error.ofMediaDownloadFailed(mediaDownloadFailed))
+
+        /**
+         * Alias for calling [error] with `Error.ofMediaProcessingFailed(mediaProcessingFailed)`.
+         */
+        fun error(mediaProcessingFailed: BetaManagedAgentsMediaProcessingFailedError) =
+            error(Error.ofMediaProcessingFailed(mediaProcessingFailed))
+
+        /**
+         * Alias for calling [error] with
+         * `Error.ofImageDimensionsTooLarge(imageDimensionsTooLarge)`.
+         */
+        fun error(imageDimensionsTooLarge: BetaManagedAgentsImageDimensionsTooLargeError) =
+            error(Error.ofImageDimensionsTooLarge(imageDimensionsTooLarge))
+
+        /** Alias for calling [error] with `Error.ofFileNotFound(fileNotFound)`. */
+        fun error(fileNotFound: BetaManagedAgentsFileNotFoundError) =
+            error(Error.ofFileNotFound(fileNotFound))
+
+        /** Alias for calling [error] with `Error.ofMediaRejected(mediaRejected)`. */
+        fun error(mediaRejected: BetaManagedAgentsMediaRejectedError) =
+            error(Error.ofMediaRejected(mediaRejected))
+
         /** Timestamp when the error occurred. */
         fun processedAt(processedAt: OffsetDateTime) = processedAt(JsonField.of(processedAt))
 
@@ -381,6 +406,11 @@ private constructor(
         private val repositoryNotFound: BetaManagedAgentsRepositoryNotFoundError? = null,
         private val repositoryCheckout: BetaManagedAgentsRepositoryCheckoutError? = null,
         private val repositoryClone: BetaManagedAgentsRepositoryCloneError? = null,
+        private val mediaDownloadFailed: BetaManagedAgentsMediaDownloadFailedError? = null,
+        private val mediaProcessingFailed: BetaManagedAgentsMediaProcessingFailedError? = null,
+        private val imageDimensionsTooLarge: BetaManagedAgentsImageDimensionsTooLargeError? = null,
+        private val fileNotFound: BetaManagedAgentsFileNotFoundError? = null,
+        private val mediaRejected: BetaManagedAgentsMediaRejectedError? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -401,6 +431,11 @@ private constructor(
                 repositoryNotFound != null -> Type.REPOSITORY_NOT_FOUND_ERROR
                 repositoryCheckout != null -> Type.REPOSITORY_CHECKOUT_ERROR
                 repositoryClone != null -> Type.REPOSITORY_CLONE_ERROR
+                mediaDownloadFailed != null -> Type.MEDIA_DOWNLOAD_FAILED_ERROR
+                mediaProcessingFailed != null -> Type.MEDIA_PROCESSING_FAILED_ERROR
+                imageDimensionsTooLarge != null -> Type.IMAGE_DIMENSIONS_TOO_LARGE_ERROR
+                fileNotFound != null -> Type.FILE_NOT_FOUND_ERROR
+                mediaRejected != null -> Type.MEDIA_REJECTED_ERROR
                 else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
             }
 
@@ -421,6 +456,11 @@ private constructor(
                 repositoryNotFound != null -> repositoryNotFound.message()
                 repositoryCheckout != null -> repositoryCheckout.message()
                 repositoryClone != null -> repositoryClone.message()
+                mediaDownloadFailed != null -> mediaDownloadFailed.message()
+                mediaProcessingFailed != null -> mediaProcessingFailed.message()
+                imageDimensionsTooLarge != null -> imageDimensionsTooLarge.message()
+                fileNotFound != null -> fileNotFound.message()
+                mediaRejected != null -> mediaRejected.message()
                 else -> _json.getProperty<String>("message").getRequired("message")
             }
 
@@ -442,6 +482,11 @@ private constructor(
                 repositoryNotFound != null -> Optional.empty()
                 repositoryCheckout != null -> Optional.empty()
                 repositoryClone != null -> Optional.empty()
+                mediaDownloadFailed != null -> Optional.empty()
+                mediaProcessingFailed != null -> Optional.empty()
+                imageDimensionsTooLarge != null -> Optional.empty()
+                fileNotFound != null -> Optional.empty()
+                mediaRejected != null -> Optional.empty()
                 else -> _json.getProperty<String>("mcp_server_name").asKnown()
             }
 
@@ -462,7 +507,62 @@ private constructor(
                 repositoryNotFound != null -> repositoryNotFound.repositoryUrl()
                 repositoryCheckout != null -> repositoryCheckout.repositoryUrl()
                 repositoryClone != null -> repositoryClone.repositoryUrl()
+                mediaDownloadFailed != null -> Optional.empty()
+                mediaProcessingFailed != null -> Optional.empty()
+                imageDimensionsTooLarge != null -> Optional.empty()
+                fileNotFound != null -> Optional.empty()
+                mediaRejected != null -> Optional.empty()
                 else -> _json.getProperty<String>("repository_url").asKnown()
+            }
+
+        fun contentIndex(): Optional<Int> =
+            when {
+                unknown != null -> Optional.empty()
+                modelOverloaded != null -> Optional.empty()
+                modelRateLimited != null -> Optional.empty()
+                modelRequestFailed != null -> Optional.empty()
+                mcpConnectionFailed != null -> Optional.empty()
+                mcpAuthenticationFailed != null -> Optional.empty()
+                billing != null -> Optional.empty()
+                credentialHostUnreachable != null -> Optional.empty()
+                toolUseLimitReached != null -> Optional.empty()
+                compactionLimitReached != null -> Optional.empty()
+                repositoryAuthentication != null -> Optional.empty()
+                repositoryForbidden != null -> Optional.empty()
+                repositoryNotFound != null -> Optional.empty()
+                repositoryCheckout != null -> Optional.empty()
+                repositoryClone != null -> Optional.empty()
+                mediaDownloadFailed != null -> mediaDownloadFailed.contentIndex()
+                mediaProcessingFailed != null -> mediaProcessingFailed.contentIndex()
+                imageDimensionsTooLarge != null -> imageDimensionsTooLarge.contentIndex()
+                fileNotFound != null -> fileNotFound.contentIndex()
+                mediaRejected != null -> mediaRejected.contentIndex()
+                else -> _json.getProperty<Int>("content_index").asKnown()
+            }
+
+        fun eventId(): Optional<String> =
+            when {
+                unknown != null -> Optional.empty()
+                modelOverloaded != null -> Optional.empty()
+                modelRateLimited != null -> Optional.empty()
+                modelRequestFailed != null -> Optional.empty()
+                mcpConnectionFailed != null -> Optional.empty()
+                mcpAuthenticationFailed != null -> Optional.empty()
+                billing != null -> Optional.empty()
+                credentialHostUnreachable != null -> Optional.empty()
+                toolUseLimitReached != null -> Optional.empty()
+                compactionLimitReached != null -> Optional.empty()
+                repositoryAuthentication != null -> Optional.empty()
+                repositoryForbidden != null -> Optional.empty()
+                repositoryNotFound != null -> Optional.empty()
+                repositoryCheckout != null -> Optional.empty()
+                repositoryClone != null -> Optional.empty()
+                mediaDownloadFailed != null -> mediaDownloadFailed.eventId()
+                mediaProcessingFailed != null -> mediaProcessingFailed.eventId()
+                imageDimensionsTooLarge != null -> imageDimensionsTooLarge.eventId()
+                fileNotFound != null -> fileNotFound.eventId()
+                mediaRejected != null -> mediaRejected.eventId()
+                else -> _json.getProperty<String>("event_id").asKnown()
             }
 
         /**
@@ -513,7 +613,9 @@ private constructor(
          * tool call and are cut off by the model's output or context limit before the call is
          * complete. None of those calls runs. `message` states the limit that applied. The thread
          * goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the
-         * next `user.message` starts a new turn.
+         * next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun toolUseLimitReached(): Optional<BetaManagedAgentsToolUseLimitReachedError> =
             Optional.ofNullable(toolUseLimitReached)
@@ -522,7 +624,9 @@ private constructor(
          * The turn stopped because the context was compacted the maximum number of times in a row
          * without the model producing a message or a tool call, not because a request failed. The
          * thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates);
-         * the next `user.message` starts a new turn.
+         * the next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun compactionLimitReached(): Optional<BetaManagedAgentsCompactionLimitReachedError> =
             Optional.ofNullable(compactionLimitReached)
@@ -548,6 +652,39 @@ private constructor(
         /** The repository could not be cloned. */
         fun repositoryClone(): Optional<BetaManagedAgentsRepositoryCloneError> =
             Optional.ofNullable(repositoryClone)
+
+        /**
+         * The agent went on without an image or document, because its URL could not be downloaded.
+         */
+        fun mediaDownloadFailed(): Optional<BetaManagedAgentsMediaDownloadFailedError> =
+            Optional.ofNullable(mediaDownloadFailed)
+
+        /**
+         * The agent went on without an image or document, because its content could not be read.
+         */
+        fun mediaProcessingFailed(): Optional<BetaManagedAgentsMediaProcessingFailedError> =
+            Optional.ofNullable(mediaProcessingFailed)
+
+        /**
+         * The agent went on without an image, because its width or height is over the limit. The
+         * limit is lower on a model request with many images.
+         */
+        fun imageDimensionsTooLarge(): Optional<BetaManagedAgentsImageDimensionsTooLargeError> =
+            Optional.ofNullable(imageDimensionsTooLarge)
+
+        /**
+         * The agent went on without an image or document, because its File no longer exists or the
+         * session cannot access it.
+         */
+        fun fileNotFound(): Optional<BetaManagedAgentsFileNotFoundError> =
+            Optional.ofNullable(fileNotFound)
+
+        /**
+         * The agent went on without an image or document, because a model request was rejected for
+         * a cause that has no type of its own. The image or document may be fine.
+         */
+        fun mediaRejected(): Optional<BetaManagedAgentsMediaRejectedError> =
+            Optional.ofNullable(mediaRejected)
 
         fun isUnknown(): Boolean = unknown != null
 
@@ -578,6 +715,16 @@ private constructor(
         fun isRepositoryCheckout(): Boolean = repositoryCheckout != null
 
         fun isRepositoryClone(): Boolean = repositoryClone != null
+
+        fun isMediaDownloadFailed(): Boolean = mediaDownloadFailed != null
+
+        fun isMediaProcessingFailed(): Boolean = mediaProcessingFailed != null
+
+        fun isImageDimensionsTooLarge(): Boolean = imageDimensionsTooLarge != null
+
+        fun isFileNotFound(): Boolean = fileNotFound != null
+
+        fun isMediaRejected(): Boolean = mediaRejected != null
 
         /**
          * An unknown or unexpected error occurred during session execution. A fallback variant;
@@ -627,7 +774,9 @@ private constructor(
          * tool call and are cut off by the model's output or context limit before the call is
          * complete. None of those calls runs. `message` states the limit that applied. The thread
          * goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the
-         * next `user.message` starts a new turn.
+         * next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun asToolUseLimitReached(): BetaManagedAgentsToolUseLimitReachedError =
             toolUseLimitReached.getOrThrow("toolUseLimitReached")
@@ -636,7 +785,9 @@ private constructor(
          * The turn stopped because the context was compacted the maximum number of times in a row
          * without the model producing a message or a tool call, not because a request failed. The
          * thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates);
-         * the next `user.message` starts a new turn.
+         * the next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun asCompactionLimitReached(): BetaManagedAgentsCompactionLimitReachedError =
             compactionLimitReached.getOrThrow("compactionLimitReached")
@@ -662,6 +813,39 @@ private constructor(
         /** The repository could not be cloned. */
         fun asRepositoryClone(): BetaManagedAgentsRepositoryCloneError =
             repositoryClone.getOrThrow("repositoryClone")
+
+        /**
+         * The agent went on without an image or document, because its URL could not be downloaded.
+         */
+        fun asMediaDownloadFailed(): BetaManagedAgentsMediaDownloadFailedError =
+            mediaDownloadFailed.getOrThrow("mediaDownloadFailed")
+
+        /**
+         * The agent went on without an image or document, because its content could not be read.
+         */
+        fun asMediaProcessingFailed(): BetaManagedAgentsMediaProcessingFailedError =
+            mediaProcessingFailed.getOrThrow("mediaProcessingFailed")
+
+        /**
+         * The agent went on without an image, because its width or height is over the limit. The
+         * limit is lower on a model request with many images.
+         */
+        fun asImageDimensionsTooLarge(): BetaManagedAgentsImageDimensionsTooLargeError =
+            imageDimensionsTooLarge.getOrThrow("imageDimensionsTooLarge")
+
+        /**
+         * The agent went on without an image or document, because its File no longer exists or the
+         * session cannot access it.
+         */
+        fun asFileNotFound(): BetaManagedAgentsFileNotFoundError =
+            fileNotFound.getOrThrow("fileNotFound")
+
+        /**
+         * The agent went on without an image or document, because a model request was rejected for
+         * a cause that has no type of its own. The image or document may be fine.
+         */
+        fun asMediaRejected(): BetaManagedAgentsMediaRejectedError =
+            mediaRejected.getOrThrow("mediaRejected")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -715,6 +899,13 @@ private constructor(
                 repositoryNotFound != null -> visitor.visitRepositoryNotFound(repositoryNotFound)
                 repositoryCheckout != null -> visitor.visitRepositoryCheckout(repositoryCheckout)
                 repositoryClone != null -> visitor.visitRepositoryClone(repositoryClone)
+                mediaDownloadFailed != null -> visitor.visitMediaDownloadFailed(mediaDownloadFailed)
+                mediaProcessingFailed != null ->
+                    visitor.visitMediaProcessingFailed(mediaProcessingFailed)
+                imageDimensionsTooLarge != null ->
+                    visitor.visitImageDimensionsTooLarge(imageDimensionsTooLarge)
+                fileNotFound != null -> visitor.visitFileNotFound(fileNotFound)
+                mediaRejected != null -> visitor.visitMediaRejected(mediaRejected)
                 else -> visitor.unknown(_json)
             }
 
@@ -750,6 +941,11 @@ private constructor(
                 repositoryNotFound != null -> repositoryNotFound.validate()
                 repositoryCheckout != null -> repositoryCheckout.validate()
                 repositoryClone != null -> repositoryClone.validate()
+                mediaDownloadFailed != null -> mediaDownloadFailed.validate()
+                mediaProcessingFailed != null -> mediaProcessingFailed.validate()
+                imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validate()
+                fileNotFound != null -> fileNotFound.validate()
+                mediaRejected != null -> mediaRejected.validate()
                 else -> throw AnthropicInvalidDataException("Unknown Error: $_json")
             }
             validated = true
@@ -787,6 +983,11 @@ private constructor(
                 repositoryNotFound != null -> repositoryNotFound.validity()
                 repositoryCheckout != null -> repositoryCheckout.validity()
                 repositoryClone != null -> repositoryClone.validity()
+                mediaDownloadFailed != null -> mediaDownloadFailed.validity()
+                mediaProcessingFailed != null -> mediaProcessingFailed.validity()
+                imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validity()
+                fileNotFound != null -> fileNotFound.validity()
+                mediaRejected != null -> mediaRejected.validity()
                 else -> 0
             }
 
@@ -810,7 +1011,12 @@ private constructor(
                 repositoryForbidden == other.repositoryForbidden &&
                 repositoryNotFound == other.repositoryNotFound &&
                 repositoryCheckout == other.repositoryCheckout &&
-                repositoryClone == other.repositoryClone
+                repositoryClone == other.repositoryClone &&
+                mediaDownloadFailed == other.mediaDownloadFailed &&
+                mediaProcessingFailed == other.mediaProcessingFailed &&
+                imageDimensionsTooLarge == other.imageDimensionsTooLarge &&
+                fileNotFound == other.fileNotFound &&
+                mediaRejected == other.mediaRejected
         }
 
         override fun hashCode(): Int =
@@ -830,6 +1036,11 @@ private constructor(
                 repositoryNotFound,
                 repositoryCheckout,
                 repositoryClone,
+                mediaDownloadFailed,
+                mediaProcessingFailed,
+                imageDimensionsTooLarge,
+                fileNotFound,
+                mediaRejected,
             )
 
         override fun toString(): String =
@@ -853,6 +1064,13 @@ private constructor(
                 repositoryNotFound != null -> "Error{repositoryNotFound=$repositoryNotFound}"
                 repositoryCheckout != null -> "Error{repositoryCheckout=$repositoryCheckout}"
                 repositoryClone != null -> "Error{repositoryClone=$repositoryClone}"
+                mediaDownloadFailed != null -> "Error{mediaDownloadFailed=$mediaDownloadFailed}"
+                mediaProcessingFailed != null ->
+                    "Error{mediaProcessingFailed=$mediaProcessingFailed}"
+                imageDimensionsTooLarge != null ->
+                    "Error{imageDimensionsTooLarge=$imageDimensionsTooLarge}"
+                fileNotFound != null -> "Error{fileNotFound=$fileNotFound}"
+                mediaRejected != null -> "Error{mediaRejected=$mediaRejected}"
                 _json != null -> "Error{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Error")
             }
@@ -918,7 +1136,9 @@ private constructor(
              * single tool call and are cut off by the model's output or context limit before the
              * call is complete. None of those calls runs. `message` states the limit that applied.
              * The thread goes idle with `stop_reason: retries_exhausted` (a child thread then
-             * terminates); the next `user.message` starts a new turn.
+             * terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             @JvmStatic
             fun ofToolUseLimitReached(
@@ -929,7 +1149,9 @@ private constructor(
              * The turn stopped because the context was compacted the maximum number of times in a
              * row without the model producing a message or a tool call, not because a request
              * failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread
-             * then terminates); the next `user.message` starts a new turn.
+             * then terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             @JvmStatic
             fun ofCompactionLimitReached(
@@ -965,6 +1187,49 @@ private constructor(
             @JvmStatic
             fun ofRepositoryClone(repositoryClone: BetaManagedAgentsRepositoryCloneError) =
                 Error(repositoryClone = repositoryClone)
+
+            /**
+             * The agent went on without an image or document, because its URL could not be
+             * downloaded.
+             */
+            @JvmStatic
+            fun ofMediaDownloadFailed(
+                mediaDownloadFailed: BetaManagedAgentsMediaDownloadFailedError
+            ) = Error(mediaDownloadFailed = mediaDownloadFailed)
+
+            /**
+             * The agent went on without an image or document, because its content could not be
+             * read.
+             */
+            @JvmStatic
+            fun ofMediaProcessingFailed(
+                mediaProcessingFailed: BetaManagedAgentsMediaProcessingFailedError
+            ) = Error(mediaProcessingFailed = mediaProcessingFailed)
+
+            /**
+             * The agent went on without an image, because its width or height is over the limit.
+             * The limit is lower on a model request with many images.
+             */
+            @JvmStatic
+            fun ofImageDimensionsTooLarge(
+                imageDimensionsTooLarge: BetaManagedAgentsImageDimensionsTooLargeError
+            ) = Error(imageDimensionsTooLarge = imageDimensionsTooLarge)
+
+            /**
+             * The agent went on without an image or document, because its File no longer exists or
+             * the session cannot access it.
+             */
+            @JvmStatic
+            fun ofFileNotFound(fileNotFound: BetaManagedAgentsFileNotFoundError) =
+                Error(fileNotFound = fileNotFound)
+
+            /**
+             * The agent went on without an image or document, because a model request was rejected
+             * for a cause that has no type of its own. The image or document may be fine.
+             */
+            @JvmStatic
+            fun ofMediaRejected(mediaRejected: BetaManagedAgentsMediaRejectedError) =
+                Error(mediaRejected = mediaRejected)
         }
 
         /** An interface that defines how to map each variant of [Error] to a value of type [T]. */
@@ -1020,7 +1285,9 @@ private constructor(
              * single tool call and are cut off by the model's output or context limit before the
              * call is complete. None of those calls runs. `message` states the limit that applied.
              * The thread goes idle with `stop_reason: retries_exhausted` (a child thread then
-             * terminates); the next `user.message` starts a new turn.
+             * terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             fun visitToolUseLimitReached(
                 toolUseLimitReached: BetaManagedAgentsToolUseLimitReachedError
@@ -1030,7 +1297,9 @@ private constructor(
              * The turn stopped because the context was compacted the maximum number of times in a
              * row without the model producing a message or a tool call, not because a request
              * failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread
-             * then terminates); the next `user.message` starts a new turn.
+             * then terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             fun visitCompactionLimitReached(
                 compactionLimitReached: BetaManagedAgentsCompactionLimitReachedError
@@ -1061,6 +1330,42 @@ private constructor(
 
             /** The repository could not be cloned. */
             fun visitRepositoryClone(repositoryClone: BetaManagedAgentsRepositoryCloneError): T
+
+            /**
+             * The agent went on without an image or document, because its URL could not be
+             * downloaded.
+             */
+            fun visitMediaDownloadFailed(
+                mediaDownloadFailed: BetaManagedAgentsMediaDownloadFailedError
+            ): T
+
+            /**
+             * The agent went on without an image or document, because its content could not be
+             * read.
+             */
+            fun visitMediaProcessingFailed(
+                mediaProcessingFailed: BetaManagedAgentsMediaProcessingFailedError
+            ): T
+
+            /**
+             * The agent went on without an image, because its width or height is over the limit.
+             * The limit is lower on a model request with many images.
+             */
+            fun visitImageDimensionsTooLarge(
+                imageDimensionsTooLarge: BetaManagedAgentsImageDimensionsTooLargeError
+            ): T
+
+            /**
+             * The agent went on without an image or document, because its File no longer exists or
+             * the session cannot access it.
+             */
+            fun visitFileNotFound(fileNotFound: BetaManagedAgentsFileNotFoundError): T
+
+            /**
+             * The agent went on without an image or document, because a model request was rejected
+             * for a cause that has no type of its own. The image or document may be fine.
+             */
+            fun visitMediaRejected(mediaRejected: BetaManagedAgentsMediaRejectedError): T
 
             /**
              * Maps an unknown variant of [Error] to a value of type [T].
@@ -1196,6 +1501,44 @@ private constructor(
                             ?.let { Error(repositoryClone = it, _json = json) }
                             ?: Error(_json = json)
                     }
+                    "media_download_failed_error" -> {
+                        return tryDeserialize(
+                                node,
+                                jacksonTypeRef<BetaManagedAgentsMediaDownloadFailedError>(),
+                            )
+                            ?.let { Error(mediaDownloadFailed = it, _json = json) }
+                            ?: Error(_json = json)
+                    }
+                    "media_processing_failed_error" -> {
+                        return tryDeserialize(
+                                node,
+                                jacksonTypeRef<BetaManagedAgentsMediaProcessingFailedError>(),
+                            )
+                            ?.let { Error(mediaProcessingFailed = it, _json = json) }
+                            ?: Error(_json = json)
+                    }
+                    "image_dimensions_too_large_error" -> {
+                        return tryDeserialize(
+                                node,
+                                jacksonTypeRef<BetaManagedAgentsImageDimensionsTooLargeError>(),
+                            )
+                            ?.let { Error(imageDimensionsTooLarge = it, _json = json) }
+                            ?: Error(_json = json)
+                    }
+                    "file_not_found_error" -> {
+                        return tryDeserialize(
+                                node,
+                                jacksonTypeRef<BetaManagedAgentsFileNotFoundError>(),
+                            )
+                            ?.let { Error(fileNotFound = it, _json = json) } ?: Error(_json = json)
+                    }
+                    "media_rejected_error" -> {
+                        return tryDeserialize(
+                                node,
+                                jacksonTypeRef<BetaManagedAgentsMediaRejectedError>(),
+                            )
+                            ?.let { Error(mediaRejected = it, _json = json) } ?: Error(_json = json)
+                    }
                 }
 
                 return Error(_json = json)
@@ -1235,6 +1578,14 @@ private constructor(
                     value.repositoryCheckout != null ->
                         generator.writeObject(value.repositoryCheckout)
                     value.repositoryClone != null -> generator.writeObject(value.repositoryClone)
+                    value.mediaDownloadFailed != null ->
+                        generator.writeObject(value.mediaDownloadFailed)
+                    value.mediaProcessingFailed != null ->
+                        generator.writeObject(value.mediaProcessingFailed)
+                    value.imageDimensionsTooLarge != null ->
+                        generator.writeObject(value.imageDimensionsTooLarge)
+                    value.fileNotFound != null -> generator.writeObject(value.fileNotFound)
+                    value.mediaRejected != null -> generator.writeObject(value.mediaRejected)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Error")
                 }
@@ -1301,6 +1652,21 @@ private constructor(
 
                 @JvmField val REPOSITORY_CLONE_ERROR = Type(JsonField.of("repository_clone_error"))
 
+                @JvmField
+                val MEDIA_DOWNLOAD_FAILED_ERROR = Type(JsonField.of("media_download_failed_error"))
+
+                @JvmField
+                val MEDIA_PROCESSING_FAILED_ERROR =
+                    Type(JsonField.of("media_processing_failed_error"))
+
+                @JvmField
+                val IMAGE_DIMENSIONS_TOO_LARGE_ERROR =
+                    Type(JsonField.of("image_dimensions_too_large_error"))
+
+                @JvmField val FILE_NOT_FOUND_ERROR = Type(JsonField.of("file_not_found_error"))
+
+                @JvmField val MEDIA_REJECTED_ERROR = Type(JsonField.of("media_rejected_error"))
+
                 @JvmStatic
                 fun of(value: String): Type =
                     // Intern known values so `==` works
@@ -1320,6 +1686,11 @@ private constructor(
                         "repository_not_found_error" -> REPOSITORY_NOT_FOUND_ERROR
                         "repository_checkout_error" -> REPOSITORY_CHECKOUT_ERROR
                         "repository_clone_error" -> REPOSITORY_CLONE_ERROR
+                        "media_download_failed_error" -> MEDIA_DOWNLOAD_FAILED_ERROR
+                        "media_processing_failed_error" -> MEDIA_PROCESSING_FAILED_ERROR
+                        "image_dimensions_too_large_error" -> IMAGE_DIMENSIONS_TOO_LARGE_ERROR
+                        "file_not_found_error" -> FILE_NOT_FOUND_ERROR
+                        "media_rejected_error" -> MEDIA_REJECTED_ERROR
                         else -> Type(JsonField.of(value))
                     }
 
@@ -1346,6 +1717,11 @@ private constructor(
                 REPOSITORY_NOT_FOUND_ERROR,
                 REPOSITORY_CHECKOUT_ERROR,
                 REPOSITORY_CLONE_ERROR,
+                MEDIA_DOWNLOAD_FAILED_ERROR,
+                MEDIA_PROCESSING_FAILED_ERROR,
+                IMAGE_DIMENSIONS_TOO_LARGE_ERROR,
+                FILE_NOT_FOUND_ERROR,
+                MEDIA_REJECTED_ERROR,
             }
 
             /**
@@ -1373,6 +1749,11 @@ private constructor(
                 REPOSITORY_NOT_FOUND_ERROR,
                 REPOSITORY_CHECKOUT_ERROR,
                 REPOSITORY_CLONE_ERROR,
+                MEDIA_DOWNLOAD_FAILED_ERROR,
+                MEDIA_PROCESSING_FAILED_ERROR,
+                IMAGE_DIMENSIONS_TOO_LARGE_ERROR,
+                FILE_NOT_FOUND_ERROR,
+                MEDIA_REJECTED_ERROR,
                 /** An enum member indicating that [Type] was instantiated with an unknown value. */
                 _UNKNOWN,
             }
@@ -1401,6 +1782,11 @@ private constructor(
                     REPOSITORY_NOT_FOUND_ERROR -> Value.REPOSITORY_NOT_FOUND_ERROR
                     REPOSITORY_CHECKOUT_ERROR -> Value.REPOSITORY_CHECKOUT_ERROR
                     REPOSITORY_CLONE_ERROR -> Value.REPOSITORY_CLONE_ERROR
+                    MEDIA_DOWNLOAD_FAILED_ERROR -> Value.MEDIA_DOWNLOAD_FAILED_ERROR
+                    MEDIA_PROCESSING_FAILED_ERROR -> Value.MEDIA_PROCESSING_FAILED_ERROR
+                    IMAGE_DIMENSIONS_TOO_LARGE_ERROR -> Value.IMAGE_DIMENSIONS_TOO_LARGE_ERROR
+                    FILE_NOT_FOUND_ERROR -> Value.FILE_NOT_FOUND_ERROR
+                    MEDIA_REJECTED_ERROR -> Value.MEDIA_REJECTED_ERROR
                     else -> Value._UNKNOWN
                 }
 
@@ -1430,6 +1816,11 @@ private constructor(
                     REPOSITORY_NOT_FOUND_ERROR -> Known.REPOSITORY_NOT_FOUND_ERROR
                     REPOSITORY_CHECKOUT_ERROR -> Known.REPOSITORY_CHECKOUT_ERROR
                     REPOSITORY_CLONE_ERROR -> Known.REPOSITORY_CLONE_ERROR
+                    MEDIA_DOWNLOAD_FAILED_ERROR -> Known.MEDIA_DOWNLOAD_FAILED_ERROR
+                    MEDIA_PROCESSING_FAILED_ERROR -> Known.MEDIA_PROCESSING_FAILED_ERROR
+                    IMAGE_DIMENSIONS_TOO_LARGE_ERROR -> Known.IMAGE_DIMENSIONS_TOO_LARGE_ERROR
+                    FILE_NOT_FOUND_ERROR -> Known.FILE_NOT_FOUND_ERROR
+                    MEDIA_REJECTED_ERROR -> Known.MEDIA_REJECTED_ERROR
                     else -> throw AnthropicInvalidDataException("Unknown Type: $value")
                 }
 

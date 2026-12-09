@@ -26,6 +26,12 @@ import com.anthropic.services.async.beta.organization.ClaudeTagServiceAsync
 import com.anthropic.services.async.beta.organization.ClaudeTagServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ComplianceSettingServiceAsync
 import com.anthropic.services.async.beta.organization.ComplianceSettingServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.ConnectorRequestBlockServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestBlockServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.ConnectorRequestServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.ConnectorServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ExternalKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ExternalKeyServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ExternalStorageServiceAsync
@@ -34,6 +40,8 @@ import com.anthropic.services.async.beta.organization.FederationServiceAsync
 import com.anthropic.services.async.beta.organization.FederationServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.InviteServiceAsync
 import com.anthropic.services.async.beta.organization.InviteServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.IpAllowlistServiceAsync
+import com.anthropic.services.async.beta.organization.IpAllowlistServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.PluginMarketplaceServiceAsync
 import com.anthropic.services.async.beta.organization.PluginMarketplaceServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.PluginServiceAsync
@@ -102,6 +110,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         ComplianceSettingServiceAsyncImpl(clientOptions)
     }
 
+    private val ipAllowlist: IpAllowlistServiceAsync by lazy {
+        IpAllowlistServiceAsyncImpl(clientOptions)
+    }
+
     private val analytics: AnalyticsServiceAsync by lazy {
         AnalyticsServiceAsyncImpl(clientOptions)
     }
@@ -120,6 +132,18 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
     private val pluginMarketplaces: PluginMarketplaceServiceAsync by lazy {
         PluginMarketplaceServiceAsyncImpl(clientOptions)
+    }
+
+    private val connectors: ConnectorServiceAsync by lazy {
+        ConnectorServiceAsyncImpl(clientOptions)
+    }
+
+    private val connectorRequests: ConnectorRequestServiceAsync by lazy {
+        ConnectorRequestServiceAsyncImpl(clientOptions)
+    }
+
+    private val connectorRequestBlocks: ConnectorRequestBlockServiceAsync by lazy {
+        ConnectorRequestBlockServiceAsyncImpl(clientOptions)
     }
 
     private val telemetryDestinations: TelemetryDestinationServiceAsync by lazy {
@@ -163,6 +187,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
     override fun complianceSettings(): ComplianceSettingServiceAsync = complianceSettings
 
+    override fun ipAllowlist(): IpAllowlistServiceAsync = ipAllowlist
+
     override fun analytics(): AnalyticsServiceAsync = analytics
 
     override fun spendLimits(): SpendLimitServiceAsync = spendLimits
@@ -174,6 +200,13 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun plugins(): PluginServiceAsync = plugins
 
     override fun pluginMarketplaces(): PluginMarketplaceServiceAsync = pluginMarketplaces
+
+    override fun connectors(): ConnectorServiceAsync = connectors
+
+    override fun connectorRequests(): ConnectorRequestServiceAsync = connectorRequests
+
+    override fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync =
+        connectorRequestBlocks
 
     override fun telemetryDestinations(): TelemetryDestinationServiceAsync = telemetryDestinations
 
@@ -240,6 +273,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             ComplianceSettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val ipAllowlist: IpAllowlistServiceAsync.WithRawResponse by lazy {
+            IpAllowlistServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val analytics: AnalyticsServiceAsync.WithRawResponse by lazy {
             AnalyticsServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -262,6 +299,19 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         private val pluginMarketplaces: PluginMarketplaceServiceAsync.WithRawResponse by lazy {
             PluginMarketplaceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val connectors: ConnectorServiceAsync.WithRawResponse by lazy {
+            ConnectorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val connectorRequests: ConnectorRequestServiceAsync.WithRawResponse by lazy {
+            ConnectorRequestServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val connectorRequestBlocks:
+            ConnectorRequestBlockServiceAsync.WithRawResponse by lazy {
+            ConnectorRequestBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val telemetryDestinations:
@@ -312,6 +362,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         override fun complianceSettings(): ComplianceSettingServiceAsync.WithRawResponse =
             complianceSettings
 
+        override fun ipAllowlist(): IpAllowlistServiceAsync.WithRawResponse = ipAllowlist
+
         override fun analytics(): AnalyticsServiceAsync.WithRawResponse = analytics
 
         override fun spendLimits(): SpendLimitServiceAsync.WithRawResponse = spendLimits
@@ -324,6 +376,14 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         override fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse =
             pluginMarketplaces
+
+        override fun connectors(): ConnectorServiceAsync.WithRawResponse = connectors
+
+        override fun connectorRequests(): ConnectorRequestServiceAsync.WithRawResponse =
+            connectorRequests
+
+        override fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync.WithRawResponse =
+            connectorRequestBlocks
 
         override fun telemetryDestinations(): TelemetryDestinationServiceAsync.WithRawResponse =
             telemetryDestinations

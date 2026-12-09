@@ -816,6 +816,130 @@ internal class BetaMessageThreadTest {
     }
 
     @ParameterizedTest
+    @EnumSource(AfterReplay::class)
+    fun `a thread that is gone again right after a replay stops threading unless a field changed`(
+        caller: AfterReplay
+    ) {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                message("msg_b", "Hi again"),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+                message("msg_d", "Gone"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello")
+        thread.send { it.addUserMessage("Again").apply(caller.replayed) }
+        thread.update { it.apply(caller.update) }
+
+        thread.send({ it.addUserMessage("Bye").apply(caller.next) }, caller.nextOptions)
+        thread.send("Gone")
+
+        assertThat(http.jsonBodies.map { it["thread"]?.get("type")?.asText() })
+            .isEqualTo(listOf("create", "continue", "create", "continue") + caller.threadsAfter)
+    }
+
+    /** What the caller does from the turn that is replayed to the turn after it. */
+    internal enum class AfterReplay(
+        val replayed: ThreadSendParams.Builder.() -> Unit = {},
+        val update: ThreadSendParams.Builder.() -> Unit = {},
+        val next: ThreadSendParams.Builder.() -> Unit = {},
+        val nextOptions: RequestOptions = RequestOptions.none(),
+        changesAField: Boolean,
+    ) {
+        UPDATES_A_FIELD(update = { maxTokens(16) }, changesAField = true),
+        SETS_A_FIELD_FOR_THE_REPLAYED_TURN(replayed = { maxTokens(16) }, changesAField = true),
+        SETS_A_FIELD_FOR_THE_NEXT_TURN(next = { maxTokens(16) }, changesAField = true),
+        UPDATES_A_FIELD_TO_THE_SAME_VALUE(update = { maxTokens(1024) }, changesAField = false),
+        SETS_THE_SAME_FIELD_FOR_BOTH_TURNS(
+            replayed = { maxTokens(16) },
+            next = { maxTokens(16) },
+            changesAField = false,
+        ),
+        ADDS_MESSAGES(next = { addUserMessage("Well?") }, changesAField = false),
+        SETS_REQUEST_OPTIONS(
+            nextOptions = RequestOptions.builder().timeout(Duration.ofSeconds(5)).build(),
+            changesAField = false,
+        );
+
+        /** The `thread` of the request that replaces the second lost one, and of the next turn. */
+        val threadsAfter = if (changesAField) listOf("create", "continue") else listOf(null, null)
+    }
+
+    @Test
+    fun `a changed field keeps the thread once, and the same fields then stop threading`() {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                message("msg_b", "Hi again"),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+                404 to threadError("thread_not_found"),
+                message("msg_d", "Gone"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello")
+        thread.send("Again")
+        thread.update { it.maxTokens(16) }
+
+        thread.send("Bye")
+        thread.send("Gone")
+
+        assertThat(http.jsonBodies.map { it["thread"]?.get("type")?.asText() })
+            .containsExactly("create", "continue", "create", "continue", "create", "continue", null)
+    }
+
+    @Test
+    fun `an update while the replayed turn streams changes the fields of the next turn`() {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                reply("msg_b", "Hi again", streaming = true),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello")
+        thread.sendStreaming("Again").use { stream ->
+            thread.update { it.maxTokens(16) }
+            stream.stream().forEach {}
+        }
+
+        thread.send("Bye")
+
+        assertThat(http.jsonBodies.map { it["max_tokens"].asInt() })
+            .containsExactly(1024, 1024, 1024, 16, 16)
+        assertThat(http.jsonBodies.last()["thread"]).isEqualTo(CREATE)
+    }
+
+    @Test
+    fun `the fields are compared with those of the turn whose replay the API answered`() {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                500 to error("api_error"),
+                message("msg_b", "Hi again"),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+        thread.send("Hello")
+        assertThrows<AnthropicServiceException> { thread.send("Again") }
+        thread.update { it.maxTokens(16) }
+        thread.send("Again")
+
+        thread.send("Bye")
+
+        assertThat(http.jsonBodies.map { it["thread"]?.get("type")?.asText() })
+            .containsExactly("create", "continue", "create", "create", "continue", null)
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = ["thread_already_continued", "thread_continue_in_flight"])
     fun `only a thread that is not found counts towards the end of threading`(code: String) {
         val http =

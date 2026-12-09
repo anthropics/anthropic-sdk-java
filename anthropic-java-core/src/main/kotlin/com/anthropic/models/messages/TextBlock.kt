@@ -39,6 +39,7 @@ private constructor(
     fun toParam(): TextBlockParam =
         TextBlockParam.builder()
             .text(_text())
+            .type(_type())
             .citations(
                 _citations().map {
                     it.map {
@@ -69,6 +70,7 @@ private constructor(
                     }
                 }
             )
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

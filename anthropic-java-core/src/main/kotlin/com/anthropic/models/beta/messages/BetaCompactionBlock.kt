@@ -61,6 +61,7 @@ private constructor(
 
     fun toParam(): BetaCompactionBlockParam =
         BetaCompactionBlockParam.builder()
+            .type(_type())
             .content(_content())
             .encryptedContent(_encryptedContent())
             .signature(_signature())
@@ -88,6 +89,7 @@ private constructor(
                     }
                 }
             )
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**
@@ -661,6 +663,15 @@ private constructor(
          */
         fun addDefinitionAdditionToolChange(mcpToolset: BetaMcpToolset) =
             addDefinitionAdditionToolChange(BetaResponseToolUnion.ofMcpToolset(mcpToolset))
+
+        /**
+         * Alias for calling [addDefinitionAdditionToolChange] with
+         * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+         */
+        fun addDefinitionAdditionToolChange(waitTool20261101: BetaWaitTool20261101) =
+            addDefinitionAdditionToolChange(
+                BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)
+            )
 
         /** Alias for calling [addToolChange] with `ToolChange.ofRemoval(removal)`. */
         fun addToolChange(removal: BetaResponseToolRemovalBlock) =

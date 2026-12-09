@@ -8,6 +8,8 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPageAs
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.async.beta.organization.claudetag.bundles.PluginServiceAsync
+import com.anthropic.services.async.beta.organization.claudetag.bundles.RepositoryServiceAsync
 import com.anthropic.services.async.beta.organization.claudetag.bundles.TargetServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -26,11 +28,15 @@ interface BundleServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): BundleServiceAsync
 
+    fun plugins(): PluginServiceAsync
+
+    fun repositories(): RepositoryServiceAsync
+
     fun targets(): TargetServiceAsync
 
     /**
-     * Get one Bundle. What the Bundle grants (connectors, repositories and credentials) is never
-     * returned.
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle
+     * Repositories return its Plugins and repositories.
      *
      * @throws com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
      * @throws
@@ -170,6 +176,10 @@ interface BundleServiceAsync {
         fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): BundleServiceAsync.WithRawResponse
+
+        fun plugins(): PluginServiceAsync.WithRawResponse
+
+        fun repositories(): RepositoryServiceAsync.WithRawResponse
 
         fun targets(): TargetServiceAsync.WithRawResponse
 

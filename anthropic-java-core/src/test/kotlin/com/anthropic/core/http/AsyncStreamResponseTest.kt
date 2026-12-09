@@ -70,7 +70,7 @@ internal class AsyncStreamResponseTest {
     }
 
     @Test
-    fun subscribe_whenFutureCompletesAfterClose_doesNothing() {
+    fun subscribe_whenFutureCompletesAfterClose_callsOnCompleteWithoutError() {
         val future = CompletableFuture<StreamResponse<String>>()
         val asyncStreamResponse = future.toAsync(executor)
         asyncStreamResponse.subscribe(handler)
@@ -79,8 +79,20 @@ internal class AsyncStreamResponseTest {
         future.complete(streamResponse)
 
         verify(handler, never()).onNext(any())
-        verify(handler, never()).onComplete(any())
+        verify(handler, times(1)).onComplete(Optional.empty())
         verify(executor, times(1)).execute(any())
+    }
+
+    @Test
+    fun subscribe_whenFutureErrorsAfterClose_callsOnCompleteWithError() {
+        val future = CompletableFuture<StreamResponse<String>>()
+        val asyncStreamResponse = future.toAsync(executor)
+        asyncStreamResponse.subscribe(handler)
+        asyncStreamResponse.close()
+
+        future.completeExceptionally(ERROR)
+
+        verify(handler, times(1)).onComplete(Optional.of(ERROR))
     }
 
     @Test
@@ -232,6 +244,16 @@ internal class AsyncStreamResponseTest {
         val onCompletableFuture = asyncStreamResponse.onCompleteFuture()
 
         assertThat(onCompletableFuture).isCompleted
+    }
+
+    @Test
+    fun onCompleteFuture_whenCanceled_closesStreamResponse() {
+        val asyncStreamResponse =
+            CompletableFuture.completedFuture(streamResponse).toAsync(executor)
+
+        asyncStreamResponse.onCompleteFuture().cancel(false)
+
+        verify(streamResponse, times(1)).close()
     }
 
     @Test

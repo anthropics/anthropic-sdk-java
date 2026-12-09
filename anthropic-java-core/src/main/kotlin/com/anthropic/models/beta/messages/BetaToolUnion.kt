@@ -51,6 +51,7 @@ private constructor(
     private val searchToolBm25_20251119: BetaToolSearchToolBm25_20251119? = null,
     private val searchToolRegex20251119: BetaToolSearchToolRegex20251119? = null,
     private val mcpToolset: BetaMcpToolset? = null,
+    private val waitTool20261101: BetaWaitTool20261101? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -93,6 +94,7 @@ private constructor(
             searchToolRegex20251119 != null ->
                 searchToolRegex20251119._name().toField<String>().asKnown()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> waitTool20261101._name().toField<String>().asKnown()
             else -> _json.getProperty<String>("name").asKnown()
         }
 
@@ -126,6 +128,7 @@ private constructor(
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.cacheControl()
             searchToolRegex20251119 != null -> searchToolRegex20251119.cacheControl()
             mcpToolset != null -> mcpToolset.cacheControl()
+            waitTool20261101 != null -> waitTool20261101.cacheControl()
             else -> _json.getProperty<BetaCacheControlEphemeral>("cache_control").asKnown()
         }
 
@@ -159,6 +162,7 @@ private constructor(
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.deferLoading()
             searchToolRegex20251119 != null -> searchToolRegex20251119.deferLoading()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("defer_loading").asKnown()
         }
 
@@ -192,6 +196,7 @@ private constructor(
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.strict()
             searchToolRegex20251119 != null -> searchToolRegex20251119.strict()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("strict").asKnown()
         }
 
@@ -225,6 +230,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("display_height_px").asKnown()
         }
 
@@ -258,6 +264,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("display_width_px").asKnown()
         }
 
@@ -291,6 +298,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("display_number").asKnown()
         }
 
@@ -324,6 +332,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("allowed_domains").asKnown()
         }
 
@@ -357,6 +366,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("blocked_domains").asKnown()
         }
 
@@ -390,6 +400,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("max_uses").asKnown()
         }
 
@@ -423,6 +434,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<BetaUserLocation>("user_location").asKnown()
         }
 
@@ -456,6 +468,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<BetaCitationsConfigParam>("citations").asKnown()
         }
 
@@ -489,6 +502,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("max_content_tokens").asKnown()
         }
 
@@ -522,6 +536,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<BetaWebFetchUrlSources>("url_sources").asKnown()
         }
 
@@ -555,6 +570,7 @@ private constructor(
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
             mcpToolset != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("use_cache").asKnown()
         }
 
@@ -671,6 +687,21 @@ private constructor(
      */
     fun mcpToolset(): Optional<BetaMcpToolset> = Optional.ofNullable(mcpToolset)
 
+    /**
+     * The tool that the model calls when it has nothing to do until a running tool call has a
+     * result.
+     *
+     * Declare it from the first request of a conversation, so that `tools` does not change midway.
+     * A request must declare it once `messages` holds a `tool_result` whose `status` is `running`,
+     * or a later result for the same call.
+     *
+     * The API does not wait. After a `wait` call, send your next request when a result is ready, or
+     * when any `timeout_seconds` in the `wait` call's input or your `max_wait_seconds` has passed.
+     * In that request, answer the `wait` call with a `tool_result` of its own, and send each ready
+     * result as a `tool_result` with the `tool_use_id` of the call that it belongs to.
+     */
+    fun waitTool20261101(): Optional<BetaWaitTool20261101> = Optional.ofNullable(waitTool20261101)
+
     fun isBetaTool(): Boolean = betaTool != null
 
     fun isBash20241022(): Boolean = bash20241022 != null
@@ -726,6 +757,8 @@ private constructor(
     fun isSearchToolRegex20251119(): Boolean = searchToolRegex20251119 != null
 
     fun isMcpToolset(): Boolean = mcpToolset != null
+
+    fun isWaitTool20261101(): Boolean = waitTool20261101 != null
 
     fun asBetaTool(): BetaTool = betaTool.getOrThrow("betaTool")
 
@@ -840,6 +873,21 @@ private constructor(
      */
     fun asMcpToolset(): BetaMcpToolset = mcpToolset.getOrThrow("mcpToolset")
 
+    /**
+     * The tool that the model calls when it has nothing to do until a running tool call has a
+     * result.
+     *
+     * Declare it from the first request of a conversation, so that `tools` does not change midway.
+     * A request must declare it once `messages` holds a `tool_result` whose `status` is `running`,
+     * or a later result for the same call.
+     *
+     * The API does not wait. After a `wait` call, send your next request when a result is ready, or
+     * when any `timeout_seconds` in the `wait` call's input or your `max_wait_seconds` has passed.
+     * In that request, answer the `wait` call with a `tool_result` of its own, and send each ready
+     * result as a `tool_result` with the `tool_use_id` of the call that it belongs to.
+     */
+    fun asWaitTool20261101(): BetaWaitTool20261101 = waitTool20261101.getOrThrow("waitTool20261101")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -912,6 +960,7 @@ private constructor(
             searchToolRegex20251119 != null ->
                 visitor.visitSearchToolRegex20251119(searchToolRegex20251119)
             mcpToolset != null -> visitor.visitMcpToolset(mcpToolset)
+            waitTool20261101 != null -> visitor.visitWaitTool20261101(waitTool20261101)
             else -> visitor.unknown(_json)
         }
 
@@ -959,6 +1008,7 @@ private constructor(
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.validate()
             searchToolRegex20251119 != null -> searchToolRegex20251119.validate()
             mcpToolset != null -> mcpToolset.validate()
+            waitTool20261101 != null -> waitTool20261101.validate()
             else -> throw AnthropicInvalidDataException("Unknown BetaToolUnion: $_json")
         }
         validated = true
@@ -1008,6 +1058,7 @@ private constructor(
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.validity()
             searchToolRegex20251119 != null -> searchToolRegex20251119.validity()
             mcpToolset != null -> mcpToolset.validity()
+            waitTool20261101 != null -> waitTool20261101.validity()
             else -> 0
         }
 
@@ -1044,7 +1095,8 @@ private constructor(
             advisorTool20260301 == other.advisorTool20260301 &&
             searchToolBm25_20251119 == other.searchToolBm25_20251119 &&
             searchToolRegex20251119 == other.searchToolRegex20251119 &&
-            mcpToolset == other.mcpToolset
+            mcpToolset == other.mcpToolset &&
+            waitTool20261101 == other.waitTool20261101
     }
 
     override fun hashCode(): Int =
@@ -1077,6 +1129,7 @@ private constructor(
             searchToolBm25_20251119,
             searchToolRegex20251119,
             mcpToolset,
+            waitTool20261101,
         )
 
     override fun toString(): String =
@@ -1124,6 +1177,7 @@ private constructor(
             searchToolRegex20251119 != null ->
                 "BetaToolUnion{searchToolRegex20251119=$searchToolRegex20251119}"
             mcpToolset != null -> "BetaToolUnion{mcpToolset=$mcpToolset}"
+            waitTool20261101 != null -> "BetaToolUnion{waitTool20261101=$waitTool20261101}"
             _json != null -> "BetaToolUnion{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaToolUnion")
         }
@@ -1311,6 +1365,24 @@ private constructor(
          */
         @JvmStatic
         fun ofMcpToolset(mcpServerName: String) = ofMcpToolset(BetaMcpToolset.of(mcpServerName))
+
+        /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        @JvmStatic
+        fun ofWaitTool20261101(waitTool20261101: BetaWaitTool20261101) =
+            BetaToolUnion(waitTool20261101 = waitTool20261101)
     }
 
     /**
@@ -1420,6 +1492,22 @@ private constructor(
         fun visitMcpToolset(mcpToolset: BetaMcpToolset): T
 
         /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        fun visitWaitTool20261101(waitTool20261101: BetaWaitTool20261101): T
+
+        /**
          * Maps an unknown variant of [BetaToolUnion] to a value of type [T].
          *
          * An instance of [BetaToolUnion] can contain an unknown variant if it was deserialized from
@@ -1522,6 +1610,9 @@ private constructor(
                         tryDeserialize(node, jacksonTypeRef<BetaMcpToolset>())?.let {
                             BetaToolUnion(mcpToolset = it, _json = json)
                         },
+                        tryDeserialize(node, jacksonTypeRef<BetaWaitTool20261101>())?.let {
+                            BetaToolUnion(waitTool20261101 = it, _json = json)
+                        },
                     )
                     .filterNotNull()
                     .allMaxBy { it.validity() }
@@ -1593,6 +1684,7 @@ private constructor(
                 value.searchToolRegex20251119 != null ->
                     generator.writeObject(value.searchToolRegex20251119)
                 value.mcpToolset != null -> generator.writeObject(value.mcpToolset)
+                value.waitTool20261101 != null -> generator.writeObject(value.waitTool20261101)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaToolUnion")
             }

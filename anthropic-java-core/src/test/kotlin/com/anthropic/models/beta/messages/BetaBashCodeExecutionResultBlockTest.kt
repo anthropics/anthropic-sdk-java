@@ -11,17 +11,18 @@ internal class BetaBashCodeExecutionResultBlockTest {
     fun create() {
         val betaBashCodeExecutionResultBlock =
             BetaBashCodeExecutionResultBlock.builder()
-                .addContent(BetaBashCodeExecutionOutputBlock.of("file_id"))
+                .addContent(BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w"))
                 .returnCode(0L)
-                .stderr("stderr")
-                .stdout("stdout")
+                .stderr("")
+                .stdout("Wrote 120 rows to report.csv\n")
                 .build()
 
         assertThat(betaBashCodeExecutionResultBlock.content())
-            .containsExactly(BetaBashCodeExecutionOutputBlock.of("file_id"))
+            .containsExactly(BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w"))
         assertThat(betaBashCodeExecutionResultBlock.returnCode()).isEqualTo(0L)
-        assertThat(betaBashCodeExecutionResultBlock.stderr()).isEqualTo("stderr")
-        assertThat(betaBashCodeExecutionResultBlock.stdout()).isEqualTo("stdout")
+        assertThat(betaBashCodeExecutionResultBlock.stderr()).isEqualTo("")
+        assertThat(betaBashCodeExecutionResultBlock.stdout())
+            .isEqualTo("Wrote 120 rows to report.csv\n")
     }
 
     @Test
@@ -29,10 +30,10 @@ internal class BetaBashCodeExecutionResultBlockTest {
         val jsonMapper = jsonMapper()
         val betaBashCodeExecutionResultBlock =
             BetaBashCodeExecutionResultBlock.builder()
-                .addContent(BetaBashCodeExecutionOutputBlock.of("file_id"))
+                .addContent(BetaBashCodeExecutionOutputBlock.of("file_011CNha8iCJcU1wXNR6q4V8w"))
                 .returnCode(0L)
-                .stderr("stderr")
-                .stdout("stdout")
+                .stderr("")
+                .stdout("Wrote 120 rows to report.csv\n")
                 .build()
 
         val roundtrippedBetaBashCodeExecutionResultBlock =

@@ -1030,6 +1030,12 @@ private constructor(
             body.addTool(toolSearchToolRegex20251119)
         }
 
+        /**
+         * Alias for calling [addTool] with
+         * `MessageCountTokensTool.ofWaitTool20261101(waitTool20261101)`.
+         */
+        fun addTool(waitTool20261101: WaitTool20261101) = apply { body.addTool(waitTool20261101) }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -2245,6 +2251,13 @@ private constructor(
                         toolSearchToolRegex20251119
                     )
                 )
+
+            /**
+             * Alias for calling [addTool] with
+             * `MessageCountTokensTool.ofWaitTool20261101(waitTool20261101)`.
+             */
+            fun addTool(waitTool20261101: WaitTool20261101) =
+                addTool(MessageCountTokensTool.ofWaitTool20261101(waitTool20261101))
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()

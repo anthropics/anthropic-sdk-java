@@ -11,6 +11,8 @@ import com.google.auth.oauth2.AccessToken
 import com.google.auth.oauth2.GoogleCredentials
 import com.google.auth.oauth2.ServiceAccountCredentials
 import java.net.SocketException
+import java.nio.file.Files
+import java.nio.file.Paths
 import java.util.concurrent.CompletionException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.function.Supplier
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.MethodSource
 import org.mockito.Mockito
 
 @ResourceLock("environment")
@@ -42,6 +45,26 @@ internal class GoogleCloudBackendTest {
         private const val USER_PROFILES_PATH = "/v1/user_profiles"
         private const val USER_PROFILE_ID = "uprof_123"
 
+        private val ORGANIZATION_ROUTE_FAMILIES =
+            setOf("compliance", "organizations", "user_profiles")
+        private val WORKSPACE_ROUTE_FAMILIES =
+            setOf(
+                "agents",
+                "deployment_runs",
+                "deployments",
+                "dreams",
+                "environments",
+                "files",
+                "memory_stores",
+                "messages",
+                "models",
+                "sessions",
+                "skills",
+                "tunnels",
+                "vaults",
+            )
+        private val ROUTE_FAMILY = Regex("""\.addPathSegments\(\s*"v1",\s*"([^"]+)"""")
+
         private const val ENV_PROJECT = "ANTHROPIC_GOOGLE_CLOUD_PROJECT"
         private const val ENV_PROJECT_FALLBACK = "GOOGLE_CLOUD_PROJECT"
         private const val ENV_LOCATION = "ANTHROPIC_GOOGLE_CLOUD_LOCATION"
@@ -56,6 +79,10 @@ internal class GoogleCloudBackendTest {
                 .maxTokens(16)
                 .addUserMessage("hi")
                 .build()
+
+        @JvmStatic fun organizationRouteFamilies() = ORGANIZATION_ROUTE_FAMILIES
+
+        @JvmStatic fun workspaceRouteFamilies() = WORKSPACE_ROUTE_FAMILIES
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -670,6 +697,34 @@ internal class GoogleCloudBackendTest {
     }
 
     @Test
+    fun complianceReviewRouteUsesOrganizationBaseUrl() {
+        val backend = createBackendWithTokenSupplier()
+        val request = createOrganizationRequest(backend.baseUrl()).toBuilder()
+        val collection =
+            request.replaceAllPathSegments("v1", "compliance", "review", "cases").build()
+        val item =
+            request.replaceAllPathSegments("v1", "compliance", "review", "cases", "rvc_123").build()
+
+        assertThat(backend.prepareRequest(collection, emptyMap()).url())
+            .isEqualTo("$ORGANIZATION_BASE_URL/v1/compliance/review/cases")
+        assertThat(backend.prepareRequest(item, emptyMap()).url())
+            .isEqualTo("$ORGANIZATION_BASE_URL/v1/compliance/review/cases/rvc_123")
+    }
+
+    @Test
+    fun complianceRouteOutsideReviewUsesOrganizationBaseUrl() {
+        val backend = createBackendWithTokenSupplier()
+        val request = createOrganizationRequest(backend.baseUrl()).toBuilder()
+        val sibling = request.replaceAllPathSegments("v1", "compliance", "activities").build()
+        val bareReview = request.replaceAllPathSegments("v1", "compliance", "review").build()
+
+        assertThat(backend.prepareRequest(sibling, emptyMap()).url())
+            .isEqualTo("$ORGANIZATION_BASE_URL/v1/compliance/activities")
+        assertThat(backend.prepareRequest(bareReview, emptyMap()).url())
+            .isEqualTo("$ORGANIZATION_BASE_URL/v1/compliance/review")
+    }
+
+    @Test
     fun workspaceRouteKeepsWorkspaceBaseUrl() {
         val backend = createBackendWithTokenSupplier()
         val prepared = backend.prepareRequest(createRequest(backend.baseUrl()), emptyMap())
@@ -704,6 +759,72 @@ internal class GoogleCloudBackendTest {
     }
 
     @Test
+    fun routeOutsideCompliancePathPrefixKeepsWorkspaceBaseUrl() {
+        val backend = createBackendWithTokenSupplier()
+        val request = createRequest(backend.baseUrl()).toBuilder()
+        val bare = request.replaceAllPathSegments("v1", "compliance").build()
+        val sibling = request.replaceAllPathSegments("v1", "compliances", "x").build()
+
+        assertThat(backend.prepareRequest(bare, emptyMap()).url())
+            .isEqualTo("$WORKSPACE_BASE_URL/v1/compliance")
+        assertThat(backend.prepareRequest(sibling, emptyMap()).url())
+            .isEqualTo("$WORKSPACE_BASE_URL/v1/compliances/x")
+    }
+
+    @Test
+    fun generatedRouteFamiliesAreAllClassified() {
+        val families = generatedRouteFamilies()
+
+        assertThat(families)
+            .describedAs(
+                "The route family of each request that the generated services build, null where " +
+                    "ROUTE_FAMILY in this test does not match the path"
+            )
+            .doesNotContainNull()
+            .contains("messages", "compliance")
+            .hasSizeGreaterThanOrEqualTo(10)
+        assertThat(families - ORGANIZATION_ROUTE_FAMILIES - WORKSPACE_ROUTE_FAMILIES)
+            .describedAs(
+                "Route families of the generated services that are not classified. Decide " +
+                    "whether Google Cloud serves each at the organization endpoint or at the " +
+                    "workspace endpoint. Add an organization one to isOrganizationRoute in " +
+                    "GoogleCloudBackend.kt and to ORGANIZATION_ROUTE_FAMILIES in this test, and " +
+                    "a workspace one to WORKSPACE_ROUTE_FAMILIES in this test"
+            )
+            .isEmpty()
+    }
+
+    @ParameterizedTest
+    @MethodSource("organizationRouteFamilies")
+    fun organizationRouteFamilyUsesOrganizationBaseUrl(family: String) {
+        val backend = createBackendWithTokenSupplier()
+        val request =
+            createRequest(backend.baseUrl())
+                .toBuilder()
+                .replaceAllPathSegments("v1", family, "x")
+                .build()
+
+        val prepared = backend.prepareRequest(request, emptyMap())
+
+        assertThat(prepared.url()).isEqualTo("$ORGANIZATION_BASE_URL/v1/$family/x")
+    }
+
+    @ParameterizedTest
+    @MethodSource("workspaceRouteFamilies")
+    fun workspaceRouteFamilyKeepsWorkspaceBaseUrl(family: String) {
+        val backend = createBackendWithTokenSupplier()
+        val request =
+            createRequest(backend.baseUrl())
+                .toBuilder()
+                .replaceAllPathSegments("v1", family, "x")
+                .build()
+
+        val prepared = backend.prepareRequest(request, emptyMap())
+
+        assertThat(prepared.url()).isEqualTo("$WORKSPACE_BASE_URL/v1/$family/x")
+    }
+
+    @Test
     fun organizationRouteWithoutWorkspaceId() {
         val backend = createBackendWithoutWorkspaceId()
         val prepared =
@@ -723,6 +844,19 @@ internal class GoogleCloudBackendTest {
 
         assertThat(backend.prepareRequest(request, emptyMap()).url())
             .isEqualTo(ORGANIZATION_BASE_URL + USER_PROFILES_PATH)
+    }
+
+    @Test
+    fun complianceReviewRouteWithoutWorkspaceId() {
+        val backend = createBackendWithoutWorkspaceId()
+        val request =
+            createOrganizationRequest(backend.baseUrl())
+                .toBuilder()
+                .replaceAllPathSegments("v1", "compliance", "review", "cases")
+                .build()
+
+        assertThat(backend.prepareRequest(request, emptyMap()).url())
+            .isEqualTo("$ORGANIZATION_BASE_URL/v1/compliance/review/cases")
     }
 
     @Test
@@ -908,6 +1042,28 @@ internal class GoogleCloudBackendTest {
     }
 
     @Test
+    fun clientComplianceReviewRoute() {
+        val backend = RecordingBackend(createBackendWithTokenSupplier())
+        val client = createClient(backend)
+
+        send { client.beta().compliance().review().cases().list() }
+        send { client.beta().compliance().review().cases().retrieve("rvc_123") }
+        send { client.beta().compliance().review().notices().list() }
+        send { client.async().beta().compliance().review().items().retrieve("item_123").join() }
+
+        assertThat(backend.urls())
+            .containsExactly(
+                "$ORGANIZATION_BASE_URL/v1/compliance/review/cases",
+                "$ORGANIZATION_BASE_URL/v1/compliance/review/cases/rvc_123",
+                "$ORGANIZATION_BASE_URL/v1/compliance/review/notices",
+                "$ORGANIZATION_BASE_URL/v1/compliance/review/items/item_123",
+            )
+        assertThat(backend.requests).allSatisfy {
+            assertThat(it.headers.values("Authorization")).containsExactly("Bearer $TOKEN")
+        }
+    }
+
+    @Test
     fun clientWorkspaceRoute() {
         val backend = RecordingBackend(createBackendWithTokenSupplier())
         val client = createClient(backend)
@@ -946,6 +1102,21 @@ internal class GoogleCloudBackendTest {
             .containsExactly(
                 ORGANIZATION_BASE_URL + USER_PROFILES_PATH,
                 "$ORGANIZATION_BASE_URL$USER_PROFILES_PATH/$USER_PROFILE_ID",
+            )
+    }
+
+    @Test
+    fun clientComplianceReviewRouteWithoutWorkspaceId() {
+        val backend = RecordingBackend(createBackendWithoutWorkspaceId())
+        val client = createClient(backend)
+
+        send { client.beta().compliance().review().cases().list() }
+        send { client.async().beta().compliance().review().cases().list().join() }
+
+        assertThat(backend.urls())
+            .containsExactly(
+                "$ORGANIZATION_BASE_URL/v1/compliance/review/cases",
+                "$ORGANIZATION_BASE_URL/v1/compliance/review/cases",
             )
     }
 
@@ -1152,6 +1323,21 @@ internal class GoogleCloudBackendTest {
             .baseUrl(baseUrl)
             .addPathSegments("v1", "organizations", "workspaces")
             .build()
+
+    private fun generatedRouteFamilies(): Set<String?> {
+        val services =
+            generateSequence(Paths.get("").toAbsolutePath()) { it.parent }
+                .map { it.resolve("anthropic-java-core/src/main/kotlin/com/anthropic/services") }
+                .first { Files.isDirectory(it) }
+
+        return services
+            .toFile()
+            .walkTopDown()
+            .filter { it.extension == "kt" }
+            .flatMap { it.readText().split("HttpRequest.builder()").drop(1) }
+            .map { request -> ROUTE_FAMILY.find(request)?.groupValues?.get(1) }
+            .toSet()
+    }
 
     private fun createClient(backend: Backend): AnthropicClient =
         AnthropicOkHttpClient.builder().backend(backend).maxRetries(0).build()

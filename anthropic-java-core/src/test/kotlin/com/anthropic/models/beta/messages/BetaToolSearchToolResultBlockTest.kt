@@ -12,9 +12,8 @@ internal class BetaToolSearchToolResultBlockTest {
         val betaToolSearchToolResultBlock =
             BetaToolSearchToolResultBlock.builder()
                 .content(
-                    BetaToolSearchToolResultError.builder()
-                        .errorCode(BetaToolSearchToolResultError.ErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    BetaToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(BetaToolReferenceBlock.of("get_weather"))
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -22,10 +21,9 @@ internal class BetaToolSearchToolResultBlockTest {
 
         assertThat(betaToolSearchToolResultBlock.content())
             .isEqualTo(
-                BetaToolSearchToolResultBlock.Content.ofBetaToolSearchToolResultError(
-                    BetaToolSearchToolResultError.builder()
-                        .errorCode(BetaToolSearchToolResultError.ErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                BetaToolSearchToolResultBlock.Content.ofBetaToolSearchToolSearchResultBlock(
+                    BetaToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(BetaToolReferenceBlock.of("get_weather"))
                         .build()
                 )
             )
@@ -38,9 +36,8 @@ internal class BetaToolSearchToolResultBlockTest {
         val betaToolSearchToolResultBlock =
             BetaToolSearchToolResultBlock.builder()
                 .content(
-                    BetaToolSearchToolResultError.builder()
-                        .errorCode(BetaToolSearchToolResultError.ErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    BetaToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(BetaToolReferenceBlock.of("get_weather"))
                         .build()
                 )
                 .toolUseId("srvtoolu_c")

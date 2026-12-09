@@ -31,7 +31,11 @@ private constructor(
     ) : this(errorCode, type, mutableMapOf())
 
     fun toParam(): CodeExecutionToolResultErrorParam =
-        CodeExecutionToolResultErrorParam.builder().errorCode(_errorCode()).build()
+        CodeExecutionToolResultErrorParam.builder()
+            .errorCode(_errorCode())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

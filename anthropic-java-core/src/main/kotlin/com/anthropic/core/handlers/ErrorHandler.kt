@@ -39,6 +39,8 @@ import com.anthropic.models.CmekKeyNetworkBlockedException
 import com.anthropic.models.CmekKeyUnreachableException
 import com.anthropic.models.ContractSpendLimitReachedException
 import com.anthropic.models.EnforcedSpendLimitReachedException
+import com.anthropic.models.InferenceGeoRequiredException
+import com.anthropic.models.LinkedBillingRequiredException
 import com.anthropic.models.LinkedOrganizationBillingUnavailableException
 import com.anthropic.models.LinkedOrganizationSpendLimitReachedException
 import com.anthropic.models.OrganizationOnHoldException
@@ -49,16 +51,21 @@ import com.anthropic.models.RampLimitExceededException
 import com.anthropic.models.RequestBodyEncodingInvalidException
 import com.anthropic.models.RequestBodyEncodingUnsupportedException
 import com.anthropic.models.RequestBodyTooLargeAfterDecodingException
+import com.anthropic.models.RequestJsonValuesLimitExceededException
 import com.anthropic.models.SandboxEgressRestrictedException
 import com.anthropic.models.StorageNotReadyException
 import com.anthropic.models.WorkspaceHumanReviewDisabledException
 import com.anthropic.models.beta.BetaCmekNotApprovedException
+import com.anthropic.models.beta.BetaCmekNotRuledOutException
+import com.anthropic.models.beta.BetaCmekOperationUnsupportedException
 import com.anthropic.models.beta.BetaExternalKeyNotFoundException
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchException
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationException
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedException
+import com.anthropic.models.beta.BetaIpNotInAllowedRangeException
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaException
 import com.anthropic.models.beta.BetaRegionNotSupportedException
+import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
 import com.anthropic.models.beta.BetaRequestBodyTimeoutException
 import com.anthropic.models.beta.BetaStorageInUseException
 import com.anthropic.models.beta.BetaStorageNotApprovedException
@@ -73,6 +80,7 @@ import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFail
 import com.anthropic.models.beta.organization.BetaApprovalRequiredException
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableException
+import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredException
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleException
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeException
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsException
@@ -87,9 +95,24 @@ import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallExceptio
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledException
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedException
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredException
+import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededException
+import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExceededException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedException
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRecordedException
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRemovedException
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestApprovedException
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestDeniedException
+import com.anthropic.models.beta.organization.connectorrequests.BetaTooManyConnectorRequestsException
+import com.anthropic.models.beta.organization.connectors.BetaConnectorPreviouslyRemovedException
+import com.anthropic.models.beta.organization.connectors.BetaConnectorRequiresSetupException
+import com.anthropic.models.beta.organization.connectors.BetaConnectorUnavailableException
+import com.anthropic.models.beta.organization.connectors.BetaTooManyConnectorsException
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInUseException
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInWorkspacePolicyException
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageNotAvailableException
@@ -104,6 +127,15 @@ import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAtta
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageVerificationFailedException
 import com.anthropic.models.beta.organization.externalstorage.BetaUnsupportedRegionException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistBusyException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistCannotRemoveLastRangeException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistChangesDisabledException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistDuplicateRangeException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistRangeTooBroadException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyChangesException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutException
 import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenException
 import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingException
 import com.anthropic.models.beta.organization.plugins.BetaScanFailedException
@@ -135,7 +167,10 @@ import com.anthropic.models.messages.CompactionSignatureInvalidException
 import com.anthropic.models.messages.CompactionTooManyToolReferencesException
 import com.anthropic.models.messages.CompactionToolChangesMismatchException
 import com.anthropic.models.messages.CompactionUnavailableException
+import com.anthropic.models.messages.DocumentTextLimitExceededException
 import com.anthropic.models.messages.ImageDimensionsTooLargeException
+import com.anthropic.models.messages.MediaDownloadFailedException
+import com.anthropic.models.messages.MediaProcessingFailedException
 import com.anthropic.models.messages.ThreadAlreadyContinuedException
 import com.anthropic.models.messages.ThreadContinueInFlightException
 import com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -150,6 +185,7 @@ import com.anthropic.models.organization.OrgMemberLimitExceededException
 import com.anthropic.models.organization.RbacRoleNotFoundException
 import com.anthropic.models.organization.apikeys.OrgApiKeyLimitExceededException
 import com.anthropic.models.organization.apikeys.WorkspaceApiKeyLimitExceededException
+import com.anthropic.models.organization.compliancesettings.ComplianceApiInUseException
 import com.anthropic.models.organization.externalkeys.ExternalKeyChangedException
 import com.anthropic.models.organization.externalkeys.ExternalKeyInWorkspacePolicyException
 import com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedException
@@ -161,6 +197,7 @@ import com.anthropic.models.organization.invites.InviteAlreadyExistsException
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessException
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedException
 import com.anthropic.models.organization.users.CannotRemoveLastMemberException
+import com.anthropic.models.organization.workspaces.BaaConfirmationRequiredException
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchException
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveException
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchException
@@ -416,6 +453,14 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "baa_confirmation_required") to
+            { headers, body, path ->
+                BaaConfirmationRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "bundle_attachment_not_supported") to
             { headers, body, path ->
                 BetaBundleAttachmentNotSupportedException.builder()
@@ -504,6 +549,22 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "cmek_not_ruled_out") to
+            { headers, body, path ->
+                BetaCmekNotRuledOutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "cmek_operation_unsupported") to
+            { headers, body, path ->
+                BetaCmekOperationUnsupportedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "compaction_block_ambiguous") to
             { headers, body, path ->
                 CompactionBlockAmbiguousException.builder()
@@ -563,6 +624,58 @@ private val errorCodeExceptions:
         (400 to "compaction_tool_changes_mismatch") to
             { headers, body, path ->
                 CompactionToolChangesMismatchException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "compliance_api_in_use") to
+            { headers, body, path ->
+                ComplianceApiInUseException.builder().headers(headers).body(body).path(path).build()
+            },
+        (400 to "connector_previously_removed") to
+            { headers, body, path ->
+                BetaConnectorPreviouslyRemovedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_request_approved") to
+            { headers, body, path ->
+                BetaConnectorRequestApprovedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_request_denied") to
+            { headers, body, path ->
+                BetaConnectorRequestDeniedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_requires_setup") to
+            { headers, body, path ->
+                BetaConnectorRequiresSetupException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "connector_unavailable") to
+            { headers, body, path ->
+                BetaConnectorUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "document_text_limit_exceeded") to
+            { headers, body, path ->
+                DocumentTextLimitExceededException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -692,6 +805,14 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "inference_geo_required") to
+            { headers, body, path ->
+                InferenceGeoRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "invalid_config_type_change") to
             { headers, body, path ->
                 BetaInvalidConfigTypeChangeException.builder()
@@ -724,9 +845,81 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "ip_allowlist_cannot_remove_last_range") to
+            { headers, body, path ->
+                BetaIpAllowlistCannotRemoveLastRangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_duplicate_range") to
+            { headers, body, path ->
+                BetaIpAllowlistDuplicateRangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_range_too_broad") to
+            { headers, body, path ->
+                BetaIpAllowlistRangeTooBroadException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_too_many_changes") to
+            { headers, body, path ->
+                BetaIpAllowlistTooManyChangesException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_too_many_ranges") to
+            { headers, body, path ->
+                BetaIpAllowlistTooManyRangesException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_would_lock_out") to
+            { headers, body, path ->
+                BetaIpAllowlistWouldLockOutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "key_profile_mismatch") to
             { headers, body, path ->
                 KeyProfileMismatchException.builder().headers(headers).body(body).path(path).build()
+            },
+        (400 to "legal_attestation_required") to
+            { headers, body, path ->
+                BetaLegalAttestationRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "media_download_failed") to
+            { headers, body, path ->
+                MediaDownloadFailedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "media_processing_failed") to
+            { headers, body, path ->
+                MediaProcessingFailedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (400 to "org_api_key_limit_exceeded") to
             { headers, body, path ->
@@ -788,6 +981,22 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "plugin_limit_exceeded") to
+            { headers, body, path ->
+                BetaPluginLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "plugin_not_available") to
+            { headers, body, path ->
+                BetaPluginNotAvailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "provider_not_allowed") to
             { headers, body, path ->
                 BetaProviderNotAllowedException.builder()
@@ -836,6 +1045,38 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "repository_limit_exceeded") to
+            { headers, body, path ->
+                BetaRepositoryLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_not_available") to
+            { headers, body, path ->
+                BetaRepositoryNotAvailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_read_only") to
+            { headers, body, path ->
+                BetaRepositoryReadOnlyException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_renamed") to
+            { headers, body, path ->
+                BetaRepositoryRenamedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "request_body_encoding_invalid") to
             { headers, body, path ->
                 RequestBodyEncodingInvalidException.builder()
@@ -855,6 +1096,14 @@ private val errorCodeExceptions:
         (400 to "request_body_timeout") to
             { headers, body, path ->
                 BetaRequestBodyTimeoutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "request_json_values_limit_exceeded") to
+            { headers, body, path ->
+                RequestJsonValuesLimitExceededException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -979,6 +1228,22 @@ private val errorCodeExceptions:
         (400 to "thread_unsupported_request") to
             { headers, body, path ->
                 ThreadUnsupportedRequestException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "too_many_connector_requests") to
+            { headers, body, path ->
+                BetaTooManyConnectorRequestsException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "too_many_connectors") to
+            { headers, body, path ->
+                BetaTooManyConnectorsException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -1176,9 +1441,41 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (403 to "ip_allowlist_changes_disabled") to
+            { headers, body, path ->
+                BetaIpAllowlistChangesDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "ip_not_in_allowed_range") to
+            { headers, body, path ->
+                BetaIpNotInAllowedRangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "linked_billing_required") to
+            { headers, body, path ->
+                LinkedBillingRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (403 to "organization_level_scoped_api_key_required") to
             { headers, body, path ->
                 BetaOrganizationLevelScopedApiKeyRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "remote_sessions_not_enabled") to
+            { headers, body, path ->
+                BetaRemoteSessionsNotEnabledException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -1296,6 +1593,22 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (409 to "ip_allowlist_busy") to
+            { headers, body, path ->
+                BetaIpAllowlistBusyException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (409 to "ip_allowlist_version_mismatch") to
+            { headers, body, path ->
+                BetaIpAllowlistVersionMismatchException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (409 to "plugin_name_taken") to
             { headers, body, path ->
                 BetaPluginNameTakenException.builder()
@@ -1403,6 +1716,22 @@ private val errorCodeExceptions:
         (503 to "authorization_check_unavailable") to
             { headers, body, path ->
                 BetaAuthorizationCheckUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (503 to "block_not_recorded") to
+            { headers, body, path ->
+                BetaBlockNotRecordedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (503 to "block_not_removed") to
+            { headers, body, path ->
+                BetaBlockNotRemovedException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

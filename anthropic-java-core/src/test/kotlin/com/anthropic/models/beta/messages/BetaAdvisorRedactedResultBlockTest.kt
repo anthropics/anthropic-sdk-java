@@ -11,12 +11,13 @@ internal class BetaAdvisorRedactedResultBlockTest {
     fun create() {
         val betaAdvisorRedactedResultBlock =
             BetaAdvisorRedactedResultBlock.builder()
-                .encryptedContent("encrypted_content")
-                .stopReason("stop_reason")
+                .encryptedContent("EqQBCkYIBRgCIiQ5ZjE0N2M2OC0yYWIxLTRkZTktYjA3ZC1hZTUyMzkxYjhkMmU")
+                .stopReason("end_turn")
                 .build()
 
-        assertThat(betaAdvisorRedactedResultBlock.encryptedContent()).isEqualTo("encrypted_content")
-        assertThat(betaAdvisorRedactedResultBlock.stopReason()).contains("stop_reason")
+        assertThat(betaAdvisorRedactedResultBlock.encryptedContent())
+            .isEqualTo("EqQBCkYIBRgCIiQ5ZjE0N2M2OC0yYWIxLTRkZTktYjA3ZC1hZTUyMzkxYjhkMmU")
+        assertThat(betaAdvisorRedactedResultBlock.stopReason()).contains("end_turn")
     }
 
     @Test
@@ -24,8 +25,8 @@ internal class BetaAdvisorRedactedResultBlockTest {
         val jsonMapper = jsonMapper()
         val betaAdvisorRedactedResultBlock =
             BetaAdvisorRedactedResultBlock.builder()
-                .encryptedContent("encrypted_content")
-                .stopReason("stop_reason")
+                .encryptedContent("EqQBCkYIBRgCIiQ5ZjE0N2M2OC0yYWIxLTRkZTktYjA3ZC1hZTUyMzkxYjhkMmU")
+                .stopReason("end_turn")
                 .build()
 
         val roundtrippedBetaAdvisorRedactedResultBlock =

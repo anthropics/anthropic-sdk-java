@@ -53,6 +53,7 @@ private constructor(
             .id(_id())
             .input(_input())
             .name(_name().map { ServerToolUseBlockParam.Name.of(it._value()) })
+            .type(_type())
             .caller(
                 _caller().map {
                     when {
@@ -74,6 +75,7 @@ private constructor(
                     }
                 }
             )
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

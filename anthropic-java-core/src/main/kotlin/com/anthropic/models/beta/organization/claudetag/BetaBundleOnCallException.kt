@@ -11,7 +11,7 @@ import com.anthropic.errors.BadRequestException
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** This Bundle's instructions are managed in claude.ai and can't be changed through the API. */
+/** This Bundle is managed in claude.ai and can't be changed through the API. */
 class BetaBundleOnCallException
 private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
     BadRequestException(headers, body, cause) {

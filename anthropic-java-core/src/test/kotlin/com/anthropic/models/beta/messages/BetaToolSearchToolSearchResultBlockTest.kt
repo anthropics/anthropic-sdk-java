@@ -11,11 +11,11 @@ internal class BetaToolSearchToolSearchResultBlockTest {
     fun create() {
         val betaToolSearchToolSearchResultBlock =
             BetaToolSearchToolSearchResultBlock.builder()
-                .addToolReference(BetaToolReferenceBlock.of("tool_name"))
+                .addToolReference(BetaToolReferenceBlock.of("get_weather"))
                 .build()
 
         assertThat(betaToolSearchToolSearchResultBlock.toolReferences())
-            .containsExactly(BetaToolReferenceBlock.of("tool_name"))
+            .containsExactly(BetaToolReferenceBlock.of("get_weather"))
     }
 
     @Test
@@ -23,7 +23,7 @@ internal class BetaToolSearchToolSearchResultBlockTest {
         val jsonMapper = jsonMapper()
         val betaToolSearchToolSearchResultBlock =
             BetaToolSearchToolSearchResultBlock.builder()
-                .addToolReference(BetaToolReferenceBlock.of("tool_name"))
+                .addToolReference(BetaToolReferenceBlock.of("get_weather"))
                 .build()
 
         val roundtrippedBetaToolSearchToolSearchResultBlock =

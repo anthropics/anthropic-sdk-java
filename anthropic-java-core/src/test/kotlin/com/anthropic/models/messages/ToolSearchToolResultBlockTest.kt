@@ -12,9 +12,8 @@ internal class ToolSearchToolResultBlockTest {
         val toolSearchToolResultBlock =
             ToolSearchToolResultBlock.builder()
                 .content(
-                    ToolSearchToolResultError.builder()
-                        .errorCode(ToolSearchToolResultErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    ToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(ToolReferenceBlock.of("get_weather"))
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -22,10 +21,9 @@ internal class ToolSearchToolResultBlockTest {
 
         assertThat(toolSearchToolResultBlock.content())
             .isEqualTo(
-                ToolSearchToolResultBlock.Content.ofToolSearchToolResultError(
-                    ToolSearchToolResultError.builder()
-                        .errorCode(ToolSearchToolResultErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                ToolSearchToolResultBlock.Content.ofToolSearchToolSearchResultBlock(
+                    ToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(ToolReferenceBlock.of("get_weather"))
                         .build()
                 )
             )
@@ -38,9 +36,8 @@ internal class ToolSearchToolResultBlockTest {
         val toolSearchToolResultBlock =
             ToolSearchToolResultBlock.builder()
                 .content(
-                    ToolSearchToolResultError.builder()
-                        .errorCode(ToolSearchToolResultErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    ToolSearchToolSearchResultBlock.builder()
+                        .addToolReference(ToolReferenceBlock.of("get_weather"))
                         .build()
                 )
                 .toolUseId("srvtoolu_c")

@@ -15,6 +15,7 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsUrlMcpServerParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
 import com.anthropic.models.beta.sessions.BetaManagedAgentsFileResourceParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAgentUpdate
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabledParams
 import com.anthropic.models.beta.sessions.SessionArchiveParams
 import com.anthropic.models.beta.sessions.SessionCreateParams
 import com.anthropic.models.beta.sessions.SessionDeleteParams
@@ -46,6 +47,7 @@ internal class SessionServiceAsyncTest {
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .agent("agent_011CZkYpogX7uDKUyvBTophP")
                     .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+                    .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                     .budget(
                         BetaManagedAgentsBudgetLimit.of(
                             BetaMonetaryAmount.builder()

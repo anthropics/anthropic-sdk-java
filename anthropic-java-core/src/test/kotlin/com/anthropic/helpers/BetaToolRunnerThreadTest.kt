@@ -457,6 +457,46 @@ internal class BetaToolRunnerThreadTest {
         assertThat(http.jsonBodies[5]["messages"]).hasSize(7)
     }
 
+    @ParameterizedTest
+    @CsvSource("2048,false", "2048,true", "1024,false", "1024,true")
+    fun `only next params with a changed field keep the threading of the run after a replay`(
+        maxTokens: Long,
+        streaming: Boolean,
+    ) {
+        val http =
+            FakeHttpClient(
+                toolUse("msg_a", "toolu_1", streaming),
+                404 to threadError("thread_not_found"),
+                toolUse("msg_b", "toolu_2", streaming),
+                404 to threadError("thread_not_found"),
+                toolUse("msg_c", "toolu_3", streaming),
+                reply("msg_d", "Sunny", streaming),
+            )
+        val runner = runner(http)
+
+        val replies =
+            runner.run(streaming) { reply ->
+                if (reply.id() == "msg_b") {
+                    runner.setNextParams(
+                        runner
+                            .params()
+                            .toBuilder()
+                            .maxTokens(maxTokens)
+                            .addMessage(reply)
+                            .addMessage(resultParam("toolu_2", "Mine"))
+                            .build()
+                    )
+                }
+            }
+
+        assertThat(replies).containsExactly("msg_a", "msg_b", "msg_c", "msg_d")
+        assertThat(http.jsonBodies.map { it["thread"]?.get("type")?.asText() })
+            .isEqualTo(
+                listOf("create", "continue", "create", "continue") +
+                    if (maxTokens == 1024L) listOf(null, null) else listOf("create", "continue")
+            )
+    }
+
     @Test
     fun `a request of the runner that fails leaves the messages of the run on the thread`() {
         val http =

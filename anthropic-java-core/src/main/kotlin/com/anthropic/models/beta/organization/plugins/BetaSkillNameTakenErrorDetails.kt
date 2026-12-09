@@ -13,7 +13,10 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
 
-/** One of the Plugin's skills has the name of an organization skill. `skill_name` is that name. */
+/**
+ * One of the Plugin's skills has the name of an organization skill that this API does not list.
+ * `skill_name` is that name.
+ */
 class BetaSkillNameTakenErrorDetails
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

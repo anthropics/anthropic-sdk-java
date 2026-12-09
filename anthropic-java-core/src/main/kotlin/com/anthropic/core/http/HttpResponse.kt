@@ -1,9 +1,9 @@
 package com.anthropic.core.http
 
+import com.anthropic.core.handlers.readFailure
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
-import com.fasterxml.jackson.core.JsonProcessingException
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -44,13 +44,7 @@ interface HttpResponse : AutoCloseable {
         try {
             jsonMapper().readValue(body(), clazz)
         } catch (e: Exception) {
-            // Jackson reports malformed JSON as an `IOException` of its own, and can wrap any
-            // other.
-            val readError =
-                generateSequence<Throwable>(e) { it.cause }
-                    .firstOrNull { it is IOException && it !is JsonProcessingException }
-            throw if (readError == null) AnthropicInvalidDataException("Error reading response", e)
-            else AnthropicIoException("Error reading response", readError)
+            throw readFailure(e)
         }
 
     /**

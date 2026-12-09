@@ -355,8 +355,11 @@ private constructor(
             Optional.ofNullable(retrying)
 
         /**
-         * This turn is dead; queued inputs are flushed and the session returns to idle. Client may
-         * send a new prompt.
+         * This turn is dead and the session returns to idle. Client may send a new prompt. User
+         * messages that the agent has not yet read stay queued for a later turn. If the session has
+         * `async_tools` enabled, it can stay `running` with no time limit. The client can send a
+         * new prompt before it goes idle, which can end open tool calls. It can also go idle with
+         * `requires_action` if a tool call still waits on the client.
          */
         fun exhausted(): Optional<BetaManagedAgentsRetryStatusExhausted> =
             Optional.ofNullable(exhausted)
@@ -378,8 +381,11 @@ private constructor(
         fun asRetrying(): BetaManagedAgentsRetryStatusRetrying = retrying.getOrThrow("retrying")
 
         /**
-         * This turn is dead; queued inputs are flushed and the session returns to idle. Client may
-         * send a new prompt.
+         * This turn is dead and the session returns to idle. Client may send a new prompt. User
+         * messages that the agent has not yet read stay queued for a later turn. If the session has
+         * `async_tools` enabled, it can stay `running` with no time limit. The client can send a
+         * new prompt before it goes idle, which can end open tool calls. It can also go idle with
+         * `requires_action` if a tool call still waits on the client.
          */
         fun asExhausted(): BetaManagedAgentsRetryStatusExhausted = exhausted.getOrThrow("exhausted")
 
@@ -506,8 +512,11 @@ private constructor(
                 RetryStatus(retrying = retrying)
 
             /**
-             * This turn is dead; queued inputs are flushed and the session returns to idle. Client
-             * may send a new prompt.
+             * This turn is dead and the session returns to idle. Client may send a new prompt. User
+             * messages that the agent has not yet read stay queued for a later turn. If the session
+             * has `async_tools` enabled, it can stay `running` with no time limit. The client can
+             * send a new prompt before it goes idle, which can end open tool calls. It can also go
+             * idle with `requires_action` if a tool call still waits on the client.
              */
             @JvmStatic
             fun ofExhausted(exhausted: BetaManagedAgentsRetryStatusExhausted) =
@@ -534,8 +543,11 @@ private constructor(
             fun visitRetrying(retrying: BetaManagedAgentsRetryStatusRetrying): T
 
             /**
-             * This turn is dead; queued inputs are flushed and the session returns to idle. Client
-             * may send a new prompt.
+             * This turn is dead and the session returns to idle. Client may send a new prompt. User
+             * messages that the agent has not yet read stay queued for a later turn. If the session
+             * has `async_tools` enabled, it can stay `running` with no time limit. The client can
+             * send a new prompt before it goes idle, which can end open tool calls. It can also go
+             * idle with `requires_action` if a tool call still waits on the client.
              */
             fun visitExhausted(exhausted: BetaManagedAgentsRetryStatusExhausted): T
 

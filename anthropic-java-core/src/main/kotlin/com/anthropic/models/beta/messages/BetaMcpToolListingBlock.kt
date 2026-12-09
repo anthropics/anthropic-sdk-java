@@ -45,6 +45,8 @@ private constructor(
         BetaMcpToolListingBlockParam.builder()
             .mcpServerName(_mcpServerName())
             .tools(_tools().map { it.map { it.toParam() } })
+            .type(_type())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

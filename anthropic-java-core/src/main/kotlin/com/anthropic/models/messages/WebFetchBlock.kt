@@ -60,17 +60,24 @@ private constructor(
                                 }
                             }
                         )
+                        .type(it._type())
                         .citations(
                             it._citations().map {
-                                CitationsConfigParam.builder().enabled(it._enabled()).build()
+                                CitationsConfigParam.builder()
+                                    .enabled(it._enabled())
+                                    .additionalProperties(it._additionalProperties())
+                                    .build()
                             }
                         )
                         .title(it._title())
+                        .additionalProperties(it._additionalProperties())
                         .build()
                 }
             )
+            .type(_type())
             .url(_url())
             .retrievedAt(_retrievedAt())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

@@ -28,7 +28,11 @@ private constructor(
     ) : this(toolName, type, mutableMapOf())
 
     fun toParam(): ToolReferenceBlockParam =
-        ToolReferenceBlockParam.builder().toolName(_toolName()).build()
+        ToolReferenceBlockParam.builder()
+            .toolName(_toolName())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

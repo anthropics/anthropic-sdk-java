@@ -11,8 +11,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Get one Bundle. What the Bundle grants (connectors, repositories and credentials) is never
- * returned.
+ * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle
+ * Repositories return its Plugins and repositories.
  */
 class BundleRetrieveParams
 private constructor(

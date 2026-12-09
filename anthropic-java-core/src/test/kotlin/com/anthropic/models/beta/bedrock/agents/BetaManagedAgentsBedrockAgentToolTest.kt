@@ -154,6 +154,7 @@ internal class BetaManagedAgentsBedrockAgentToolTest {
                         .build()
                 )
                 .name("name")
+                .permissionPolicy(BetaManagedAgentsAlwaysAllowPolicy.builder().build())
                 .build()
 
         val betaManagedAgentsBedrockAgentTool = BetaManagedAgentsBedrockAgentTool.ofCustom(custom)
@@ -180,6 +181,7 @@ internal class BetaManagedAgentsBedrockAgentToolTest {
                             .build()
                     )
                     .name("name")
+                    .permissionPolicy(BetaManagedAgentsAlwaysAllowPolicy.builder().build())
                     .build()
             )
 

@@ -18,7 +18,9 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom
- * tool result, etc.). Resolving all of them transitions the session back to running.
+ * tool result, etc.). Resolving all of them transitions the session back to running. If the session
+ * has `async_tools` enabled, it can also go back to running after some of them are resolved, after
+ * an accepted `user.message`, or with no input from the client.
  */
 class BetaManagedAgentsSessionRequiresAction
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -38,7 +40,9 @@ private constructor(
 
     /**
      * The ids of events the agent is blocked on. Resolving fewer than all re-emits
-     * `session.status_idle` with the remainder.
+     * `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go
+     * to `running` first, and the next idle event can list other ids. Several idle events can list
+     * the same id, so execute each call only once.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -117,7 +121,9 @@ private constructor(
 
         /**
          * The ids of events the agent is blocked on. Resolving fewer than all re-emits
-         * `session.status_idle` with the remainder.
+         * `session.status_idle` with the remainder. If the session has `async_tools` enabled, it
+         * can go to `running` first, and the next idle event can list other ids. Several idle
+         * events can list the same id, so execute each call only once.
          */
         fun eventIds(eventIds: List<String>) = eventIds(JsonField.of(eventIds))
 

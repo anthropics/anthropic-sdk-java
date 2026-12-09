@@ -1,33 +1,50 @@
 package com.anthropic.helpers
 
+import com.anthropic.client.AnthropicClientAsyncImpl
+import com.anthropic.core.ClientOptions
 import com.anthropic.core.JsonValue
 import com.anthropic.core.RequestOptions
+import com.anthropic.core.http.AsyncStreamResponse
 import com.anthropic.core.http.HttpClient
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpRequestBody
+import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.jsonMapper
+import com.anthropic.helpers.FakeHttpClient.TrackedResponse
 import com.anthropic.models.beta.messages.BetaContentBlockParam
 import com.anthropic.models.beta.messages.BetaFallbackBlockParam
 import com.anthropic.models.beta.messages.BetaFallbackInfoParam
 import com.anthropic.models.beta.messages.BetaFallbackParam
 import com.anthropic.models.beta.messages.BetaMessageContentParam
 import com.anthropic.models.beta.messages.BetaMessageParam
+import com.anthropic.models.beta.messages.BetaRawMessageStreamEvent
 import com.anthropic.models.beta.messages.BetaTextBlockParam
 import com.anthropic.models.beta.messages.BetaThinkingBlockParam
 import com.anthropic.models.beta.messages.MessageCreateParams
+import com.anthropic.models.messages.Model
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.IOException
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
+import java.util.Optional
+import java.util.concurrent.CancellationException
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.api.parallel.Resources
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
+import org.mockito.kotlin.any
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.timeout
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 
 /**
  * Tests for [BetaRefusalFallbackInterceptor]'s streaming splice.
@@ -812,6 +829,104 @@ internal class BetaRefusalFallbackInterceptorStreamingTest {
         assertThat(reader.isAlive).isFalse()
         assertThat(httpClient.requests).hasSize(2)
         assertThat(httpClient.issued[1].closed.get()).isTrue()
+    }
+
+    @Test
+    fun closingTheAsyncStreamCancelsTheInFlightHop() {
+        val hop = CompletableFuture<HttpResponse>()
+        val httpClient = mock<HttpClient>()
+        whenever(httpClient.executeAsync(any(), any()))
+            .thenReturn(CompletableFuture.completedFuture(TrackedResponse(sse(STREAM_A))), hop)
+        val client =
+            AnthropicClientAsyncImpl(
+                ClientOptions.builder()
+                    .httpClient(httpClient)
+                    .baseUrl("https://api.example.com")
+                    .addInterceptor(
+                        BetaRefusalFallbackInterceptor.builder()
+                            .addFallback(Model.of(FALLBACK_MODEL))
+                            .build()
+                    )
+                    .build()
+            )
+        val params =
+            MessageCreateParams.builder()
+                .model("primary-model")
+                .maxTokens(1024)
+                .addUserMessage("hi")
+                .build()
+
+        val stream = client.beta().messages().createStreaming(params, withState())
+        val completion = CompletableFuture<Optional<Throwable>>()
+        stream.subscribe(
+            object : AsyncStreamResponse.Handler<BetaRawMessageStreamEvent> {
+                override fun onNext(value: BetaRawMessageStreamEvent) {}
+
+                override fun onComplete(error: Optional<Throwable>) {
+                    completion.complete(error)
+                }
+            }
+        )
+        verify(httpClient, timeout(5_000).times(2)).executeAsync(any(), any())
+        CompletableFuture.runAsync(stream::close)
+
+        assertThat(completion.get(5, TimeUnit.SECONDS)).isEmpty
+        assertThat(hop).isCancelled
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    @ResourceLock(Resources.SYSTEM_ERR)
+    fun closingDuringAHopThatFailsEndsTheStreamWithoutAWarning(async: Boolean) {
+        val hopStarted = CountDownLatch(1)
+        val closeDone = CountDownLatch(1)
+        val httpClient =
+            FakeHttpClient(
+                sse(STREAM_A),
+                {
+                    hopStarted.countDown()
+                    closeDone.await(5, TimeUnit.SECONDS)
+                    Failure(IOException("Connection reset"))
+                },
+            )
+        val response =
+            httpClient.intercepted(FALLBACK_MODEL).execute(streamingRequest(), withState(), async)
+
+        var events = ""
+        val stderr = captureStderr {
+            val reader = Thread { events = response.body().readBytes().decodeToString() }
+            reader.start()
+            assertThat(hopStarted.await(5, TimeUnit.SECONDS)).isTrue()
+            response.close()
+            closeDone.countDown()
+            reader.join(5_000)
+        }
+
+        assertThat(events).contains("content_block_stop").doesNotContain("message_delta")
+        assertThat(stderr).doesNotContain("fallback request to")
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_ERR)
+    fun aHopAbortedByCancelingTheCallIsNotReportedAsFailed() {
+        val request = streamingRequest()
+        val httpClient =
+            FakeHttpClient(
+                sse(STREAM_A),
+                {
+                    request.cancellation.complete(null)
+                    Failure(IOException("canceled"))
+                },
+            )
+        val interceptedClient = httpClient.intercepted(FALLBACK_MODEL, SECOND_MODEL)
+
+        val stderr = captureStderr {
+            assertThatThrownBy { consume(interceptedClient, async = true, request = request) }
+                .isInstanceOf(CancellationException::class.java)
+        }
+
+        assertThat(stderr).doesNotContain("fallback request to")
+        assertThat(httpClient.requests).hasSize(2)
     }
 
     @ParameterizedTest

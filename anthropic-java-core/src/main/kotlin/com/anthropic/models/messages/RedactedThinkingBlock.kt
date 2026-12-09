@@ -28,7 +28,11 @@ private constructor(
     ) : this(data, type, mutableMapOf())
 
     fun toParam(): RedactedThinkingBlockParam =
-        RedactedThinkingBlockParam.builder().data(_data()).build()
+        RedactedThinkingBlockParam.builder()
+            .data(_data())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * The contents of this redacted thinking block, returned when portions of the model's thinking

@@ -25,7 +25,7 @@ internal class SummaryServiceTest {
 
         val page =
             summaryService.list(
-                SummaryListParams.builder().startingDate(LocalDate.parse("2019-12-27")).build()
+                SummaryListParams.builder().startingDate(LocalDate.parse("2026-09-01")).build()
             )
 
         page.response().validate()

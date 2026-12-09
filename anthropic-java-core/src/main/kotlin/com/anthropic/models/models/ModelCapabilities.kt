@@ -18,6 +18,7 @@ import kotlin.jvm.optionals.getOrNull
 class ModelCapabilities
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val asyncTools: JsonField<CapabilitySupport>,
     private val batch: JsonField<CapabilitySupport>,
     private val citations: JsonField<CapabilitySupport>,
     private val codeExecution: JsonField<CapabilitySupport>,
@@ -33,6 +34,9 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("async_tools")
+        @ExcludeMissing
+        asyncTools: JsonField<CapabilitySupport> = JsonMissing.of(),
         @JsonProperty("batch")
         @ExcludeMissing
         batch: JsonField<CapabilitySupport> = JsonMissing.of(),
@@ -64,6 +68,7 @@ private constructor(
         @ExcludeMissing
         thinking: JsonField<ThinkingCapability> = JsonMissing.of(),
     ) : this(
+        asyncTools,
         batch,
         citations,
         codeExecution,
@@ -76,6 +81,16 @@ private constructor(
         thinking,
         mutableMapOf(),
     )
+
+    /**
+     * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose
+     * `status` is `running`, and later results for the same tool call. When `supported` is false, a
+     * request that uses any of them gets a 400 from this model.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun asyncTools(): CapabilitySupport = asyncTools.getRequired("async_tools")
 
     /**
      * Whether the model supports the Batch API.
@@ -161,6 +176,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun thinking(): ThinkingCapability = thinking.getRequired("thinking")
+
+    /**
+     * Returns the raw JSON value of [asyncTools].
+     *
+     * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("async_tools")
+    @ExcludeMissing
+    fun _asyncTools(): JsonField<CapabilitySupport> = asyncTools
 
     /**
      * Returns the raw JSON value of [batch].
@@ -269,6 +293,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .asyncTools()
          * .batch()
          * .citations()
          * .codeExecution()
@@ -287,6 +312,7 @@ private constructor(
     /** A builder for [ModelCapabilities]. */
     class Builder internal constructor() {
 
+        private var asyncTools: JsonField<CapabilitySupport>? = null
         private var batch: JsonField<CapabilitySupport>? = null
         private var citations: JsonField<CapabilitySupport>? = null
         private var codeExecution: JsonField<CapabilitySupport>? = null
@@ -301,6 +327,7 @@ private constructor(
 
         @JvmSynthetic
         internal fun from(modelCapabilities: ModelCapabilities) = apply {
+            asyncTools = modelCapabilities.asyncTools
             batch = modelCapabilities.batch
             citations = modelCapabilities.citations
             codeExecution = modelCapabilities.codeExecution
@@ -312,6 +339,24 @@ private constructor(
             structuredOutputs = modelCapabilities.structuredOutputs
             thinking = modelCapabilities.thinking
             additionalProperties = modelCapabilities.additionalProperties.toMutableMap()
+        }
+
+        /**
+         * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose
+         * `status` is `running`, and later results for the same tool call. When `supported` is
+         * false, a request that uses any of them gets a 400 from this model.
+         */
+        fun asyncTools(asyncTools: CapabilitySupport) = asyncTools(JsonField.of(asyncTools))
+
+        /**
+         * Sets [Builder.asyncTools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.asyncTools] with a well-typed [CapabilitySupport] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun asyncTools(asyncTools: JsonField<CapabilitySupport>) = apply {
+            this.asyncTools = asyncTools
         }
 
         /** Whether the model supports the Batch API. */
@@ -483,6 +528,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .asyncTools()
          * .batch()
          * .citations()
          * .codeExecution()
@@ -499,6 +545,7 @@ private constructor(
          */
         fun build(): ModelCapabilities =
             ModelCapabilities(
+                checkRequired("asyncTools", asyncTools),
                 checkRequired("batch", batch),
                 checkRequired("citations", citations),
                 checkRequired("codeExecution", codeExecution),
@@ -528,6 +575,7 @@ private constructor(
             return@apply
         }
 
+        asyncTools().validate()
         batch().validate()
         citations().validate()
         codeExecution().validate()
@@ -556,7 +604,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (batch.asKnown().getOrNull()?.validity() ?: 0) +
+        (asyncTools.asKnown().getOrNull()?.validity() ?: 0) +
+            (batch.asKnown().getOrNull()?.validity() ?: 0) +
             (citations.asKnown().getOrNull()?.validity() ?: 0) +
             (codeExecution.asKnown().getOrNull()?.validity() ?: 0) +
             (contextManagement.asKnown().getOrNull()?.validity() ?: 0) +
@@ -573,6 +622,7 @@ private constructor(
         }
 
         return other is ModelCapabilities &&
+            asyncTools == other.asyncTools &&
             batch == other.batch &&
             citations == other.citations &&
             codeExecution == other.codeExecution &&
@@ -588,6 +638,7 @@ private constructor(
 
     private val hashCode: Int by lazy {
         Objects.hash(
+            asyncTools,
             batch,
             citations,
             codeExecution,
@@ -605,5 +656,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ModelCapabilities{batch=$batch, citations=$citations, codeExecution=$codeExecution, contextManagement=$contextManagement, effort=$effort, imageInput=$imageInput, pdfInput=$pdfInput, serverTools=$serverTools, structuredOutputs=$structuredOutputs, thinking=$thinking, additionalProperties=$additionalProperties}"
+        "ModelCapabilities{asyncTools=$asyncTools, batch=$batch, citations=$citations, codeExecution=$codeExecution, contextManagement=$contextManagement, effort=$effort, imageInput=$imageInput, pdfInput=$pdfInput, serverTools=$serverTools, structuredOutputs=$structuredOutputs, thinking=$thinking, additionalProperties=$additionalProperties}"
 }

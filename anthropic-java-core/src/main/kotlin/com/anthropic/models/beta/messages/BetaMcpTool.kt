@@ -50,6 +50,7 @@ private constructor(
             )
             .name(_name())
             .description(_description())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

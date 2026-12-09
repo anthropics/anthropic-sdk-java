@@ -97,7 +97,8 @@ private constructor(
     fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
 
     /**
-     * The action that Anthropic took before it sent the case. Null when it took none.
+     * The action that Anthropic took before it sent the case. Null when none of this field's types
+     * applied to the case at that time.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -344,7 +345,10 @@ private constructor(
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
-        /** The action that Anthropic took before it sent the case. Null when it took none. */
+        /**
+         * The action that Anthropic took before it sent the case. Null when none of this field's
+         * types applied to the case at that time.
+         */
         fun enforcementAction(enforcementAction: BetaComplianceReviewEnforcementAction?) =
             enforcementAction(JsonField.ofNullable(enforcementAction))
 
@@ -363,6 +367,13 @@ private constructor(
             apply {
                 this.enforcementAction = enforcementAction
             }
+
+        /**
+         * Alias for calling [enforcementAction] with
+         * `BetaComplianceReviewEnforcementAction.ofRefusal(refusal)`.
+         */
+        fun enforcementAction(refusal: BetaComplianceReviewRefusalAction) =
+            enforcementAction(BetaComplianceReviewEnforcementAction.ofRefusal(refusal))
 
         /**
          * The UUID of the organization that sent the flagged messages, which the case belongs to.

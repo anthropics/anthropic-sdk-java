@@ -76,6 +76,8 @@ private constructor(
                     }
                 }
             )
+            .type(_type())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**
@@ -436,6 +438,13 @@ private constructor(
          */
         fun definitionTool(mcpToolset: BetaMcpToolset) =
             definitionTool(BetaResponseToolUnion.ofMcpToolset(mcpToolset))
+
+        /**
+         * Alias for calling [definitionTool] with
+         * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+         */
+        fun definitionTool(waitTool20261101: BetaWaitTool20261101) =
+            definitionTool(BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101))
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -1062,6 +1071,14 @@ private constructor(
             @JvmStatic
             fun ofDefinition(mcpToolset: BetaMcpToolset) =
                 ofDefinition(BetaResponseToolUnion.ofMcpToolset(mcpToolset))
+
+            /**
+             * Alias for calling [ofDefinition] with
+             * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+             */
+            @JvmStatic
+            fun ofDefinition(waitTool20261101: BetaWaitTool20261101) =
+                ofDefinition(BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101))
         }
 
         /** An interface that defines how to map each variant of [Tool] to a value of type [T]. */

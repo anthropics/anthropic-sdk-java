@@ -156,29 +156,19 @@ internal fun <T> traceApiCallAsync(
             fail(e)
             throw e
         }
-    val response = CompletableFuture<HttpResponseFor<T>>()
+    val response =
+        sent
+            .whenComplete { _, error -> error?.let(fail) }
+            .thenApply { value -> client.call?.let { TracedHttpResponseFor(value, it) } ?: value }
     response.whenComplete { _, error ->
         if (error is CancellationException) {
             fail(error)
         }
     }
-    sent.whenComplete { value, error ->
-        // Whatever ending the span throws, the returned future completes: it would hang otherwise.
-        try {
-            if (response.isCancelled) {
-                // The application canceled the returned future before the span started.
-                fail(CancellationException())
-            }
-            if (error != null) {
-                fail(error)
-            }
-        } finally {
-            val call = client.call
-            if (error != null) {
-                response.completeExceptionally(error)
-            } else {
-                response.complete(if (call == null) value else TracedHttpResponseFor(value, call))
-            }
+    sent.whenComplete { _, _ ->
+        if (response.isCancelled) {
+            // The application canceled the returned future before the span started.
+            fail(CancellationException())
         }
     }
     return response

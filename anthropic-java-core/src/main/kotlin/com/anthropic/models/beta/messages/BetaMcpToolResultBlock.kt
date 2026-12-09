@@ -50,6 +50,7 @@ private constructor(
     fun toParam(): BetaRequestMcpToolResultBlockParam =
         BetaRequestMcpToolResultBlockParam.builder()
             .toolUseId(_toolUseId())
+            .type(_type())
             .content(
                 _content().map {
                     when {
@@ -72,6 +73,7 @@ private constructor(
                 }
             )
             .isError(_isError())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

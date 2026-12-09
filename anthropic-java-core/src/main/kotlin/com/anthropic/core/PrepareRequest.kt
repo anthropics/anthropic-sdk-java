@@ -2,6 +2,7 @@
 
 package com.anthropic.core
 
+import com.anthropic.core.http.CallFuture
 import com.anthropic.core.http.HttpRequest
 import java.util.concurrent.CompletableFuture
 
@@ -27,9 +28,9 @@ internal fun HttpRequest.prepareAsync(
     clientOptions: ClientOptions,
     params: Params,
 ): CompletableFuture<HttpRequest> =
-    // This async version exists to make it easier to add async specific preparation logic in the
-    // future.
-    CompletableFuture.completedFuture(prepare(clientOptions, params))
+    prepare(clientOptions, params).let {
+        CallFuture<HttpRequest>(it.cancellation).apply { complete(it) }
+    }
 
 /**
  * Headers that are only defaults. `prepare` adds them, not `ClientOptions`, so that a value set on

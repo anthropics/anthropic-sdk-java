@@ -18,8 +18,8 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors,
- * repositories and credentials. Created and edited in claude.ai; Update Bundle also changes its
- * instructions.
+ * Plugins, repositories and credentials. Created and edited in claude.ai; this API also changes its
+ * instructions, Plugins and repositories.
  */
 class BetaClaudeTagBundle
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

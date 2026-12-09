@@ -38,7 +38,9 @@ private constructor(
     fun toParam(): TextEditorCodeExecutionToolResultErrorParam =
         TextEditorCodeExecutionToolResultErrorParam.builder()
             .errorCode(_errorCode())
+            .type(_type())
             .errorMessage(_errorMessage())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

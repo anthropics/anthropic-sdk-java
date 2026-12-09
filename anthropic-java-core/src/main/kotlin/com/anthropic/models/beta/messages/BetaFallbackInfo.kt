@@ -28,7 +28,10 @@ private constructor(
     ) : this(model, mutableMapOf())
 
     fun toParam(): BetaFallbackInfoParam =
-        BetaFallbackInfoParam.builder().model(_model().map { Model.of(it._value()) }).build()
+        BetaFallbackInfoParam.builder()
+            .model(_model().map { Model.of(it._value()) })
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * The model that will complete your prompt.

@@ -70,6 +70,8 @@ private constructor(
                 }
             )
             .toolUseId(_toolUseId())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

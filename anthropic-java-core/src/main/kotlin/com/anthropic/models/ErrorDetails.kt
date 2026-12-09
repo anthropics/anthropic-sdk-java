@@ -10,12 +10,16 @@ import com.anthropic.core.getOrThrow
 import com.anthropic.core.getProperty
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.BetaCmekNotApprovedErrorDetails
+import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
+import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
+import com.anthropic.models.beta.BetaIpNotInAllowedRangeErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
+import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
 import com.anthropic.models.beta.BetaRequestBodyTimeoutErrorDetails
 import com.anthropic.models.beta.BetaStorageInUseErrorDetails
 import com.anthropic.models.beta.BetaStorageNotApprovedErrorDetails
@@ -31,6 +35,7 @@ import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleErrorDetails
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeErrorDetails
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsErrorDetails
@@ -45,9 +50,24 @@ import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDet
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRecordedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequestblocks.BetaBlockNotRemovedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestApprovedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaConnectorRequestDeniedErrorDetails
+import com.anthropic.models.beta.organization.connectorrequests.BetaTooManyConnectorRequestsErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorPreviouslyRemovedErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorRequiresSetupErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaConnectorUnavailableErrorDetails
+import com.anthropic.models.beta.organization.connectors.BetaTooManyConnectorsErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageFailedCheck
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInUseErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaExternalStorageInWorkspacePolicyErrorDetails
@@ -63,6 +83,15 @@ import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAtta
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageVerificationFailedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaUnsupportedRegionErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistBusyErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistCannotRemoveLastRangeErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistChangesDisabledErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistDuplicateRangeErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistRangeTooBroadErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyChangesErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaScanFailedErrorDetails
@@ -95,7 +124,10 @@ import com.anthropic.models.messages.CompactionSignatureInvalidErrorDetails
 import com.anthropic.models.messages.CompactionTooManyToolReferencesErrorDetails
 import com.anthropic.models.messages.CompactionToolChangesMismatchErrorDetails
 import com.anthropic.models.messages.CompactionUnavailableErrorDetails
+import com.anthropic.models.messages.DocumentTextLimitExceededErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
+import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
+import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
 import com.anthropic.models.messages.ThreadAlreadyContinuedErrorDetails
 import com.anthropic.models.messages.ThreadContinueInFlightErrorDetails
 import com.anthropic.models.messages.ThreadFingerprintMismatchErrorDetails
@@ -110,6 +142,7 @@ import com.anthropic.models.organization.OrgMemberLimitExceededErrorDetails
 import com.anthropic.models.organization.RbacRoleNotFoundErrorDetails
 import com.anthropic.models.organization.apikeys.OrgApiKeyLimitExceededErrorDetails
 import com.anthropic.models.organization.apikeys.WorkspaceApiKeyLimitExceededErrorDetails
+import com.anthropic.models.organization.compliancesettings.ComplianceApiInUseErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyChangedErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyInWorkspacePolicyErrorDetails
 import com.anthropic.models.organization.externalkeys.ExternalKeyValidationFailedErrorDetails
@@ -121,6 +154,7 @@ import com.anthropic.models.organization.invites.InviteAlreadyExistsErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedErrorDetails
 import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetails
+import com.anthropic.models.organization.workspaces.BaaConfirmationRequiredErrorDetails
 import com.anthropic.models.organization.workspaces.KeyProfileMismatchErrorDetails
 import com.anthropic.models.organization.workspaces.StorageAttachedDuringArchiveErrorDetails
 import com.anthropic.models.organization.workspaces.StorageProfileMismatchErrorDetails
@@ -165,10 +199,14 @@ private constructor(
         null,
     private val compactionToolChangesMismatch: CompactionToolChangesMismatchErrorDetails? = null,
     private val imageDimensionsTooLarge: ImageDimensionsTooLargeErrorDetails? = null,
+    private val inferenceGeoRequired: InferenceGeoRequiredErrorDetails? = null,
+    private val mediaDownloadFailed: MediaDownloadFailedErrorDetails? = null,
+    private val mediaProcessingFailed: MediaProcessingFailedErrorDetails? = null,
     private val organizationOnHold: OrganizationOnHoldErrorDetails? = null,
     private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
     private val requestBodyEncodingUnsupported: RequestBodyEncodingUnsupportedErrorDetails? = null,
+    private val requestJsonValuesLimitExceeded: RequestJsonValuesLimitExceededErrorDetails? = null,
     private val threadAlreadyContinued: ThreadAlreadyContinuedErrorDetails? = null,
     private val threadContinueInFlight: ThreadContinueInFlightErrorDetails? = null,
     private val threadFingerprintMismatch: ThreadFingerprintMismatchErrorDetails? = null,
@@ -182,6 +220,7 @@ private constructor(
     private val linkedOrganizationSpendLimitReached:
         LinkedOrganizationSpendLimitReachedErrorDetails? =
         null,
+    private val linkedBillingRequired: LinkedBillingRequiredErrorDetails? = null,
     private val userProfileBillingNotAuthorized: UserProfileBillingNotAuthorizedErrorDetails? =
         null,
     private val userProfileNotBillable: UserProfileNotBillableErrorDetails? = null,
@@ -195,6 +234,7 @@ private constructor(
     private val cmekKeyUnreachable: CmekKeyUnreachableErrorDetails? = null,
     private val storageNotReady: StorageNotReadyErrorDetails? = null,
     private val compactionUnavailable: CompactionUnavailableErrorDetails? = null,
+    private val documentTextLimitExceeded: DocumentTextLimitExceededErrorDetails? = null,
     private val workspaceHumanReviewDisabled: WorkspaceHumanReviewDisabledErrorDetails? = null,
     private val storageQuotaExceeded: StorageQuotaExceededErrorDetails? = null,
     private val fileNotDownloadable: FileNotDownloadableErrorDetails? = null,
@@ -224,11 +264,13 @@ private constructor(
     private val workspacePolicyViolation: WorkspacePolicyViolationErrorDetails? = null,
     private val externalKeyChanged: ExternalKeyChangedErrorDetails? = null,
     private val workspaceCreatedIncomplete: WorkspaceCreatedIncompleteErrorDetails? = null,
+    private val baaConfirmationRequired: BaaConfirmationRequiredErrorDetails? = null,
     private val storageProfileMismatch: StorageProfileMismatchErrorDetails? = null,
     private val userProfileCleared: UserProfileClearedErrorDetails? = null,
     private val changeOutcomeUnknown: ChangeOutcomeUnknownErrorDetails? = null,
     private val storageAttachedDuringArchive: StorageAttachedDuringArchiveErrorDetails? = null,
     private val workspaceMemberLimitExceeded: WorkspaceMemberLimitExceededErrorDetails? = null,
+    private val complianceApiInUse: ComplianceApiInUseErrorDetails? = null,
     private val organizationTypeNotSupported: OrganizationTypeNotSupportedErrorDetails? = null,
     private val parentOrganizationRequired: ParentOrganizationRequiredErrorDetails? = null,
     private val rbacRoleNotFound: RbacRoleNotFoundErrorDetails? = null,
@@ -285,6 +327,18 @@ private constructor(
     private val storageProfileStillRequired: BetaStorageProfileStillRequiredErrorDetails? = null,
     private val storageChangedConcurrently: BetaStorageChangedConcurrentlyErrorDetails? = null,
     private val workspaceChangedConcurrently: BetaWorkspaceChangedConcurrentlyErrorDetails? = null,
+    private val ipNotInAllowedRange: BetaIpNotInAllowedRangeErrorDetails? = null,
+    private val ipAllowlistCannotRemoveLastRange:
+        BetaIpAllowlistCannotRemoveLastRangeErrorDetails? =
+        null,
+    private val ipAllowlistDuplicateRange: BetaIpAllowlistDuplicateRangeErrorDetails? = null,
+    private val ipAllowlistRangeTooBroad: BetaIpAllowlistRangeTooBroadErrorDetails? = null,
+    private val ipAllowlistTooManyChanges: BetaIpAllowlistTooManyChangesErrorDetails? = null,
+    private val ipAllowlistTooManyRanges: BetaIpAllowlistTooManyRangesErrorDetails? = null,
+    private val ipAllowlistWouldLockOut: BetaIpAllowlistWouldLockOutErrorDetails? = null,
+    private val ipAllowlistChangesDisabled: BetaIpAllowlistChangesDisabledErrorDetails? = null,
+    private val ipAllowlistBusy: BetaIpAllowlistBusyErrorDetails? = null,
+    private val ipAllowlistVersionMismatch: BetaIpAllowlistVersionMismatchErrorDetails? = null,
     private val reportPageTooLarge: BetaReportPageTooLargeErrorDetails? = null,
     private val tooManyReportGroups: BetaTooManyReportGroupsErrorDetails? = null,
     private val spendLimitsAdminApiWritesNotEnabled:
@@ -296,6 +350,16 @@ private constructor(
     private val registrationPending: BetaRegistrationPendingErrorDetails? = null,
     private val scanFailed: BetaScanFailedErrorDetails? = null,
     private val scanPending: BetaScanPendingErrorDetails? = null,
+    private val tooManyConnectors: BetaTooManyConnectorsErrorDetails? = null,
+    private val tooManyConnectorRequests: BetaTooManyConnectorRequestsErrorDetails? = null,
+    private val connectorPreviouslyRemoved: BetaConnectorPreviouslyRemovedErrorDetails? = null,
+    private val connectorRequestDenied: BetaConnectorRequestDeniedErrorDetails? = null,
+    private val connectorRequiresSetup: BetaConnectorRequiresSetupErrorDetails? = null,
+    private val connectorUnavailable: BetaConnectorUnavailableErrorDetails? = null,
+    private val legalAttestationRequired: BetaLegalAttestationRequiredErrorDetails? = null,
+    private val blockNotRemoved: BetaBlockNotRemovedErrorDetails? = null,
+    private val connectorRequestApproved: BetaConnectorRequestApprovedErrorDetails? = null,
+    private val blockNotRecorded: BetaBlockNotRecordedErrorDetails? = null,
     private val requestBodyTimeout: BetaRequestBodyTimeoutErrorDetails? = null,
     private val settingsDocumentLimitExceeded: BetaSettingsDocumentLimitExceededErrorDetails? =
         null,
@@ -326,6 +390,15 @@ private constructor(
         null,
     private val bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails? = null,
     private val bundleOnCall: BetaBundleOnCallErrorDetails? = null,
+    private val cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails? = null,
+    private val cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails? = null,
+    private val pluginLimitExceeded: BetaPluginLimitExceededErrorDetails? = null,
+    private val pluginNotAvailable: BetaPluginNotAvailableErrorDetails? = null,
+    private val remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails? = null,
+    private val repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails? = null,
+    private val repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails? = null,
+    private val repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails? = null,
+    private val repositoryRenamed: BetaRepositoryRenamedErrorDetails? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -345,10 +418,14 @@ private constructor(
             compactionTooManyToolReferences != null -> ErrorCode.COMPACTION_TOO_MANY_TOOL_REFERENCES
             compactionToolChangesMismatch != null -> ErrorCode.COMPACTION_TOOL_CHANGES_MISMATCH
             imageDimensionsTooLarge != null -> ErrorCode.IMAGE_DIMENSIONS_TOO_LARGE
+            inferenceGeoRequired != null -> ErrorCode.INFERENCE_GEO_REQUIRED
+            mediaDownloadFailed != null -> ErrorCode.MEDIA_DOWNLOAD_FAILED
+            mediaProcessingFailed != null -> ErrorCode.MEDIA_PROCESSING_FAILED
             organizationOnHold != null -> ErrorCode.ORGANIZATION_ON_HOLD
             organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
             requestBodyEncodingUnsupported != null -> ErrorCode.REQUEST_BODY_ENCODING_UNSUPPORTED
+            requestJsonValuesLimitExceeded != null -> ErrorCode.REQUEST_JSON_VALUES_LIMIT_EXCEEDED
             threadAlreadyContinued != null -> ErrorCode.THREAD_ALREADY_CONTINUED
             threadContinueInFlight != null -> ErrorCode.THREAD_CONTINUE_IN_FLIGHT
             threadFingerprintMismatch != null -> ErrorCode.THREAD_FINGERPRINT_MISMATCH
@@ -360,6 +437,7 @@ private constructor(
                 ErrorCode.LINKED_ORGANIZATION_BILLING_UNAVAILABLE
             linkedOrganizationSpendLimitReached != null ->
                 ErrorCode.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+            linkedBillingRequired != null -> ErrorCode.LINKED_BILLING_REQUIRED
             userProfileBillingNotAuthorized != null -> ErrorCode.USER_PROFILE_BILLING_NOT_AUTHORIZED
             userProfileNotBillable != null -> ErrorCode.USER_PROFILE_NOT_BILLABLE
             threadNotFound != null -> ErrorCode.THREAD_NOT_FOUND
@@ -372,6 +450,7 @@ private constructor(
             cmekKeyUnreachable != null -> ErrorCode.CMEK_KEY_UNREACHABLE
             storageNotReady != null -> ErrorCode.STORAGE_NOT_READY
             compactionUnavailable != null -> ErrorCode.COMPACTION_UNAVAILABLE
+            documentTextLimitExceeded != null -> ErrorCode.DOCUMENT_TEXT_LIMIT_EXCEEDED
             workspaceHumanReviewDisabled != null -> ErrorCode.WORKSPACE_HUMAN_REVIEW_DISABLED
             storageQuotaExceeded != null -> ErrorCode.STORAGE_QUOTA_EXCEEDED
             fileNotDownloadable != null -> ErrorCode.FILE_NOT_DOWNLOADABLE
@@ -399,11 +478,13 @@ private constructor(
             workspacePolicyViolation != null -> ErrorCode.WORKSPACE_POLICY_VIOLATION
             externalKeyChanged != null -> ErrorCode.EXTERNAL_KEY_CHANGED
             workspaceCreatedIncomplete != null -> ErrorCode.WORKSPACE_CREATED_INCOMPLETE
+            baaConfirmationRequired != null -> ErrorCode.BAA_CONFIRMATION_REQUIRED
             storageProfileMismatch != null -> ErrorCode.STORAGE_PROFILE_MISMATCH
             userProfileCleared != null -> ErrorCode.USER_PROFILE_CLEARED
             changeOutcomeUnknown != null -> ErrorCode.CHANGE_OUTCOME_UNKNOWN
             storageAttachedDuringArchive != null -> ErrorCode.STORAGE_ATTACHED_DURING_ARCHIVE
             workspaceMemberLimitExceeded != null -> ErrorCode.WORKSPACE_MEMBER_LIMIT_EXCEEDED
+            complianceApiInUse != null -> ErrorCode.COMPLIANCE_API_IN_USE
             organizationTypeNotSupported != null -> ErrorCode.ORGANIZATION_TYPE_NOT_SUPPORTED
             parentOrganizationRequired != null -> ErrorCode.PARENT_ORGANIZATION_REQUIRED
             rbacRoleNotFound != null -> ErrorCode.RBAC_ROLE_NOT_FOUND
@@ -454,6 +535,17 @@ private constructor(
             storageProfileStillRequired != null -> ErrorCode.STORAGE_PROFILE_STILL_REQUIRED
             storageChangedConcurrently != null -> ErrorCode.STORAGE_CHANGED_CONCURRENTLY
             workspaceChangedConcurrently != null -> ErrorCode.WORKSPACE_CHANGED_CONCURRENTLY
+            ipNotInAllowedRange != null -> ErrorCode.IP_NOT_IN_ALLOWED_RANGE
+            ipAllowlistCannotRemoveLastRange != null ->
+                ErrorCode.IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+            ipAllowlistDuplicateRange != null -> ErrorCode.IP_ALLOWLIST_DUPLICATE_RANGE
+            ipAllowlistRangeTooBroad != null -> ErrorCode.IP_ALLOWLIST_RANGE_TOO_BROAD
+            ipAllowlistTooManyChanges != null -> ErrorCode.IP_ALLOWLIST_TOO_MANY_CHANGES
+            ipAllowlistTooManyRanges != null -> ErrorCode.IP_ALLOWLIST_TOO_MANY_RANGES
+            ipAllowlistWouldLockOut != null -> ErrorCode.IP_ALLOWLIST_WOULD_LOCK_OUT
+            ipAllowlistChangesDisabled != null -> ErrorCode.IP_ALLOWLIST_CHANGES_DISABLED
+            ipAllowlistBusy != null -> ErrorCode.IP_ALLOWLIST_BUSY
+            ipAllowlistVersionMismatch != null -> ErrorCode.IP_ALLOWLIST_VERSION_MISMATCH
             reportPageTooLarge != null -> ErrorCode.REPORT_PAGE_TOO_LARGE
             tooManyReportGroups != null -> ErrorCode.TOO_MANY_REPORT_GROUPS
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -464,6 +556,16 @@ private constructor(
             registrationPending != null -> ErrorCode.REGISTRATION_PENDING
             scanFailed != null -> ErrorCode.SCAN_FAILED
             scanPending != null -> ErrorCode.SCAN_PENDING
+            tooManyConnectors != null -> ErrorCode.TOO_MANY_CONNECTORS
+            tooManyConnectorRequests != null -> ErrorCode.TOO_MANY_CONNECTOR_REQUESTS
+            connectorPreviouslyRemoved != null -> ErrorCode.CONNECTOR_PREVIOUSLY_REMOVED
+            connectorRequestDenied != null -> ErrorCode.CONNECTOR_REQUEST_DENIED
+            connectorRequiresSetup != null -> ErrorCode.CONNECTOR_REQUIRES_SETUP
+            connectorUnavailable != null -> ErrorCode.CONNECTOR_UNAVAILABLE
+            legalAttestationRequired != null -> ErrorCode.LEGAL_ATTESTATION_REQUIRED
+            blockNotRemoved != null -> ErrorCode.BLOCK_NOT_REMOVED
+            connectorRequestApproved != null -> ErrorCode.CONNECTOR_REQUEST_APPROVED
+            blockNotRecorded != null -> ErrorCode.BLOCK_NOT_RECORDED
             requestBodyTimeout != null -> ErrorCode.REQUEST_BODY_TIMEOUT
             settingsDocumentLimitExceeded != null -> ErrorCode.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
             settingsHistoryLimitExceeded != null -> ErrorCode.SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -487,11 +589,20 @@ private constructor(
                 ErrorCode.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
             bundleAttachmentNotSupported != null -> ErrorCode.BUNDLE_ATTACHMENT_NOT_SUPPORTED
             bundleOnCall != null -> ErrorCode.BUNDLE_ON_CALL
+            cmekNotRuledOut != null -> ErrorCode.CMEK_NOT_RULED_OUT
+            cmekOperationUnsupported != null -> ErrorCode.CMEK_OPERATION_UNSUPPORTED
+            pluginLimitExceeded != null -> ErrorCode.PLUGIN_LIMIT_EXCEEDED
+            pluginNotAvailable != null -> ErrorCode.PLUGIN_NOT_AVAILABLE
+            remoteSessionsNotEnabled != null -> ErrorCode.REMOTE_SESSIONS_NOT_ENABLED
+            repositoryLimitExceeded != null -> ErrorCode.REPOSITORY_LIMIT_EXCEEDED
+            repositoryNotAvailable != null -> ErrorCode.REPOSITORY_NOT_AVAILABLE
+            repositoryReadOnly != null -> ErrorCode.REPOSITORY_READ_ONLY
+            repositoryRenamed != null -> ErrorCode.REPOSITORY_RENAMED
             else ->
                 ErrorCode.of(_json?.asObject()?.getOrNull()?.get("error_code") ?: JsonMissing.of())
         }
 
-    fun pluginId(): Optional<String> =
+    fun paths(): Optional<List<String>> =
         when {
             availableToolsLimitExceeded != null -> Optional.empty()
             claudeCodeKeyCreatorNotMember != null -> Optional.empty()
@@ -506,11 +617,15 @@ private constructor(
             compactionSignatureInvalid != null -> Optional.empty()
             compactionTooManyToolReferences != null -> Optional.empty()
             compactionToolChangesMismatch != null -> Optional.empty()
-            imageDimensionsTooLarge != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.of(imageDimensionsTooLarge.paths())
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.of(mediaDownloadFailed.paths())
+            mediaProcessingFailed != null -> Optional.of(mediaProcessingFailed.paths())
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -520,6 +635,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -531,6 +647,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -557,11 +674,13 @@ private constructor(
             workspacePolicyViolation != null -> Optional.empty()
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
             userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
@@ -609,15 +728,35 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
             unsupportedCharset != null -> Optional.empty()
-            pluginNameTaken != null -> pluginNameTaken.pluginId()
+            pluginNameTaken != null -> Optional.empty()
             skillNameTaken != null -> Optional.empty()
-            registrationPending != null -> Optional.of(registrationPending.pluginId())
+            registrationPending != null -> Optional.empty()
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -635,6 +774,383 @@ private constructor(
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
             bundleAttachmentNotSupported != null -> Optional.empty()
             bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
+            else -> _json.getProperty<List<String>>("paths").asKnown()
+        }
+
+    fun ipRange(): Optional<String> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.of(ipAllowlistDuplicateRange.ipRange())
+            ipAllowlistRangeTooBroad != null -> Optional.of(ipAllowlistRangeTooBroad.ipRange())
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
+            else -> _json.getProperty<String>("ip_range").asKnown()
+        }
+
+    fun pluginId(): Optional<String> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> pluginNameTaken.pluginId()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.of(registrationPending.pluginId())
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_id").asKnown()
         }
 
@@ -654,10 +1170,14 @@ private constructor(
             compactionTooManyToolReferences != null -> Optional.empty()
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -667,6 +1187,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -678,6 +1199,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -704,11 +1226,13 @@ private constructor(
             workspacePolicyViolation != null -> Optional.empty()
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
             userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
@@ -756,6 +1280,16 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
@@ -765,6 +1299,16 @@ private constructor(
             registrationPending != null -> Optional.of(registrationPending.pluginVersionId())
             scanFailed != null -> Optional.of(scanFailed.pluginVersionId())
             scanPending != null -> Optional.of(scanPending.pluginVersionId())
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -782,6 +1326,15 @@ private constructor(
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
             bundleAttachmentNotSupported != null -> Optional.empty()
             bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_version_id").asKnown()
         }
 
@@ -801,10 +1354,14 @@ private constructor(
             compactionTooManyToolReferences != null -> Optional.empty()
             compactionToolChangesMismatch != null -> Optional.empty()
             imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
             requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
             threadAlreadyContinued != null -> Optional.empty()
             threadContinueInFlight != null -> Optional.empty()
             threadFingerprintMismatch != null -> Optional.empty()
@@ -814,6 +1371,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -825,6 +1383,7 @@ private constructor(
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
             workspaceHumanReviewDisabled != null -> Optional.empty()
             storageQuotaExceeded != null -> Optional.empty()
             fileNotDownloadable != null -> Optional.empty()
@@ -851,11 +1410,13 @@ private constructor(
             workspacePolicyViolation != null -> Optional.empty()
             externalKeyChanged != null -> Optional.empty()
             workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
             storageProfileMismatch != null -> Optional.empty()
             userProfileCleared != null -> Optional.empty()
             changeOutcomeUnknown != null -> Optional.empty()
             storageAttachedDuringArchive != null -> Optional.empty()
             workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
@@ -903,6 +1464,16 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
@@ -912,6 +1483,16 @@ private constructor(
             registrationPending != null -> Optional.empty()
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
             requestBodyTimeout != null -> Optional.empty()
             settingsDocumentLimitExceeded != null -> Optional.empty()
             settingsHistoryLimitExceeded != null -> Optional.empty()
@@ -932,7 +1513,200 @@ private constructor(
                 Optional.of(slackChannelSetUpSettingsConflict.slackChannelId())
             bundleAttachmentNotSupported != null -> Optional.empty()
             bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<String>("slack_channel_id").asKnown()
+        }
+
+    fun repositories(): Optional<List<String>> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.of(repositoryNotAvailable.repositories())
+            repositoryReadOnly != null -> Optional.of(repositoryReadOnly.repositories())
+            repositoryRenamed != null -> Optional.empty()
+            else -> _json.getProperty<List<String>>("repositories").asKnown()
         }
 
     /** The tools available after a message exceed a limit on their number or their size. */
@@ -1014,6 +1788,29 @@ private constructor(
         Optional.ofNullable(imageDimensionsTooLarge)
 
     /**
+     * The request sets no `inference_geo`, and its workspace has no default inference geo that the
+     * request can use. Set `inference_geo` on the request, or set the workspace's default.
+     */
+    fun inferenceGeoRequired(): Optional<InferenceGeoRequiredErrorDetails> =
+        Optional.ofNullable(inferenceGeoRequired)
+
+    /**
+     * One or more images or documents in the request could not be downloaded from their URLs, and
+     * trying again is not expected to help. Fix the URL of each block in `paths`, send its content
+     * another way, or remove it, then retry.
+     */
+    fun mediaDownloadFailed(): Optional<MediaDownloadFailedErrorDetails> =
+        Optional.ofNullable(mediaDownloadFailed)
+
+    /**
+     * The content of one or more images or documents in the request is corrupt, is not the kind of
+     * file that the block takes, or cannot be rendered. Replace or remove each block in `paths`,
+     * then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+     */
+    fun mediaProcessingFailed(): Optional<MediaProcessingFailedErrorDetails> =
+        Optional.ofNullable(mediaProcessingFailed)
+
+    /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
      * disabled for any other reason, such as billing, does not get this code. `appeal_url`, when
      * present, is where the organization can appeal.
@@ -1035,6 +1832,13 @@ private constructor(
     /** The request's `Content-Encoding` is not supported. */
     fun requestBodyEncodingUnsupported(): Optional<RequestBodyEncodingUnsupportedErrorDetails> =
         Optional.ofNullable(requestBodyEncodingUnsupported)
+
+    /**
+     * The request body holds more JSON values than the limit. Each string, number, boolean, null,
+     * array and object counts, at any depth; object keys do not. Send a request with fewer values.
+     */
+    fun requestJsonValuesLimitExceeded(): Optional<RequestJsonValuesLimitExceededErrorDetails> =
+        Optional.ofNullable(requestJsonValuesLimitExceeded)
 
     /**
      * The response that `previous_message_id` names has already been continued, and each response
@@ -1106,6 +1910,14 @@ private constructor(
         Optional.ofNullable(linkedOrganizationSpendLimitReached)
 
     /**
+     * The organization can only send requests that are billed to a customer through Linked billing.
+     * Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the
+     * `anthropic-user-profile-id` header.
+     */
+    fun linkedBillingRequired(): Optional<LinkedBillingRequiredErrorDetails> =
+        Optional.ofNullable(linkedBillingRequired)
+
+    /**
      * The customer that the request's user profile represents has not authorized the caller to bill
      * them, or the authorization that the request's credential uses has ended. The response does
      * not say which applies.
@@ -1161,8 +1973,9 @@ private constructor(
         Optional.ofNullable(cmekKeyUnreachable)
 
     /**
-     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-     * minute.
+     * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10
+     * minutes, check its status under Storage destinations in the Claude Console, then contact your
+     * Anthropic account team.
      */
     fun storageNotReady(): Optional<StorageNotReadyErrorDetails> =
         Optional.ofNullable(storageNotReady)
@@ -1170,6 +1983,13 @@ private constructor(
     /** The compaction could not be completed for a transient server reason. Retry the request. */
     fun compactionUnavailable(): Optional<CompactionUnavailableErrorDetails> =
         Optional.ofNullable(compactionUnavailable)
+
+    /**
+     * The request's PDFs hold too much text, or its cited documents and web search results could be
+     * split into too many sentences. Send less text.
+     */
+    fun documentTextLimitExceeded(): Optional<DocumentTextLimitExceededErrorDetails> =
+        Optional.ofNullable(documentTextLimitExceeded)
 
     /**
      * The request's Workspace has Human Review turned off, and this operation is not available
@@ -1343,6 +2163,14 @@ private constructor(
         Optional.ofNullable(workspaceCreatedIncomplete)
 
     /**
+     * The organization has a Business Associate Agreement (BAA), which does not cover Enterprise
+     * Frontier Safeguards, so the request changed nothing. Make the change in the Claude Console
+     * and confirm that no protected health information (PHI) will be sent to the Workspace.
+     */
+    fun baaConfirmationRequired(): Optional<BaaConfirmationRequiredErrorDetails> =
+        Optional.ofNullable(baaConfirmationRequired)
+
+    /**
      * The Workspace's storage and its user profile don't match: the Workspace and its storage must
      * have the same user profile, or both have none.
      */
@@ -1366,7 +2194,7 @@ private constructor(
     /**
      * The Workspace was archived, but External Storage was attached to it during the archive and is
      * still attached. To detach it, archive the Workspace again as a caller with the
-     * `org:external-storage:use` permission.
+     * `data-controls:external-storage:attach` permission.
      */
     fun storageAttachedDuringArchive(): Optional<StorageAttachedDuringArchiveErrorDetails> =
         Optional.ofNullable(storageAttachedDuringArchive)
@@ -1374,6 +2202,13 @@ private constructor(
     /** The workspace has reached the member limit that Anthropic set for it. */
     fun workspaceMemberLimitExceeded(): Optional<WorkspaceMemberLimitExceededErrorDetails> =
         Optional.ofNullable(workspaceMemberLimitExceeded)
+
+    /**
+     * The Compliance API can't be disabled because the organization has a feature that requires it.
+     * The error message says which feature. For help, contact Anthropic support.
+     */
+    fun complianceApiInUse(): Optional<ComplianceApiInUseErrorDetails> =
+        Optional.ofNullable(complianceApiInUse)
 
     /**
      * The endpoint does not support the organization's type. Each endpoint's description says which
@@ -1690,6 +2525,60 @@ private constructor(
         Optional.ofNullable(workspaceChangedConcurrently)
 
     /**
+     * The organization's IP allowlist is enforced, and the request came from an address outside it
+     * or from an unknown address.
+     */
+    fun ipNotInAllowedRange(): Optional<BetaIpNotInAllowedRangeErrorDetails> =
+        Optional.ofNullable(ipNotInAllowedRange)
+
+    /**
+     * The list cannot be empty while it is enforced. Add a range, or turn enforcement off first.
+     */
+    fun ipAllowlistCannotRemoveLastRange():
+        Optional<BetaIpAllowlistCannotRemoveLastRangeErrorDetails> =
+        Optional.ofNullable(ipAllowlistCannotRemoveLastRange)
+
+    /** Two elements of `ip_ranges` are the same network. */
+    fun ipAllowlistDuplicateRange(): Optional<BetaIpAllowlistDuplicateRangeErrorDetails> =
+        Optional.ofNullable(ipAllowlistDuplicateRange)
+
+    /** A range the request adds is broader than the API accepts. */
+    fun ipAllowlistRangeTooBroad(): Optional<BetaIpAllowlistRangeTooBroadErrorDetails> =
+        Optional.ofNullable(ipAllowlistRangeTooBroad)
+
+    /**
+     * The request adds and removes more ranges than one request can. Make the change over several
+     * requests.
+     */
+    fun ipAllowlistTooManyChanges(): Optional<BetaIpAllowlistTooManyChangesErrorDetails> =
+        Optional.ofNullable(ipAllowlistTooManyChanges)
+
+    /** The list would grow past the most ranges it can hold. */
+    fun ipAllowlistTooManyRanges(): Optional<BetaIpAllowlistTooManyRangesErrorDetails> =
+        Optional.ofNullable(ipAllowlistTooManyRanges)
+
+    /** The list is enforced, and the new list leaves out the address the request came from. */
+    fun ipAllowlistWouldLockOut(): Optional<BetaIpAllowlistWouldLockOutErrorDetails> =
+        Optional.ofNullable(ipAllowlistWouldLockOut)
+
+    /** Anthropic sets this organization's IP allowlist, so only Anthropic support can change it. */
+    fun ipAllowlistChangesDisabled(): Optional<BetaIpAllowlistChangesDisabledErrorDetails> =
+        Optional.ofNullable(ipAllowlistChangesDisabled)
+
+    /**
+     * Other changes to the organization were in progress, so nothing was saved. Repeat the request.
+     */
+    fun ipAllowlistBusy(): Optional<BetaIpAllowlistBusyErrorDetails> =
+        Optional.ofNullable(ipAllowlistBusy)
+
+    /**
+     * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the list
+     * again.
+     */
+    fun ipAllowlistVersionMismatch(): Optional<BetaIpAllowlistVersionMismatchErrorDetails> =
+        Optional.ofNullable(ipAllowlistVersionMismatch)
+
+    /**
      * The requested page of the report has more usage than one page can hold. Send a lower `limit`
      * and page through the rest.
      */
@@ -1725,7 +2614,8 @@ private constructor(
         Optional.ofNullable(pluginNameTaken)
 
     /**
-     * One of the Plugin's skills has the name of an organization skill. `skill_name` is that name.
+     * One of the Plugin's skills has the name of an organization skill that this API does not list.
+     * `skill_name` is that name.
      */
     fun skillNameTaken(): Optional<BetaSkillNameTakenErrorDetails> =
         Optional.ofNullable(skillNameTaken)
@@ -1745,6 +2635,82 @@ private constructor(
      * finishes.
      */
     fun scanPending(): Optional<BetaScanPendingErrorDetails> = Optional.ofNullable(scanPending)
+
+    /**
+     * The organization has more connectors than this endpoint can list or, with the `enabled`
+     * filter, more connector tool restrictions than it can filter by, and retrying will not help.
+     * The message says whether listing without `enabled` will.
+     */
+    fun tooManyConnectors(): Optional<BetaTooManyConnectorsErrorDetails> =
+        Optional.ofNullable(tooManyConnectors)
+
+    /**
+     * There are more connector requests than this endpoint can read in one call, and retrying will
+     * not help. The message says which filter, if any, narrows the call.
+     */
+    fun tooManyConnectorRequests(): Optional<BetaTooManyConnectorRequestsErrorDetails> =
+        Optional.ofNullable(tooManyConnectorRequests)
+
+    /**
+     * The organization enabled this connector earlier and has since removed it, and only an owner
+     * in claude.ai can enable it again, which approves the Connector Request.
+     */
+    fun connectorPreviouslyRemoved(): Optional<BetaConnectorPreviouslyRemovedErrorDetails> =
+        Optional.ofNullable(connectorPreviouslyRemoved)
+
+    /**
+     * The Connector Request was denied and no member is waiting on it, so it cannot be approved.
+     * Enable the connector in claude.ai's settings, or remove any Connector Request Block and
+     * approve after a member asks again.
+     */
+    fun connectorRequestDenied(): Optional<BetaConnectorRequestDeniedErrorDetails> =
+        Optional.ofNullable(connectorRequestDenied)
+
+    /**
+     * Enabling the connector needs input that only claude.ai's settings can take, so it cannot be
+     * enabled through this API. An owner who enables it in claude.ai approves the Connector
+     * Request.
+     */
+    fun connectorRequiresSetup(): Optional<BetaConnectorRequiresSetupErrorDetails> =
+        Optional.ofNullable(connectorRequiresSetup)
+
+    /**
+     * The connector cannot be enabled for the organization, through this API or in claude.ai: for
+     * example, the connector directory no longer lists it or does not offer it to the organization.
+     * Deny the Connector Request so that the members waiting on it are answered.
+     */
+    fun connectorUnavailable(): Optional<BetaConnectorUnavailableErrorDetails> =
+        Optional.ofNullable(connectorUnavailable)
+
+    /**
+     * The organization must accept legal terms each time it enables a connector, which only a
+     * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+     * enables it in claude.ai approves the Connector Request.
+     */
+    fun legalAttestationRequired(): Optional<BetaLegalAttestationRequiredErrorDetails> =
+        Optional.ofNullable(legalAttestationRequired)
+
+    /**
+     * The connector was enabled and the Connector Request approved, but its Connector Request Block
+     * could not be removed. Repeat the request, or delete the block, to finish.
+     */
+    fun blockNotRemoved(): Optional<BetaBlockNotRemovedErrorDetails> =
+        Optional.ofNullable(blockNotRemoved)
+
+    /**
+     * The Connector Request is already approved and no member is waiting on it, so it cannot be
+     * denied. Set a Connector Request Block if members should not be able to ask for the connector
+     * again.
+     */
+    fun connectorRequestApproved(): Optional<BetaConnectorRequestApprovedErrorDetails> =
+        Optional.ofNullable(connectorRequestApproved)
+
+    /**
+     * The members waiting on the connector were denied, but the Connector Request Block could not
+     * be recorded. Repeat the request to finish.
+     */
+    fun blockNotRecorded(): Optional<BetaBlockNotRecordedErrorDetails> =
+        Optional.ofNullable(blockNotRecorded)
 
     /**
      * The request body did not finish arriving in time, so nothing was done. Send a smaller body,
@@ -1845,14 +2811,58 @@ private constructor(
         Optional.ofNullable(slackChannelSetUpSettingsConflict)
 
     /**
-     * The Bundle has an attachment this API does not support editing, so its instructions can be
-     * changed only in claude.ai.
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
      */
     fun bundleAttachmentNotSupported(): Optional<BetaBundleAttachmentNotSupportedErrorDetails> =
         Optional.ofNullable(bundleAttachmentNotSupported)
 
-    /** This Bundle's instructions are managed in claude.ai and can't be changed through the API. */
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
     fun bundleOnCall(): Optional<BetaBundleOnCallErrorDetails> = Optional.ofNullable(bundleOnCall)
+
+    /**
+     * The request is not supported for an organization that may use customer-managed encryption
+     * keys.
+     */
+    fun cmekNotRuledOut(): Optional<BetaCmekNotRuledOutErrorDetails> =
+        Optional.ofNullable(cmekNotRuledOut)
+
+    /**
+     * The request is not supported for an organization that uses customer-managed encryption keys.
+     */
+    fun cmekOperationUnsupported(): Optional<BetaCmekOperationUnsupportedErrorDetails> =
+        Optional.ofNullable(cmekOperationUnsupported)
+
+    /** The update adds an entry, and the list would hold more distinct entries than the limit. */
+    fun pluginLimitExceeded(): Optional<BetaPluginLimitExceededErrorDetails> =
+        Optional.ofNullable(pluginLimitExceeded)
+
+    /** The update adds a Plugin that is not available to the organization. */
+    fun pluginNotAvailable(): Optional<BetaPluginNotAvailableErrorDetails> =
+        Optional.ofNullable(pluginNotAvailable)
+
+    /** Remote sessions are not enabled for the organization. */
+    fun remoteSessionsNotEnabled(): Optional<BetaRemoteSessionsNotEnabledErrorDetails> =
+        Optional.ofNullable(remoteSessionsNotEnabled)
+
+    /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
+    fun repositoryLimitExceeded(): Optional<BetaRepositoryLimitExceededErrorDetails> =
+        Optional.ofNullable(repositoryLimitExceeded)
+
+    /** An added entry names nothing available to the organization. */
+    fun repositoryNotAvailable(): Optional<BetaRepositoryNotAvailableErrorDetails> =
+        Optional.ofNullable(repositoryNotAvailable)
+
+    /**
+     * An added entry would raise read-only access that the Bundle grants. Read-only access is
+     * changed in claude.ai.
+     */
+    fun repositoryReadOnly(): Optional<BetaRepositoryReadOnlyErrorDetails> =
+        Optional.ofNullable(repositoryReadOnly)
+
+    /** An added entry is a former name of a repository that is available to the organization. */
+    fun repositoryRenamed(): Optional<BetaRepositoryRenamedErrorDetails> =
+        Optional.ofNullable(repositoryRenamed)
 
     fun isAvailableToolsLimitExceeded(): Boolean = availableToolsLimitExceeded != null
 
@@ -1882,6 +2892,12 @@ private constructor(
 
     fun isImageDimensionsTooLarge(): Boolean = imageDimensionsTooLarge != null
 
+    fun isInferenceGeoRequired(): Boolean = inferenceGeoRequired != null
+
+    fun isMediaDownloadFailed(): Boolean = mediaDownloadFailed != null
+
+    fun isMediaProcessingFailed(): Boolean = mediaProcessingFailed != null
+
     fun isOrganizationOnHold(): Boolean = organizationOnHold != null
 
     fun isOrganizationUrlFetchDisabled(): Boolean = organizationUrlFetchDisabled != null
@@ -1889,6 +2905,8 @@ private constructor(
     fun isRequestBodyEncodingInvalid(): Boolean = requestBodyEncodingInvalid != null
 
     fun isRequestBodyEncodingUnsupported(): Boolean = requestBodyEncodingUnsupported != null
+
+    fun isRequestJsonValuesLimitExceeded(): Boolean = requestJsonValuesLimitExceeded != null
 
     fun isThreadAlreadyContinued(): Boolean = threadAlreadyContinued != null
 
@@ -1909,6 +2927,8 @@ private constructor(
 
     fun isLinkedOrganizationSpendLimitReached(): Boolean =
         linkedOrganizationSpendLimitReached != null
+
+    fun isLinkedBillingRequired(): Boolean = linkedBillingRequired != null
 
     fun isUserProfileBillingNotAuthorized(): Boolean = userProfileBillingNotAuthorized != null
 
@@ -1931,6 +2951,8 @@ private constructor(
     fun isStorageNotReady(): Boolean = storageNotReady != null
 
     fun isCompactionUnavailable(): Boolean = compactionUnavailable != null
+
+    fun isDocumentTextLimitExceeded(): Boolean = documentTextLimitExceeded != null
 
     fun isWorkspaceHumanReviewDisabled(): Boolean = workspaceHumanReviewDisabled != null
 
@@ -1985,6 +3007,8 @@ private constructor(
 
     fun isWorkspaceCreatedIncomplete(): Boolean = workspaceCreatedIncomplete != null
 
+    fun isBaaConfirmationRequired(): Boolean = baaConfirmationRequired != null
+
     fun isStorageProfileMismatch(): Boolean = storageProfileMismatch != null
 
     fun isUserProfileCleared(): Boolean = userProfileCleared != null
@@ -1994,6 +3018,8 @@ private constructor(
     fun isStorageAttachedDuringArchive(): Boolean = storageAttachedDuringArchive != null
 
     fun isWorkspaceMemberLimitExceeded(): Boolean = workspaceMemberLimitExceeded != null
+
+    fun isComplianceApiInUse(): Boolean = complianceApiInUse != null
 
     fun isOrganizationTypeNotSupported(): Boolean = organizationTypeNotSupported != null
 
@@ -2090,6 +3116,26 @@ private constructor(
 
     fun isWorkspaceChangedConcurrently(): Boolean = workspaceChangedConcurrently != null
 
+    fun isIpNotInAllowedRange(): Boolean = ipNotInAllowedRange != null
+
+    fun isIpAllowlistCannotRemoveLastRange(): Boolean = ipAllowlistCannotRemoveLastRange != null
+
+    fun isIpAllowlistDuplicateRange(): Boolean = ipAllowlistDuplicateRange != null
+
+    fun isIpAllowlistRangeTooBroad(): Boolean = ipAllowlistRangeTooBroad != null
+
+    fun isIpAllowlistTooManyChanges(): Boolean = ipAllowlistTooManyChanges != null
+
+    fun isIpAllowlistTooManyRanges(): Boolean = ipAllowlistTooManyRanges != null
+
+    fun isIpAllowlistWouldLockOut(): Boolean = ipAllowlistWouldLockOut != null
+
+    fun isIpAllowlistChangesDisabled(): Boolean = ipAllowlistChangesDisabled != null
+
+    fun isIpAllowlistBusy(): Boolean = ipAllowlistBusy != null
+
+    fun isIpAllowlistVersionMismatch(): Boolean = ipAllowlistVersionMismatch != null
+
     fun isReportPageTooLarge(): Boolean = reportPageTooLarge != null
 
     fun isTooManyReportGroups(): Boolean = tooManyReportGroups != null
@@ -2108,6 +3154,26 @@ private constructor(
     fun isScanFailed(): Boolean = scanFailed != null
 
     fun isScanPending(): Boolean = scanPending != null
+
+    fun isTooManyConnectors(): Boolean = tooManyConnectors != null
+
+    fun isTooManyConnectorRequests(): Boolean = tooManyConnectorRequests != null
+
+    fun isConnectorPreviouslyRemoved(): Boolean = connectorPreviouslyRemoved != null
+
+    fun isConnectorRequestDenied(): Boolean = connectorRequestDenied != null
+
+    fun isConnectorRequiresSetup(): Boolean = connectorRequiresSetup != null
+
+    fun isConnectorUnavailable(): Boolean = connectorUnavailable != null
+
+    fun isLegalAttestationRequired(): Boolean = legalAttestationRequired != null
+
+    fun isBlockNotRemoved(): Boolean = blockNotRemoved != null
+
+    fun isConnectorRequestApproved(): Boolean = connectorRequestApproved != null
+
+    fun isBlockNotRecorded(): Boolean = blockNotRecorded != null
 
     fun isRequestBodyTimeout(): Boolean = requestBodyTimeout != null
 
@@ -2144,6 +3210,24 @@ private constructor(
     fun isBundleAttachmentNotSupported(): Boolean = bundleAttachmentNotSupported != null
 
     fun isBundleOnCall(): Boolean = bundleOnCall != null
+
+    fun isCmekNotRuledOut(): Boolean = cmekNotRuledOut != null
+
+    fun isCmekOperationUnsupported(): Boolean = cmekOperationUnsupported != null
+
+    fun isPluginLimitExceeded(): Boolean = pluginLimitExceeded != null
+
+    fun isPluginNotAvailable(): Boolean = pluginNotAvailable != null
+
+    fun isRemoteSessionsNotEnabled(): Boolean = remoteSessionsNotEnabled != null
+
+    fun isRepositoryLimitExceeded(): Boolean = repositoryLimitExceeded != null
+
+    fun isRepositoryNotAvailable(): Boolean = repositoryNotAvailable != null
+
+    fun isRepositoryReadOnly(): Boolean = repositoryReadOnly != null
+
+    fun isRepositoryRenamed(): Boolean = repositoryRenamed != null
 
     /** The tools available after a message exceed a limit on their number or their size. */
     fun asAvailableToolsLimitExceeded(): AvailableToolsLimitExceededErrorDetails =
@@ -2224,6 +3308,29 @@ private constructor(
         imageDimensionsTooLarge.getOrThrow("imageDimensionsTooLarge")
 
     /**
+     * The request sets no `inference_geo`, and its workspace has no default inference geo that the
+     * request can use. Set `inference_geo` on the request, or set the workspace's default.
+     */
+    fun asInferenceGeoRequired(): InferenceGeoRequiredErrorDetails =
+        inferenceGeoRequired.getOrThrow("inferenceGeoRequired")
+
+    /**
+     * One or more images or documents in the request could not be downloaded from their URLs, and
+     * trying again is not expected to help. Fix the URL of each block in `paths`, send its content
+     * another way, or remove it, then retry.
+     */
+    fun asMediaDownloadFailed(): MediaDownloadFailedErrorDetails =
+        mediaDownloadFailed.getOrThrow("mediaDownloadFailed")
+
+    /**
+     * The content of one or more images or documents in the request is corrupt, is not the kind of
+     * file that the block takes, or cannot be rendered. Replace or remove each block in `paths`,
+     * then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+     */
+    fun asMediaProcessingFailed(): MediaProcessingFailedErrorDetails =
+        mediaProcessingFailed.getOrThrow("mediaProcessingFailed")
+
+    /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
      * disabled for any other reason, such as billing, does not get this code. `appeal_url`, when
      * present, is where the organization can appeal.
@@ -2245,6 +3352,13 @@ private constructor(
     /** The request's `Content-Encoding` is not supported. */
     fun asRequestBodyEncodingUnsupported(): RequestBodyEncodingUnsupportedErrorDetails =
         requestBodyEncodingUnsupported.getOrThrow("requestBodyEncodingUnsupported")
+
+    /**
+     * The request body holds more JSON values than the limit. Each string, number, boolean, null,
+     * array and object counts, at any depth; object keys do not. Send a request with fewer values.
+     */
+    fun asRequestJsonValuesLimitExceeded(): RequestJsonValuesLimitExceededErrorDetails =
+        requestJsonValuesLimitExceeded.getOrThrow("requestJsonValuesLimitExceeded")
 
     /**
      * The response that `previous_message_id` names has already been continued, and each response
@@ -2314,6 +3428,14 @@ private constructor(
         linkedOrganizationSpendLimitReached.getOrThrow("linkedOrganizationSpendLimitReached")
 
     /**
+     * The organization can only send requests that are billed to a customer through Linked billing.
+     * Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the
+     * `anthropic-user-profile-id` header.
+     */
+    fun asLinkedBillingRequired(): LinkedBillingRequiredErrorDetails =
+        linkedBillingRequired.getOrThrow("linkedBillingRequired")
+
+    /**
      * The customer that the request's user profile represents has not authorized the caller to bill
      * them, or the authorization that the request's credential uses has ended. The response does
      * not say which applies.
@@ -2369,8 +3491,9 @@ private constructor(
         cmekKeyUnreachable.getOrThrow("cmekKeyUnreachable")
 
     /**
-     * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-     * minute.
+     * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10
+     * minutes, check its status under Storage destinations in the Claude Console, then contact your
+     * Anthropic account team.
      */
     fun asStorageNotReady(): StorageNotReadyErrorDetails =
         storageNotReady.getOrThrow("storageNotReady")
@@ -2378,6 +3501,13 @@ private constructor(
     /** The compaction could not be completed for a transient server reason. Retry the request. */
     fun asCompactionUnavailable(): CompactionUnavailableErrorDetails =
         compactionUnavailable.getOrThrow("compactionUnavailable")
+
+    /**
+     * The request's PDFs hold too much text, or its cited documents and web search results could be
+     * split into too many sentences. Send less text.
+     */
+    fun asDocumentTextLimitExceeded(): DocumentTextLimitExceededErrorDetails =
+        documentTextLimitExceeded.getOrThrow("documentTextLimitExceeded")
 
     /**
      * The request's Workspace has Human Review turned off, and this operation is not available
@@ -2553,6 +3683,14 @@ private constructor(
         workspaceCreatedIncomplete.getOrThrow("workspaceCreatedIncomplete")
 
     /**
+     * The organization has a Business Associate Agreement (BAA), which does not cover Enterprise
+     * Frontier Safeguards, so the request changed nothing. Make the change in the Claude Console
+     * and confirm that no protected health information (PHI) will be sent to the Workspace.
+     */
+    fun asBaaConfirmationRequired(): BaaConfirmationRequiredErrorDetails =
+        baaConfirmationRequired.getOrThrow("baaConfirmationRequired")
+
+    /**
      * The Workspace's storage and its user profile don't match: the Workspace and its storage must
      * have the same user profile, or both have none.
      */
@@ -2576,7 +3714,7 @@ private constructor(
     /**
      * The Workspace was archived, but External Storage was attached to it during the archive and is
      * still attached. To detach it, archive the Workspace again as a caller with the
-     * `org:external-storage:use` permission.
+     * `data-controls:external-storage:attach` permission.
      */
     fun asStorageAttachedDuringArchive(): StorageAttachedDuringArchiveErrorDetails =
         storageAttachedDuringArchive.getOrThrow("storageAttachedDuringArchive")
@@ -2584,6 +3722,13 @@ private constructor(
     /** The workspace has reached the member limit that Anthropic set for it. */
     fun asWorkspaceMemberLimitExceeded(): WorkspaceMemberLimitExceededErrorDetails =
         workspaceMemberLimitExceeded.getOrThrow("workspaceMemberLimitExceeded")
+
+    /**
+     * The Compliance API can't be disabled because the organization has a feature that requires it.
+     * The error message says which feature. For help, contact Anthropic support.
+     */
+    fun asComplianceApiInUse(): ComplianceApiInUseErrorDetails =
+        complianceApiInUse.getOrThrow("complianceApiInUse")
 
     /**
      * The endpoint does not support the organization's type. Each endpoint's description says which
@@ -2899,6 +4044,59 @@ private constructor(
         workspaceChangedConcurrently.getOrThrow("workspaceChangedConcurrently")
 
     /**
+     * The organization's IP allowlist is enforced, and the request came from an address outside it
+     * or from an unknown address.
+     */
+    fun asIpNotInAllowedRange(): BetaIpNotInAllowedRangeErrorDetails =
+        ipNotInAllowedRange.getOrThrow("ipNotInAllowedRange")
+
+    /**
+     * The list cannot be empty while it is enforced. Add a range, or turn enforcement off first.
+     */
+    fun asIpAllowlistCannotRemoveLastRange(): BetaIpAllowlistCannotRemoveLastRangeErrorDetails =
+        ipAllowlistCannotRemoveLastRange.getOrThrow("ipAllowlistCannotRemoveLastRange")
+
+    /** Two elements of `ip_ranges` are the same network. */
+    fun asIpAllowlistDuplicateRange(): BetaIpAllowlistDuplicateRangeErrorDetails =
+        ipAllowlistDuplicateRange.getOrThrow("ipAllowlistDuplicateRange")
+
+    /** A range the request adds is broader than the API accepts. */
+    fun asIpAllowlistRangeTooBroad(): BetaIpAllowlistRangeTooBroadErrorDetails =
+        ipAllowlistRangeTooBroad.getOrThrow("ipAllowlistRangeTooBroad")
+
+    /**
+     * The request adds and removes more ranges than one request can. Make the change over several
+     * requests.
+     */
+    fun asIpAllowlistTooManyChanges(): BetaIpAllowlistTooManyChangesErrorDetails =
+        ipAllowlistTooManyChanges.getOrThrow("ipAllowlistTooManyChanges")
+
+    /** The list would grow past the most ranges it can hold. */
+    fun asIpAllowlistTooManyRanges(): BetaIpAllowlistTooManyRangesErrorDetails =
+        ipAllowlistTooManyRanges.getOrThrow("ipAllowlistTooManyRanges")
+
+    /** The list is enforced, and the new list leaves out the address the request came from. */
+    fun asIpAllowlistWouldLockOut(): BetaIpAllowlistWouldLockOutErrorDetails =
+        ipAllowlistWouldLockOut.getOrThrow("ipAllowlistWouldLockOut")
+
+    /** Anthropic sets this organization's IP allowlist, so only Anthropic support can change it. */
+    fun asIpAllowlistChangesDisabled(): BetaIpAllowlistChangesDisabledErrorDetails =
+        ipAllowlistChangesDisabled.getOrThrow("ipAllowlistChangesDisabled")
+
+    /**
+     * Other changes to the organization were in progress, so nothing was saved. Repeat the request.
+     */
+    fun asIpAllowlistBusy(): BetaIpAllowlistBusyErrorDetails =
+        ipAllowlistBusy.getOrThrow("ipAllowlistBusy")
+
+    /**
+     * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the list
+     * again.
+     */
+    fun asIpAllowlistVersionMismatch(): BetaIpAllowlistVersionMismatchErrorDetails =
+        ipAllowlistVersionMismatch.getOrThrow("ipAllowlistVersionMismatch")
+
+    /**
      * The requested page of the report has more usage than one page can hold. Send a lower `limit`
      * and page through the rest.
      */
@@ -2934,7 +4132,8 @@ private constructor(
         pluginNameTaken.getOrThrow("pluginNameTaken")
 
     /**
-     * One of the Plugin's skills has the name of an organization skill. `skill_name` is that name.
+     * One of the Plugin's skills has the name of an organization skill that this API does not list.
+     * `skill_name` is that name.
      */
     fun asSkillNameTaken(): BetaSkillNameTakenErrorDetails =
         skillNameTaken.getOrThrow("skillNameTaken")
@@ -2954,6 +4153,82 @@ private constructor(
      * finishes.
      */
     fun asScanPending(): BetaScanPendingErrorDetails = scanPending.getOrThrow("scanPending")
+
+    /**
+     * The organization has more connectors than this endpoint can list or, with the `enabled`
+     * filter, more connector tool restrictions than it can filter by, and retrying will not help.
+     * The message says whether listing without `enabled` will.
+     */
+    fun asTooManyConnectors(): BetaTooManyConnectorsErrorDetails =
+        tooManyConnectors.getOrThrow("tooManyConnectors")
+
+    /**
+     * There are more connector requests than this endpoint can read in one call, and retrying will
+     * not help. The message says which filter, if any, narrows the call.
+     */
+    fun asTooManyConnectorRequests(): BetaTooManyConnectorRequestsErrorDetails =
+        tooManyConnectorRequests.getOrThrow("tooManyConnectorRequests")
+
+    /**
+     * The organization enabled this connector earlier and has since removed it, and only an owner
+     * in claude.ai can enable it again, which approves the Connector Request.
+     */
+    fun asConnectorPreviouslyRemoved(): BetaConnectorPreviouslyRemovedErrorDetails =
+        connectorPreviouslyRemoved.getOrThrow("connectorPreviouslyRemoved")
+
+    /**
+     * The Connector Request was denied and no member is waiting on it, so it cannot be approved.
+     * Enable the connector in claude.ai's settings, or remove any Connector Request Block and
+     * approve after a member asks again.
+     */
+    fun asConnectorRequestDenied(): BetaConnectorRequestDeniedErrorDetails =
+        connectorRequestDenied.getOrThrow("connectorRequestDenied")
+
+    /**
+     * Enabling the connector needs input that only claude.ai's settings can take, so it cannot be
+     * enabled through this API. An owner who enables it in claude.ai approves the Connector
+     * Request.
+     */
+    fun asConnectorRequiresSetup(): BetaConnectorRequiresSetupErrorDetails =
+        connectorRequiresSetup.getOrThrow("connectorRequiresSetup")
+
+    /**
+     * The connector cannot be enabled for the organization, through this API or in claude.ai: for
+     * example, the connector directory no longer lists it or does not offer it to the organization.
+     * Deny the Connector Request so that the members waiting on it are answered.
+     */
+    fun asConnectorUnavailable(): BetaConnectorUnavailableErrorDetails =
+        connectorUnavailable.getOrThrow("connectorUnavailable")
+
+    /**
+     * The organization must accept legal terms each time it enables a connector, which only a
+     * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+     * enables it in claude.ai approves the Connector Request.
+     */
+    fun asLegalAttestationRequired(): BetaLegalAttestationRequiredErrorDetails =
+        legalAttestationRequired.getOrThrow("legalAttestationRequired")
+
+    /**
+     * The connector was enabled and the Connector Request approved, but its Connector Request Block
+     * could not be removed. Repeat the request, or delete the block, to finish.
+     */
+    fun asBlockNotRemoved(): BetaBlockNotRemovedErrorDetails =
+        blockNotRemoved.getOrThrow("blockNotRemoved")
+
+    /**
+     * The Connector Request is already approved and no member is waiting on it, so it cannot be
+     * denied. Set a Connector Request Block if members should not be able to ask for the connector
+     * again.
+     */
+    fun asConnectorRequestApproved(): BetaConnectorRequestApprovedErrorDetails =
+        connectorRequestApproved.getOrThrow("connectorRequestApproved")
+
+    /**
+     * The members waiting on the connector were denied, but the Connector Request Block could not
+     * be recorded. Repeat the request to finish.
+     */
+    fun asBlockNotRecorded(): BetaBlockNotRecordedErrorDetails =
+        blockNotRecorded.getOrThrow("blockNotRecorded")
 
     /**
      * The request body did not finish arriving in time, so nothing was done. Send a smaller body,
@@ -3050,14 +4325,58 @@ private constructor(
         slackChannelSetUpSettingsConflict.getOrThrow("slackChannelSetUpSettingsConflict")
 
     /**
-     * The Bundle has an attachment this API does not support editing, so its instructions can be
-     * changed only in claude.ai.
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
      */
     fun asBundleAttachmentNotSupported(): BetaBundleAttachmentNotSupportedErrorDetails =
         bundleAttachmentNotSupported.getOrThrow("bundleAttachmentNotSupported")
 
-    /** This Bundle's instructions are managed in claude.ai and can't be changed through the API. */
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
     fun asBundleOnCall(): BetaBundleOnCallErrorDetails = bundleOnCall.getOrThrow("bundleOnCall")
+
+    /**
+     * The request is not supported for an organization that may use customer-managed encryption
+     * keys.
+     */
+    fun asCmekNotRuledOut(): BetaCmekNotRuledOutErrorDetails =
+        cmekNotRuledOut.getOrThrow("cmekNotRuledOut")
+
+    /**
+     * The request is not supported for an organization that uses customer-managed encryption keys.
+     */
+    fun asCmekOperationUnsupported(): BetaCmekOperationUnsupportedErrorDetails =
+        cmekOperationUnsupported.getOrThrow("cmekOperationUnsupported")
+
+    /** The update adds an entry, and the list would hold more distinct entries than the limit. */
+    fun asPluginLimitExceeded(): BetaPluginLimitExceededErrorDetails =
+        pluginLimitExceeded.getOrThrow("pluginLimitExceeded")
+
+    /** The update adds a Plugin that is not available to the organization. */
+    fun asPluginNotAvailable(): BetaPluginNotAvailableErrorDetails =
+        pluginNotAvailable.getOrThrow("pluginNotAvailable")
+
+    /** Remote sessions are not enabled for the organization. */
+    fun asRemoteSessionsNotEnabled(): BetaRemoteSessionsNotEnabledErrorDetails =
+        remoteSessionsNotEnabled.getOrThrow("remoteSessionsNotEnabled")
+
+    /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
+    fun asRepositoryLimitExceeded(): BetaRepositoryLimitExceededErrorDetails =
+        repositoryLimitExceeded.getOrThrow("repositoryLimitExceeded")
+
+    /** An added entry names nothing available to the organization. */
+    fun asRepositoryNotAvailable(): BetaRepositoryNotAvailableErrorDetails =
+        repositoryNotAvailable.getOrThrow("repositoryNotAvailable")
+
+    /**
+     * An added entry would raise read-only access that the Bundle grants. Read-only access is
+     * changed in claude.ai.
+     */
+    fun asRepositoryReadOnly(): BetaRepositoryReadOnlyErrorDetails =
+        repositoryReadOnly.getOrThrow("repositoryReadOnly")
+
+    /** An added entry is a former name of a repository that is available to the organization. */
+    fun asRepositoryRenamed(): BetaRepositoryRenamedErrorDetails =
+        repositoryRenamed.getOrThrow("repositoryRenamed")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -3119,6 +4438,10 @@ private constructor(
                 visitor.visitCompactionToolChangesMismatch(compactionToolChangesMismatch)
             imageDimensionsTooLarge != null ->
                 visitor.visitImageDimensionsTooLarge(imageDimensionsTooLarge)
+            inferenceGeoRequired != null -> visitor.visitInferenceGeoRequired(inferenceGeoRequired)
+            mediaDownloadFailed != null -> visitor.visitMediaDownloadFailed(mediaDownloadFailed)
+            mediaProcessingFailed != null ->
+                visitor.visitMediaProcessingFailed(mediaProcessingFailed)
             organizationOnHold != null -> visitor.visitOrganizationOnHold(organizationOnHold)
             organizationUrlFetchDisabled != null ->
                 visitor.visitOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
@@ -3126,6 +4449,8 @@ private constructor(
                 visitor.visitRequestBodyEncodingInvalid(requestBodyEncodingInvalid)
             requestBodyEncodingUnsupported != null ->
                 visitor.visitRequestBodyEncodingUnsupported(requestBodyEncodingUnsupported)
+            requestJsonValuesLimitExceeded != null ->
+                visitor.visitRequestJsonValuesLimitExceeded(requestJsonValuesLimitExceeded)
             threadAlreadyContinued != null ->
                 visitor.visitThreadAlreadyContinued(threadAlreadyContinued)
             threadContinueInFlight != null ->
@@ -3146,6 +4471,8 @@ private constructor(
                 visitor.visitLinkedOrganizationSpendLimitReached(
                     linkedOrganizationSpendLimitReached
                 )
+            linkedBillingRequired != null ->
+                visitor.visitLinkedBillingRequired(linkedBillingRequired)
             userProfileBillingNotAuthorized != null ->
                 visitor.visitUserProfileBillingNotAuthorized(userProfileBillingNotAuthorized)
             userProfileNotBillable != null ->
@@ -3164,6 +4491,8 @@ private constructor(
             storageNotReady != null -> visitor.visitStorageNotReady(storageNotReady)
             compactionUnavailable != null ->
                 visitor.visitCompactionUnavailable(compactionUnavailable)
+            documentTextLimitExceeded != null ->
+                visitor.visitDocumentTextLimitExceeded(documentTextLimitExceeded)
             workspaceHumanReviewDisabled != null ->
                 visitor.visitWorkspaceHumanReviewDisabled(workspaceHumanReviewDisabled)
             storageQuotaExceeded != null -> visitor.visitStorageQuotaExceeded(storageQuotaExceeded)
@@ -3210,6 +4539,8 @@ private constructor(
             externalKeyChanged != null -> visitor.visitExternalKeyChanged(externalKeyChanged)
             workspaceCreatedIncomplete != null ->
                 visitor.visitWorkspaceCreatedIncomplete(workspaceCreatedIncomplete)
+            baaConfirmationRequired != null ->
+                visitor.visitBaaConfirmationRequired(baaConfirmationRequired)
             storageProfileMismatch != null ->
                 visitor.visitStorageProfileMismatch(storageProfileMismatch)
             userProfileCleared != null -> visitor.visitUserProfileCleared(userProfileCleared)
@@ -3218,6 +4549,7 @@ private constructor(
                 visitor.visitStorageAttachedDuringArchive(storageAttachedDuringArchive)
             workspaceMemberLimitExceeded != null ->
                 visitor.visitWorkspaceMemberLimitExceeded(workspaceMemberLimitExceeded)
+            complianceApiInUse != null -> visitor.visitComplianceApiInUse(complianceApiInUse)
             organizationTypeNotSupported != null ->
                 visitor.visitOrganizationTypeNotSupported(organizationTypeNotSupported)
             parentOrganizationRequired != null ->
@@ -3297,6 +4629,24 @@ private constructor(
                 visitor.visitStorageChangedConcurrently(storageChangedConcurrently)
             workspaceChangedConcurrently != null ->
                 visitor.visitWorkspaceChangedConcurrently(workspaceChangedConcurrently)
+            ipNotInAllowedRange != null -> visitor.visitIpNotInAllowedRange(ipNotInAllowedRange)
+            ipAllowlistCannotRemoveLastRange != null ->
+                visitor.visitIpAllowlistCannotRemoveLastRange(ipAllowlistCannotRemoveLastRange)
+            ipAllowlistDuplicateRange != null ->
+                visitor.visitIpAllowlistDuplicateRange(ipAllowlistDuplicateRange)
+            ipAllowlistRangeTooBroad != null ->
+                visitor.visitIpAllowlistRangeTooBroad(ipAllowlistRangeTooBroad)
+            ipAllowlistTooManyChanges != null ->
+                visitor.visitIpAllowlistTooManyChanges(ipAllowlistTooManyChanges)
+            ipAllowlistTooManyRanges != null ->
+                visitor.visitIpAllowlistTooManyRanges(ipAllowlistTooManyRanges)
+            ipAllowlistWouldLockOut != null ->
+                visitor.visitIpAllowlistWouldLockOut(ipAllowlistWouldLockOut)
+            ipAllowlistChangesDisabled != null ->
+                visitor.visitIpAllowlistChangesDisabled(ipAllowlistChangesDisabled)
+            ipAllowlistBusy != null -> visitor.visitIpAllowlistBusy(ipAllowlistBusy)
+            ipAllowlistVersionMismatch != null ->
+                visitor.visitIpAllowlistVersionMismatch(ipAllowlistVersionMismatch)
             reportPageTooLarge != null -> visitor.visitReportPageTooLarge(reportPageTooLarge)
             tooManyReportGroups != null -> visitor.visitTooManyReportGroups(tooManyReportGroups)
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -3309,6 +4659,22 @@ private constructor(
             registrationPending != null -> visitor.visitRegistrationPending(registrationPending)
             scanFailed != null -> visitor.visitScanFailed(scanFailed)
             scanPending != null -> visitor.visitScanPending(scanPending)
+            tooManyConnectors != null -> visitor.visitTooManyConnectors(tooManyConnectors)
+            tooManyConnectorRequests != null ->
+                visitor.visitTooManyConnectorRequests(tooManyConnectorRequests)
+            connectorPreviouslyRemoved != null ->
+                visitor.visitConnectorPreviouslyRemoved(connectorPreviouslyRemoved)
+            connectorRequestDenied != null ->
+                visitor.visitConnectorRequestDenied(connectorRequestDenied)
+            connectorRequiresSetup != null ->
+                visitor.visitConnectorRequiresSetup(connectorRequiresSetup)
+            connectorUnavailable != null -> visitor.visitConnectorUnavailable(connectorUnavailable)
+            legalAttestationRequired != null ->
+                visitor.visitLegalAttestationRequired(legalAttestationRequired)
+            blockNotRemoved != null -> visitor.visitBlockNotRemoved(blockNotRemoved)
+            connectorRequestApproved != null ->
+                visitor.visitConnectorRequestApproved(connectorRequestApproved)
+            blockNotRecorded != null -> visitor.visitBlockNotRecorded(blockNotRecorded)
             requestBodyTimeout != null -> visitor.visitRequestBodyTimeout(requestBodyTimeout)
             settingsDocumentLimitExceeded != null ->
                 visitor.visitSettingsDocumentLimitExceeded(settingsDocumentLimitExceeded)
@@ -3342,6 +4708,19 @@ private constructor(
             bundleAttachmentNotSupported != null ->
                 visitor.visitBundleAttachmentNotSupported(bundleAttachmentNotSupported)
             bundleOnCall != null -> visitor.visitBundleOnCall(bundleOnCall)
+            cmekNotRuledOut != null -> visitor.visitCmekNotRuledOut(cmekNotRuledOut)
+            cmekOperationUnsupported != null ->
+                visitor.visitCmekOperationUnsupported(cmekOperationUnsupported)
+            pluginLimitExceeded != null -> visitor.visitPluginLimitExceeded(pluginLimitExceeded)
+            pluginNotAvailable != null -> visitor.visitPluginNotAvailable(pluginNotAvailable)
+            remoteSessionsNotEnabled != null ->
+                visitor.visitRemoteSessionsNotEnabled(remoteSessionsNotEnabled)
+            repositoryLimitExceeded != null ->
+                visitor.visitRepositoryLimitExceeded(repositoryLimitExceeded)
+            repositoryNotAvailable != null ->
+                visitor.visitRepositoryNotAvailable(repositoryNotAvailable)
+            repositoryReadOnly != null -> visitor.visitRepositoryReadOnly(repositoryReadOnly)
+            repositoryRenamed != null -> visitor.visitRepositoryRenamed(repositoryRenamed)
             else -> visitor.unknown(_json)
         }
 
@@ -3375,10 +4754,14 @@ private constructor(
             compactionTooManyToolReferences != null -> compactionTooManyToolReferences.validate()
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validate()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validate()
+            inferenceGeoRequired != null -> inferenceGeoRequired.validate()
+            mediaDownloadFailed != null -> mediaDownloadFailed.validate()
+            mediaProcessingFailed != null -> mediaProcessingFailed.validate()
             organizationOnHold != null -> organizationOnHold.validate()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
             requestBodyEncodingUnsupported != null -> requestBodyEncodingUnsupported.validate()
+            requestJsonValuesLimitExceeded != null -> requestJsonValuesLimitExceeded.validate()
             threadAlreadyContinued != null -> threadAlreadyContinued.validate()
             threadContinueInFlight != null -> threadContinueInFlight.validate()
             threadFingerprintMismatch != null -> threadFingerprintMismatch.validate()
@@ -3390,6 +4773,7 @@ private constructor(
                 linkedOrganizationBillingUnavailable.validate()
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validate()
+            linkedBillingRequired != null -> linkedBillingRequired.validate()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validate()
             userProfileNotBillable != null -> userProfileNotBillable.validate()
             threadNotFound != null -> threadNotFound.validate()
@@ -3401,6 +4785,7 @@ private constructor(
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validate()
             storageNotReady != null -> storageNotReady.validate()
             compactionUnavailable != null -> compactionUnavailable.validate()
+            documentTextLimitExceeded != null -> documentTextLimitExceeded.validate()
             workspaceHumanReviewDisabled != null -> workspaceHumanReviewDisabled.validate()
             storageQuotaExceeded != null -> storageQuotaExceeded.validate()
             fileNotDownloadable != null -> fileNotDownloadable.validate()
@@ -3428,11 +4813,13 @@ private constructor(
             workspacePolicyViolation != null -> workspacePolicyViolation.validate()
             externalKeyChanged != null -> externalKeyChanged.validate()
             workspaceCreatedIncomplete != null -> workspaceCreatedIncomplete.validate()
+            baaConfirmationRequired != null -> baaConfirmationRequired.validate()
             storageProfileMismatch != null -> storageProfileMismatch.validate()
             userProfileCleared != null -> userProfileCleared.validate()
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validate()
             storageAttachedDuringArchive != null -> storageAttachedDuringArchive.validate()
             workspaceMemberLimitExceeded != null -> workspaceMemberLimitExceeded.validate()
+            complianceApiInUse != null -> complianceApiInUse.validate()
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validate()
             parentOrganizationRequired != null -> parentOrganizationRequired.validate()
             rbacRoleNotFound != null -> rbacRoleNotFound.validate()
@@ -3481,6 +4868,16 @@ private constructor(
             storageProfileStillRequired != null -> storageProfileStillRequired.validate()
             storageChangedConcurrently != null -> storageChangedConcurrently.validate()
             workspaceChangedConcurrently != null -> workspaceChangedConcurrently.validate()
+            ipNotInAllowedRange != null -> ipNotInAllowedRange.validate()
+            ipAllowlistCannotRemoveLastRange != null -> ipAllowlistCannotRemoveLastRange.validate()
+            ipAllowlistDuplicateRange != null -> ipAllowlistDuplicateRange.validate()
+            ipAllowlistRangeTooBroad != null -> ipAllowlistRangeTooBroad.validate()
+            ipAllowlistTooManyChanges != null -> ipAllowlistTooManyChanges.validate()
+            ipAllowlistTooManyRanges != null -> ipAllowlistTooManyRanges.validate()
+            ipAllowlistWouldLockOut != null -> ipAllowlistWouldLockOut.validate()
+            ipAllowlistChangesDisabled != null -> ipAllowlistChangesDisabled.validate()
+            ipAllowlistBusy != null -> ipAllowlistBusy.validate()
+            ipAllowlistVersionMismatch != null -> ipAllowlistVersionMismatch.validate()
             reportPageTooLarge != null -> reportPageTooLarge.validate()
             tooManyReportGroups != null -> tooManyReportGroups.validate()
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -3491,6 +4888,16 @@ private constructor(
             registrationPending != null -> registrationPending.validate()
             scanFailed != null -> scanFailed.validate()
             scanPending != null -> scanPending.validate()
+            tooManyConnectors != null -> tooManyConnectors.validate()
+            tooManyConnectorRequests != null -> tooManyConnectorRequests.validate()
+            connectorPreviouslyRemoved != null -> connectorPreviouslyRemoved.validate()
+            connectorRequestDenied != null -> connectorRequestDenied.validate()
+            connectorRequiresSetup != null -> connectorRequiresSetup.validate()
+            connectorUnavailable != null -> connectorUnavailable.validate()
+            legalAttestationRequired != null -> legalAttestationRequired.validate()
+            blockNotRemoved != null -> blockNotRemoved.validate()
+            connectorRequestApproved != null -> connectorRequestApproved.validate()
+            blockNotRecorded != null -> blockNotRecorded.validate()
             requestBodyTimeout != null -> requestBodyTimeout.validate()
             settingsDocumentLimitExceeded != null -> settingsDocumentLimitExceeded.validate()
             settingsHistoryLimitExceeded != null -> settingsHistoryLimitExceeded.validate()
@@ -3512,6 +4919,15 @@ private constructor(
                 slackChannelSetUpSettingsConflict.validate()
             bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validate()
             bundleOnCall != null -> bundleOnCall.validate()
+            cmekNotRuledOut != null -> cmekNotRuledOut.validate()
+            cmekOperationUnsupported != null -> cmekOperationUnsupported.validate()
+            pluginLimitExceeded != null -> pluginLimitExceeded.validate()
+            pluginNotAvailable != null -> pluginNotAvailable.validate()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validate()
+            repositoryLimitExceeded != null -> repositoryLimitExceeded.validate()
+            repositoryNotAvailable != null -> repositoryNotAvailable.validate()
+            repositoryReadOnly != null -> repositoryReadOnly.validate()
+            repositoryRenamed != null -> repositoryRenamed.validate()
             else -> throw AnthropicInvalidDataException("Unknown ErrorDetails: $_json")
         }
         validated = true
@@ -3547,10 +4963,14 @@ private constructor(
             compactionTooManyToolReferences != null -> compactionTooManyToolReferences.validity()
             compactionToolChangesMismatch != null -> compactionToolChangesMismatch.validity()
             imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validity()
+            inferenceGeoRequired != null -> inferenceGeoRequired.validity()
+            mediaDownloadFailed != null -> mediaDownloadFailed.validity()
+            mediaProcessingFailed != null -> mediaProcessingFailed.validity()
             organizationOnHold != null -> organizationOnHold.validity()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
             requestBodyEncodingUnsupported != null -> requestBodyEncodingUnsupported.validity()
+            requestJsonValuesLimitExceeded != null -> requestJsonValuesLimitExceeded.validity()
             threadAlreadyContinued != null -> threadAlreadyContinued.validity()
             threadContinueInFlight != null -> threadContinueInFlight.validity()
             threadFingerprintMismatch != null -> threadFingerprintMismatch.validity()
@@ -3562,6 +4982,7 @@ private constructor(
                 linkedOrganizationBillingUnavailable.validity()
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validity()
+            linkedBillingRequired != null -> linkedBillingRequired.validity()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validity()
             userProfileNotBillable != null -> userProfileNotBillable.validity()
             threadNotFound != null -> threadNotFound.validity()
@@ -3573,6 +4994,7 @@ private constructor(
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validity()
             storageNotReady != null -> storageNotReady.validity()
             compactionUnavailable != null -> compactionUnavailable.validity()
+            documentTextLimitExceeded != null -> documentTextLimitExceeded.validity()
             workspaceHumanReviewDisabled != null -> workspaceHumanReviewDisabled.validity()
             storageQuotaExceeded != null -> storageQuotaExceeded.validity()
             fileNotDownloadable != null -> fileNotDownloadable.validity()
@@ -3600,11 +5022,13 @@ private constructor(
             workspacePolicyViolation != null -> workspacePolicyViolation.validity()
             externalKeyChanged != null -> externalKeyChanged.validity()
             workspaceCreatedIncomplete != null -> workspaceCreatedIncomplete.validity()
+            baaConfirmationRequired != null -> baaConfirmationRequired.validity()
             storageProfileMismatch != null -> storageProfileMismatch.validity()
             userProfileCleared != null -> userProfileCleared.validity()
             changeOutcomeUnknown != null -> changeOutcomeUnknown.validity()
             storageAttachedDuringArchive != null -> storageAttachedDuringArchive.validity()
             workspaceMemberLimitExceeded != null -> workspaceMemberLimitExceeded.validity()
+            complianceApiInUse != null -> complianceApiInUse.validity()
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validity()
             parentOrganizationRequired != null -> parentOrganizationRequired.validity()
             rbacRoleNotFound != null -> rbacRoleNotFound.validity()
@@ -3653,6 +5077,16 @@ private constructor(
             storageProfileStillRequired != null -> storageProfileStillRequired.validity()
             storageChangedConcurrently != null -> storageChangedConcurrently.validity()
             workspaceChangedConcurrently != null -> workspaceChangedConcurrently.validity()
+            ipNotInAllowedRange != null -> ipNotInAllowedRange.validity()
+            ipAllowlistCannotRemoveLastRange != null -> ipAllowlistCannotRemoveLastRange.validity()
+            ipAllowlistDuplicateRange != null -> ipAllowlistDuplicateRange.validity()
+            ipAllowlistRangeTooBroad != null -> ipAllowlistRangeTooBroad.validity()
+            ipAllowlistTooManyChanges != null -> ipAllowlistTooManyChanges.validity()
+            ipAllowlistTooManyRanges != null -> ipAllowlistTooManyRanges.validity()
+            ipAllowlistWouldLockOut != null -> ipAllowlistWouldLockOut.validity()
+            ipAllowlistChangesDisabled != null -> ipAllowlistChangesDisabled.validity()
+            ipAllowlistBusy != null -> ipAllowlistBusy.validity()
+            ipAllowlistVersionMismatch != null -> ipAllowlistVersionMismatch.validity()
             reportPageTooLarge != null -> reportPageTooLarge.validity()
             tooManyReportGroups != null -> tooManyReportGroups.validity()
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -3663,6 +5097,16 @@ private constructor(
             registrationPending != null -> registrationPending.validity()
             scanFailed != null -> scanFailed.validity()
             scanPending != null -> scanPending.validity()
+            tooManyConnectors != null -> tooManyConnectors.validity()
+            tooManyConnectorRequests != null -> tooManyConnectorRequests.validity()
+            connectorPreviouslyRemoved != null -> connectorPreviouslyRemoved.validity()
+            connectorRequestDenied != null -> connectorRequestDenied.validity()
+            connectorRequiresSetup != null -> connectorRequiresSetup.validity()
+            connectorUnavailable != null -> connectorUnavailable.validity()
+            legalAttestationRequired != null -> legalAttestationRequired.validity()
+            blockNotRemoved != null -> blockNotRemoved.validity()
+            connectorRequestApproved != null -> connectorRequestApproved.validity()
+            blockNotRecorded != null -> blockNotRecorded.validity()
             requestBodyTimeout != null -> requestBodyTimeout.validity()
             settingsDocumentLimitExceeded != null -> settingsDocumentLimitExceeded.validity()
             settingsHistoryLimitExceeded != null -> settingsHistoryLimitExceeded.validity()
@@ -3684,6 +5128,15 @@ private constructor(
                 slackChannelSetUpSettingsConflict.validity()
             bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validity()
             bundleOnCall != null -> bundleOnCall.validity()
+            cmekNotRuledOut != null -> cmekNotRuledOut.validity()
+            cmekOperationUnsupported != null -> cmekOperationUnsupported.validity()
+            pluginLimitExceeded != null -> pluginLimitExceeded.validity()
+            pluginNotAvailable != null -> pluginNotAvailable.validity()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validity()
+            repositoryLimitExceeded != null -> repositoryLimitExceeded.validity()
+            repositoryNotAvailable != null -> repositoryNotAvailable.validity()
+            repositoryReadOnly != null -> repositoryReadOnly.validity()
+            repositoryRenamed != null -> repositoryRenamed.validity()
             else -> 0
         }
 
@@ -3707,10 +5160,14 @@ private constructor(
             compactionTooManyToolReferences == other.compactionTooManyToolReferences &&
             compactionToolChangesMismatch == other.compactionToolChangesMismatch &&
             imageDimensionsTooLarge == other.imageDimensionsTooLarge &&
+            inferenceGeoRequired == other.inferenceGeoRequired &&
+            mediaDownloadFailed == other.mediaDownloadFailed &&
+            mediaProcessingFailed == other.mediaProcessingFailed &&
             organizationOnHold == other.organizationOnHold &&
             organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
             requestBodyEncodingUnsupported == other.requestBodyEncodingUnsupported &&
+            requestJsonValuesLimitExceeded == other.requestJsonValuesLimitExceeded &&
             threadAlreadyContinued == other.threadAlreadyContinued &&
             threadContinueInFlight == other.threadContinueInFlight &&
             threadFingerprintMismatch == other.threadFingerprintMismatch &&
@@ -3720,6 +5177,7 @@ private constructor(
             userProfileRequired == other.userProfileRequired &&
             linkedOrganizationBillingUnavailable == other.linkedOrganizationBillingUnavailable &&
             linkedOrganizationSpendLimitReached == other.linkedOrganizationSpendLimitReached &&
+            linkedBillingRequired == other.linkedBillingRequired &&
             userProfileBillingNotAuthorized == other.userProfileBillingNotAuthorized &&
             userProfileNotBillable == other.userProfileNotBillable &&
             threadNotFound == other.threadNotFound &&
@@ -3731,6 +5189,7 @@ private constructor(
             cmekKeyUnreachable == other.cmekKeyUnreachable &&
             storageNotReady == other.storageNotReady &&
             compactionUnavailable == other.compactionUnavailable &&
+            documentTextLimitExceeded == other.documentTextLimitExceeded &&
             workspaceHumanReviewDisabled == other.workspaceHumanReviewDisabled &&
             storageQuotaExceeded == other.storageQuotaExceeded &&
             fileNotDownloadable == other.fileNotDownloadable &&
@@ -3758,11 +5217,13 @@ private constructor(
             workspacePolicyViolation == other.workspacePolicyViolation &&
             externalKeyChanged == other.externalKeyChanged &&
             workspaceCreatedIncomplete == other.workspaceCreatedIncomplete &&
+            baaConfirmationRequired == other.baaConfirmationRequired &&
             storageProfileMismatch == other.storageProfileMismatch &&
             userProfileCleared == other.userProfileCleared &&
             changeOutcomeUnknown == other.changeOutcomeUnknown &&
             storageAttachedDuringArchive == other.storageAttachedDuringArchive &&
             workspaceMemberLimitExceeded == other.workspaceMemberLimitExceeded &&
+            complianceApiInUse == other.complianceApiInUse &&
             organizationTypeNotSupported == other.organizationTypeNotSupported &&
             parentOrganizationRequired == other.parentOrganizationRequired &&
             rbacRoleNotFound == other.rbacRoleNotFound &&
@@ -3811,6 +5272,16 @@ private constructor(
             storageProfileStillRequired == other.storageProfileStillRequired &&
             storageChangedConcurrently == other.storageChangedConcurrently &&
             workspaceChangedConcurrently == other.workspaceChangedConcurrently &&
+            ipNotInAllowedRange == other.ipNotInAllowedRange &&
+            ipAllowlistCannotRemoveLastRange == other.ipAllowlistCannotRemoveLastRange &&
+            ipAllowlistDuplicateRange == other.ipAllowlistDuplicateRange &&
+            ipAllowlistRangeTooBroad == other.ipAllowlistRangeTooBroad &&
+            ipAllowlistTooManyChanges == other.ipAllowlistTooManyChanges &&
+            ipAllowlistTooManyRanges == other.ipAllowlistTooManyRanges &&
+            ipAllowlistWouldLockOut == other.ipAllowlistWouldLockOut &&
+            ipAllowlistChangesDisabled == other.ipAllowlistChangesDisabled &&
+            ipAllowlistBusy == other.ipAllowlistBusy &&
+            ipAllowlistVersionMismatch == other.ipAllowlistVersionMismatch &&
             reportPageTooLarge == other.reportPageTooLarge &&
             tooManyReportGroups == other.tooManyReportGroups &&
             spendLimitsAdminApiWritesNotEnabled == other.spendLimitsAdminApiWritesNotEnabled &&
@@ -3820,6 +5291,16 @@ private constructor(
             registrationPending == other.registrationPending &&
             scanFailed == other.scanFailed &&
             scanPending == other.scanPending &&
+            tooManyConnectors == other.tooManyConnectors &&
+            tooManyConnectorRequests == other.tooManyConnectorRequests &&
+            connectorPreviouslyRemoved == other.connectorPreviouslyRemoved &&
+            connectorRequestDenied == other.connectorRequestDenied &&
+            connectorRequiresSetup == other.connectorRequiresSetup &&
+            connectorUnavailable == other.connectorUnavailable &&
+            legalAttestationRequired == other.legalAttestationRequired &&
+            blockNotRemoved == other.blockNotRemoved &&
+            connectorRequestApproved == other.connectorRequestApproved &&
+            blockNotRecorded == other.blockNotRecorded &&
             requestBodyTimeout == other.requestBodyTimeout &&
             settingsDocumentLimitExceeded == other.settingsDocumentLimitExceeded &&
             settingsHistoryLimitExceeded == other.settingsHistoryLimitExceeded &&
@@ -3836,7 +5317,16 @@ private constructor(
             slackChannelSetUpEnvironmentNotFound == other.slackChannelSetUpEnvironmentNotFound &&
             slackChannelSetUpSettingsConflict == other.slackChannelSetUpSettingsConflict &&
             bundleAttachmentNotSupported == other.bundleAttachmentNotSupported &&
-            bundleOnCall == other.bundleOnCall
+            bundleOnCall == other.bundleOnCall &&
+            cmekNotRuledOut == other.cmekNotRuledOut &&
+            cmekOperationUnsupported == other.cmekOperationUnsupported &&
+            pluginLimitExceeded == other.pluginLimitExceeded &&
+            pluginNotAvailable == other.pluginNotAvailable &&
+            remoteSessionsNotEnabled == other.remoteSessionsNotEnabled &&
+            repositoryLimitExceeded == other.repositoryLimitExceeded &&
+            repositoryNotAvailable == other.repositoryNotAvailable &&
+            repositoryReadOnly == other.repositoryReadOnly &&
+            repositoryRenamed == other.repositoryRenamed
     }
 
     override fun hashCode(): Int =
@@ -3855,10 +5345,14 @@ private constructor(
             compactionTooManyToolReferences,
             compactionToolChangesMismatch,
             imageDimensionsTooLarge,
+            inferenceGeoRequired,
+            mediaDownloadFailed,
+            mediaProcessingFailed,
             organizationOnHold,
             organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
             requestBodyEncodingUnsupported,
+            requestJsonValuesLimitExceeded,
             threadAlreadyContinued,
             threadContinueInFlight,
             threadFingerprintMismatch,
@@ -3868,6 +5362,7 @@ private constructor(
             userProfileRequired,
             linkedOrganizationBillingUnavailable,
             linkedOrganizationSpendLimitReached,
+            linkedBillingRequired,
             userProfileBillingNotAuthorized,
             userProfileNotBillable,
             threadNotFound,
@@ -3879,6 +5374,7 @@ private constructor(
             cmekKeyUnreachable,
             storageNotReady,
             compactionUnavailable,
+            documentTextLimitExceeded,
             workspaceHumanReviewDisabled,
             storageQuotaExceeded,
             fileNotDownloadable,
@@ -3905,11 +5401,13 @@ private constructor(
             workspacePolicyViolation,
             externalKeyChanged,
             workspaceCreatedIncomplete,
+            baaConfirmationRequired,
             storageProfileMismatch,
             userProfileCleared,
             changeOutcomeUnknown,
             storageAttachedDuringArchive,
             workspaceMemberLimitExceeded,
+            complianceApiInUse,
             organizationTypeNotSupported,
             parentOrganizationRequired,
             rbacRoleNotFound,
@@ -3957,6 +5455,16 @@ private constructor(
             storageProfileStillRequired,
             storageChangedConcurrently,
             workspaceChangedConcurrently,
+            ipNotInAllowedRange,
+            ipAllowlistCannotRemoveLastRange,
+            ipAllowlistDuplicateRange,
+            ipAllowlistRangeTooBroad,
+            ipAllowlistTooManyChanges,
+            ipAllowlistTooManyRanges,
+            ipAllowlistWouldLockOut,
+            ipAllowlistChangesDisabled,
+            ipAllowlistBusy,
+            ipAllowlistVersionMismatch,
             reportPageTooLarge,
             tooManyReportGroups,
             spendLimitsAdminApiWritesNotEnabled,
@@ -3966,6 +5474,16 @@ private constructor(
             registrationPending,
             scanFailed,
             scanPending,
+            tooManyConnectors,
+            tooManyConnectorRequests,
+            connectorPreviouslyRemoved,
+            connectorRequestDenied,
+            connectorRequiresSetup,
+            connectorUnavailable,
+            legalAttestationRequired,
+            blockNotRemoved,
+            connectorRequestApproved,
+            blockNotRecorded,
             requestBodyTimeout,
             settingsDocumentLimitExceeded,
             settingsHistoryLimitExceeded,
@@ -3983,6 +5501,15 @@ private constructor(
             slackChannelSetUpSettingsConflict,
             bundleAttachmentNotSupported,
             bundleOnCall,
+            cmekNotRuledOut,
+            cmekOperationUnsupported,
+            pluginLimitExceeded,
+            pluginNotAvailable,
+            remoteSessionsNotEnabled,
+            repositoryLimitExceeded,
+            repositoryNotAvailable,
+            repositoryReadOnly,
+            repositoryRenamed,
         )
 
     override fun toString(): String =
@@ -4014,6 +5541,11 @@ private constructor(
                 "ErrorDetails{compactionToolChangesMismatch=$compactionToolChangesMismatch}"
             imageDimensionsTooLarge != null ->
                 "ErrorDetails{imageDimensionsTooLarge=$imageDimensionsTooLarge}"
+            inferenceGeoRequired != null ->
+                "ErrorDetails{inferenceGeoRequired=$inferenceGeoRequired}"
+            mediaDownloadFailed != null -> "ErrorDetails{mediaDownloadFailed=$mediaDownloadFailed}"
+            mediaProcessingFailed != null ->
+                "ErrorDetails{mediaProcessingFailed=$mediaProcessingFailed}"
             organizationOnHold != null -> "ErrorDetails{organizationOnHold=$organizationOnHold}"
             organizationUrlFetchDisabled != null ->
                 "ErrorDetails{organizationUrlFetchDisabled=$organizationUrlFetchDisabled}"
@@ -4021,6 +5553,8 @@ private constructor(
                 "ErrorDetails{requestBodyEncodingInvalid=$requestBodyEncodingInvalid}"
             requestBodyEncodingUnsupported != null ->
                 "ErrorDetails{requestBodyEncodingUnsupported=$requestBodyEncodingUnsupported}"
+            requestJsonValuesLimitExceeded != null ->
+                "ErrorDetails{requestJsonValuesLimitExceeded=$requestJsonValuesLimitExceeded}"
             threadAlreadyContinued != null ->
                 "ErrorDetails{threadAlreadyContinued=$threadAlreadyContinued}"
             threadContinueInFlight != null ->
@@ -4037,6 +5571,8 @@ private constructor(
                 "ErrorDetails{linkedOrganizationBillingUnavailable=$linkedOrganizationBillingUnavailable}"
             linkedOrganizationSpendLimitReached != null ->
                 "ErrorDetails{linkedOrganizationSpendLimitReached=$linkedOrganizationSpendLimitReached}"
+            linkedBillingRequired != null ->
+                "ErrorDetails{linkedBillingRequired=$linkedBillingRequired}"
             userProfileBillingNotAuthorized != null ->
                 "ErrorDetails{userProfileBillingNotAuthorized=$userProfileBillingNotAuthorized}"
             userProfileNotBillable != null ->
@@ -4055,6 +5591,8 @@ private constructor(
             storageNotReady != null -> "ErrorDetails{storageNotReady=$storageNotReady}"
             compactionUnavailable != null ->
                 "ErrorDetails{compactionUnavailable=$compactionUnavailable}"
+            documentTextLimitExceeded != null ->
+                "ErrorDetails{documentTextLimitExceeded=$documentTextLimitExceeded}"
             workspaceHumanReviewDisabled != null ->
                 "ErrorDetails{workspaceHumanReviewDisabled=$workspaceHumanReviewDisabled}"
             storageQuotaExceeded != null ->
@@ -4100,6 +5638,8 @@ private constructor(
             externalKeyChanged != null -> "ErrorDetails{externalKeyChanged=$externalKeyChanged}"
             workspaceCreatedIncomplete != null ->
                 "ErrorDetails{workspaceCreatedIncomplete=$workspaceCreatedIncomplete}"
+            baaConfirmationRequired != null ->
+                "ErrorDetails{baaConfirmationRequired=$baaConfirmationRequired}"
             storageProfileMismatch != null ->
                 "ErrorDetails{storageProfileMismatch=$storageProfileMismatch}"
             userProfileCleared != null -> "ErrorDetails{userProfileCleared=$userProfileCleared}"
@@ -4109,6 +5649,7 @@ private constructor(
                 "ErrorDetails{storageAttachedDuringArchive=$storageAttachedDuringArchive}"
             workspaceMemberLimitExceeded != null ->
                 "ErrorDetails{workspaceMemberLimitExceeded=$workspaceMemberLimitExceeded}"
+            complianceApiInUse != null -> "ErrorDetails{complianceApiInUse=$complianceApiInUse}"
             organizationTypeNotSupported != null ->
                 "ErrorDetails{organizationTypeNotSupported=$organizationTypeNotSupported}"
             parentOrganizationRequired != null ->
@@ -4188,6 +5729,24 @@ private constructor(
                 "ErrorDetails{storageChangedConcurrently=$storageChangedConcurrently}"
             workspaceChangedConcurrently != null ->
                 "ErrorDetails{workspaceChangedConcurrently=$workspaceChangedConcurrently}"
+            ipNotInAllowedRange != null -> "ErrorDetails{ipNotInAllowedRange=$ipNotInAllowedRange}"
+            ipAllowlistCannotRemoveLastRange != null ->
+                "ErrorDetails{ipAllowlistCannotRemoveLastRange=$ipAllowlistCannotRemoveLastRange}"
+            ipAllowlistDuplicateRange != null ->
+                "ErrorDetails{ipAllowlistDuplicateRange=$ipAllowlistDuplicateRange}"
+            ipAllowlistRangeTooBroad != null ->
+                "ErrorDetails{ipAllowlistRangeTooBroad=$ipAllowlistRangeTooBroad}"
+            ipAllowlistTooManyChanges != null ->
+                "ErrorDetails{ipAllowlistTooManyChanges=$ipAllowlistTooManyChanges}"
+            ipAllowlistTooManyRanges != null ->
+                "ErrorDetails{ipAllowlistTooManyRanges=$ipAllowlistTooManyRanges}"
+            ipAllowlistWouldLockOut != null ->
+                "ErrorDetails{ipAllowlistWouldLockOut=$ipAllowlistWouldLockOut}"
+            ipAllowlistChangesDisabled != null ->
+                "ErrorDetails{ipAllowlistChangesDisabled=$ipAllowlistChangesDisabled}"
+            ipAllowlistBusy != null -> "ErrorDetails{ipAllowlistBusy=$ipAllowlistBusy}"
+            ipAllowlistVersionMismatch != null ->
+                "ErrorDetails{ipAllowlistVersionMismatch=$ipAllowlistVersionMismatch}"
             reportPageTooLarge != null -> "ErrorDetails{reportPageTooLarge=$reportPageTooLarge}"
             tooManyReportGroups != null -> "ErrorDetails{tooManyReportGroups=$tooManyReportGroups}"
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -4198,6 +5757,23 @@ private constructor(
             registrationPending != null -> "ErrorDetails{registrationPending=$registrationPending}"
             scanFailed != null -> "ErrorDetails{scanFailed=$scanFailed}"
             scanPending != null -> "ErrorDetails{scanPending=$scanPending}"
+            tooManyConnectors != null -> "ErrorDetails{tooManyConnectors=$tooManyConnectors}"
+            tooManyConnectorRequests != null ->
+                "ErrorDetails{tooManyConnectorRequests=$tooManyConnectorRequests}"
+            connectorPreviouslyRemoved != null ->
+                "ErrorDetails{connectorPreviouslyRemoved=$connectorPreviouslyRemoved}"
+            connectorRequestDenied != null ->
+                "ErrorDetails{connectorRequestDenied=$connectorRequestDenied}"
+            connectorRequiresSetup != null ->
+                "ErrorDetails{connectorRequiresSetup=$connectorRequiresSetup}"
+            connectorUnavailable != null ->
+                "ErrorDetails{connectorUnavailable=$connectorUnavailable}"
+            legalAttestationRequired != null ->
+                "ErrorDetails{legalAttestationRequired=$legalAttestationRequired}"
+            blockNotRemoved != null -> "ErrorDetails{blockNotRemoved=$blockNotRemoved}"
+            connectorRequestApproved != null ->
+                "ErrorDetails{connectorRequestApproved=$connectorRequestApproved}"
+            blockNotRecorded != null -> "ErrorDetails{blockNotRecorded=$blockNotRecorded}"
             requestBodyTimeout != null -> "ErrorDetails{requestBodyTimeout=$requestBodyTimeout}"
             settingsDocumentLimitExceeded != null ->
                 "ErrorDetails{settingsDocumentLimitExceeded=$settingsDocumentLimitExceeded}"
@@ -4227,6 +5803,19 @@ private constructor(
             bundleAttachmentNotSupported != null ->
                 "ErrorDetails{bundleAttachmentNotSupported=$bundleAttachmentNotSupported}"
             bundleOnCall != null -> "ErrorDetails{bundleOnCall=$bundleOnCall}"
+            cmekNotRuledOut != null -> "ErrorDetails{cmekNotRuledOut=$cmekNotRuledOut}"
+            cmekOperationUnsupported != null ->
+                "ErrorDetails{cmekOperationUnsupported=$cmekOperationUnsupported}"
+            pluginLimitExceeded != null -> "ErrorDetails{pluginLimitExceeded=$pluginLimitExceeded}"
+            pluginNotAvailable != null -> "ErrorDetails{pluginNotAvailable=$pluginNotAvailable}"
+            remoteSessionsNotEnabled != null ->
+                "ErrorDetails{remoteSessionsNotEnabled=$remoteSessionsNotEnabled}"
+            repositoryLimitExceeded != null ->
+                "ErrorDetails{repositoryLimitExceeded=$repositoryLimitExceeded}"
+            repositoryNotAvailable != null ->
+                "ErrorDetails{repositoryNotAvailable=$repositoryNotAvailable}"
+            repositoryReadOnly != null -> "ErrorDetails{repositoryReadOnly=$repositoryReadOnly}"
+            repositoryRenamed != null -> "ErrorDetails{repositoryRenamed=$repositoryRenamed}"
             _json != null -> "ErrorDetails{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ErrorDetails")
         }
@@ -4340,6 +5929,49 @@ private constructor(
         ) = ErrorDetails(imageDimensionsTooLarge = imageDimensionsTooLarge)
 
         /**
+         * The request sets no `inference_geo`, and its workspace has no default inference geo that
+         * the request can use. Set `inference_geo` on the request, or set the workspace's default.
+         */
+        @JvmStatic
+        fun ofInferenceGeoRequired(inferenceGeoRequired: InferenceGeoRequiredErrorDetails) =
+            ErrorDetails(inferenceGeoRequired = inferenceGeoRequired)
+
+        /**
+         * One or more images or documents in the request could not be downloaded from their URLs,
+         * and trying again is not expected to help. Fix the URL of each block in `paths`, send its
+         * content another way, or remove it, then retry.
+         */
+        @JvmStatic
+        fun ofMediaDownloadFailed(mediaDownloadFailed: MediaDownloadFailedErrorDetails) =
+            ErrorDetails(mediaDownloadFailed = mediaDownloadFailed)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofMediaDownloadFailed] variant is
+         * built from the given required [paths].
+         */
+        @JvmStatic
+        fun ofMediaDownloadFailed(paths: List<String>) =
+            ofMediaDownloadFailed(MediaDownloadFailedErrorDetails.of(paths))
+
+        /**
+         * The content of one or more images or documents in the request is corrupt, is not the kind
+         * of file that the block takes, or cannot be rendered. Replace or remove each block in
+         * `paths`, then retry. Token counting stops at the first PDF that fails, and then lists
+         * only that block.
+         */
+        @JvmStatic
+        fun ofMediaProcessingFailed(mediaProcessingFailed: MediaProcessingFailedErrorDetails) =
+            ErrorDetails(mediaProcessingFailed = mediaProcessingFailed)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofMediaProcessingFailed] variant
+         * is built from the given required [paths].
+         */
+        @JvmStatic
+        fun ofMediaProcessingFailed(paths: List<String>) =
+            ofMediaProcessingFailed(MediaProcessingFailedErrorDetails.of(paths))
+
+        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -4368,6 +6000,16 @@ private constructor(
         fun ofRequestBodyEncodingUnsupported(
             requestBodyEncodingUnsupported: RequestBodyEncodingUnsupportedErrorDetails
         ) = ErrorDetails(requestBodyEncodingUnsupported = requestBodyEncodingUnsupported)
+
+        /**
+         * The request body holds more JSON values than the limit. Each string, number, boolean,
+         * null, array and object counts, at any depth; object keys do not. Send a request with
+         * fewer values.
+         */
+        @JvmStatic
+        fun ofRequestJsonValuesLimitExceeded(
+            requestJsonValuesLimitExceeded: RequestJsonValuesLimitExceededErrorDetails
+        ) = ErrorDetails(requestJsonValuesLimitExceeded = requestJsonValuesLimitExceeded)
 
         /**
          * The response that `previous_message_id` names has already been continued, and each
@@ -4455,6 +6097,15 @@ private constructor(
         ) = ErrorDetails(linkedOrganizationSpendLimitReached = linkedOrganizationSpendLimitReached)
 
         /**
+         * The organization can only send requests that are billed to a customer through Linked
+         * billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user
+         * profile in the `anthropic-user-profile-id` header.
+         */
+        @JvmStatic
+        fun ofLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails) =
+            ErrorDetails(linkedBillingRequired = linkedBillingRequired)
+
+        /**
          * The customer that the request's user profile represents has not authorized the caller to
          * bill them, or the authorization that the request's credential uses has ended. The
          * response does not say which applies.
@@ -4525,8 +6176,9 @@ private constructor(
             ErrorDetails(cmekKeyUnreachable = cmekKeyUnreachable)
 
         /**
-         * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-         * minute.
+         * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready
+         * after 10 minutes, check its status under Storage destinations in the Claude Console, then
+         * contact your Anthropic account team.
          */
         @JvmStatic
         fun ofStorageNotReady(storageNotReady: StorageNotReadyErrorDetails) =
@@ -4538,6 +6190,15 @@ private constructor(
         @JvmStatic
         fun ofCompactionUnavailable(compactionUnavailable: CompactionUnavailableErrorDetails) =
             ErrorDetails(compactionUnavailable = compactionUnavailable)
+
+        /**
+         * The request's PDFs hold too much text, or its cited documents and web search results
+         * could be split into too many sentences. Send less text.
+         */
+        @JvmStatic
+        fun ofDocumentTextLimitExceeded(
+            documentTextLimitExceeded: DocumentTextLimitExceededErrorDetails
+        ) = ErrorDetails(documentTextLimitExceeded = documentTextLimitExceeded)
 
         /**
          * The request's Workspace has Human Review turned off, and this operation is not available
@@ -4774,6 +6435,17 @@ private constructor(
             ofWorkspaceCreatedIncomplete(WorkspaceCreatedIncompleteErrorDetails.of(workspaceId))
 
         /**
+         * The organization has a Business Associate Agreement (BAA), which does not cover
+         * Enterprise Frontier Safeguards, so the request changed nothing. Make the change in the
+         * Claude Console and confirm that no protected health information (PHI) will be sent to the
+         * Workspace.
+         */
+        @JvmStatic
+        fun ofBaaConfirmationRequired(
+            baaConfirmationRequired: BaaConfirmationRequiredErrorDetails
+        ) = ErrorDetails(baaConfirmationRequired = baaConfirmationRequired)
+
+        /**
          * The Workspace's storage and its user profile don't match: the Workspace and its storage
          * must have the same user profile, or both have none.
          */
@@ -4808,7 +6480,7 @@ private constructor(
         /**
          * The Workspace was archived, but External Storage was attached to it during the archive
          * and is still attached. To detach it, archive the Workspace again as a caller with the
-         * `org:external-storage:use` permission.
+         * `data-controls:external-storage:attach` permission.
          */
         @JvmStatic
         fun ofStorageAttachedDuringArchive(
@@ -4820,6 +6492,14 @@ private constructor(
         fun ofWorkspaceMemberLimitExceeded(
             workspaceMemberLimitExceeded: WorkspaceMemberLimitExceededErrorDetails
         ) = ErrorDetails(workspaceMemberLimitExceeded = workspaceMemberLimitExceeded)
+
+        /**
+         * The Compliance API can't be disabled because the organization has a feature that requires
+         * it. The error message says which feature. For help, contact Anthropic support.
+         */
+        @JvmStatic
+        fun ofComplianceApiInUse(complianceApiInUse: ComplianceApiInUseErrorDetails) =
+            ErrorDetails(complianceApiInUse = complianceApiInUse)
 
         /**
          * The endpoint does not support the organization's type. Each endpoint's description says
@@ -5282,6 +6962,105 @@ private constructor(
             ofWorkspaceChangedConcurrently(BetaWorkspaceChangedConcurrentlyErrorDetails.of(field))
 
         /**
+         * The organization's IP allowlist is enforced, and the request came from an address outside
+         * it or from an unknown address.
+         */
+        @JvmStatic
+        fun ofIpNotInAllowedRange(ipNotInAllowedRange: BetaIpNotInAllowedRangeErrorDetails) =
+            ErrorDetails(ipNotInAllowedRange = ipNotInAllowedRange)
+
+        /**
+         * The list cannot be empty while it is enforced. Add a range, or turn enforcement off
+         * first.
+         */
+        @JvmStatic
+        fun ofIpAllowlistCannotRemoveLastRange(
+            ipAllowlistCannotRemoveLastRange: BetaIpAllowlistCannotRemoveLastRangeErrorDetails
+        ) = ErrorDetails(ipAllowlistCannotRemoveLastRange = ipAllowlistCannotRemoveLastRange)
+
+        /** Two elements of `ip_ranges` are the same network. */
+        @JvmStatic
+        fun ofIpAllowlistDuplicateRange(
+            ipAllowlistDuplicateRange: BetaIpAllowlistDuplicateRangeErrorDetails
+        ) = ErrorDetails(ipAllowlistDuplicateRange = ipAllowlistDuplicateRange)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofIpAllowlistDuplicateRange]
+         * variant is built from the given required [ipRange].
+         */
+        @JvmStatic
+        fun ofIpAllowlistDuplicateRange(ipRange: String) =
+            ofIpAllowlistDuplicateRange(BetaIpAllowlistDuplicateRangeErrorDetails.of(ipRange))
+
+        /** A range the request adds is broader than the API accepts. */
+        @JvmStatic
+        fun ofIpAllowlistRangeTooBroad(
+            ipAllowlistRangeTooBroad: BetaIpAllowlistRangeTooBroadErrorDetails
+        ) = ErrorDetails(ipAllowlistRangeTooBroad = ipAllowlistRangeTooBroad)
+
+        /**
+         * The request adds and removes more ranges than one request can. Make the change over
+         * several requests.
+         */
+        @JvmStatic
+        fun ofIpAllowlistTooManyChanges(
+            ipAllowlistTooManyChanges: BetaIpAllowlistTooManyChangesErrorDetails
+        ) = ErrorDetails(ipAllowlistTooManyChanges = ipAllowlistTooManyChanges)
+
+        /** The list would grow past the most ranges it can hold. */
+        @JvmStatic
+        fun ofIpAllowlistTooManyRanges(
+            ipAllowlistTooManyRanges: BetaIpAllowlistTooManyRangesErrorDetails
+        ) = ErrorDetails(ipAllowlistTooManyRanges = ipAllowlistTooManyRanges)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofIpAllowlistTooManyRanges]
+         * variant is built from the given required [maxRanges].
+         */
+        @JvmStatic
+        fun ofIpAllowlistTooManyRanges(maxRanges: Long) =
+            ofIpAllowlistTooManyRanges(BetaIpAllowlistTooManyRangesErrorDetails.of(maxRanges))
+
+        /** The list is enforced, and the new list leaves out the address the request came from. */
+        @JvmStatic
+        fun ofIpAllowlistWouldLockOut(
+            ipAllowlistWouldLockOut: BetaIpAllowlistWouldLockOutErrorDetails
+        ) = ErrorDetails(ipAllowlistWouldLockOut = ipAllowlistWouldLockOut)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofIpAllowlistWouldLockOut] variant
+         * is built from the given required [currentIp].
+         */
+        @JvmStatic
+        fun ofIpAllowlistWouldLockOut(currentIp: String) =
+            ofIpAllowlistWouldLockOut(BetaIpAllowlistWouldLockOutErrorDetails.of(currentIp))
+
+        /**
+         * Anthropic sets this organization's IP allowlist, so only Anthropic support can change it.
+         */
+        @JvmStatic
+        fun ofIpAllowlistChangesDisabled(
+            ipAllowlistChangesDisabled: BetaIpAllowlistChangesDisabledErrorDetails
+        ) = ErrorDetails(ipAllowlistChangesDisabled = ipAllowlistChangesDisabled)
+
+        /**
+         * Other changes to the organization were in progress, so nothing was saved. Repeat the
+         * request.
+         */
+        @JvmStatic
+        fun ofIpAllowlistBusy(ipAllowlistBusy: BetaIpAllowlistBusyErrorDetails) =
+            ErrorDetails(ipAllowlistBusy = ipAllowlistBusy)
+
+        /**
+         * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the
+         * list again.
+         */
+        @JvmStatic
+        fun ofIpAllowlistVersionMismatch(
+            ipAllowlistVersionMismatch: BetaIpAllowlistVersionMismatchErrorDetails
+        ) = ErrorDetails(ipAllowlistVersionMismatch = ipAllowlistVersionMismatch)
+
+        /**
          * The requested page of the report has more usage than one page can hold. Send a lower
          * `limit` and page through the rest.
          */
@@ -5323,8 +7102,8 @@ private constructor(
             ErrorDetails(pluginNameTaken = pluginNameTaken)
 
         /**
-         * One of the Plugin's skills has the name of an organization skill. `skill_name` is that
-         * name.
+         * One of the Plugin's skills has the name of an organization skill that this API does not
+         * list. `skill_name` is that name.
          */
         @JvmStatic
         fun ofSkillNameTaken(skillNameTaken: BetaSkillNameTakenErrorDetails) =
@@ -5376,6 +7155,106 @@ private constructor(
         @JvmStatic
         fun ofScanPending(pluginVersionId: String) =
             ofScanPending(BetaScanPendingErrorDetails.of(pluginVersionId))
+
+        /**
+         * The organization has more connectors than this endpoint can list or, with the `enabled`
+         * filter, more connector tool restrictions than it can filter by, and retrying will not
+         * help. The message says whether listing without `enabled` will.
+         */
+        @JvmStatic
+        fun ofTooManyConnectors(tooManyConnectors: BetaTooManyConnectorsErrorDetails) =
+            ErrorDetails(tooManyConnectors = tooManyConnectors)
+
+        /**
+         * There are more connector requests than this endpoint can read in one call, and retrying
+         * will not help. The message says which filter, if any, narrows the call.
+         */
+        @JvmStatic
+        fun ofTooManyConnectorRequests(
+            tooManyConnectorRequests: BetaTooManyConnectorRequestsErrorDetails
+        ) = ErrorDetails(tooManyConnectorRequests = tooManyConnectorRequests)
+
+        /**
+         * The organization enabled this connector earlier and has since removed it, and only an
+         * owner in claude.ai can enable it again, which approves the Connector Request.
+         */
+        @JvmStatic
+        fun ofConnectorPreviouslyRemoved(
+            connectorPreviouslyRemoved: BetaConnectorPreviouslyRemovedErrorDetails
+        ) = ErrorDetails(connectorPreviouslyRemoved = connectorPreviouslyRemoved)
+
+        /**
+         * The Connector Request was denied and no member is waiting on it, so it cannot be
+         * approved. Enable the connector in claude.ai's settings, or remove any Connector Request
+         * Block and approve after a member asks again.
+         */
+        @JvmStatic
+        fun ofConnectorRequestDenied(
+            connectorRequestDenied: BetaConnectorRequestDeniedErrorDetails
+        ) = ErrorDetails(connectorRequestDenied = connectorRequestDenied)
+
+        /**
+         * Enabling the connector needs input that only claude.ai's settings can take, so it cannot
+         * be enabled through this API. An owner who enables it in claude.ai approves the Connector
+         * Request.
+         */
+        @JvmStatic
+        fun ofConnectorRequiresSetup(
+            connectorRequiresSetup: BetaConnectorRequiresSetupErrorDetails
+        ) = ErrorDetails(connectorRequiresSetup = connectorRequiresSetup)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofConnectorRequiresSetup] variant
+         * is built from the given required [setup].
+         */
+        @JvmStatic
+        fun ofConnectorRequiresSetup(setup: BetaConnectorRequiresSetupErrorDetails.Setup) =
+            ofConnectorRequiresSetup(BetaConnectorRequiresSetupErrorDetails.of(setup))
+
+        /**
+         * The connector cannot be enabled for the organization, through this API or in claude.ai:
+         * for example, the connector directory no longer lists it or does not offer it to the
+         * organization. Deny the Connector Request so that the members waiting on it are answered.
+         */
+        @JvmStatic
+        fun ofConnectorUnavailable(connectorUnavailable: BetaConnectorUnavailableErrorDetails) =
+            ErrorDetails(connectorUnavailable = connectorUnavailable)
+
+        /**
+         * The organization must accept legal terms each time it enables a connector, which only a
+         * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+         * enables it in claude.ai approves the Connector Request.
+         */
+        @JvmStatic
+        fun ofLegalAttestationRequired(
+            legalAttestationRequired: BetaLegalAttestationRequiredErrorDetails
+        ) = ErrorDetails(legalAttestationRequired = legalAttestationRequired)
+
+        /**
+         * The connector was enabled and the Connector Request approved, but its Connector Request
+         * Block could not be removed. Repeat the request, or delete the block, to finish.
+         */
+        @JvmStatic
+        fun ofBlockNotRemoved(blockNotRemoved: BetaBlockNotRemovedErrorDetails) =
+            ErrorDetails(blockNotRemoved = blockNotRemoved)
+
+        /**
+         * The Connector Request is already approved and no member is waiting on it, so it cannot be
+         * denied. Set a Connector Request Block if members should not be able to ask for the
+         * connector again.
+         */
+        @JvmStatic
+        fun ofConnectorRequestApproved(
+            connectorRequestApproved: BetaConnectorRequestApprovedErrorDetails
+        ) = ErrorDetails(connectorRequestApproved = connectorRequestApproved)
+
+        /**
+         * The members waiting on the connector were denied, but the Connector Request Block could
+         * not be recorded. Repeat the request to finish.
+         */
+        @JvmStatic
+        fun ofBlockNotRecorded(blockNotRecorded: BetaBlockNotRecordedErrorDetails) =
+            ErrorDetails(blockNotRecorded = blockNotRecorded)
 
         /**
          * The request body did not finish arriving in time, so nothing was done. Send a smaller
@@ -5540,20 +7419,114 @@ private constructor(
             )
 
         /**
-         * The Bundle has an attachment this API does not support editing, so its instructions can
-         * be changed only in claude.ai.
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
          */
         @JvmStatic
         fun ofBundleAttachmentNotSupported(
             bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
         ) = ErrorDetails(bundleAttachmentNotSupported = bundleAttachmentNotSupported)
 
-        /**
-         * This Bundle's instructions are managed in claude.ai and can't be changed through the API.
-         */
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
         @JvmStatic
         fun ofBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails) =
             ErrorDetails(bundleOnCall = bundleOnCall)
+
+        /**
+         * The request is not supported for an organization that may use customer-managed encryption
+         * keys.
+         */
+        @JvmStatic
+        fun ofCmekNotRuledOut(cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails) =
+            ErrorDetails(cmekNotRuledOut = cmekNotRuledOut)
+
+        /**
+         * The request is not supported for an organization that uses customer-managed encryption
+         * keys.
+         */
+        @JvmStatic
+        fun ofCmekOperationUnsupported(
+            cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
+        ) = ErrorDetails(cmekOperationUnsupported = cmekOperationUnsupported)
+
+        /**
+         * The update adds an entry, and the list would hold more distinct entries than the limit.
+         */
+        @JvmStatic
+        fun ofPluginLimitExceeded(pluginLimitExceeded: BetaPluginLimitExceededErrorDetails) =
+            ErrorDetails(pluginLimitExceeded = pluginLimitExceeded)
+
+        /** The update adds a Plugin that is not available to the organization. */
+        @JvmStatic
+        fun ofPluginNotAvailable(pluginNotAvailable: BetaPluginNotAvailableErrorDetails) =
+            ErrorDetails(pluginNotAvailable = pluginNotAvailable)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofPluginNotAvailable] variant is
+         * built from the given required [pluginIds].
+         */
+        @JvmStatic
+        fun ofPluginNotAvailable(pluginIds: List<String>) =
+            ofPluginNotAvailable(BetaPluginNotAvailableErrorDetails.of(pluginIds))
+
+        /** Remote sessions are not enabled for the organization. */
+        @JvmStatic
+        fun ofRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ) = ErrorDetails(remoteSessionsNotEnabled = remoteSessionsNotEnabled)
+
+        /**
+         * The update adds an entry, and the request or the Bundle would hold more than the limit.
+         */
+        @JvmStatic
+        fun ofRepositoryLimitExceeded(
+            repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails
+        ) = ErrorDetails(repositoryLimitExceeded = repositoryLimitExceeded)
+
+        /** An added entry names nothing available to the organization. */
+        @JvmStatic
+        fun ofRepositoryNotAvailable(
+            repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails
+        ) = ErrorDetails(repositoryNotAvailable = repositoryNotAvailable)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofRepositoryNotAvailable] variant
+         * is built from the given required [repositories].
+         */
+        @JvmStatic
+        fun ofRepositoryNotAvailable(repositories: List<String>) =
+            ofRepositoryNotAvailable(BetaRepositoryNotAvailableErrorDetails.of(repositories))
+
+        /**
+         * An added entry would raise read-only access that the Bundle grants. Read-only access is
+         * changed in claude.ai.
+         */
+        @JvmStatic
+        fun ofRepositoryReadOnly(repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails) =
+            ErrorDetails(repositoryReadOnly = repositoryReadOnly)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofRepositoryReadOnly] variant is
+         * built from the given required [repositories].
+         */
+        @JvmStatic
+        fun ofRepositoryReadOnly(repositories: List<String>) =
+            ofRepositoryReadOnly(BetaRepositoryReadOnlyErrorDetails.of(repositories))
+
+        /**
+         * An added entry is a former name of a repository that is available to the organization.
+         */
+        @JvmStatic
+        fun ofRepositoryRenamed(repositoryRenamed: BetaRepositoryRenamedErrorDetails) =
+            ErrorDetails(repositoryRenamed = repositoryRenamed)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofRepositoryRenamed] variant is
+         * built from the given required [currentNames].
+         */
+        @JvmStatic
+        fun ofRepositoryRenamed(currentNames: BetaRepositoryRenamedErrorDetails.CurrentNames) =
+            ofRepositoryRenamed(BetaRepositoryRenamedErrorDetails.of(currentNames))
     }
 
     /**
@@ -5652,6 +7625,27 @@ private constructor(
         ): T
 
         /**
+         * The request sets no `inference_geo`, and its workspace has no default inference geo that
+         * the request can use. Set `inference_geo` on the request, or set the workspace's default.
+         */
+        fun visitInferenceGeoRequired(inferenceGeoRequired: InferenceGeoRequiredErrorDetails): T
+
+        /**
+         * One or more images or documents in the request could not be downloaded from their URLs,
+         * and trying again is not expected to help. Fix the URL of each block in `paths`, send its
+         * content another way, or remove it, then retry.
+         */
+        fun visitMediaDownloadFailed(mediaDownloadFailed: MediaDownloadFailedErrorDetails): T
+
+        /**
+         * The content of one or more images or documents in the request is corrupt, is not the kind
+         * of file that the block takes, or cannot be rendered. Replace or remove each block in
+         * `paths`, then retry. Token counting stops at the first PDF that fails, and then lists
+         * only that block.
+         */
+        fun visitMediaProcessingFailed(mediaProcessingFailed: MediaProcessingFailedErrorDetails): T
+
+        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -5674,6 +7668,15 @@ private constructor(
         /** The request's `Content-Encoding` is not supported. */
         fun visitRequestBodyEncodingUnsupported(
             requestBodyEncodingUnsupported: RequestBodyEncodingUnsupportedErrorDetails
+        ): T
+
+        /**
+         * The request body holds more JSON values than the limit. Each string, number, boolean,
+         * null, array and object counts, at any depth; object keys do not. Send a request with
+         * fewer values.
+         */
+        fun visitRequestJsonValuesLimitExceeded(
+            requestJsonValuesLimitExceeded: RequestJsonValuesLimitExceededErrorDetails
         ): T
 
         /**
@@ -5750,6 +7753,13 @@ private constructor(
         ): T
 
         /**
+         * The organization can only send requests that are billed to a customer through Linked
+         * billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user
+         * profile in the `anthropic-user-profile-id` header.
+         */
+        fun visitLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails): T
+
+        /**
          * The customer that the request's user profile represents has not authorized the caller to
          * bill them, or the authorization that the request's credential uses has ended. The
          * response does not say which applies.
@@ -5809,8 +7819,9 @@ private constructor(
         fun visitCmekKeyUnreachable(cmekKeyUnreachable: CmekKeyUnreachableErrorDetails): T
 
         /**
-         * This workspace isn't ready yet: it's still being connected to its storage. Try again in a
-         * minute.
+         * This workspace's storage isn't ready. Try again in a minute. If it still isn't ready
+         * after 10 minutes, check its status under Storage destinations in the Claude Console, then
+         * contact your Anthropic account team.
          */
         fun visitStorageNotReady(storageNotReady: StorageNotReadyErrorDetails): T
 
@@ -5818,6 +7829,14 @@ private constructor(
          * The compaction could not be completed for a transient server reason. Retry the request.
          */
         fun visitCompactionUnavailable(compactionUnavailable: CompactionUnavailableErrorDetails): T
+
+        /**
+         * The request's PDFs hold too much text, or its cited documents and web search results
+         * could be split into too many sentences. Send less text.
+         */
+        fun visitDocumentTextLimitExceeded(
+            documentTextLimitExceeded: DocumentTextLimitExceededErrorDetails
+        ): T
 
         /**
          * The request's Workspace has Human Review turned off, and this operation is not available
@@ -6004,6 +8023,16 @@ private constructor(
         ): T
 
         /**
+         * The organization has a Business Associate Agreement (BAA), which does not cover
+         * Enterprise Frontier Safeguards, so the request changed nothing. Make the change in the
+         * Claude Console and confirm that no protected health information (PHI) will be sent to the
+         * Workspace.
+         */
+        fun visitBaaConfirmationRequired(
+            baaConfirmationRequired: BaaConfirmationRequiredErrorDetails
+        ): T
+
+        /**
          * The Workspace's storage and its user profile don't match: the Workspace and its storage
          * must have the same user profile, or both have none.
          */
@@ -6026,7 +8055,7 @@ private constructor(
         /**
          * The Workspace was archived, but External Storage was attached to it during the archive
          * and is still attached. To detach it, archive the Workspace again as a caller with the
-         * `org:external-storage:use` permission.
+         * `data-controls:external-storage:attach` permission.
          */
         fun visitStorageAttachedDuringArchive(
             storageAttachedDuringArchive: StorageAttachedDuringArchiveErrorDetails
@@ -6036,6 +8065,12 @@ private constructor(
         fun visitWorkspaceMemberLimitExceeded(
             workspaceMemberLimitExceeded: WorkspaceMemberLimitExceededErrorDetails
         ): T
+
+        /**
+         * The Compliance API can't be disabled because the organization has a feature that requires
+         * it. The error message says which feature. For help, contact Anthropic support.
+         */
+        fun visitComplianceApiInUse(complianceApiInUse: ComplianceApiInUseErrorDetails): T
 
         /**
          * The endpoint does not support the organization's type. Each endpoint's description says
@@ -6373,6 +8408,69 @@ private constructor(
         ): T
 
         /**
+         * The organization's IP allowlist is enforced, and the request came from an address outside
+         * it or from an unknown address.
+         */
+        fun visitIpNotInAllowedRange(ipNotInAllowedRange: BetaIpNotInAllowedRangeErrorDetails): T
+
+        /**
+         * The list cannot be empty while it is enforced. Add a range, or turn enforcement off
+         * first.
+         */
+        fun visitIpAllowlistCannotRemoveLastRange(
+            ipAllowlistCannotRemoveLastRange: BetaIpAllowlistCannotRemoveLastRangeErrorDetails
+        ): T
+
+        /** Two elements of `ip_ranges` are the same network. */
+        fun visitIpAllowlistDuplicateRange(
+            ipAllowlistDuplicateRange: BetaIpAllowlistDuplicateRangeErrorDetails
+        ): T
+
+        /** A range the request adds is broader than the API accepts. */
+        fun visitIpAllowlistRangeTooBroad(
+            ipAllowlistRangeTooBroad: BetaIpAllowlistRangeTooBroadErrorDetails
+        ): T
+
+        /**
+         * The request adds and removes more ranges than one request can. Make the change over
+         * several requests.
+         */
+        fun visitIpAllowlistTooManyChanges(
+            ipAllowlistTooManyChanges: BetaIpAllowlistTooManyChangesErrorDetails
+        ): T
+
+        /** The list would grow past the most ranges it can hold. */
+        fun visitIpAllowlistTooManyRanges(
+            ipAllowlistTooManyRanges: BetaIpAllowlistTooManyRangesErrorDetails
+        ): T
+
+        /** The list is enforced, and the new list leaves out the address the request came from. */
+        fun visitIpAllowlistWouldLockOut(
+            ipAllowlistWouldLockOut: BetaIpAllowlistWouldLockOutErrorDetails
+        ): T
+
+        /**
+         * Anthropic sets this organization's IP allowlist, so only Anthropic support can change it.
+         */
+        fun visitIpAllowlistChangesDisabled(
+            ipAllowlistChangesDisabled: BetaIpAllowlistChangesDisabledErrorDetails
+        ): T
+
+        /**
+         * Other changes to the organization were in progress, so nothing was saved. Repeat the
+         * request.
+         */
+        fun visitIpAllowlistBusy(ipAllowlistBusy: BetaIpAllowlistBusyErrorDetails): T
+
+        /**
+         * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the
+         * list again.
+         */
+        fun visitIpAllowlistVersionMismatch(
+            ipAllowlistVersionMismatch: BetaIpAllowlistVersionMismatchErrorDetails
+        ): T
+
+        /**
          * The requested page of the report has more usage than one page can hold. Send a lower
          * `limit` and page through the rest.
          */
@@ -6405,8 +8503,8 @@ private constructor(
         fun visitPluginNameTaken(pluginNameTaken: BetaPluginNameTakenErrorDetails): T
 
         /**
-         * One of the Plugin's skills has the name of an organization skill. `skill_name` is that
-         * name.
+         * One of the Plugin's skills has the name of an organization skill that this API does not
+         * list. `skill_name` is that name.
          */
         fun visitSkillNameTaken(skillNameTaken: BetaSkillNameTakenErrorDetails): T
 
@@ -6426,6 +8524,84 @@ private constructor(
          * scan finishes.
          */
         fun visitScanPending(scanPending: BetaScanPendingErrorDetails): T
+
+        /**
+         * The organization has more connectors than this endpoint can list or, with the `enabled`
+         * filter, more connector tool restrictions than it can filter by, and retrying will not
+         * help. The message says whether listing without `enabled` will.
+         */
+        fun visitTooManyConnectors(tooManyConnectors: BetaTooManyConnectorsErrorDetails): T
+
+        /**
+         * There are more connector requests than this endpoint can read in one call, and retrying
+         * will not help. The message says which filter, if any, narrows the call.
+         */
+        fun visitTooManyConnectorRequests(
+            tooManyConnectorRequests: BetaTooManyConnectorRequestsErrorDetails
+        ): T
+
+        /**
+         * The organization enabled this connector earlier and has since removed it, and only an
+         * owner in claude.ai can enable it again, which approves the Connector Request.
+         */
+        fun visitConnectorPreviouslyRemoved(
+            connectorPreviouslyRemoved: BetaConnectorPreviouslyRemovedErrorDetails
+        ): T
+
+        /**
+         * The Connector Request was denied and no member is waiting on it, so it cannot be
+         * approved. Enable the connector in claude.ai's settings, or remove any Connector Request
+         * Block and approve after a member asks again.
+         */
+        fun visitConnectorRequestDenied(
+            connectorRequestDenied: BetaConnectorRequestDeniedErrorDetails
+        ): T
+
+        /**
+         * Enabling the connector needs input that only claude.ai's settings can take, so it cannot
+         * be enabled through this API. An owner who enables it in claude.ai approves the Connector
+         * Request.
+         */
+        fun visitConnectorRequiresSetup(
+            connectorRequiresSetup: BetaConnectorRequiresSetupErrorDetails
+        ): T
+
+        /**
+         * The connector cannot be enabled for the organization, through this API or in claude.ai:
+         * for example, the connector directory no longer lists it or does not offer it to the
+         * organization. Deny the Connector Request so that the members waiting on it are answered.
+         */
+        fun visitConnectorUnavailable(connectorUnavailable: BetaConnectorUnavailableErrorDetails): T
+
+        /**
+         * The organization must accept legal terms each time it enables a connector, which only a
+         * signed-in owner can do, so the connector cannot be enabled through this API. An owner who
+         * enables it in claude.ai approves the Connector Request.
+         */
+        fun visitLegalAttestationRequired(
+            legalAttestationRequired: BetaLegalAttestationRequiredErrorDetails
+        ): T
+
+        /**
+         * The connector was enabled and the Connector Request approved, but its Connector Request
+         * Block could not be removed. Repeat the request, or delete the block, to finish.
+         */
+        fun visitBlockNotRemoved(blockNotRemoved: BetaBlockNotRemovedErrorDetails): T
+
+        /**
+         * The Connector Request is already approved and no member is waiting on it, so it cannot be
+         * denied. Set a Connector Request Block if members should not be able to ask for the
+         * connector again.
+         */
+        fun visitConnectorRequestApproved(
+            connectorRequestApproved: BetaConnectorRequestApprovedErrorDetails
+        ): T
+
+        /**
+         * The members waiting on the connector were denied, but the Connector Request Block could
+         * not be recorded. Repeat the request to finish.
+         */
+        fun visitBlockNotRecorded(blockNotRecorded: BetaBlockNotRecordedErrorDetails): T
 
         /**
          * The request body did not finish arriving in time, so nothing was done. Send a smaller
@@ -6532,17 +8708,65 @@ private constructor(
         ): T
 
         /**
-         * The Bundle has an attachment this API does not support editing, so its instructions can
-         * be changed only in claude.ai.
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
          */
         fun visitBundleAttachmentNotSupported(
             bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
         ): T
 
-        /**
-         * This Bundle's instructions are managed in claude.ai and can't be changed through the API.
-         */
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
         fun visitBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails): T
+
+        /**
+         * The request is not supported for an organization that may use customer-managed encryption
+         * keys.
+         */
+        fun visitCmekNotRuledOut(cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails): T
+
+        /**
+         * The request is not supported for an organization that uses customer-managed encryption
+         * keys.
+         */
+        fun visitCmekOperationUnsupported(
+            cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
+        ): T
+
+        /**
+         * The update adds an entry, and the list would hold more distinct entries than the limit.
+         */
+        fun visitPluginLimitExceeded(pluginLimitExceeded: BetaPluginLimitExceededErrorDetails): T
+
+        /** The update adds a Plugin that is not available to the organization. */
+        fun visitPluginNotAvailable(pluginNotAvailable: BetaPluginNotAvailableErrorDetails): T
+
+        /** Remote sessions are not enabled for the organization. */
+        fun visitRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ): T
+
+        /**
+         * The update adds an entry, and the request or the Bundle would hold more than the limit.
+         */
+        fun visitRepositoryLimitExceeded(
+            repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails
+        ): T
+
+        /** An added entry names nothing available to the organization. */
+        fun visitRepositoryNotAvailable(
+            repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails
+        ): T
+
+        /**
+         * An added entry would raise read-only access that the Bundle grants. Read-only access is
+         * changed in claude.ai.
+         */
+        fun visitRepositoryReadOnly(repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails): T
+
+        /**
+         * An added entry is a former name of a repository that is available to the organization.
+         */
+        fun visitRepositoryRenamed(repositoryRenamed: BetaRepositoryRenamedErrorDetails): T
 
         /**
          * Maps an unknown variant of [ErrorDetails] to a value of type [T].
@@ -6607,6 +8831,15 @@ private constructor(
                 "image_dimensions_too_large" -> {
                     return deserializeImageDimensionsTooLarge(node, json)
                 }
+                "inference_geo_required" -> {
+                    return deserializeInferenceGeoRequired(node, json)
+                }
+                "media_download_failed" -> {
+                    return deserializeMediaDownloadFailed(node, json)
+                }
+                "media_processing_failed" -> {
+                    return deserializeMediaProcessingFailed(node, json)
+                }
                 "organization_on_hold" -> {
                     return deserializeOrganizationOnHold(node, json)
                 }
@@ -6618,6 +8851,9 @@ private constructor(
                 }
                 "request_body_encoding_unsupported" -> {
                     return deserializeRequestBodyEncodingUnsupported(node, json)
+                }
+                "request_json_values_limit_exceeded" -> {
+                    return deserializeRequestJsonValuesLimitExceeded(node, json)
                 }
                 "thread_already_continued" -> {
                     return deserializeThreadAlreadyContinued(node, json)
@@ -6645,6 +8881,9 @@ private constructor(
                 }
                 "linked_organization_spend_limit_reached" -> {
                     return deserializeLinkedOrganizationSpendLimitReached(node, json)
+                }
+                "linked_billing_required" -> {
+                    return deserializeLinkedBillingRequired(node, json)
                 }
                 "user_profile_billing_not_authorized" -> {
                     return deserializeUserProfileBillingNotAuthorized(node, json)
@@ -6678,6 +8917,9 @@ private constructor(
                 }
                 "compaction_unavailable" -> {
                     return deserializeCompactionUnavailable(node, json)
+                }
+                "document_text_limit_exceeded" -> {
+                    return deserializeDocumentTextLimitExceeded(node, json)
                 }
                 "workspace_human_review_disabled" -> {
                     return deserializeWorkspaceHumanReviewDisabled(node, json)
@@ -6757,6 +8999,9 @@ private constructor(
                 "workspace_created_incomplete" -> {
                     return deserializeWorkspaceCreatedIncomplete(node, json)
                 }
+                "baa_confirmation_required" -> {
+                    return deserializeBaaConfirmationRequired(node, json)
+                }
                 "storage_profile_mismatch" -> {
                     return deserializeStorageProfileMismatch(node, json)
                 }
@@ -6771,6 +9016,9 @@ private constructor(
                 }
                 "workspace_member_limit_exceeded" -> {
                     return deserializeWorkspaceMemberLimitExceeded(node, json)
+                }
+                "compliance_api_in_use" -> {
+                    return deserializeComplianceApiInUse(node, json)
                 }
                 "organization_type_not_supported" -> {
                     return deserializeOrganizationTypeNotSupported(node, json)
@@ -6913,6 +9161,36 @@ private constructor(
                 "workspace_changed_concurrently" -> {
                     return deserializeWorkspaceChangedConcurrently(node, json)
                 }
+                "ip_not_in_allowed_range" -> {
+                    return deserializeIpNotInAllowedRange(node, json)
+                }
+                "ip_allowlist_cannot_remove_last_range" -> {
+                    return deserializeIpAllowlistCannotRemoveLastRange(node, json)
+                }
+                "ip_allowlist_duplicate_range" -> {
+                    return deserializeIpAllowlistDuplicateRange(node, json)
+                }
+                "ip_allowlist_range_too_broad" -> {
+                    return deserializeIpAllowlistRangeTooBroad(node, json)
+                }
+                "ip_allowlist_too_many_changes" -> {
+                    return deserializeIpAllowlistTooManyChanges(node, json)
+                }
+                "ip_allowlist_too_many_ranges" -> {
+                    return deserializeIpAllowlistTooManyRanges(node, json)
+                }
+                "ip_allowlist_would_lock_out" -> {
+                    return deserializeIpAllowlistWouldLockOut(node, json)
+                }
+                "ip_allowlist_changes_disabled" -> {
+                    return deserializeIpAllowlistChangesDisabled(node, json)
+                }
+                "ip_allowlist_busy" -> {
+                    return deserializeIpAllowlistBusy(node, json)
+                }
+                "ip_allowlist_version_mismatch" -> {
+                    return deserializeIpAllowlistVersionMismatch(node, json)
+                }
                 "report_page_too_large" -> {
                     return deserializeReportPageTooLarge(node, json)
                 }
@@ -6939,6 +9217,36 @@ private constructor(
                 }
                 "scan_pending" -> {
                     return deserializeScanPending(node, json)
+                }
+                "too_many_connectors" -> {
+                    return deserializeTooManyConnectors(node, json)
+                }
+                "too_many_connector_requests" -> {
+                    return deserializeTooManyConnectorRequests(node, json)
+                }
+                "connector_previously_removed" -> {
+                    return deserializeConnectorPreviouslyRemoved(node, json)
+                }
+                "connector_request_denied" -> {
+                    return deserializeConnectorRequestDenied(node, json)
+                }
+                "connector_requires_setup" -> {
+                    return deserializeConnectorRequiresSetup(node, json)
+                }
+                "connector_unavailable" -> {
+                    return deserializeConnectorUnavailable(node, json)
+                }
+                "legal_attestation_required" -> {
+                    return deserializeLegalAttestationRequired(node, json)
+                }
+                "block_not_removed" -> {
+                    return deserializeBlockNotRemoved(node, json)
+                }
+                "connector_request_approved" -> {
+                    return deserializeConnectorRequestApproved(node, json)
+                }
+                "block_not_recorded" -> {
+                    return deserializeBlockNotRecorded(node, json)
                 }
                 "request_body_timeout" -> {
                     return deserializeRequestBodyTimeout(node, json)
@@ -6990,6 +9298,33 @@ private constructor(
                 }
                 "bundle_on_call" -> {
                     return deserializeBundleOnCall(node, json)
+                }
+                "cmek_not_ruled_out" -> {
+                    return deserializeCmekNotRuledOut(node, json)
+                }
+                "cmek_operation_unsupported" -> {
+                    return deserializeCmekOperationUnsupported(node, json)
+                }
+                "plugin_limit_exceeded" -> {
+                    return deserializePluginLimitExceeded(node, json)
+                }
+                "plugin_not_available" -> {
+                    return deserializePluginNotAvailable(node, json)
+                }
+                "remote_sessions_not_enabled" -> {
+                    return deserializeRemoteSessionsNotEnabled(node, json)
+                }
+                "repository_limit_exceeded" -> {
+                    return deserializeRepositoryLimitExceeded(node, json)
+                }
+                "repository_not_available" -> {
+                    return deserializeRepositoryNotAvailable(node, json)
+                }
+                "repository_read_only" -> {
+                    return deserializeRepositoryReadOnly(node, json)
+                }
+                "repository_renamed" -> {
+                    return deserializeRepositoryRenamed(node, json)
                 }
             }
 
@@ -7125,6 +9460,33 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeInferenceGeoRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<InferenceGeoRequiredErrorDetails>())?.let {
+                ErrorDetails(inferenceGeoRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMediaDownloadFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<MediaDownloadFailedErrorDetails>())?.let {
+                ErrorDetails(mediaDownloadFailed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMediaProcessingFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<MediaProcessingFailedErrorDetails>())?.let {
+                ErrorDetails(mediaProcessingFailed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeOrganizationOnHold(
             node: JsonNode,
             json: JsonValue,
@@ -7161,6 +9523,18 @@ private constructor(
                     jacksonTypeRef<RequestBodyEncodingUnsupportedErrorDetails>(),
                 )
                 ?.let { ErrorDetails(requestBodyEncodingUnsupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRequestJsonValuesLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<RequestJsonValuesLimitExceededErrorDetails>(),
+                )
+                ?.let { ErrorDetails(requestJsonValuesLimitExceeded = it, _json = json) }
                 ?: ErrorDetails(_json = json)
         }
 
@@ -7249,6 +9623,15 @@ private constructor(
                 )
                 ?.let { ErrorDetails(linkedOrganizationSpendLimitReached = it, _json = json) }
                 ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeLinkedBillingRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<LinkedBillingRequiredErrorDetails>())?.let {
+                ErrorDetails(linkedBillingRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeUserProfileBillingNotAuthorized(
@@ -7354,6 +9737,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<CompactionUnavailableErrorDetails>())?.let {
                 ErrorDetails(compactionUnavailable = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDocumentTextLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<DocumentTextLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(documentTextLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeWorkspaceHumanReviewDisabled(
@@ -7596,6 +9988,15 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeBaaConfirmationRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BaaConfirmationRequiredErrorDetails>())
+                ?.let { ErrorDetails(baaConfirmationRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeStorageProfileMismatch(
             node: JsonNode,
             json: JsonValue,
@@ -7639,6 +10040,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<WorkspaceMemberLimitExceededErrorDetails>())
                 ?.let { ErrorDetails(workspaceMemberLimitExceeded = it, _json = json) }
                 ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeComplianceApiInUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ComplianceApiInUseErrorDetails>())?.let {
+                ErrorDetails(complianceApiInUse = it, _json = json)
+            } ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeOrganizationTypeNotSupported(
@@ -8112,6 +10522,105 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeIpNotInAllowedRange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpNotInAllowedRangeErrorDetails>())
+                ?.let { ErrorDetails(ipNotInAllowedRange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistCannotRemoveLastRange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaIpAllowlistCannotRemoveLastRangeErrorDetails>(),
+                )
+                ?.let { ErrorDetails(ipAllowlistCannotRemoveLastRange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistDuplicateRange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistDuplicateRangeErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistDuplicateRange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistRangeTooBroad(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistRangeTooBroadErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistRangeTooBroad = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistTooManyChanges(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistTooManyChangesErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistTooManyChanges = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistTooManyRanges(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistTooManyRangesErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistTooManyRanges = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistWouldLockOut(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistWouldLockOutErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistWouldLockOut = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistChangesDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaIpAllowlistChangesDisabledErrorDetails>(),
+                )
+                ?.let { ErrorDetails(ipAllowlistChangesDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistBusy(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistBusyErrorDetails>())?.let {
+                ErrorDetails(ipAllowlistBusy = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistVersionMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaIpAllowlistVersionMismatchErrorDetails>(),
+                )
+                ?.let { ErrorDetails(ipAllowlistVersionMismatch = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeReportPageTooLarge(
             node: JsonNode,
             json: JsonValue,
@@ -8193,6 +10702,99 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<BetaScanPendingErrorDetails>())?.let {
                 ErrorDetails(scanPending = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTooManyConnectors(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTooManyConnectorsErrorDetails>())?.let {
+                ErrorDetails(tooManyConnectors = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeTooManyConnectorRequests(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaTooManyConnectorRequestsErrorDetails>())
+                ?.let { ErrorDetails(tooManyConnectorRequests = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorPreviouslyRemoved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaConnectorPreviouslyRemovedErrorDetails>(),
+                )
+                ?.let { ErrorDetails(connectorPreviouslyRemoved = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorRequestDenied(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorRequestDeniedErrorDetails>())
+                ?.let { ErrorDetails(connectorRequestDenied = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorRequiresSetup(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorRequiresSetupErrorDetails>())
+                ?.let { ErrorDetails(connectorRequiresSetup = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorUnavailableErrorDetails>())
+                ?.let { ErrorDetails(connectorUnavailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeLegalAttestationRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaLegalAttestationRequiredErrorDetails>())
+                ?.let { ErrorDetails(legalAttestationRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeBlockNotRemoved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaBlockNotRemovedErrorDetails>())?.let {
+                ErrorDetails(blockNotRemoved = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeConnectorRequestApproved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaConnectorRequestApprovedErrorDetails>())
+                ?.let { ErrorDetails(connectorRequestApproved = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeBlockNotRecorded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaBlockNotRecordedErrorDetails>())?.let {
+                ErrorDetails(blockNotRecorded = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
 
@@ -8378,6 +10980,87 @@ private constructor(
                 ErrorDetails(bundleOnCall = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
+
+        private fun ObjectCodec.deserializeCmekNotRuledOut(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotRuledOutErrorDetails>())?.let {
+                ErrorDetails(cmekNotRuledOut = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekOperationUnsupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekOperationUnsupportedErrorDetails>())
+                ?.let { ErrorDetails(cmekOperationUnsupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializePluginLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaPluginLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(pluginLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializePluginNotAvailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaPluginNotAvailableErrorDetails>())?.let {
+                ErrorDetails(pluginNotAvailable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRemoteSessionsNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRemoteSessionsNotEnabledErrorDetails>())
+                ?.let { ErrorDetails(remoteSessionsNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(repositoryLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryNotAvailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryNotAvailableErrorDetails>())
+                ?.let { ErrorDetails(repositoryNotAvailable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryReadOnly(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryReadOnlyErrorDetails>())?.let {
+                ErrorDetails(repositoryReadOnly = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRepositoryRenamed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryRenamedErrorDetails>())?.let {
+                ErrorDetails(repositoryRenamed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
     }
 
     internal class Serializer : BaseSerializer<ErrorDetails>(ErrorDetails::class) {
@@ -8415,6 +11098,12 @@ private constructor(
                     generator.writeObject(value.compactionToolChangesMismatch)
                 value.imageDimensionsTooLarge != null ->
                     generator.writeObject(value.imageDimensionsTooLarge)
+                value.inferenceGeoRequired != null ->
+                    generator.writeObject(value.inferenceGeoRequired)
+                value.mediaDownloadFailed != null ->
+                    generator.writeObject(value.mediaDownloadFailed)
+                value.mediaProcessingFailed != null ->
+                    generator.writeObject(value.mediaProcessingFailed)
                 value.organizationOnHold != null -> generator.writeObject(value.organizationOnHold)
                 value.organizationUrlFetchDisabled != null ->
                     generator.writeObject(value.organizationUrlFetchDisabled)
@@ -8422,6 +11111,8 @@ private constructor(
                     generator.writeObject(value.requestBodyEncodingInvalid)
                 value.requestBodyEncodingUnsupported != null ->
                     generator.writeObject(value.requestBodyEncodingUnsupported)
+                value.requestJsonValuesLimitExceeded != null ->
+                    generator.writeObject(value.requestJsonValuesLimitExceeded)
                 value.threadAlreadyContinued != null ->
                     generator.writeObject(value.threadAlreadyContinued)
                 value.threadContinueInFlight != null ->
@@ -8439,6 +11130,8 @@ private constructor(
                     generator.writeObject(value.linkedOrganizationBillingUnavailable)
                 value.linkedOrganizationSpendLimitReached != null ->
                     generator.writeObject(value.linkedOrganizationSpendLimitReached)
+                value.linkedBillingRequired != null ->
+                    generator.writeObject(value.linkedBillingRequired)
                 value.userProfileBillingNotAuthorized != null ->
                     generator.writeObject(value.userProfileBillingNotAuthorized)
                 value.userProfileNotBillable != null ->
@@ -8457,6 +11150,8 @@ private constructor(
                 value.storageNotReady != null -> generator.writeObject(value.storageNotReady)
                 value.compactionUnavailable != null ->
                     generator.writeObject(value.compactionUnavailable)
+                value.documentTextLimitExceeded != null ->
+                    generator.writeObject(value.documentTextLimitExceeded)
                 value.workspaceHumanReviewDisabled != null ->
                     generator.writeObject(value.workspaceHumanReviewDisabled)
                 value.storageQuotaExceeded != null ->
@@ -8505,6 +11200,8 @@ private constructor(
                 value.externalKeyChanged != null -> generator.writeObject(value.externalKeyChanged)
                 value.workspaceCreatedIncomplete != null ->
                     generator.writeObject(value.workspaceCreatedIncomplete)
+                value.baaConfirmationRequired != null ->
+                    generator.writeObject(value.baaConfirmationRequired)
                 value.storageProfileMismatch != null ->
                     generator.writeObject(value.storageProfileMismatch)
                 value.userProfileCleared != null -> generator.writeObject(value.userProfileCleared)
@@ -8514,6 +11211,7 @@ private constructor(
                     generator.writeObject(value.storageAttachedDuringArchive)
                 value.workspaceMemberLimitExceeded != null ->
                     generator.writeObject(value.workspaceMemberLimitExceeded)
+                value.complianceApiInUse != null -> generator.writeObject(value.complianceApiInUse)
                 value.organizationTypeNotSupported != null ->
                     generator.writeObject(value.organizationTypeNotSupported)
                 value.parentOrganizationRequired != null ->
@@ -8595,6 +11293,25 @@ private constructor(
                     generator.writeObject(value.storageChangedConcurrently)
                 value.workspaceChangedConcurrently != null ->
                     generator.writeObject(value.workspaceChangedConcurrently)
+                value.ipNotInAllowedRange != null ->
+                    generator.writeObject(value.ipNotInAllowedRange)
+                value.ipAllowlistCannotRemoveLastRange != null ->
+                    generator.writeObject(value.ipAllowlistCannotRemoveLastRange)
+                value.ipAllowlistDuplicateRange != null ->
+                    generator.writeObject(value.ipAllowlistDuplicateRange)
+                value.ipAllowlistRangeTooBroad != null ->
+                    generator.writeObject(value.ipAllowlistRangeTooBroad)
+                value.ipAllowlistTooManyChanges != null ->
+                    generator.writeObject(value.ipAllowlistTooManyChanges)
+                value.ipAllowlistTooManyRanges != null ->
+                    generator.writeObject(value.ipAllowlistTooManyRanges)
+                value.ipAllowlistWouldLockOut != null ->
+                    generator.writeObject(value.ipAllowlistWouldLockOut)
+                value.ipAllowlistChangesDisabled != null ->
+                    generator.writeObject(value.ipAllowlistChangesDisabled)
+                value.ipAllowlistBusy != null -> generator.writeObject(value.ipAllowlistBusy)
+                value.ipAllowlistVersionMismatch != null ->
+                    generator.writeObject(value.ipAllowlistVersionMismatch)
                 value.reportPageTooLarge != null -> generator.writeObject(value.reportPageTooLarge)
                 value.tooManyReportGroups != null ->
                     generator.writeObject(value.tooManyReportGroups)
@@ -8607,6 +11324,23 @@ private constructor(
                     generator.writeObject(value.registrationPending)
                 value.scanFailed != null -> generator.writeObject(value.scanFailed)
                 value.scanPending != null -> generator.writeObject(value.scanPending)
+                value.tooManyConnectors != null -> generator.writeObject(value.tooManyConnectors)
+                value.tooManyConnectorRequests != null ->
+                    generator.writeObject(value.tooManyConnectorRequests)
+                value.connectorPreviouslyRemoved != null ->
+                    generator.writeObject(value.connectorPreviouslyRemoved)
+                value.connectorRequestDenied != null ->
+                    generator.writeObject(value.connectorRequestDenied)
+                value.connectorRequiresSetup != null ->
+                    generator.writeObject(value.connectorRequiresSetup)
+                value.connectorUnavailable != null ->
+                    generator.writeObject(value.connectorUnavailable)
+                value.legalAttestationRequired != null ->
+                    generator.writeObject(value.legalAttestationRequired)
+                value.blockNotRemoved != null -> generator.writeObject(value.blockNotRemoved)
+                value.connectorRequestApproved != null ->
+                    generator.writeObject(value.connectorRequestApproved)
+                value.blockNotRecorded != null -> generator.writeObject(value.blockNotRecorded)
                 value.requestBodyTimeout != null -> generator.writeObject(value.requestBodyTimeout)
                 value.settingsDocumentLimitExceeded != null ->
                     generator.writeObject(value.settingsDocumentLimitExceeded)
@@ -8637,6 +11371,20 @@ private constructor(
                 value.bundleAttachmentNotSupported != null ->
                     generator.writeObject(value.bundleAttachmentNotSupported)
                 value.bundleOnCall != null -> generator.writeObject(value.bundleOnCall)
+                value.cmekNotRuledOut != null -> generator.writeObject(value.cmekNotRuledOut)
+                value.cmekOperationUnsupported != null ->
+                    generator.writeObject(value.cmekOperationUnsupported)
+                value.pluginLimitExceeded != null ->
+                    generator.writeObject(value.pluginLimitExceeded)
+                value.pluginNotAvailable != null -> generator.writeObject(value.pluginNotAvailable)
+                value.remoteSessionsNotEnabled != null ->
+                    generator.writeObject(value.remoteSessionsNotEnabled)
+                value.repositoryLimitExceeded != null ->
+                    generator.writeObject(value.repositoryLimitExceeded)
+                value.repositoryNotAvailable != null ->
+                    generator.writeObject(value.repositoryNotAvailable)
+                value.repositoryReadOnly != null -> generator.writeObject(value.repositoryReadOnly)
+                value.repositoryRenamed != null -> generator.writeObject(value.repositoryRenamed)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ErrorDetails")
             }
@@ -8704,6 +11452,13 @@ private constructor(
             @JvmField
             val IMAGE_DIMENSIONS_TOO_LARGE = ErrorCode(JsonField.of("image_dimensions_too_large"))
 
+            @JvmField val INFERENCE_GEO_REQUIRED = ErrorCode(JsonField.of("inference_geo_required"))
+
+            @JvmField val MEDIA_DOWNLOAD_FAILED = ErrorCode(JsonField.of("media_download_failed"))
+
+            @JvmField
+            val MEDIA_PROCESSING_FAILED = ErrorCode(JsonField.of("media_processing_failed"))
+
             @JvmField val ORGANIZATION_ON_HOLD = ErrorCode(JsonField.of("organization_on_hold"))
 
             @JvmField
@@ -8717,6 +11472,10 @@ private constructor(
             @JvmField
             val REQUEST_BODY_ENCODING_UNSUPPORTED =
                 ErrorCode(JsonField.of("request_body_encoding_unsupported"))
+
+            @JvmField
+            val REQUEST_JSON_VALUES_LIMIT_EXCEEDED =
+                ErrorCode(JsonField.of("request_json_values_limit_exceeded"))
 
             @JvmField
             val THREAD_ALREADY_CONTINUED = ErrorCode(JsonField.of("thread_already_continued"))
@@ -8744,6 +11503,9 @@ private constructor(
             @JvmField
             val LINKED_ORGANIZATION_SPEND_LIMIT_REACHED =
                 ErrorCode(JsonField.of("linked_organization_spend_limit_reached"))
+
+            @JvmField
+            val LINKED_BILLING_REQUIRED = ErrorCode(JsonField.of("linked_billing_required"))
 
             @JvmField
             val USER_PROFILE_BILLING_NOT_AUTHORIZED =
@@ -8777,6 +11539,10 @@ private constructor(
             @JvmField val STORAGE_NOT_READY = ErrorCode(JsonField.of("storage_not_ready"))
 
             @JvmField val COMPACTION_UNAVAILABLE = ErrorCode(JsonField.of("compaction_unavailable"))
+
+            @JvmField
+            val DOCUMENT_TEXT_LIMIT_EXCEEDED =
+                ErrorCode(JsonField.of("document_text_limit_exceeded"))
 
             @JvmField
             val WORKSPACE_HUMAN_REVIEW_DISABLED =
@@ -8860,6 +11626,9 @@ private constructor(
                 ErrorCode(JsonField.of("workspace_created_incomplete"))
 
             @JvmField
+            val BAA_CONFIRMATION_REQUIRED = ErrorCode(JsonField.of("baa_confirmation_required"))
+
+            @JvmField
             val STORAGE_PROFILE_MISMATCH = ErrorCode(JsonField.of("storage_profile_mismatch"))
 
             @JvmField val USER_PROFILE_CLEARED = ErrorCode(JsonField.of("user_profile_cleared"))
@@ -8873,6 +11642,8 @@ private constructor(
             @JvmField
             val WORKSPACE_MEMBER_LIMIT_EXCEEDED =
                 ErrorCode(JsonField.of("workspace_member_limit_exceeded"))
+
+            @JvmField val COMPLIANCE_API_IN_USE = ErrorCode(JsonField.of("compliance_api_in_use"))
 
             @JvmField
             val ORGANIZATION_TYPE_NOT_SUPPORTED =
@@ -9019,6 +11790,42 @@ private constructor(
             val WORKSPACE_CHANGED_CONCURRENTLY =
                 ErrorCode(JsonField.of("workspace_changed_concurrently"))
 
+            @JvmField
+            val IP_NOT_IN_ALLOWED_RANGE = ErrorCode(JsonField.of("ip_not_in_allowed_range"))
+
+            @JvmField
+            val IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE =
+                ErrorCode(JsonField.of("ip_allowlist_cannot_remove_last_range"))
+
+            @JvmField
+            val IP_ALLOWLIST_DUPLICATE_RANGE =
+                ErrorCode(JsonField.of("ip_allowlist_duplicate_range"))
+
+            @JvmField
+            val IP_ALLOWLIST_RANGE_TOO_BROAD =
+                ErrorCode(JsonField.of("ip_allowlist_range_too_broad"))
+
+            @JvmField
+            val IP_ALLOWLIST_TOO_MANY_CHANGES =
+                ErrorCode(JsonField.of("ip_allowlist_too_many_changes"))
+
+            @JvmField
+            val IP_ALLOWLIST_TOO_MANY_RANGES =
+                ErrorCode(JsonField.of("ip_allowlist_too_many_ranges"))
+
+            @JvmField
+            val IP_ALLOWLIST_WOULD_LOCK_OUT = ErrorCode(JsonField.of("ip_allowlist_would_lock_out"))
+
+            @JvmField
+            val IP_ALLOWLIST_CHANGES_DISABLED =
+                ErrorCode(JsonField.of("ip_allowlist_changes_disabled"))
+
+            @JvmField val IP_ALLOWLIST_BUSY = ErrorCode(JsonField.of("ip_allowlist_busy"))
+
+            @JvmField
+            val IP_ALLOWLIST_VERSION_MISMATCH =
+                ErrorCode(JsonField.of("ip_allowlist_version_mismatch"))
+
             @JvmField val REPORT_PAGE_TOO_LARGE = ErrorCode(JsonField.of("report_page_too_large"))
 
             @JvmField val TOO_MANY_REPORT_GROUPS = ErrorCode(JsonField.of("too_many_report_groups"))
@@ -9038,6 +11845,33 @@ private constructor(
             @JvmField val SCAN_FAILED = ErrorCode(JsonField.of("scan_failed"))
 
             @JvmField val SCAN_PENDING = ErrorCode(JsonField.of("scan_pending"))
+
+            @JvmField val TOO_MANY_CONNECTORS = ErrorCode(JsonField.of("too_many_connectors"))
+
+            @JvmField
+            val TOO_MANY_CONNECTOR_REQUESTS = ErrorCode(JsonField.of("too_many_connector_requests"))
+
+            @JvmField
+            val CONNECTOR_PREVIOUSLY_REMOVED =
+                ErrorCode(JsonField.of("connector_previously_removed"))
+
+            @JvmField
+            val CONNECTOR_REQUEST_DENIED = ErrorCode(JsonField.of("connector_request_denied"))
+
+            @JvmField
+            val CONNECTOR_REQUIRES_SETUP = ErrorCode(JsonField.of("connector_requires_setup"))
+
+            @JvmField val CONNECTOR_UNAVAILABLE = ErrorCode(JsonField.of("connector_unavailable"))
+
+            @JvmField
+            val LEGAL_ATTESTATION_REQUIRED = ErrorCode(JsonField.of("legal_attestation_required"))
+
+            @JvmField val BLOCK_NOT_REMOVED = ErrorCode(JsonField.of("block_not_removed"))
+
+            @JvmField
+            val CONNECTOR_REQUEST_APPROVED = ErrorCode(JsonField.of("connector_request_approved"))
+
+            @JvmField val BLOCK_NOT_RECORDED = ErrorCode(JsonField.of("block_not_recorded"))
 
             @JvmField val REQUEST_BODY_TIMEOUT = ErrorCode(JsonField.of("request_body_timeout"))
 
@@ -9096,6 +11930,28 @@ private constructor(
 
             @JvmField val BUNDLE_ON_CALL = ErrorCode(JsonField.of("bundle_on_call"))
 
+            @JvmField val CMEK_NOT_RULED_OUT = ErrorCode(JsonField.of("cmek_not_ruled_out"))
+
+            @JvmField
+            val CMEK_OPERATION_UNSUPPORTED = ErrorCode(JsonField.of("cmek_operation_unsupported"))
+
+            @JvmField val PLUGIN_LIMIT_EXCEEDED = ErrorCode(JsonField.of("plugin_limit_exceeded"))
+
+            @JvmField val PLUGIN_NOT_AVAILABLE = ErrorCode(JsonField.of("plugin_not_available"))
+
+            @JvmField
+            val REMOTE_SESSIONS_NOT_ENABLED = ErrorCode(JsonField.of("remote_sessions_not_enabled"))
+
+            @JvmField
+            val REPOSITORY_LIMIT_EXCEEDED = ErrorCode(JsonField.of("repository_limit_exceeded"))
+
+            @JvmField
+            val REPOSITORY_NOT_AVAILABLE = ErrorCode(JsonField.of("repository_not_available"))
+
+            @JvmField val REPOSITORY_READ_ONLY = ErrorCode(JsonField.of("repository_read_only"))
+
+            @JvmField val REPOSITORY_RENAMED = ErrorCode(JsonField.of("repository_renamed"))
+
             @JvmStatic
             fun of(value: String): ErrorCode =
                 // Intern known values so `==` works
@@ -9114,10 +11970,14 @@ private constructor(
                     "compaction_too_many_tool_references" -> COMPACTION_TOO_MANY_TOOL_REFERENCES
                     "compaction_tool_changes_mismatch" -> COMPACTION_TOOL_CHANGES_MISMATCH
                     "image_dimensions_too_large" -> IMAGE_DIMENSIONS_TOO_LARGE
+                    "inference_geo_required" -> INFERENCE_GEO_REQUIRED
+                    "media_download_failed" -> MEDIA_DOWNLOAD_FAILED
+                    "media_processing_failed" -> MEDIA_PROCESSING_FAILED
                     "organization_on_hold" -> ORGANIZATION_ON_HOLD
                     "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
                     "request_body_encoding_unsupported" -> REQUEST_BODY_ENCODING_UNSUPPORTED
+                    "request_json_values_limit_exceeded" -> REQUEST_JSON_VALUES_LIMIT_EXCEEDED
                     "thread_already_continued" -> THREAD_ALREADY_CONTINUED
                     "thread_continue_in_flight" -> THREAD_CONTINUE_IN_FLIGHT
                     "thread_fingerprint_mismatch" -> THREAD_FINGERPRINT_MISMATCH
@@ -9129,6 +11989,7 @@ private constructor(
                         LINKED_ORGANIZATION_BILLING_UNAVAILABLE
                     "linked_organization_spend_limit_reached" ->
                         LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+                    "linked_billing_required" -> LINKED_BILLING_REQUIRED
                     "user_profile_billing_not_authorized" -> USER_PROFILE_BILLING_NOT_AUTHORIZED
                     "user_profile_not_billable" -> USER_PROFILE_NOT_BILLABLE
                     "thread_not_found" -> THREAD_NOT_FOUND
@@ -9140,6 +12001,7 @@ private constructor(
                     "cmek_key_unreachable" -> CMEK_KEY_UNREACHABLE
                     "storage_not_ready" -> STORAGE_NOT_READY
                     "compaction_unavailable" -> COMPACTION_UNAVAILABLE
+                    "document_text_limit_exceeded" -> DOCUMENT_TEXT_LIMIT_EXCEEDED
                     "workspace_human_review_disabled" -> WORKSPACE_HUMAN_REVIEW_DISABLED
                     "storage_quota_exceeded" -> STORAGE_QUOTA_EXCEEDED
                     "file_not_downloadable" -> FILE_NOT_DOWNLOADABLE
@@ -9167,11 +12029,13 @@ private constructor(
                     "workspace_policy_violation" -> WORKSPACE_POLICY_VIOLATION
                     "external_key_changed" -> EXTERNAL_KEY_CHANGED
                     "workspace_created_incomplete" -> WORKSPACE_CREATED_INCOMPLETE
+                    "baa_confirmation_required" -> BAA_CONFIRMATION_REQUIRED
                     "storage_profile_mismatch" -> STORAGE_PROFILE_MISMATCH
                     "user_profile_cleared" -> USER_PROFILE_CLEARED
                     "change_outcome_unknown" -> CHANGE_OUTCOME_UNKNOWN
                     "storage_attached_during_archive" -> STORAGE_ATTACHED_DURING_ARCHIVE
                     "workspace_member_limit_exceeded" -> WORKSPACE_MEMBER_LIMIT_EXCEEDED
+                    "compliance_api_in_use" -> COMPLIANCE_API_IN_USE
                     "organization_type_not_supported" -> ORGANIZATION_TYPE_NOT_SUPPORTED
                     "parent_organization_required" -> PARENT_ORGANIZATION_REQUIRED
                     "rbac_role_not_found" -> RBAC_ROLE_NOT_FOUND
@@ -9220,6 +12084,16 @@ private constructor(
                     "storage_profile_still_required" -> STORAGE_PROFILE_STILL_REQUIRED
                     "storage_changed_concurrently" -> STORAGE_CHANGED_CONCURRENTLY
                     "workspace_changed_concurrently" -> WORKSPACE_CHANGED_CONCURRENTLY
+                    "ip_not_in_allowed_range" -> IP_NOT_IN_ALLOWED_RANGE
+                    "ip_allowlist_cannot_remove_last_range" -> IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+                    "ip_allowlist_duplicate_range" -> IP_ALLOWLIST_DUPLICATE_RANGE
+                    "ip_allowlist_range_too_broad" -> IP_ALLOWLIST_RANGE_TOO_BROAD
+                    "ip_allowlist_too_many_changes" -> IP_ALLOWLIST_TOO_MANY_CHANGES
+                    "ip_allowlist_too_many_ranges" -> IP_ALLOWLIST_TOO_MANY_RANGES
+                    "ip_allowlist_would_lock_out" -> IP_ALLOWLIST_WOULD_LOCK_OUT
+                    "ip_allowlist_changes_disabled" -> IP_ALLOWLIST_CHANGES_DISABLED
+                    "ip_allowlist_busy" -> IP_ALLOWLIST_BUSY
+                    "ip_allowlist_version_mismatch" -> IP_ALLOWLIST_VERSION_MISMATCH
                     "report_page_too_large" -> REPORT_PAGE_TOO_LARGE
                     "too_many_report_groups" -> TOO_MANY_REPORT_GROUPS
                     "spend_limits_admin_api_writes_not_enabled" ->
@@ -9230,6 +12104,16 @@ private constructor(
                     "registration_pending" -> REGISTRATION_PENDING
                     "scan_failed" -> SCAN_FAILED
                     "scan_pending" -> SCAN_PENDING
+                    "too_many_connectors" -> TOO_MANY_CONNECTORS
+                    "too_many_connector_requests" -> TOO_MANY_CONNECTOR_REQUESTS
+                    "connector_previously_removed" -> CONNECTOR_PREVIOUSLY_REMOVED
+                    "connector_request_denied" -> CONNECTOR_REQUEST_DENIED
+                    "connector_requires_setup" -> CONNECTOR_REQUIRES_SETUP
+                    "connector_unavailable" -> CONNECTOR_UNAVAILABLE
+                    "legal_attestation_required" -> LEGAL_ATTESTATION_REQUIRED
+                    "block_not_removed" -> BLOCK_NOT_REMOVED
+                    "connector_request_approved" -> CONNECTOR_REQUEST_APPROVED
+                    "block_not_recorded" -> BLOCK_NOT_RECORDED
                     "request_body_timeout" -> REQUEST_BODY_TIMEOUT
                     "settings_document_limit_exceeded" -> SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                     "settings_history_limit_exceeded" -> SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -9250,6 +12134,15 @@ private constructor(
                         SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
                     "bundle_attachment_not_supported" -> BUNDLE_ATTACHMENT_NOT_SUPPORTED
                     "bundle_on_call" -> BUNDLE_ON_CALL
+                    "cmek_not_ruled_out" -> CMEK_NOT_RULED_OUT
+                    "cmek_operation_unsupported" -> CMEK_OPERATION_UNSUPPORTED
+                    "plugin_limit_exceeded" -> PLUGIN_LIMIT_EXCEEDED
+                    "plugin_not_available" -> PLUGIN_NOT_AVAILABLE
+                    "remote_sessions_not_enabled" -> REMOTE_SESSIONS_NOT_ENABLED
+                    "repository_limit_exceeded" -> REPOSITORY_LIMIT_EXCEEDED
+                    "repository_not_available" -> REPOSITORY_NOT_AVAILABLE
+                    "repository_read_only" -> REPOSITORY_READ_ONLY
+                    "repository_renamed" -> REPOSITORY_RENAMED
                     else -> ErrorCode(JsonField.of(value))
                 }
 
@@ -9275,10 +12168,14 @@ private constructor(
             COMPACTION_TOO_MANY_TOOL_REFERENCES,
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
+            INFERENCE_GEO_REQUIRED,
+            MEDIA_DOWNLOAD_FAILED,
+            MEDIA_PROCESSING_FAILED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
             REQUEST_BODY_ENCODING_UNSUPPORTED,
+            REQUEST_JSON_VALUES_LIMIT_EXCEEDED,
             THREAD_ALREADY_CONTINUED,
             THREAD_CONTINUE_IN_FLIGHT,
             THREAD_FINGERPRINT_MISMATCH,
@@ -9288,6 +12185,7 @@ private constructor(
             USER_PROFILE_REQUIRED,
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
+            LINKED_BILLING_REQUIRED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -9299,6 +12197,7 @@ private constructor(
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
+            DOCUMENT_TEXT_LIMIT_EXCEEDED,
             WORKSPACE_HUMAN_REVIEW_DISABLED,
             STORAGE_QUOTA_EXCEEDED,
             FILE_NOT_DOWNLOADABLE,
@@ -9325,11 +12224,13 @@ private constructor(
             WORKSPACE_POLICY_VIOLATION,
             EXTERNAL_KEY_CHANGED,
             WORKSPACE_CREATED_INCOMPLETE,
+            BAA_CONFIRMATION_REQUIRED,
             STORAGE_PROFILE_MISMATCH,
             USER_PROFILE_CLEARED,
             CHANGE_OUTCOME_UNKNOWN,
             STORAGE_ATTACHED_DURING_ARCHIVE,
             WORKSPACE_MEMBER_LIMIT_EXCEEDED,
+            COMPLIANCE_API_IN_USE,
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
@@ -9377,6 +12278,16 @@ private constructor(
             STORAGE_PROFILE_STILL_REQUIRED,
             STORAGE_CHANGED_CONCURRENTLY,
             WORKSPACE_CHANGED_CONCURRENTLY,
+            IP_NOT_IN_ALLOWED_RANGE,
+            IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE,
+            IP_ALLOWLIST_DUPLICATE_RANGE,
+            IP_ALLOWLIST_RANGE_TOO_BROAD,
+            IP_ALLOWLIST_TOO_MANY_CHANGES,
+            IP_ALLOWLIST_TOO_MANY_RANGES,
+            IP_ALLOWLIST_WOULD_LOCK_OUT,
+            IP_ALLOWLIST_CHANGES_DISABLED,
+            IP_ALLOWLIST_BUSY,
+            IP_ALLOWLIST_VERSION_MISMATCH,
             REPORT_PAGE_TOO_LARGE,
             TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
@@ -9386,6 +12297,16 @@ private constructor(
             REGISTRATION_PENDING,
             SCAN_FAILED,
             SCAN_PENDING,
+            TOO_MANY_CONNECTORS,
+            TOO_MANY_CONNECTOR_REQUESTS,
+            CONNECTOR_PREVIOUSLY_REMOVED,
+            CONNECTOR_REQUEST_DENIED,
+            CONNECTOR_REQUIRES_SETUP,
+            CONNECTOR_UNAVAILABLE,
+            LEGAL_ATTESTATION_REQUIRED,
+            BLOCK_NOT_REMOVED,
+            CONNECTOR_REQUEST_APPROVED,
+            BLOCK_NOT_RECORDED,
             REQUEST_BODY_TIMEOUT,
             SETTINGS_DOCUMENT_LIMIT_EXCEEDED,
             SETTINGS_HISTORY_LIMIT_EXCEEDED,
@@ -9403,6 +12324,15 @@ private constructor(
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
             BUNDLE_ATTACHMENT_NOT_SUPPORTED,
             BUNDLE_ON_CALL,
+            CMEK_NOT_RULED_OUT,
+            CMEK_OPERATION_UNSUPPORTED,
+            PLUGIN_LIMIT_EXCEEDED,
+            PLUGIN_NOT_AVAILABLE,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            REPOSITORY_LIMIT_EXCEEDED,
+            REPOSITORY_NOT_AVAILABLE,
+            REPOSITORY_READ_ONLY,
+            REPOSITORY_RENAMED,
         }
 
         /**
@@ -9429,10 +12359,14 @@ private constructor(
             COMPACTION_TOO_MANY_TOOL_REFERENCES,
             COMPACTION_TOOL_CHANGES_MISMATCH,
             IMAGE_DIMENSIONS_TOO_LARGE,
+            INFERENCE_GEO_REQUIRED,
+            MEDIA_DOWNLOAD_FAILED,
+            MEDIA_PROCESSING_FAILED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
             REQUEST_BODY_ENCODING_UNSUPPORTED,
+            REQUEST_JSON_VALUES_LIMIT_EXCEEDED,
             THREAD_ALREADY_CONTINUED,
             THREAD_CONTINUE_IN_FLIGHT,
             THREAD_FINGERPRINT_MISMATCH,
@@ -9442,6 +12376,7 @@ private constructor(
             USER_PROFILE_REQUIRED,
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
+            LINKED_BILLING_REQUIRED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -9453,6 +12388,7 @@ private constructor(
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
+            DOCUMENT_TEXT_LIMIT_EXCEEDED,
             WORKSPACE_HUMAN_REVIEW_DISABLED,
             STORAGE_QUOTA_EXCEEDED,
             FILE_NOT_DOWNLOADABLE,
@@ -9479,11 +12415,13 @@ private constructor(
             WORKSPACE_POLICY_VIOLATION,
             EXTERNAL_KEY_CHANGED,
             WORKSPACE_CREATED_INCOMPLETE,
+            BAA_CONFIRMATION_REQUIRED,
             STORAGE_PROFILE_MISMATCH,
             USER_PROFILE_CLEARED,
             CHANGE_OUTCOME_UNKNOWN,
             STORAGE_ATTACHED_DURING_ARCHIVE,
             WORKSPACE_MEMBER_LIMIT_EXCEEDED,
+            COMPLIANCE_API_IN_USE,
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
@@ -9531,6 +12469,16 @@ private constructor(
             STORAGE_PROFILE_STILL_REQUIRED,
             STORAGE_CHANGED_CONCURRENTLY,
             WORKSPACE_CHANGED_CONCURRENTLY,
+            IP_NOT_IN_ALLOWED_RANGE,
+            IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE,
+            IP_ALLOWLIST_DUPLICATE_RANGE,
+            IP_ALLOWLIST_RANGE_TOO_BROAD,
+            IP_ALLOWLIST_TOO_MANY_CHANGES,
+            IP_ALLOWLIST_TOO_MANY_RANGES,
+            IP_ALLOWLIST_WOULD_LOCK_OUT,
+            IP_ALLOWLIST_CHANGES_DISABLED,
+            IP_ALLOWLIST_BUSY,
+            IP_ALLOWLIST_VERSION_MISMATCH,
             REPORT_PAGE_TOO_LARGE,
             TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
@@ -9540,6 +12488,16 @@ private constructor(
             REGISTRATION_PENDING,
             SCAN_FAILED,
             SCAN_PENDING,
+            TOO_MANY_CONNECTORS,
+            TOO_MANY_CONNECTOR_REQUESTS,
+            CONNECTOR_PREVIOUSLY_REMOVED,
+            CONNECTOR_REQUEST_DENIED,
+            CONNECTOR_REQUIRES_SETUP,
+            CONNECTOR_UNAVAILABLE,
+            LEGAL_ATTESTATION_REQUIRED,
+            BLOCK_NOT_REMOVED,
+            CONNECTOR_REQUEST_APPROVED,
+            BLOCK_NOT_RECORDED,
             REQUEST_BODY_TIMEOUT,
             SETTINGS_DOCUMENT_LIMIT_EXCEEDED,
             SETTINGS_HISTORY_LIMIT_EXCEEDED,
@@ -9557,6 +12515,15 @@ private constructor(
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
             BUNDLE_ATTACHMENT_NOT_SUPPORTED,
             BUNDLE_ON_CALL,
+            CMEK_NOT_RULED_OUT,
+            CMEK_OPERATION_UNSUPPORTED,
+            PLUGIN_LIMIT_EXCEEDED,
+            PLUGIN_NOT_AVAILABLE,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            REPOSITORY_LIMIT_EXCEEDED,
+            REPOSITORY_NOT_AVAILABLE,
+            REPOSITORY_READ_ONLY,
+            REPOSITORY_RENAMED,
             /**
              * An enum member indicating that [ErrorCode] was instantiated with an unknown value.
              */
@@ -9586,10 +12553,14 @@ private constructor(
                 COMPACTION_TOO_MANY_TOOL_REFERENCES -> Value.COMPACTION_TOO_MANY_TOOL_REFERENCES
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Value.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Value.IMAGE_DIMENSIONS_TOO_LARGE
+                INFERENCE_GEO_REQUIRED -> Value.INFERENCE_GEO_REQUIRED
+                MEDIA_DOWNLOAD_FAILED -> Value.MEDIA_DOWNLOAD_FAILED
+                MEDIA_PROCESSING_FAILED -> Value.MEDIA_PROCESSING_FAILED
                 ORGANIZATION_ON_HOLD -> Value.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
                 REQUEST_BODY_ENCODING_UNSUPPORTED -> Value.REQUEST_BODY_ENCODING_UNSUPPORTED
+                REQUEST_JSON_VALUES_LIMIT_EXCEEDED -> Value.REQUEST_JSON_VALUES_LIMIT_EXCEEDED
                 THREAD_ALREADY_CONTINUED -> Value.THREAD_ALREADY_CONTINUED
                 THREAD_CONTINUE_IN_FLIGHT -> Value.THREAD_CONTINUE_IN_FLIGHT
                 THREAD_FINGERPRINT_MISMATCH -> Value.THREAD_FINGERPRINT_MISMATCH
@@ -9601,6 +12572,7 @@ private constructor(
                     Value.LINKED_ORGANIZATION_BILLING_UNAVAILABLE
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Value.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+                LINKED_BILLING_REQUIRED -> Value.LINKED_BILLING_REQUIRED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Value.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Value.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Value.THREAD_NOT_FOUND
@@ -9612,6 +12584,7 @@ private constructor(
                 CMEK_KEY_UNREACHABLE -> Value.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Value.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Value.COMPACTION_UNAVAILABLE
+                DOCUMENT_TEXT_LIMIT_EXCEEDED -> Value.DOCUMENT_TEXT_LIMIT_EXCEEDED
                 WORKSPACE_HUMAN_REVIEW_DISABLED -> Value.WORKSPACE_HUMAN_REVIEW_DISABLED
                 STORAGE_QUOTA_EXCEEDED -> Value.STORAGE_QUOTA_EXCEEDED
                 FILE_NOT_DOWNLOADABLE -> Value.FILE_NOT_DOWNLOADABLE
@@ -9639,11 +12612,13 @@ private constructor(
                 WORKSPACE_POLICY_VIOLATION -> Value.WORKSPACE_POLICY_VIOLATION
                 EXTERNAL_KEY_CHANGED -> Value.EXTERNAL_KEY_CHANGED
                 WORKSPACE_CREATED_INCOMPLETE -> Value.WORKSPACE_CREATED_INCOMPLETE
+                BAA_CONFIRMATION_REQUIRED -> Value.BAA_CONFIRMATION_REQUIRED
                 STORAGE_PROFILE_MISMATCH -> Value.STORAGE_PROFILE_MISMATCH
                 USER_PROFILE_CLEARED -> Value.USER_PROFILE_CLEARED
                 CHANGE_OUTCOME_UNKNOWN -> Value.CHANGE_OUTCOME_UNKNOWN
                 STORAGE_ATTACHED_DURING_ARCHIVE -> Value.STORAGE_ATTACHED_DURING_ARCHIVE
                 WORKSPACE_MEMBER_LIMIT_EXCEEDED -> Value.WORKSPACE_MEMBER_LIMIT_EXCEEDED
+                COMPLIANCE_API_IN_USE -> Value.COMPLIANCE_API_IN_USE
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Value.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Value.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Value.RBAC_ROLE_NOT_FOUND
@@ -9692,6 +12667,16 @@ private constructor(
                 STORAGE_PROFILE_STILL_REQUIRED -> Value.STORAGE_PROFILE_STILL_REQUIRED
                 STORAGE_CHANGED_CONCURRENTLY -> Value.STORAGE_CHANGED_CONCURRENTLY
                 WORKSPACE_CHANGED_CONCURRENTLY -> Value.WORKSPACE_CHANGED_CONCURRENTLY
+                IP_NOT_IN_ALLOWED_RANGE -> Value.IP_NOT_IN_ALLOWED_RANGE
+                IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE -> Value.IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+                IP_ALLOWLIST_DUPLICATE_RANGE -> Value.IP_ALLOWLIST_DUPLICATE_RANGE
+                IP_ALLOWLIST_RANGE_TOO_BROAD -> Value.IP_ALLOWLIST_RANGE_TOO_BROAD
+                IP_ALLOWLIST_TOO_MANY_CHANGES -> Value.IP_ALLOWLIST_TOO_MANY_CHANGES
+                IP_ALLOWLIST_TOO_MANY_RANGES -> Value.IP_ALLOWLIST_TOO_MANY_RANGES
+                IP_ALLOWLIST_WOULD_LOCK_OUT -> Value.IP_ALLOWLIST_WOULD_LOCK_OUT
+                IP_ALLOWLIST_CHANGES_DISABLED -> Value.IP_ALLOWLIST_CHANGES_DISABLED
+                IP_ALLOWLIST_BUSY -> Value.IP_ALLOWLIST_BUSY
+                IP_ALLOWLIST_VERSION_MISMATCH -> Value.IP_ALLOWLIST_VERSION_MISMATCH
                 REPORT_PAGE_TOO_LARGE -> Value.REPORT_PAGE_TOO_LARGE
                 TOO_MANY_REPORT_GROUPS -> Value.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->
@@ -9702,6 +12687,16 @@ private constructor(
                 REGISTRATION_PENDING -> Value.REGISTRATION_PENDING
                 SCAN_FAILED -> Value.SCAN_FAILED
                 SCAN_PENDING -> Value.SCAN_PENDING
+                TOO_MANY_CONNECTORS -> Value.TOO_MANY_CONNECTORS
+                TOO_MANY_CONNECTOR_REQUESTS -> Value.TOO_MANY_CONNECTOR_REQUESTS
+                CONNECTOR_PREVIOUSLY_REMOVED -> Value.CONNECTOR_PREVIOUSLY_REMOVED
+                CONNECTOR_REQUEST_DENIED -> Value.CONNECTOR_REQUEST_DENIED
+                CONNECTOR_REQUIRES_SETUP -> Value.CONNECTOR_REQUIRES_SETUP
+                CONNECTOR_UNAVAILABLE -> Value.CONNECTOR_UNAVAILABLE
+                LEGAL_ATTESTATION_REQUIRED -> Value.LEGAL_ATTESTATION_REQUIRED
+                BLOCK_NOT_REMOVED -> Value.BLOCK_NOT_REMOVED
+                CONNECTOR_REQUEST_APPROVED -> Value.CONNECTOR_REQUEST_APPROVED
+                BLOCK_NOT_RECORDED -> Value.BLOCK_NOT_RECORDED
                 REQUEST_BODY_TIMEOUT -> Value.REQUEST_BODY_TIMEOUT
                 SETTINGS_DOCUMENT_LIMIT_EXCEEDED -> Value.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                 SETTINGS_HISTORY_LIMIT_EXCEEDED -> Value.SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -9722,6 +12717,15 @@ private constructor(
                     Value.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
                 BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Value.BUNDLE_ATTACHMENT_NOT_SUPPORTED
                 BUNDLE_ON_CALL -> Value.BUNDLE_ON_CALL
+                CMEK_NOT_RULED_OUT -> Value.CMEK_NOT_RULED_OUT
+                CMEK_OPERATION_UNSUPPORTED -> Value.CMEK_OPERATION_UNSUPPORTED
+                PLUGIN_LIMIT_EXCEEDED -> Value.PLUGIN_LIMIT_EXCEEDED
+                PLUGIN_NOT_AVAILABLE -> Value.PLUGIN_NOT_AVAILABLE
+                REMOTE_SESSIONS_NOT_ENABLED -> Value.REMOTE_SESSIONS_NOT_ENABLED
+                REPOSITORY_LIMIT_EXCEEDED -> Value.REPOSITORY_LIMIT_EXCEEDED
+                REPOSITORY_NOT_AVAILABLE -> Value.REPOSITORY_NOT_AVAILABLE
+                REPOSITORY_READ_ONLY -> Value.REPOSITORY_READ_ONLY
+                REPOSITORY_RENAMED -> Value.REPOSITORY_RENAMED
                 else -> Value._UNKNOWN
             }
 
@@ -9750,10 +12754,14 @@ private constructor(
                 COMPACTION_TOO_MANY_TOOL_REFERENCES -> Known.COMPACTION_TOO_MANY_TOOL_REFERENCES
                 COMPACTION_TOOL_CHANGES_MISMATCH -> Known.COMPACTION_TOOL_CHANGES_MISMATCH
                 IMAGE_DIMENSIONS_TOO_LARGE -> Known.IMAGE_DIMENSIONS_TOO_LARGE
+                INFERENCE_GEO_REQUIRED -> Known.INFERENCE_GEO_REQUIRED
+                MEDIA_DOWNLOAD_FAILED -> Known.MEDIA_DOWNLOAD_FAILED
+                MEDIA_PROCESSING_FAILED -> Known.MEDIA_PROCESSING_FAILED
                 ORGANIZATION_ON_HOLD -> Known.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID
                 REQUEST_BODY_ENCODING_UNSUPPORTED -> Known.REQUEST_BODY_ENCODING_UNSUPPORTED
+                REQUEST_JSON_VALUES_LIMIT_EXCEEDED -> Known.REQUEST_JSON_VALUES_LIMIT_EXCEEDED
                 THREAD_ALREADY_CONTINUED -> Known.THREAD_ALREADY_CONTINUED
                 THREAD_CONTINUE_IN_FLIGHT -> Known.THREAD_CONTINUE_IN_FLIGHT
                 THREAD_FINGERPRINT_MISMATCH -> Known.THREAD_FINGERPRINT_MISMATCH
@@ -9765,6 +12773,7 @@ private constructor(
                     Known.LINKED_ORGANIZATION_BILLING_UNAVAILABLE
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Known.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+                LINKED_BILLING_REQUIRED -> Known.LINKED_BILLING_REQUIRED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Known.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Known.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Known.THREAD_NOT_FOUND
@@ -9776,6 +12785,7 @@ private constructor(
                 CMEK_KEY_UNREACHABLE -> Known.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Known.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Known.COMPACTION_UNAVAILABLE
+                DOCUMENT_TEXT_LIMIT_EXCEEDED -> Known.DOCUMENT_TEXT_LIMIT_EXCEEDED
                 WORKSPACE_HUMAN_REVIEW_DISABLED -> Known.WORKSPACE_HUMAN_REVIEW_DISABLED
                 STORAGE_QUOTA_EXCEEDED -> Known.STORAGE_QUOTA_EXCEEDED
                 FILE_NOT_DOWNLOADABLE -> Known.FILE_NOT_DOWNLOADABLE
@@ -9803,11 +12813,13 @@ private constructor(
                 WORKSPACE_POLICY_VIOLATION -> Known.WORKSPACE_POLICY_VIOLATION
                 EXTERNAL_KEY_CHANGED -> Known.EXTERNAL_KEY_CHANGED
                 WORKSPACE_CREATED_INCOMPLETE -> Known.WORKSPACE_CREATED_INCOMPLETE
+                BAA_CONFIRMATION_REQUIRED -> Known.BAA_CONFIRMATION_REQUIRED
                 STORAGE_PROFILE_MISMATCH -> Known.STORAGE_PROFILE_MISMATCH
                 USER_PROFILE_CLEARED -> Known.USER_PROFILE_CLEARED
                 CHANGE_OUTCOME_UNKNOWN -> Known.CHANGE_OUTCOME_UNKNOWN
                 STORAGE_ATTACHED_DURING_ARCHIVE -> Known.STORAGE_ATTACHED_DURING_ARCHIVE
                 WORKSPACE_MEMBER_LIMIT_EXCEEDED -> Known.WORKSPACE_MEMBER_LIMIT_EXCEEDED
+                COMPLIANCE_API_IN_USE -> Known.COMPLIANCE_API_IN_USE
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Known.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Known.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Known.RBAC_ROLE_NOT_FOUND
@@ -9856,6 +12868,16 @@ private constructor(
                 STORAGE_PROFILE_STILL_REQUIRED -> Known.STORAGE_PROFILE_STILL_REQUIRED
                 STORAGE_CHANGED_CONCURRENTLY -> Known.STORAGE_CHANGED_CONCURRENTLY
                 WORKSPACE_CHANGED_CONCURRENTLY -> Known.WORKSPACE_CHANGED_CONCURRENTLY
+                IP_NOT_IN_ALLOWED_RANGE -> Known.IP_NOT_IN_ALLOWED_RANGE
+                IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE -> Known.IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+                IP_ALLOWLIST_DUPLICATE_RANGE -> Known.IP_ALLOWLIST_DUPLICATE_RANGE
+                IP_ALLOWLIST_RANGE_TOO_BROAD -> Known.IP_ALLOWLIST_RANGE_TOO_BROAD
+                IP_ALLOWLIST_TOO_MANY_CHANGES -> Known.IP_ALLOWLIST_TOO_MANY_CHANGES
+                IP_ALLOWLIST_TOO_MANY_RANGES -> Known.IP_ALLOWLIST_TOO_MANY_RANGES
+                IP_ALLOWLIST_WOULD_LOCK_OUT -> Known.IP_ALLOWLIST_WOULD_LOCK_OUT
+                IP_ALLOWLIST_CHANGES_DISABLED -> Known.IP_ALLOWLIST_CHANGES_DISABLED
+                IP_ALLOWLIST_BUSY -> Known.IP_ALLOWLIST_BUSY
+                IP_ALLOWLIST_VERSION_MISMATCH -> Known.IP_ALLOWLIST_VERSION_MISMATCH
                 REPORT_PAGE_TOO_LARGE -> Known.REPORT_PAGE_TOO_LARGE
                 TOO_MANY_REPORT_GROUPS -> Known.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->
@@ -9866,6 +12888,16 @@ private constructor(
                 REGISTRATION_PENDING -> Known.REGISTRATION_PENDING
                 SCAN_FAILED -> Known.SCAN_FAILED
                 SCAN_PENDING -> Known.SCAN_PENDING
+                TOO_MANY_CONNECTORS -> Known.TOO_MANY_CONNECTORS
+                TOO_MANY_CONNECTOR_REQUESTS -> Known.TOO_MANY_CONNECTOR_REQUESTS
+                CONNECTOR_PREVIOUSLY_REMOVED -> Known.CONNECTOR_PREVIOUSLY_REMOVED
+                CONNECTOR_REQUEST_DENIED -> Known.CONNECTOR_REQUEST_DENIED
+                CONNECTOR_REQUIRES_SETUP -> Known.CONNECTOR_REQUIRES_SETUP
+                CONNECTOR_UNAVAILABLE -> Known.CONNECTOR_UNAVAILABLE
+                LEGAL_ATTESTATION_REQUIRED -> Known.LEGAL_ATTESTATION_REQUIRED
+                BLOCK_NOT_REMOVED -> Known.BLOCK_NOT_REMOVED
+                CONNECTOR_REQUEST_APPROVED -> Known.CONNECTOR_REQUEST_APPROVED
+                BLOCK_NOT_RECORDED -> Known.BLOCK_NOT_RECORDED
                 REQUEST_BODY_TIMEOUT -> Known.REQUEST_BODY_TIMEOUT
                 SETTINGS_DOCUMENT_LIMIT_EXCEEDED -> Known.SETTINGS_DOCUMENT_LIMIT_EXCEEDED
                 SETTINGS_HISTORY_LIMIT_EXCEEDED -> Known.SETTINGS_HISTORY_LIMIT_EXCEEDED
@@ -9886,6 +12918,15 @@ private constructor(
                     Known.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
                 BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Known.BUNDLE_ATTACHMENT_NOT_SUPPORTED
                 BUNDLE_ON_CALL -> Known.BUNDLE_ON_CALL
+                CMEK_NOT_RULED_OUT -> Known.CMEK_NOT_RULED_OUT
+                CMEK_OPERATION_UNSUPPORTED -> Known.CMEK_OPERATION_UNSUPPORTED
+                PLUGIN_LIMIT_EXCEEDED -> Known.PLUGIN_LIMIT_EXCEEDED
+                PLUGIN_NOT_AVAILABLE -> Known.PLUGIN_NOT_AVAILABLE
+                REMOTE_SESSIONS_NOT_ENABLED -> Known.REMOTE_SESSIONS_NOT_ENABLED
+                REPOSITORY_LIMIT_EXCEEDED -> Known.REPOSITORY_LIMIT_EXCEEDED
+                REPOSITORY_NOT_AVAILABLE -> Known.REPOSITORY_NOT_AVAILABLE
+                REPOSITORY_READ_ONLY -> Known.REPOSITORY_READ_ONLY
+                REPOSITORY_RENAMED -> Known.REPOSITORY_RENAMED
                 else -> throw AnthropicInvalidDataException("Unknown ErrorCode: $value")
             }
 

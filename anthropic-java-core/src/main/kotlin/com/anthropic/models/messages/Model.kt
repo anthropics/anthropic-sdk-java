@@ -73,13 +73,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
         /** Powerful intelligence for long-running agents and coding */
         @JvmField val CLAUDE_OPUS_4_7 = Model(JsonField.of("claude-opus-4-7"))
 
-        /** New class of intelligence, strongest in coding and cybersecurity */
-        @Deprecated(
-            "Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        @JvmField
-        val CLAUDE_MYTHOS_PREVIEW = Model(JsonField.of("claude-mythos-preview"))
-
         /** Powerful intelligence for long-running agents and coding */
         @JvmField val CLAUDE_OPUS_4_6 = Model(JsonField.of("claude-opus-4-6"))
 
@@ -121,7 +114,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
                 "claude-opus-5" -> CLAUDE_OPUS_5
                 "claude-opus-4-8" -> CLAUDE_OPUS_4_8
                 "claude-opus-4-7" -> CLAUDE_OPUS_4_7
-                "claude-mythos-preview" -> CLAUDE_MYTHOS_PREVIEW
                 "claude-opus-4-6" -> CLAUDE_OPUS_4_6
                 "claude-sonnet-4-6" -> CLAUDE_SONNET_4_6
                 "claude-haiku-4-5" -> CLAUDE_HAIKU_4_5
@@ -174,11 +166,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
         CLAUDE_OPUS_4_8,
         /** Powerful intelligence for long-running agents and coding */
         CLAUDE_OPUS_4_7,
-        @Deprecated(
-            "Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        /** New class of intelligence, strongest in coding and cybersecurity */
-        CLAUDE_MYTHOS_PREVIEW,
         /** Powerful intelligence for long-running agents and coding */
         CLAUDE_OPUS_4_6,
         /** Best combination of speed and intelligence */
@@ -242,11 +229,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
         CLAUDE_OPUS_4_8,
         /** Powerful intelligence for long-running agents and coding */
         CLAUDE_OPUS_4_7,
-        @Deprecated(
-            "Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information."
-        )
-        /** New class of intelligence, strongest in coding and cybersecurity */
-        CLAUDE_MYTHOS_PREVIEW,
         /** Powerful intelligence for long-running agents and coding */
         CLAUDE_OPUS_4_6,
         /** Best combination of speed and intelligence */
@@ -289,7 +271,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
             CLAUDE_OPUS_5 -> Value.CLAUDE_OPUS_5
             CLAUDE_OPUS_4_8 -> Value.CLAUDE_OPUS_4_8
             CLAUDE_OPUS_4_7 -> Value.CLAUDE_OPUS_4_7
-            CLAUDE_MYTHOS_PREVIEW -> Value.CLAUDE_MYTHOS_PREVIEW
             CLAUDE_OPUS_4_6 -> Value.CLAUDE_OPUS_4_6
             CLAUDE_SONNET_4_6 -> Value.CLAUDE_SONNET_4_6
             CLAUDE_HAIKU_4_5 -> Value.CLAUDE_HAIKU_4_5
@@ -322,7 +303,6 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
             CLAUDE_OPUS_5 -> Known.CLAUDE_OPUS_5
             CLAUDE_OPUS_4_8 -> Known.CLAUDE_OPUS_4_8
             CLAUDE_OPUS_4_7 -> Known.CLAUDE_OPUS_4_7
-            CLAUDE_MYTHOS_PREVIEW -> Known.CLAUDE_MYTHOS_PREVIEW
             CLAUDE_OPUS_4_6 -> Known.CLAUDE_OPUS_4_6
             CLAUDE_SONNET_4_6 -> Known.CLAUDE_SONNET_4_6
             CLAUDE_HAIKU_4_5 -> Known.CLAUDE_HAIKU_4_5

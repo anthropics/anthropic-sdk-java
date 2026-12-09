@@ -11,7 +11,10 @@ import com.anthropic.errors.ConflictException
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** One of the Plugin's skills has the name of an organization skill. `skill_name` is that name. */
+/**
+ * One of the Plugin's skills has the name of an organization skill that this API does not list.
+ * `skill_name` is that name.
+ */
 class BetaSkillNameTakenException
 private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
     ConflictException(headers, body, cause) {

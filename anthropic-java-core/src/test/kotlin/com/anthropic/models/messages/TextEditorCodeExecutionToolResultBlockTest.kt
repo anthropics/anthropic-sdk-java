@@ -12,9 +12,12 @@ internal class TextEditorCodeExecutionToolResultBlockTest {
         val textEditorCodeExecutionToolResultBlock =
             TextEditorCodeExecutionToolResultBlock.builder()
                 .content(
-                    TextEditorCodeExecutionToolResultError.builder()
-                        .errorCode(TextEditorCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    TextEditorCodeExecutionViewResultBlock.builder()
+                        .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                        .fileType(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                        .numLines(4L)
+                        .startLine(1L)
+                        .totalLines(4L)
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -23,12 +26,13 @@ internal class TextEditorCodeExecutionToolResultBlockTest {
         assertThat(textEditorCodeExecutionToolResultBlock.content())
             .isEqualTo(
                 TextEditorCodeExecutionToolResultBlock.Content
-                    .ofTextEditorCodeExecutionToolResultError(
-                        TextEditorCodeExecutionToolResultError.builder()
-                            .errorCode(
-                                TextEditorCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT
-                            )
-                            .errorMessage("error_message")
+                    .ofTextEditorCodeExecutionViewResultBlock(
+                        TextEditorCodeExecutionViewResultBlock.builder()
+                            .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                            .fileType(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                            .numLines(4L)
+                            .startLine(1L)
+                            .totalLines(4L)
                             .build()
                     )
             )
@@ -41,9 +45,12 @@ internal class TextEditorCodeExecutionToolResultBlockTest {
         val textEditorCodeExecutionToolResultBlock =
             TextEditorCodeExecutionToolResultBlock.builder()
                 .content(
-                    TextEditorCodeExecutionToolResultError.builder()
-                        .errorCode(TextEditorCodeExecutionToolResultErrorCode.INVALID_TOOL_INPUT)
-                        .errorMessage("error_message")
+                    TextEditorCodeExecutionViewResultBlock.builder()
+                        .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                        .fileType(TextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                        .numLines(4L)
+                        .startLine(1L)
+                        .totalLines(4L)
                         .build()
                 )
                 .toolUseId("srvtoolu_c")

@@ -62,6 +62,8 @@ private constructor(
             .source(_source())
             .startBlockIndex(_startBlockIndex())
             .title(_title())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
             .build()
 
     /**

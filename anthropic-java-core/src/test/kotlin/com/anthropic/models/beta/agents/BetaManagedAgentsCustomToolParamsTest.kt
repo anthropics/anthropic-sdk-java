@@ -24,6 +24,7 @@ internal class BetaManagedAgentsCustomToolParamsTest {
                         .build()
                 )
                 .name("name")
+                .permissionPolicy(BetaManagedAgentsAlwaysAllowPolicy.builder().build())
                 .build()
 
         assertThat(betaManagedAgentsCustomToolParams.description()).isEqualTo("x")
@@ -39,6 +40,12 @@ internal class BetaManagedAgentsCustomToolParamsTest {
                     .build()
             )
         assertThat(betaManagedAgentsCustomToolParams.name()).isEqualTo("name")
+        assertThat(betaManagedAgentsCustomToolParams.permissionPolicy())
+            .contains(
+                BetaManagedAgentsCustomToolParams.PermissionPolicy.ofAlwaysAllow(
+                    BetaManagedAgentsAlwaysAllowPolicy.builder().build()
+                )
+            )
     }
 
     @Test
@@ -58,6 +65,7 @@ internal class BetaManagedAgentsCustomToolParamsTest {
                         .build()
                 )
                 .name("name")
+                .permissionPolicy(BetaManagedAgentsAlwaysAllowPolicy.builder().build())
                 .build()
 
         val roundtrippedBetaManagedAgentsCustomToolParams =

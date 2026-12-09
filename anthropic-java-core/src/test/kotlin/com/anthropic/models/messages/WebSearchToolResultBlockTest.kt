@@ -12,8 +12,17 @@ internal class WebSearchToolResultBlockTest {
         val webSearchToolResultBlock =
             WebSearchToolResultBlock.builder()
                 .caller(DirectCaller.builder().build())
-                .content(
-                    WebSearchToolResultError.of(WebSearchToolResultErrorCode.INVALID_TOOL_INPUT)
+                .contentOfResultBlocks(
+                    listOf(
+                        WebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
+                    )
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -22,8 +31,17 @@ internal class WebSearchToolResultBlockTest {
             .isEqualTo(WebSearchToolResultBlock.Caller.ofDirect(DirectCaller.builder().build()))
         assertThat(webSearchToolResultBlock.content())
             .isEqualTo(
-                WebSearchToolResultBlockContent.ofError(
-                    WebSearchToolResultErrorCode.INVALID_TOOL_INPUT
+                WebSearchToolResultBlockContent.ofResultBlocks(
+                    listOf(
+                        WebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
+                    )
                 )
             )
         assertThat(webSearchToolResultBlock.toolUseId()).isEqualTo("srvtoolu_c")
@@ -35,8 +53,17 @@ internal class WebSearchToolResultBlockTest {
         val webSearchToolResultBlock =
             WebSearchToolResultBlock.builder()
                 .caller(DirectCaller.builder().build())
-                .content(
-                    WebSearchToolResultError.of(WebSearchToolResultErrorCode.INVALID_TOOL_INPUT)
+                .contentOfResultBlocks(
+                    listOf(
+                        WebSearchResultBlock.builder()
+                            .encryptedContent(
+                                "EqgfCioIARgBIiQ3YTAwMjY1Mi1mZjM5LTQ1NGUtODgxNC1kNjNjNTk1ZWI3Y2M"
+                            )
+                            .pageAge("April 30, 2025")
+                            .title("Claude Shannon - Wikipedia")
+                            .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                            .build()
+                    )
                 )
                 .toolUseId("srvtoolu_c")
                 .build()

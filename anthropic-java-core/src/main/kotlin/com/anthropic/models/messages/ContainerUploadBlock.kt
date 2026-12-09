@@ -29,7 +29,11 @@ private constructor(
     ) : this(fileId, type, mutableMapOf())
 
     fun toParam(): ContainerUploadBlockParam =
-        ContainerUploadBlockParam.builder().fileId(_fileId()).build()
+        ContainerUploadBlockParam.builder()
+            .fileId(_fileId())
+            .type(_type())
+            .additionalProperties(_additionalProperties())
+            .build()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is

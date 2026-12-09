@@ -10,10 +10,14 @@ import com.anthropic.services.async.beta.organization.ApiKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ClaudeCodeServiceAsync
 import com.anthropic.services.async.beta.organization.ClaudeTagServiceAsync
 import com.anthropic.services.async.beta.organization.ComplianceSettingServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestBlockServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorRequestServiceAsync
+import com.anthropic.services.async.beta.organization.ConnectorServiceAsync
 import com.anthropic.services.async.beta.organization.ExternalKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ExternalStorageServiceAsync
 import com.anthropic.services.async.beta.organization.FederationServiceAsync
 import com.anthropic.services.async.beta.organization.InviteServiceAsync
+import com.anthropic.services.async.beta.organization.IpAllowlistServiceAsync
 import com.anthropic.services.async.beta.organization.PluginMarketplaceServiceAsync
 import com.anthropic.services.async.beta.organization.PluginServiceAsync
 import com.anthropic.services.async.beta.organization.ProviderServiceAsync
@@ -65,6 +69,8 @@ interface OrganizationServiceAsync {
 
     fun complianceSettings(): ComplianceSettingServiceAsync
 
+    fun ipAllowlist(): IpAllowlistServiceAsync
+
     fun analytics(): AnalyticsServiceAsync
 
     fun spendLimits(): SpendLimitServiceAsync
@@ -76,6 +82,12 @@ interface OrganizationServiceAsync {
     fun plugins(): PluginServiceAsync
 
     fun pluginMarketplaces(): PluginMarketplaceServiceAsync
+
+    fun connectors(): ConnectorServiceAsync
+
+    fun connectorRequests(): ConnectorRequestServiceAsync
+
+    fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync
 
     fun telemetryDestinations(): TelemetryDestinationServiceAsync
 
@@ -141,6 +153,8 @@ interface OrganizationServiceAsync {
 
         fun complianceSettings(): ComplianceSettingServiceAsync.WithRawResponse
 
+        fun ipAllowlist(): IpAllowlistServiceAsync.WithRawResponse
+
         fun analytics(): AnalyticsServiceAsync.WithRawResponse
 
         fun spendLimits(): SpendLimitServiceAsync.WithRawResponse
@@ -152,6 +166,12 @@ interface OrganizationServiceAsync {
         fun plugins(): PluginServiceAsync.WithRawResponse
 
         fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse
+
+        fun connectors(): ConnectorServiceAsync.WithRawResponse
+
+        fun connectorRequests(): ConnectorRequestServiceAsync.WithRawResponse
+
+        fun connectorRequestBlocks(): ConnectorRequestBlockServiceAsync.WithRawResponse
 
         fun telemetryDestinations(): TelemetryDestinationServiceAsync.WithRawResponse
 

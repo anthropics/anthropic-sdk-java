@@ -43,6 +43,7 @@ private constructor(
     private val webFetchTool20260318: WebFetchTool20260318? = null,
     private val toolSearchToolBm25_20251119: ToolSearchToolBm25_20251119? = null,
     private val toolSearchToolRegex20251119: ToolSearchToolRegex20251119? = null,
+    private val waitTool20261101: WaitTool20261101? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -81,6 +82,7 @@ private constructor(
                 toolSearchToolBm25_20251119._name().toField<String>().asKnown()
             toolSearchToolRegex20251119 != null ->
                 toolSearchToolRegex20251119._name().toField<String>().asKnown()
+            waitTool20261101 != null -> waitTool20261101._name().toField<String>().asKnown()
             else -> _json.getProperty<String>("name").asKnown()
         }
 
@@ -107,6 +109,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.cacheControl()
             toolSearchToolBm25_20251119 != null -> toolSearchToolBm25_20251119.cacheControl()
             toolSearchToolRegex20251119 != null -> toolSearchToolRegex20251119.cacheControl()
+            waitTool20261101 != null -> waitTool20261101.cacheControl()
             else -> _json.getProperty<CacheControlEphemeral>("cache_control").asKnown()
         }
 
@@ -133,6 +136,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.deferLoading()
             toolSearchToolBm25_20251119 != null -> toolSearchToolBm25_20251119.deferLoading()
             toolSearchToolRegex20251119 != null -> toolSearchToolRegex20251119.deferLoading()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("defer_loading").asKnown()
         }
 
@@ -159,6 +163,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.strict()
             toolSearchToolBm25_20251119 != null -> toolSearchToolBm25_20251119.strict()
             toolSearchToolRegex20251119 != null -> toolSearchToolRegex20251119.strict()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("strict").asKnown()
         }
 
@@ -185,6 +190,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.allowedDomains()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("allowed_domains").asKnown()
         }
 
@@ -211,6 +217,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.blockedDomains()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("blocked_domains").asKnown()
         }
 
@@ -237,6 +244,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.maxUses()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("max_uses").asKnown()
         }
 
@@ -263,6 +271,7 @@ private constructor(
             webFetchTool20260318 != null -> Optional.empty()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<UserLocation>("user_location").asKnown()
         }
 
@@ -289,6 +298,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.citations()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<CitationsConfigParam>("citations").asKnown()
         }
 
@@ -315,6 +325,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.maxContentTokens()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("max_content_tokens").asKnown()
         }
 
@@ -341,6 +352,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.urlSources()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<WebFetchUrlSources>("url_sources").asKnown()
         }
 
@@ -367,6 +379,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.useCache()
             toolSearchToolBm25_20251119 != null -> Optional.empty()
             toolSearchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("use_cache").asKnown()
         }
 
@@ -457,6 +470,21 @@ private constructor(
     fun toolSearchToolRegex20251119(): Optional<ToolSearchToolRegex20251119> =
         Optional.ofNullable(toolSearchToolRegex20251119)
 
+    /**
+     * The tool that the model calls when it has nothing to do until a running tool call has a
+     * result.
+     *
+     * Declare it from the first request of a conversation, so that `tools` does not change midway.
+     * A request must declare it once `messages` holds a `tool_result` whose `status` is `running`,
+     * or a later result for the same call.
+     *
+     * The API does not wait. After a `wait` call, send your next request when a result is ready, or
+     * when any `timeout_seconds` in the `wait` call's input or your `max_wait_seconds` has passed.
+     * In that request, answer the `wait` call with a `tool_result` of its own, and send each ready
+     * result as a `tool_result` with the `tool_use_id` of the call that it belongs to.
+     */
+    fun waitTool20261101(): Optional<WaitTool20261101> = Optional.ofNullable(waitTool20261101)
+
     fun isTool(): Boolean = tool != null
 
     fun isToolBash20250124(): Boolean = toolBash20250124 != null
@@ -498,6 +526,8 @@ private constructor(
     fun isToolSearchToolBm25_20251119(): Boolean = toolSearchToolBm25_20251119 != null
 
     fun isToolSearchToolRegex20251119(): Boolean = toolSearchToolRegex20251119 != null
+
+    fun isWaitTool20261101(): Boolean = waitTool20261101 != null
 
     fun asTool(): Tool = tool.getOrThrow("tool")
 
@@ -587,6 +617,21 @@ private constructor(
     fun asToolSearchToolRegex20251119(): ToolSearchToolRegex20251119 =
         toolSearchToolRegex20251119.getOrThrow("toolSearchToolRegex20251119")
 
+    /**
+     * The tool that the model calls when it has nothing to do until a running tool call has a
+     * result.
+     *
+     * Declare it from the first request of a conversation, so that `tools` does not change midway.
+     * A request must declare it once `messages` holds a `tool_result` whose `status` is `running`,
+     * or a later result for the same call.
+     *
+     * The API does not wait. After a `wait` call, send your next request when a result is ready, or
+     * when any `timeout_seconds` in the `wait` call's input or your `max_wait_seconds` has passed.
+     * In that request, answer the `wait` call with a `tool_result` of its own, and send each ready
+     * result as a `tool_result` with the `tool_use_id` of the call that it belongs to.
+     */
+    fun asWaitTool20261101(): WaitTool20261101 = waitTool20261101.getOrThrow("waitTool20261101")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -655,6 +700,7 @@ private constructor(
                 visitor.visitToolSearchToolBm25_20251119(toolSearchToolBm25_20251119)
             toolSearchToolRegex20251119 != null ->
                 visitor.visitToolSearchToolRegex20251119(toolSearchToolRegex20251119)
+            waitTool20261101 != null -> visitor.visitWaitTool20261101(waitTool20261101)
             else -> visitor.unknown(_json)
         }
 
@@ -695,6 +741,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.validate()
             toolSearchToolBm25_20251119 != null -> toolSearchToolBm25_20251119.validate()
             toolSearchToolRegex20251119 != null -> toolSearchToolRegex20251119.validate()
+            waitTool20261101 != null -> waitTool20261101.validate()
             else -> throw AnthropicInvalidDataException("Unknown MessageCountTokensTool: $_json")
         }
         validated = true
@@ -737,6 +784,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.validity()
             toolSearchToolBm25_20251119 != null -> toolSearchToolBm25_20251119.validity()
             toolSearchToolRegex20251119 != null -> toolSearchToolRegex20251119.validity()
+            waitTool20261101 != null -> waitTool20261101.validity()
             else -> 0
         }
 
@@ -766,7 +814,8 @@ private constructor(
             webSearchTool20260318 == other.webSearchTool20260318 &&
             webFetchTool20260318 == other.webFetchTool20260318 &&
             toolSearchToolBm25_20251119 == other.toolSearchToolBm25_20251119 &&
-            toolSearchToolRegex20251119 == other.toolSearchToolRegex20251119
+            toolSearchToolRegex20251119 == other.toolSearchToolRegex20251119 &&
+            waitTool20261101 == other.waitTool20261101
     }
 
     override fun hashCode(): Int =
@@ -792,6 +841,7 @@ private constructor(
             webFetchTool20260318,
             toolSearchToolBm25_20251119,
             toolSearchToolRegex20251119,
+            waitTool20261101,
         )
 
     override fun toString(): String =
@@ -836,6 +886,7 @@ private constructor(
                 "MessageCountTokensTool{toolSearchToolBm25_20251119=$toolSearchToolBm25_20251119}"
             toolSearchToolRegex20251119 != null ->
                 "MessageCountTokensTool{toolSearchToolRegex20251119=$toolSearchToolRegex20251119}"
+            waitTool20261101 != null -> "MessageCountTokensTool{waitTool20261101=$waitTool20261101}"
             _json != null -> "MessageCountTokensTool{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid MessageCountTokensTool")
         }
@@ -968,6 +1019,24 @@ private constructor(
         @JvmStatic
         fun ofToolSearchToolRegex20251119(type: ToolSearchToolRegex20251119.Type) =
             ofToolSearchToolRegex20251119(ToolSearchToolRegex20251119.of(type))
+
+        /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        @JvmStatic
+        fun ofWaitTool20261101(waitTool20261101: WaitTool20261101) =
+            MessageCountTokensTool(waitTool20261101 = waitTool20261101)
     }
 
     /**
@@ -1048,6 +1117,22 @@ private constructor(
         fun visitToolSearchToolRegex20251119(
             toolSearchToolRegex20251119: ToolSearchToolRegex20251119
         ): T
+
+        /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        fun visitWaitTool20261101(waitTool20261101: WaitTool20261101): T
 
         /**
          * Maps an unknown variant of [MessageCountTokensTool] to a value of type [T].
@@ -1135,6 +1220,9 @@ private constructor(
                         tryDeserialize(node, jacksonTypeRef<ToolSearchToolRegex20251119>())?.let {
                             MessageCountTokensTool(toolSearchToolRegex20251119 = it, _json = json)
                         },
+                        tryDeserialize(node, jacksonTypeRef<WaitTool20261101>())?.let {
+                            MessageCountTokensTool(waitTool20261101 = it, _json = json)
+                        },
                     )
                     .filterNotNull()
                     .allMaxBy { it.validity() }
@@ -1199,6 +1287,7 @@ private constructor(
                     generator.writeObject(value.toolSearchToolBm25_20251119)
                 value.toolSearchToolRegex20251119 != null ->
                     generator.writeObject(value.toolSearchToolRegex20251119)
+                value.waitTool20261101 != null -> generator.writeObject(value.waitTool20261101)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid MessageCountTokensTool")
             }

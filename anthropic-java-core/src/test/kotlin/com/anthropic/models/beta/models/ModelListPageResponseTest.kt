@@ -18,6 +18,7 @@ internal class ModelListPageResponseTest {
                         .addAllowedFallbackModel("string")
                         .capabilities(
                             BetaModelCapabilities.builder()
+                                .asyncTools(BetaCapabilitySupport.of(true))
                                 .batch(BetaCapabilitySupport.of(true))
                                 .citations(BetaCapabilitySupport.of(true))
                                 .codeExecution(BetaCapabilitySupport.of(true))
@@ -92,6 +93,7 @@ internal class ModelListPageResponseTest {
                     .addAllowedFallbackModel("string")
                     .capabilities(
                         BetaModelCapabilities.builder()
+                            .asyncTools(BetaCapabilitySupport.of(true))
                             .batch(BetaCapabilitySupport.of(true))
                             .citations(BetaCapabilitySupport.of(true))
                             .codeExecution(BetaCapabilitySupport.of(true))
@@ -170,6 +172,7 @@ internal class ModelListPageResponseTest {
                         .addAllowedFallbackModel("string")
                         .capabilities(
                             BetaModelCapabilities.builder()
+                                .asyncTools(BetaCapabilitySupport.of(true))
                                 .batch(BetaCapabilitySupport.of(true))
                                 .citations(BetaCapabilitySupport.of(true))
                                 .codeExecution(BetaCapabilitySupport.of(true))

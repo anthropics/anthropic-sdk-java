@@ -313,6 +313,14 @@ private constructor(
              */
             @JvmField val GENERAL_HARMS = Category(JsonField.of("general_harms"))
 
+            /**
+             * The request could help with research aimed at breaking widely used cryptography
+             * deployed in real-world systems, including legacy or deprecated schemes, or at solving
+             * the math problems that this cryptography relies on. Benign math and cybersecurity
+             * work can also trigger this category.
+             */
+            @JvmField val CRYPTANALYSIS = Category(JsonField.of("cryptanalysis"))
+
             @JvmStatic
             fun of(value: String): Category =
                 // Intern known values so `==` works
@@ -322,6 +330,7 @@ private constructor(
                     "frontier_llm" -> FRONTIER_LLM
                     "reasoning_extraction" -> REASONING_EXTRACTION
                     "general_harms" -> GENERAL_HARMS
+                    "cryptanalysis" -> CRYPTANALYSIS
                     else -> Category(JsonField.of(value))
                 }
 
@@ -361,6 +370,13 @@ private constructor(
              * might sometimes trigger this category.
              */
             GENERAL_HARMS,
+            /**
+             * The request could help with research aimed at breaking widely used cryptography
+             * deployed in real-world systems, including legacy or deprecated schemes, or at solving
+             * the math problems that this cryptography relies on. Benign math and cybersecurity
+             * work can also trigger this category.
+             */
+            CRYPTANALYSIS,
         }
 
         /**
@@ -401,6 +417,13 @@ private constructor(
              * might sometimes trigger this category.
              */
             GENERAL_HARMS,
+            /**
+             * The request could help with research aimed at breaking widely used cryptography
+             * deployed in real-world systems, including legacy or deprecated schemes, or at solving
+             * the math problems that this cryptography relies on. Benign math and cybersecurity
+             * work can also trigger this category.
+             */
+            CRYPTANALYSIS,
             /** An enum member indicating that [Category] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -419,6 +442,7 @@ private constructor(
                 FRONTIER_LLM -> Value.FRONTIER_LLM
                 REASONING_EXTRACTION -> Value.REASONING_EXTRACTION
                 GENERAL_HARMS -> Value.GENERAL_HARMS
+                CRYPTANALYSIS -> Value.CRYPTANALYSIS
                 else -> Value._UNKNOWN
             }
 
@@ -438,6 +462,7 @@ private constructor(
                 FRONTIER_LLM -> Known.FRONTIER_LLM
                 REASONING_EXTRACTION -> Known.REASONING_EXTRACTION
                 GENERAL_HARMS -> Known.GENERAL_HARMS
+                CRYPTANALYSIS -> Known.CRYPTANALYSIS
                 else -> throw AnthropicInvalidDataException("Unknown Category: $value")
             }
 

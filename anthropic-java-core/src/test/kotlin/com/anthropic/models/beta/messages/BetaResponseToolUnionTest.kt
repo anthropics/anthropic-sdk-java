@@ -2356,6 +2356,50 @@ internal class BetaResponseToolUnionTest {
         assertThat(roundtrippedBetaResponseToolUnion).isEqualTo(betaResponseToolUnion)
     }
 
+    @Test
+    fun ofWaitTool20261101() {
+        val waitTool20261101 =
+            BetaWaitTool20261101.builder()
+                .cacheControl(
+                    BetaCacheControlEphemeral.builder()
+                        .ttl(BetaCacheControlEphemeral.Ttl.TTL_5M)
+                        .build()
+                )
+                .maxWaitSeconds(1L)
+                .build()
+
+        val betaResponseToolUnion = BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)
+
+        assertThat(presentVariants(betaResponseToolUnion))
+            .isEqualTo(mapOf("waitTool20261101" to Optional.of(waitTool20261101)))
+
+        assertThat(betaResponseToolUnion.name()).contains("wait")
+    }
+
+    @Test
+    fun ofWaitTool20261101Roundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaResponseToolUnion =
+            BetaResponseToolUnion.ofWaitTool20261101(
+                BetaWaitTool20261101.builder()
+                    .cacheControl(
+                        BetaCacheControlEphemeral.builder()
+                            .ttl(BetaCacheControlEphemeral.Ttl.TTL_5M)
+                            .build()
+                    )
+                    .maxWaitSeconds(1L)
+                    .build()
+            )
+
+        val roundtrippedBetaResponseToolUnion =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaResponseToolUnion),
+                jacksonTypeRef<BetaResponseToolUnion>(),
+            )
+
+        assertThat(roundtrippedBetaResponseToolUnion).isEqualTo(betaResponseToolUnion)
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -2424,6 +2468,7 @@ internal class BetaResponseToolUnionTest {
                 "toolSearchToolRegex20251119" to
                     betaResponseToolUnion.toolSearchToolRegex20251119(),
                 "mcpToolset" to betaResponseToolUnion.mcpToolset(),
+                "waitTool20261101" to betaResponseToolUnion.waitTool20261101(),
             )
             .filterValues { it.isPresent }
 }

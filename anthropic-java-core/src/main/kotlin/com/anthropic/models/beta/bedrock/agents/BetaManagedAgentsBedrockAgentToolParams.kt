@@ -62,9 +62,11 @@ private constructor(
     fun mcpToolset(): Optional<BetaManagedAgentsMcpToolsetParams> = Optional.ofNullable(mcpToolset)
 
     /**
-     * A custom tool that is executed by the API client rather than the agent. When the agent calls
-     * this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for
-     * the client to provide the result via a `user.custom_tool_result` event.
+     * A custom tool that the API client runs rather than the agent. Calls reach the client as
+     * `agent.custom_tool_use` events, and each event says what the client does next. The tool's
+     * `permission_policy` sets how the server decides each call: it allows the call
+     * (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each
+     * call and can allow it, ask or refuse it (`auto`).
      */
     fun custom(): Optional<BetaManagedAgentsCustomToolParams> = Optional.ofNullable(custom)
 
@@ -97,9 +99,11 @@ private constructor(
     fun asMcpToolset(): BetaManagedAgentsMcpToolsetParams = mcpToolset.getOrThrow("mcpToolset")
 
     /**
-     * A custom tool that is executed by the API client rather than the agent. When the agent calls
-     * this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for
-     * the client to provide the result via a `user.custom_tool_result` event.
+     * A custom tool that the API client runs rather than the agent. Calls reach the client as
+     * `agent.custom_tool_use` events, and each event says what the client does next. The tool's
+     * `permission_policy` sets how the server decides each call: it allows the call
+     * (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each
+     * call and can allow it, ask or refuse it (`auto`).
      */
     fun asCustom(): BetaManagedAgentsCustomToolParams = custom.getOrThrow("custom")
 
@@ -257,9 +261,11 @@ private constructor(
             ofMcpToolset(BetaManagedAgentsMcpToolsetParams.of(mcpServerName))
 
         /**
-         * A custom tool that is executed by the API client rather than the agent. When the agent
-         * calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle,
-         * waiting for the client to provide the result via a `user.custom_tool_result` event.
+         * A custom tool that the API client runs rather than the agent. Calls reach the client as
+         * `agent.custom_tool_use` events, and each event says what the client does next. The tool's
+         * `permission_policy` sets how the server decides each call: it allows the call
+         * (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges
+         * each call and can allow it, ask or refuse it (`auto`).
          */
         @JvmStatic
         fun ofCustom(custom: BetaManagedAgentsCustomToolParams) =
@@ -298,9 +304,11 @@ private constructor(
         fun visitMcpToolset(mcpToolset: BetaManagedAgentsMcpToolsetParams): T
 
         /**
-         * A custom tool that is executed by the API client rather than the agent. When the agent
-         * calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle,
-         * waiting for the client to provide the result via a `user.custom_tool_result` event.
+         * A custom tool that the API client runs rather than the agent. Calls reach the client as
+         * `agent.custom_tool_use` events, and each event says what the client does next. The tool's
+         * `permission_policy` sets how the server decides each call: it allows the call
+         * (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges
+         * each call and can allow it, ask or refuse it (`auto`).
          */
         fun visitCustom(custom: BetaManagedAgentsCustomToolParams): T
 

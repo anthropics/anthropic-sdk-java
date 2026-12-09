@@ -19,6 +19,7 @@ internal class BetaToolResultBlockParamTest {
                 )
                 .content("string")
                 .isError(true)
+                .status(BetaToolResultBlockParam.Status.RUNNING)
                 .toolsetName("toolset_name")
                 .build()
 
@@ -32,6 +33,8 @@ internal class BetaToolResultBlockParamTest {
         assertThat(betaToolResultBlockParam.content())
             .contains(BetaToolResultBlockParam.Content.ofString("string"))
         assertThat(betaToolResultBlockParam.isError()).contains(true)
+        assertThat(betaToolResultBlockParam.status())
+            .contains(BetaToolResultBlockParam.Status.RUNNING)
         assertThat(betaToolResultBlockParam.toolsetName()).contains("toolset_name")
     }
 
@@ -48,6 +51,7 @@ internal class BetaToolResultBlockParamTest {
                 )
                 .content("string")
                 .isError(true)
+                .status(BetaToolResultBlockParam.Status.RUNNING)
                 .toolsetName("toolset_name")
                 .build()
 

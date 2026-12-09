@@ -130,8 +130,12 @@ private constructor(
         distinctConversationCount.getOptional("distinct_conversation_count")
 
     /**
-     * Number of distinct files uploaded. Approximate (HLL, typical error <2%) in date-range mode.
-     * Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct files linked to the user. This includes files they upload and images
+     * Claude's tools return while it works, but usually not files Claude delivers to them in Chat.
+     * An image or PDF uploaded to a chat while code execution and file creation is on often counts
+     * as two files. Long text pasted into Chat usually counts as one file. Approximate (HLL,
+     * typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot
+     * be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -499,8 +503,12 @@ private constructor(
         }
 
         /**
-         * Number of distinct files uploaded. Approximate (HLL, typical error <2%) in date-range
-         * mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct files linked to the user. This includes files they upload and images
+         * Claude's tools return while it works, but usually not files Claude delivers to them in
+         * Chat. An image or PDF uploaded to a chat while code execution and file creation is on
+         * often counts as two files. Long text pasted into Chat usually counts as one file.
+         * Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a
+         * distinct count cannot be computed.
          */
         fun distinctFilesUploadedCount(distinctFilesUploadedCount: Long?) =
             distinctFilesUploadedCount(JsonField.ofNullable(distinctFilesUploadedCount))

@@ -13,7 +13,19 @@ internal class WebFetchToolResultBlockTest {
             WebFetchToolResultBlock.builder()
                 .caller(DirectCaller.builder().build())
                 .content(
-                    WebFetchToolResultErrorBlock.of(WebFetchToolResultErrorCode.INVALID_TOOL_INPUT)
+                    WebFetchBlock.builder()
+                        .content(
+                            DocumentBlock.builder()
+                                .citations(CitationsConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
@@ -22,8 +34,20 @@ internal class WebFetchToolResultBlockTest {
             .isEqualTo(WebFetchToolResultBlock.Caller.ofDirect(DirectCaller.builder().build()))
         assertThat(webFetchToolResultBlock.content())
             .isEqualTo(
-                WebFetchToolResultBlock.Content.ofWebFetchToolResultErrorBlock(
-                    WebFetchToolResultErrorCode.INVALID_TOOL_INPUT
+                WebFetchToolResultBlock.Content.ofWebFetchBlock(
+                    WebFetchBlock.builder()
+                        .content(
+                            DocumentBlock.builder()
+                                .citations(CitationsConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
             )
         assertThat(webFetchToolResultBlock.toolUseId()).isEqualTo("srvtoolu_c")
@@ -36,7 +60,19 @@ internal class WebFetchToolResultBlockTest {
             WebFetchToolResultBlock.builder()
                 .caller(DirectCaller.builder().build())
                 .content(
-                    WebFetchToolResultErrorBlock.of(WebFetchToolResultErrorCode.INVALID_TOOL_INPUT)
+                    WebFetchBlock.builder()
+                        .content(
+                            DocumentBlock.builder()
+                                .citations(CitationsConfig.of(true))
+                                .textSource(
+                                    "Claude Shannon was an American mathematician, electrical engineer, and cryptographer known as the father of information theory."
+                                )
+                                .title("Claude Shannon - Wikipedia")
+                                .build()
+                        )
+                        .retrievedAt("2025-08-25T10:30:00Z")
+                        .url("https://en.wikipedia.org/wiki/Claude_Shannon")
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()

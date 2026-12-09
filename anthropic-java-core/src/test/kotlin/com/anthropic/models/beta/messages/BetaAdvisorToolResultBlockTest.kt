@@ -12,17 +12,25 @@ internal class BetaAdvisorToolResultBlockTest {
         val betaAdvisorToolResultBlock =
             BetaAdvisorToolResultBlock.builder()
                 .content(
-                    BetaAdvisorToolResultError.of(
-                        BetaAdvisorToolResultError.ErrorCode.MAX_USES_EXCEEDED
-                    )
+                    BetaAdvisorResultBlock.builder()
+                        .stopReason("end_turn")
+                        .text(
+                            "Use a channel-based coordination pattern. Close the input channel first, then wait on a WaitGroup so that in-flight work drains before shutdown."
+                        )
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()
 
         assertThat(betaAdvisorToolResultBlock.content())
             .isEqualTo(
-                BetaAdvisorToolResultBlock.Content.ofBetaAdvisorToolResultError(
-                    BetaAdvisorToolResultError.ErrorCode.MAX_USES_EXCEEDED
+                BetaAdvisorToolResultBlock.Content.ofBetaAdvisorResultBlock(
+                    BetaAdvisorResultBlock.builder()
+                        .stopReason("end_turn")
+                        .text(
+                            "Use a channel-based coordination pattern. Close the input channel first, then wait on a WaitGroup so that in-flight work drains before shutdown."
+                        )
+                        .build()
                 )
             )
         assertThat(betaAdvisorToolResultBlock.toolUseId()).isEqualTo("srvtoolu_c")
@@ -34,9 +42,12 @@ internal class BetaAdvisorToolResultBlockTest {
         val betaAdvisorToolResultBlock =
             BetaAdvisorToolResultBlock.builder()
                 .content(
-                    BetaAdvisorToolResultError.of(
-                        BetaAdvisorToolResultError.ErrorCode.MAX_USES_EXCEEDED
-                    )
+                    BetaAdvisorResultBlock.builder()
+                        .stopReason("end_turn")
+                        .text(
+                            "Use a channel-based coordination pattern. Close the input channel first, then wait on a WaitGroup so that in-flight work drains before shutdown."
+                        )
+                        .build()
                 )
                 .toolUseId("srvtoolu_c")
                 .build()

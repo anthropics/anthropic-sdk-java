@@ -12,19 +12,20 @@ internal class BetaTextEditorCodeExecutionStrReplaceResultBlockTest {
     fun create() {
         val betaTextEditorCodeExecutionStrReplaceResultBlock =
             BetaTextEditorCodeExecutionStrReplaceResultBlock.builder()
-                .addLine("string")
-                .newLines(0L)
-                .newStart(0L)
-                .oldLines(0L)
-                .oldStart(0L)
+                .addLine("-  \"debug\": true")
+                .addLine("+  \"debug\": false")
+                .newLines(1L)
+                .newStart(3L)
+                .oldLines(1L)
+                .oldStart(3L)
                 .build()
 
         assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.lines().getOrNull())
-            .containsExactly("string")
-        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.newLines()).contains(0L)
-        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.newStart()).contains(0L)
-        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.oldLines()).contains(0L)
-        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.oldStart()).contains(0L)
+            .containsExactly("-  \"debug\": true", "+  \"debug\": false")
+        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.newLines()).contains(1L)
+        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.newStart()).contains(3L)
+        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.oldLines()).contains(1L)
+        assertThat(betaTextEditorCodeExecutionStrReplaceResultBlock.oldStart()).contains(3L)
     }
 
     @Test
@@ -32,11 +33,12 @@ internal class BetaTextEditorCodeExecutionStrReplaceResultBlockTest {
         val jsonMapper = jsonMapper()
         val betaTextEditorCodeExecutionStrReplaceResultBlock =
             BetaTextEditorCodeExecutionStrReplaceResultBlock.builder()
-                .addLine("string")
-                .newLines(0L)
-                .newStart(0L)
-                .oldLines(0L)
-                .oldStart(0L)
+                .addLine("-  \"debug\": true")
+                .addLine("+  \"debug\": false")
+                .newLines(1L)
+                .newStart(3L)
+                .oldLines(1L)
+                .oldStart(3L)
                 .build()
 
         val roundtrippedBetaTextEditorCodeExecutionStrReplaceResultBlock =

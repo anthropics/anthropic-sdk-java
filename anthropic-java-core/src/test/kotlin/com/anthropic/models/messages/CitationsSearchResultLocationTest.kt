@@ -12,20 +12,21 @@ internal class CitationsSearchResultLocationTest {
         val citationsSearchResultLocation =
             CitationsSearchResultLocation.builder()
                 .citedText("The grass is green. The sky is blue.")
-                .endBlockIndex(0L)
+                .endBlockIndex(1L)
                 .searchResultIndex(0L)
-                .source("source")
+                .source("https://example.com/colors-of-nature")
                 .startBlockIndex(0L)
-                .title("title")
+                .title("Colors of nature")
                 .build()
 
         assertThat(citationsSearchResultLocation.citedText())
             .isEqualTo("The grass is green. The sky is blue.")
-        assertThat(citationsSearchResultLocation.endBlockIndex()).isEqualTo(0L)
+        assertThat(citationsSearchResultLocation.endBlockIndex()).isEqualTo(1L)
         assertThat(citationsSearchResultLocation.searchResultIndex()).isEqualTo(0L)
-        assertThat(citationsSearchResultLocation.source()).isEqualTo("source")
+        assertThat(citationsSearchResultLocation.source())
+            .isEqualTo("https://example.com/colors-of-nature")
         assertThat(citationsSearchResultLocation.startBlockIndex()).isEqualTo(0L)
-        assertThat(citationsSearchResultLocation.title()).contains("title")
+        assertThat(citationsSearchResultLocation.title()).contains("Colors of nature")
     }
 
     @Test
@@ -34,11 +35,11 @@ internal class CitationsSearchResultLocationTest {
         val citationsSearchResultLocation =
             CitationsSearchResultLocation.builder()
                 .citedText("The grass is green. The sky is blue.")
-                .endBlockIndex(0L)
+                .endBlockIndex(1L)
                 .searchResultIndex(0L)
-                .source("source")
+                .source("https://example.com/colors-of-nature")
                 .startBlockIndex(0L)
-                .title("title")
+                .title("Colors of nature")
                 .build()
 
         val roundtrippedCitationsSearchResultLocation =

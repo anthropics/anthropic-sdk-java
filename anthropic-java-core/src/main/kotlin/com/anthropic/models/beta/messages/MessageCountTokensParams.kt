@@ -213,16 +213,16 @@ private constructor(
     fun outputConfig(): Optional<BetaOutputConfig> = body.outputConfig()
 
     /**
-     * Deprecated: Use `output_config.format` instead. See
+     * A schema to specify Claude's output format in responses. `output_config.format` replaces this
+     * parameter. See
      * [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-     *
-     * A schema to specify Claude's output format in responses. This parameter will be removed in a
-     * future release.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun outputFormat(): Optional<BetaJsonOutputFormat> = body.outputFormat()
 
     /**
@@ -414,7 +414,9 @@ private constructor(
      *
      * Unlike [outputFormat], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @Deprecated("deprecated")
+    @Deprecated(
+        "Use `output_config.format` instead. This parameter will be removed in a future release."
+    )
     fun _outputFormat(): JsonField<BetaJsonOutputFormat> = body._outputFormat()
 
     /**
@@ -886,19 +888,21 @@ private constructor(
         }
 
         /**
-         * Deprecated: Use `output_config.format` instead. See
+         * A schema to specify Claude's output format in responses. `output_config.format` replaces
+         * this parameter. See
          * [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-         *
-         * A schema to specify Claude's output format in responses. This parameter will be removed
-         * in a future release.
          */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         fun outputFormat(outputFormat: BetaJsonOutputFormat?) = apply {
             body.outputFormat(outputFormat)
         }
 
         /** Alias for calling [Builder.outputFormat] with `outputFormat.orElse(null)`. */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         fun outputFormat(outputFormat: Optional<BetaJsonOutputFormat>) =
             outputFormat(outputFormat.getOrNull())
 
@@ -909,7 +913,9 @@ private constructor(
          * value instead. This method is primarily for setting the field to an undocumented or not
          * yet supported value.
          */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         fun outputFormat(outputFormat: JsonField<BetaJsonOutputFormat>) = apply {
             body.outputFormat(outputFormat)
         }
@@ -1350,6 +1356,11 @@ private constructor(
         /** Alias for calling [addTool] with `Tool.ofBetaMcpToolset(betaMcpToolset)`. */
         fun addTool(betaMcpToolset: BetaMcpToolset) = apply { body.addTool(betaMcpToolset) }
 
+        /** Alias for calling [addTool] with `Tool.ofBetaWaitTool20261101(betaWaitTool20261101)`. */
+        fun addTool(betaWaitTool20261101: BetaWaitTool20261101) = apply {
+            body.addTool(betaWaitTool20261101)
+        }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -1751,16 +1762,16 @@ private constructor(
         fun outputConfig(): Optional<BetaOutputConfig> = outputConfig.getOptional("output_config")
 
         /**
-         * Deprecated: Use `output_config.format` instead. See
+         * A schema to specify Claude's output format in responses. `output_config.format` replaces
+         * this parameter. See
          * [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-         *
-         * A schema to specify Claude's output format in responses. This parameter will be removed
-         * in a future release.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         fun outputFormat(): Optional<BetaJsonOutputFormat> =
             outputFormat.getOptional("output_format")
 
@@ -1972,7 +1983,9 @@ private constructor(
          * Unlike [outputFormat], this method doesn't throw if the JSON field has an unexpected
          * type.
          */
-        @Deprecated("deprecated")
+        @Deprecated(
+            "Use `output_config.format` instead. This parameter will be removed in a future release."
+        )
         @JsonProperty("output_format")
         @ExcludeMissing
         fun _outputFormat(): JsonField<BetaJsonOutputFormat> = outputFormat
@@ -2433,18 +2446,20 @@ private constructor(
             }
 
             /**
-             * Deprecated: Use `output_config.format` instead. See
+             * A schema to specify Claude's output format in responses. `output_config.format`
+             * replaces this parameter. See
              * [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-             *
-             * A schema to specify Claude's output format in responses. This parameter will be
-             * removed in a future release.
              */
-            @Deprecated("deprecated")
+            @Deprecated(
+                "Use `output_config.format` instead. This parameter will be removed in a future release."
+            )
             fun outputFormat(outputFormat: BetaJsonOutputFormat?) =
                 outputFormat(JsonField.ofNullable(outputFormat))
 
             /** Alias for calling [Builder.outputFormat] with `outputFormat.orElse(null)`. */
-            @Deprecated("deprecated")
+            @Deprecated(
+                "Use `output_config.format` instead. This parameter will be removed in a future release."
+            )
             fun outputFormat(outputFormat: Optional<BetaJsonOutputFormat>) =
                 outputFormat(outputFormat.getOrNull())
 
@@ -2455,7 +2470,9 @@ private constructor(
              * [BetaJsonOutputFormat] value instead. This method is primarily for setting the field
              * to an undocumented or not yet supported value.
              */
-            @Deprecated("deprecated")
+            @Deprecated(
+                "Use `output_config.format` instead. This parameter will be removed in a future release."
+            )
             fun outputFormat(outputFormat: JsonField<BetaJsonOutputFormat>) = apply {
                 this.outputFormat = outputFormat
             }
@@ -2891,6 +2908,12 @@ private constructor(
             /** Alias for calling [addTool] with `Tool.ofBetaMcpToolset(betaMcpToolset)`. */
             fun addTool(betaMcpToolset: BetaMcpToolset) =
                 addTool(Tool.ofBetaMcpToolset(betaMcpToolset))
+
+            /**
+             * Alias for calling [addTool] with `Tool.ofBetaWaitTool20261101(betaWaitTool20261101)`.
+             */
+            fun addTool(betaWaitTool20261101: BetaWaitTool20261101) =
+                addTool(Tool.ofBetaWaitTool20261101(betaWaitTool20261101))
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -3458,6 +3481,7 @@ private constructor(
         private val betaToolSearchToolBm25_20251119: BetaToolSearchToolBm25_20251119? = null,
         private val betaToolSearchToolRegex20251119: BetaToolSearchToolRegex20251119? = null,
         private val betaMcpToolset: BetaMcpToolset? = null,
+        private val betaWaitTool20261101: BetaWaitTool20261101? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -3515,6 +3539,8 @@ private constructor(
                 betaToolSearchToolRegex20251119 != null ->
                     betaToolSearchToolRegex20251119._name().toField<String>().asKnown()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null ->
+                    betaWaitTool20261101._name().toField<String>().asKnown()
                 else -> _json.getProperty<String>("name").asKnown()
             }
 
@@ -3554,6 +3580,7 @@ private constructor(
                 betaToolSearchToolRegex20251119 != null ->
                     betaToolSearchToolRegex20251119.cacheControl()
                 betaMcpToolset != null -> betaMcpToolset.cacheControl()
+                betaWaitTool20261101 != null -> betaWaitTool20261101.cacheControl()
                 else -> _json.getProperty<BetaCacheControlEphemeral>("cache_control").asKnown()
             }
 
@@ -3593,6 +3620,7 @@ private constructor(
                 betaToolSearchToolRegex20251119 != null ->
                     betaToolSearchToolRegex20251119.deferLoading()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Boolean>("defer_loading").asKnown()
             }
 
@@ -3626,6 +3654,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> betaToolSearchToolBm25_20251119.strict()
                 betaToolSearchToolRegex20251119 != null -> betaToolSearchToolRegex20251119.strict()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Boolean>("strict").asKnown()
             }
 
@@ -3662,6 +3691,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Long>("display_height_px").asKnown()
             }
 
@@ -3698,6 +3728,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Long>("display_width_px").asKnown()
             }
 
@@ -3731,6 +3762,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Long>("display_number").asKnown()
             }
 
@@ -3764,6 +3796,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<List<String>>("allowed_domains").asKnown()
             }
 
@@ -3797,6 +3830,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<List<String>>("blocked_domains").asKnown()
             }
 
@@ -3830,6 +3864,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Long>("max_uses").asKnown()
             }
 
@@ -3863,6 +3898,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<BetaUserLocation>("user_location").asKnown()
             }
 
@@ -3896,6 +3932,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<BetaCitationsConfigParam>("citations").asKnown()
             }
 
@@ -3929,6 +3966,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Long>("max_content_tokens").asKnown()
             }
 
@@ -3962,6 +4000,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<BetaWebFetchUrlSources>("url_sources").asKnown()
             }
 
@@ -3995,6 +4034,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119 != null -> Optional.empty()
                 betaToolSearchToolRegex20251119 != null -> Optional.empty()
                 betaMcpToolset != null -> Optional.empty()
+                betaWaitTool20261101 != null -> Optional.empty()
                 else -> _json.getProperty<Boolean>("use_cache").asKnown()
             }
 
@@ -4113,6 +4153,23 @@ private constructor(
          */
         fun betaMcpToolset(): Optional<BetaMcpToolset> = Optional.ofNullable(betaMcpToolset)
 
+        /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        fun betaWaitTool20261101(): Optional<BetaWaitTool20261101> =
+            Optional.ofNullable(betaWaitTool20261101)
+
         fun isBeta(): Boolean = beta != null
 
         fun isBetaToolBash20241022(): Boolean = betaToolBash20241022 != null
@@ -4168,6 +4225,8 @@ private constructor(
         fun isBetaToolSearchToolRegex20251119(): Boolean = betaToolSearchToolRegex20251119 != null
 
         fun isBetaMcpToolset(): Boolean = betaMcpToolset != null
+
+        fun isBetaWaitTool20261101(): Boolean = betaWaitTool20261101 != null
 
         fun asBeta(): BetaTool = beta.getOrThrow("beta")
 
@@ -4284,6 +4343,23 @@ private constructor(
          */
         fun asBetaMcpToolset(): BetaMcpToolset = betaMcpToolset.getOrThrow("betaMcpToolset")
 
+        /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        fun asBetaWaitTool20261101(): BetaWaitTool20261101 =
+            betaWaitTool20261101.getOrThrow("betaWaitTool20261101")
+
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
         /**
@@ -4371,6 +4447,8 @@ private constructor(
                 betaToolSearchToolRegex20251119 != null ->
                     visitor.visitBetaToolSearchToolRegex20251119(betaToolSearchToolRegex20251119)
                 betaMcpToolset != null -> visitor.visitBetaMcpToolset(betaMcpToolset)
+                betaWaitTool20261101 != null ->
+                    visitor.visitBetaWaitTool20261101(betaWaitTool20261101)
                 else -> visitor.unknown(_json)
             }
 
@@ -4421,6 +4499,7 @@ private constructor(
                 betaToolSearchToolRegex20251119 != null ->
                     betaToolSearchToolRegex20251119.validate()
                 betaMcpToolset != null -> betaMcpToolset.validate()
+                betaWaitTool20261101 != null -> betaWaitTool20261101.validate()
                 else -> throw AnthropicInvalidDataException("Unknown Tool: $_json")
             }
             validated = true
@@ -4473,6 +4552,7 @@ private constructor(
                 betaToolSearchToolRegex20251119 != null ->
                     betaToolSearchToolRegex20251119.validity()
                 betaMcpToolset != null -> betaMcpToolset.validity()
+                betaWaitTool20261101 != null -> betaWaitTool20261101.validity()
                 else -> 0
             }
 
@@ -4509,7 +4589,8 @@ private constructor(
                 betaAdvisorTool20260301 == other.betaAdvisorTool20260301 &&
                 betaToolSearchToolBm25_20251119 == other.betaToolSearchToolBm25_20251119 &&
                 betaToolSearchToolRegex20251119 == other.betaToolSearchToolRegex20251119 &&
-                betaMcpToolset == other.betaMcpToolset
+                betaMcpToolset == other.betaMcpToolset &&
+                betaWaitTool20261101 == other.betaWaitTool20261101
         }
 
         override fun hashCode(): Int =
@@ -4542,6 +4623,7 @@ private constructor(
                 betaToolSearchToolBm25_20251119,
                 betaToolSearchToolRegex20251119,
                 betaMcpToolset,
+                betaWaitTool20261101,
             )
 
         override fun toString(): String =
@@ -4598,6 +4680,7 @@ private constructor(
                 betaToolSearchToolRegex20251119 != null ->
                     "Tool{betaToolSearchToolRegex20251119=$betaToolSearchToolRegex20251119}"
                 betaMcpToolset != null -> "Tool{betaMcpToolset=$betaMcpToolset}"
+                betaWaitTool20261101 != null -> "Tool{betaWaitTool20261101=$betaWaitTool20261101}"
                 _json != null -> "Tool{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Tool")
             }
@@ -4804,6 +4887,24 @@ private constructor(
             @JvmStatic
             fun ofBetaMcpToolset(mcpServerName: String) =
                 ofBetaMcpToolset(BetaMcpToolset.of(mcpServerName))
+
+            /**
+             * The tool that the model calls when it has nothing to do until a running tool call has
+             * a result.
+             *
+             * Declare it from the first request of a conversation, so that `tools` does not change
+             * midway. A request must declare it once `messages` holds a `tool_result` whose
+             * `status` is `running`, or a later result for the same call.
+             *
+             * The API does not wait. After a `wait` call, send your next request when a result is
+             * ready, or when any `timeout_seconds` in the `wait` call's input or your
+             * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+             * `tool_result` of its own, and send each ready result as a `tool_result` with the
+             * `tool_use_id` of the call that it belongs to.
+             */
+            @JvmStatic
+            fun ofBetaWaitTool20261101(betaWaitTool20261101: BetaWaitTool20261101) =
+                Tool(betaWaitTool20261101 = betaWaitTool20261101)
         }
 
         /** An interface that defines how to map each variant of [Tool] to a value of type [T]. */
@@ -4935,6 +5036,22 @@ private constructor(
             fun visitBetaMcpToolset(betaMcpToolset: BetaMcpToolset): T
 
             /**
+             * The tool that the model calls when it has nothing to do until a running tool call has
+             * a result.
+             *
+             * Declare it from the first request of a conversation, so that `tools` does not change
+             * midway. A request must declare it once `messages` holds a `tool_result` whose
+             * `status` is `running`, or a later result for the same call.
+             *
+             * The API does not wait. After a `wait` call, send your next request when a result is
+             * ready, or when any `timeout_seconds` in the `wait` call's input or your
+             * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+             * `tool_result` of its own, and send each ready result as a `tool_result` with the
+             * `tool_use_id` of the call that it belongs to.
+             */
+            fun visitBetaWaitTool20261101(betaWaitTool20261101: BetaWaitTool20261101): T
+
+            /**
              * Maps an unknown variant of [Tool] to a value of type [T].
              *
              * An instance of [Tool] can contain an unknown variant if it was deserialized from data
@@ -5024,6 +5141,9 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<BetaMcpToolset>())?.let {
                                 Tool(betaMcpToolset = it, _json = json)
                             },
+                            tryDeserialize(node, jacksonTypeRef<BetaWaitTool20261101>())?.let {
+                                Tool(betaWaitTool20261101 = it, _json = json)
+                            },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }
@@ -5103,6 +5223,8 @@ private constructor(
                     value.betaToolSearchToolRegex20251119 != null ->
                         generator.writeObject(value.betaToolSearchToolRegex20251119)
                     value.betaMcpToolset != null -> generator.writeObject(value.betaMcpToolset)
+                    value.betaWaitTool20261101 != null ->
+                        generator.writeObject(value.betaWaitTool20261101)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Tool")
                 }

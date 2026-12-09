@@ -11,19 +11,20 @@ internal class BetaTextEditorCodeExecutionViewResultBlockTest {
     fun create() {
         val betaTextEditorCodeExecutionViewResultBlock =
             BetaTextEditorCodeExecutionViewResultBlock.builder()
-                .content("content")
+                .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
                 .fileType(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
-                .numLines(0L)
-                .startLine(0L)
-                .totalLines(0L)
+                .numLines(4L)
+                .startLine(1L)
+                .totalLines(4L)
                 .build()
 
-        assertThat(betaTextEditorCodeExecutionViewResultBlock.content()).isEqualTo("content")
+        assertThat(betaTextEditorCodeExecutionViewResultBlock.content())
+            .isEqualTo("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
         assertThat(betaTextEditorCodeExecutionViewResultBlock.fileType())
             .isEqualTo(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
-        assertThat(betaTextEditorCodeExecutionViewResultBlock.numLines()).contains(0L)
-        assertThat(betaTextEditorCodeExecutionViewResultBlock.startLine()).contains(0L)
-        assertThat(betaTextEditorCodeExecutionViewResultBlock.totalLines()).contains(0L)
+        assertThat(betaTextEditorCodeExecutionViewResultBlock.numLines()).contains(4L)
+        assertThat(betaTextEditorCodeExecutionViewResultBlock.startLine()).contains(1L)
+        assertThat(betaTextEditorCodeExecutionViewResultBlock.totalLines()).contains(4L)
     }
 
     @Test
@@ -31,11 +32,11 @@ internal class BetaTextEditorCodeExecutionViewResultBlockTest {
         val jsonMapper = jsonMapper()
         val betaTextEditorCodeExecutionViewResultBlock =
             BetaTextEditorCodeExecutionViewResultBlock.builder()
-                .content("content")
+                .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
                 .fileType(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
-                .numLines(0L)
-                .startLine(0L)
-                .totalLines(0L)
+                .numLines(4L)
+                .startLine(1L)
+                .totalLines(4L)
                 .build()
 
         val roundtrippedBetaTextEditorCodeExecutionViewResultBlock =

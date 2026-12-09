@@ -19,6 +19,7 @@ internal class SessionCreateParamsTest {
             .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
             .agent("agent_011CZkYpogX7uDKUyvBTophP")
             .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+            .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
             .budget(
                 BetaManagedAgentsBudgetLimit.of(
                     BetaMonetaryAmount.builder().amount("2500").currency(BetaCurrency.USD).build()
@@ -55,6 +56,7 @@ internal class SessionCreateParamsTest {
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .agent("agent_011CZkYpogX7uDKUyvBTophP")
                 .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                 .budget(
                     BetaManagedAgentsBudgetLimit.of(
                         BetaMonetaryAmount.builder()
@@ -121,6 +123,7 @@ internal class SessionCreateParamsTest {
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .agent("agent_011CZkYpogX7uDKUyvBTophP")
                 .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                 .budget(
                     BetaManagedAgentsBudgetLimit.of(
                         BetaMonetaryAmount.builder()
@@ -156,6 +159,12 @@ internal class SessionCreateParamsTest {
         assertThat(body.agent())
             .isEqualTo(SessionCreateParams.Agent.ofString("agent_011CZkYpogX7uDKUyvBTophP"))
         assertThat(body.environmentId()).isEqualTo("env_011CZkZ9X2dpNyB7HsEFoRfW")
+        assertThat(body.asyncTools())
+            .contains(
+                BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(
+                    BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build()
+                )
+            )
         assertThat(body.budget())
             .contains(
                 BetaManagedAgentsBudgetLimit.of(

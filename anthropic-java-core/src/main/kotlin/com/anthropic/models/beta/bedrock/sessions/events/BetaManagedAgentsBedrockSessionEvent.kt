@@ -501,48 +501,6 @@ private constructor(
             else -> _json.getProperty<String>("name").asKnown()
         }
 
-    fun mcpServerName(): Optional<String> =
-        when {
-            userMessage != null -> Optional.empty()
-            userInterrupt != null -> Optional.empty()
-            userToolConfirmation != null -> Optional.empty()
-            userCustomToolResult != null -> Optional.empty()
-            userDefineOutcome != null -> Optional.empty()
-            userToolResult != null -> Optional.empty()
-            systemMessage != null -> Optional.empty()
-            agentCustomToolUse != null -> Optional.empty()
-            agentMessage != null -> Optional.empty()
-            agentThinking != null -> Optional.empty()
-            agentMcpToolUse != null -> Optional.of(agentMcpToolUse.mcpServerName())
-            agentMcpToolResult != null -> Optional.empty()
-            agentToolUse != null -> Optional.empty()
-            agentToolResult != null -> Optional.empty()
-            agentThreadMessageReceived != null -> Optional.empty()
-            agentThreadMessageSent != null -> Optional.empty()
-            agentThreadContextCompacted != null -> Optional.empty()
-            sessionError != null -> Optional.empty()
-            sessionStatusRescheduled != null -> Optional.empty()
-            sessionStatusRunning != null -> Optional.empty()
-            sessionStatusIdle != null -> Optional.empty()
-            sessionStatusTerminated != null -> Optional.empty()
-            sessionThreadCreated != null -> Optional.empty()
-            sessionThreadStatusRunning != null -> Optional.empty()
-            sessionThreadStatusIdle != null -> Optional.empty()
-            sessionThreadStatusTerminated != null -> Optional.empty()
-            sessionThreadStatusRescheduled != null -> Optional.empty()
-            sessionUpdated != null -> Optional.empty()
-            sessionDeleted != null -> Optional.empty()
-            sessionUsage != null -> Optional.empty()
-            agentMcpElicitation != null -> Optional.of(agentMcpElicitation.mcpServerName())
-            userMcpElicitationResponse != null -> Optional.empty()
-            spanModelRequestStart != null -> Optional.empty()
-            spanModelRequestEnd != null -> Optional.empty()
-            spanOutcomeEvaluationStart != null -> Optional.empty()
-            spanOutcomeEvaluationOngoing != null -> Optional.empty()
-            spanOutcomeEvaluationEnd != null -> Optional.empty()
-            else -> _json.getProperty<String>("mcp_server_name").asKnown()
-        }
-
     fun evaluatedPermission(): Optional<BetaManagedAgentsAgentEvaluatedPermission> =
         when {
             userMessage != null -> Optional.empty()
@@ -552,7 +510,7 @@ private constructor(
             userDefineOutcome != null -> Optional.empty()
             userToolResult != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
-            agentCustomToolUse != null -> Optional.empty()
+            agentCustomToolUse != null -> agentCustomToolUse.evaluatedPermission()
             agentMessage != null -> Optional.empty()
             agentThinking != null -> Optional.empty()
             agentMcpToolUse != null -> agentMcpToolUse.evaluatedPermission()
@@ -597,7 +555,7 @@ private constructor(
             userDefineOutcome != null -> Optional.empty()
             userToolResult != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
-            agentCustomToolUse != null -> Optional.empty()
+            agentCustomToolUse != null -> agentCustomToolUse.evaluation()
             agentMessage != null -> Optional.empty()
             agentThinking != null -> Optional.empty()
             agentMcpToolUse != null -> agentMcpToolUse.evaluation()
@@ -628,6 +586,48 @@ private constructor(
             spanOutcomeEvaluationOngoing != null -> Optional.empty()
             spanOutcomeEvaluationEnd != null -> Optional.empty()
             else -> _json.getProperty<BetaManagedAgentsAgentToolEvaluation>("evaluation").asKnown()
+        }
+
+    fun mcpServerName(): Optional<String> =
+        when {
+            userMessage != null -> Optional.empty()
+            userInterrupt != null -> Optional.empty()
+            userToolConfirmation != null -> Optional.empty()
+            userCustomToolResult != null -> Optional.empty()
+            userDefineOutcome != null -> Optional.empty()
+            userToolResult != null -> Optional.empty()
+            systemMessage != null -> Optional.empty()
+            agentCustomToolUse != null -> Optional.empty()
+            agentMessage != null -> Optional.empty()
+            agentThinking != null -> Optional.empty()
+            agentMcpToolUse != null -> Optional.of(agentMcpToolUse.mcpServerName())
+            agentMcpToolResult != null -> Optional.empty()
+            agentToolUse != null -> Optional.empty()
+            agentToolResult != null -> Optional.empty()
+            agentThreadMessageReceived != null -> Optional.empty()
+            agentThreadMessageSent != null -> Optional.empty()
+            agentThreadContextCompacted != null -> Optional.empty()
+            sessionError != null -> Optional.empty()
+            sessionStatusRescheduled != null -> Optional.empty()
+            sessionStatusRunning != null -> Optional.empty()
+            sessionStatusIdle != null -> Optional.empty()
+            sessionStatusTerminated != null -> Optional.empty()
+            sessionThreadCreated != null -> Optional.empty()
+            sessionThreadStatusRunning != null -> Optional.empty()
+            sessionThreadStatusIdle != null -> Optional.empty()
+            sessionThreadStatusTerminated != null -> Optional.empty()
+            sessionThreadStatusRescheduled != null -> Optional.empty()
+            sessionUpdated != null -> Optional.empty()
+            sessionDeleted != null -> Optional.empty()
+            sessionUsage != null -> Optional.empty()
+            agentMcpElicitation != null -> Optional.of(agentMcpElicitation.mcpServerName())
+            userMcpElicitationResponse != null -> Optional.empty()
+            spanModelRequestStart != null -> Optional.empty()
+            spanModelRequestEnd != null -> Optional.empty()
+            spanOutcomeEvaluationStart != null -> Optional.empty()
+            spanOutcomeEvaluationOngoing != null -> Optional.empty()
+            spanOutcomeEvaluationEnd != null -> Optional.empty()
+            else -> _json.getProperty<String>("mcp_server_name").asKnown()
         }
 
     fun mcpToolUseId(): Optional<String> =
@@ -889,9 +889,17 @@ private constructor(
         Optional.ofNullable(systemMessage)
 
     /**
-     * Event emitted when the agent calls a custom tool. The session goes idle until the client
-     * sends a `user.custom_tool_result` event with the result. The client can send it as soon as
-     * this event arrives, without waiting for `session.status_idle`.
+     * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act
+     * on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`,
+     * run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on
+     * `deny`, do not run the tool. The session stays `running` while it has other work to do, so an
+     * idle event for this call can come much later, or never. When `evaluated_permission` is
+     * absent, no decision is shown and the server may have refused the call: run it only once a
+     * `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time
+     * or never happens. In either case, the server can close a call before the client answers it,
+     * for example at an interrupt: a result for this event's id that the client did not send then
+     * appears on the thread that made the call. The call is then over: do not start the tool, stop
+     * it if it is running, and send nothing more for this id.
      */
     fun agentCustomToolUse(): Optional<BetaManagedAgentsAgentCustomToolUseEvent> =
         Optional.ofNullable(agentCustomToolUse)
@@ -1193,9 +1201,17 @@ private constructor(
         systemMessage.getOrThrow("systemMessage")
 
     /**
-     * Event emitted when the agent calls a custom tool. The session goes idle until the client
-     * sends a `user.custom_tool_result` event with the result. The client can send it as soon as
-     * this event arrives, without waiting for `session.status_idle`.
+     * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act
+     * on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`,
+     * run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on
+     * `deny`, do not run the tool. The session stays `running` while it has other work to do, so an
+     * idle event for this call can come much later, or never. When `evaluated_permission` is
+     * absent, no decision is shown and the server may have refused the call: run it only once a
+     * `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time
+     * or never happens. In either case, the server can close a call before the client answers it,
+     * for example at an interrupt: a result for this event's id that the client did not send then
+     * appears on the thread that made the call. The call is then over: do not start the tool, stop
+     * it if it is running, and send nothing more for this id.
      */
     fun asAgentCustomToolUse(): BetaManagedAgentsAgentCustomToolUseEvent =
         agentCustomToolUse.getOrThrow("agentCustomToolUse")
@@ -1799,9 +1815,18 @@ private constructor(
             BetaManagedAgentsBedrockSessionEvent(systemMessage = systemMessage)
 
         /**
-         * Event emitted when the agent calls a custom tool. The session goes idle until the client
-         * sends a `user.custom_tool_result` event with the result. The client can send it as soon
-         * as this event arrives, without waiting for `session.status_idle`.
+         * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present,
+         * act on it as soon as this event arrives, without waiting for `session.status_idle`: on
+         * `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send
+         * `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running`
+         * while it has other work to do, so an idle event for this call can come much later, or
+         * never. When `evaluated_permission` is absent, no decision is shown and the server may
+         * have refused the call: run it only once a `session.status_idle` lists its id in
+         * `stop_reason.event_ids`, even if that takes a long time or never happens. In either case,
+         * the server can close a call before the client answers it, for example at an interrupt: a
+         * result for this event's id that the client did not send then appears on the thread that
+         * made the call. The call is then over: do not start the tool, stop it if it is running,
+         * and send nothing more for this id.
          */
         @JvmStatic
         fun ofAgentCustomToolUse(agentCustomToolUse: BetaManagedAgentsAgentCustomToolUseEvent) =
@@ -2112,9 +2137,18 @@ private constructor(
         fun visitSystemMessage(systemMessage: BetaManagedAgentsBedrockSystemMessageEvent): T
 
         /**
-         * Event emitted when the agent calls a custom tool. The session goes idle until the client
-         * sends a `user.custom_tool_result` event with the result. The client can send it as soon
-         * as this event arrives, without waiting for `session.status_idle`.
+         * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present,
+         * act on it as soon as this event arrives, without waiting for `session.status_idle`: on
+         * `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send
+         * `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running`
+         * while it has other work to do, so an idle event for this call can come much later, or
+         * never. When `evaluated_permission` is absent, no decision is shown and the server may
+         * have refused the call: run it only once a `session.status_idle` lists its id in
+         * `stop_reason.event_ids`, even if that takes a long time or never happens. In either case,
+         * the server can close a call before the client answers it, for example at an interrupt: a
+         * result for this event's id that the client did not send then appears on the thread that
+         * made the call. The call is then over: do not start the tool, stop it if it is running,
+         * and send nothing more for this id.
          */
         fun visitAgentCustomToolUse(agentCustomToolUse: BetaManagedAgentsAgentCustomToolUseEvent): T
 

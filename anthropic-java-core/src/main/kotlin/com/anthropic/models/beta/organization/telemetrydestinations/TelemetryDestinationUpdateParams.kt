@@ -115,8 +115,7 @@ private constructor(
      * The new workspace scope, in the same form as on create. The field can't be `null`.
      *
      * The API refuses an update that changes the type or sends `workspace_ids` while the
-     * destination's list has more than 750 workspaces. Remove workspaces one at a time until 750 or
-     * fewer remain, then send the update again.
+     * destination's list has more than 750 workspaces.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -375,8 +374,7 @@ private constructor(
          * The new workspace scope, in the same form as on create. The field can't be `null`.
          *
          * The API refuses an update that changes the type or sends `workspace_ids` while the
-         * destination's list has more than 750 workspaces. Remove workspaces one at a time until
-         * 750 or fewer remain, then send the update again.
+         * destination's list has more than 750 workspaces.
          */
         fun workspaces(workspaces: BetaTelemetryDestinationWorkspacesParams) = apply {
             body.workspaces(workspaces)
@@ -681,8 +679,7 @@ private constructor(
          * The new workspace scope, in the same form as on create. The field can't be `null`.
          *
          * The API refuses an update that changes the type or sends `workspace_ids` while the
-         * destination's list has more than 750 workspaces. Remove workspaces one at a time until
-         * 750 or fewer remain, then send the update again.
+         * destination's list has more than 750 workspaces.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -913,8 +910,7 @@ private constructor(
              * The new workspace scope, in the same form as on create. The field can't be `null`.
              *
              * The API refuses an update that changes the type or sends `workspace_ids` while the
-             * destination's list has more than 750 workspaces. Remove workspaces one at a time
-             * until 750 or fewer remain, then send the update again.
+             * destination's list has more than 750 workspaces.
              */
             fun workspaces(workspaces: BetaTelemetryDestinationWorkspacesParams) =
                 workspaces(JsonField.of(workspaces))

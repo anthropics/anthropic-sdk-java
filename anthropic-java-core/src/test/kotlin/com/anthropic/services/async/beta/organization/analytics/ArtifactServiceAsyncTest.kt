@@ -27,7 +27,7 @@ internal class ArtifactServiceAsyncTest {
 
         val pageFuture =
             artifactServiceAsync.list(
-                ArtifactListParams.builder().date(LocalDate.parse("2019-12-27")).build()
+                ArtifactListParams.builder().date(LocalDate.parse("2026-09-01")).build()
             )
 
         val page = pageFuture.get()

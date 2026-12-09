@@ -28,7 +28,8 @@ private constructor(
      *
      * A value of [Duration.ZERO] means there's no timeout.
      *
-     * Defaults to `request()`.
+     * Defaults to `request()`. If neither is set, then a stream that has opened uses
+     * `Duration.ofMinutes(5)`.
      */
     fun read(): Duration = read ?: request()
 
@@ -49,7 +50,8 @@ private constructor(
      *
      * A value of [Duration.ZERO] means there's no timeout.
      *
-     * Defaults to `Duration.ofMinutes(10)`.
+     * Defaults to `Duration.ofMinutes(10)`. For a stream, the default only limits the wait for it
+     * to open.
      */
     fun request(): Duration = request ?: Duration.ofMinutes(10)
 
@@ -96,7 +98,8 @@ private constructor(
          *
          * A value of [Duration.ZERO] means there's no timeout.
          *
-         * Defaults to `request()`.
+         * Defaults to `request()`. If neither is set, then a stream that has opened uses
+         * `Duration.ofMinutes(5)`.
          */
         fun read(read: Duration?) = apply { this.read = read }
 
@@ -123,7 +126,8 @@ private constructor(
          *
          * A value of [Duration.ZERO] means there's no timeout.
          *
-         * Defaults to `Duration.ofMinutes(10)`.
+         * Defaults to `Duration.ofMinutes(10)`. For a stream, the default only limits the wait for
+         * it to open.
          */
         fun request(request: Duration?) = apply { this.request = request }
 
@@ -137,6 +141,13 @@ private constructor(
          */
         fun build(): Timeout = Timeout(connect, read, write, request)
     }
+
+    /**
+     * The maximum time allowed between two data packets of a stream, or `null` if [request] limits
+     * the whole stream.
+     */
+    @JvmSynthetic
+    fun streamIdle(): Duration? = if (request == null) read ?: Duration.ofMinutes(5) else null
 
     @JvmSynthetic
     internal fun assign(target: Timeout): Timeout =

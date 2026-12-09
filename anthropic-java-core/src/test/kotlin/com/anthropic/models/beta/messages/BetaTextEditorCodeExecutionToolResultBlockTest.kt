@@ -12,11 +12,12 @@ internal class BetaTextEditorCodeExecutionToolResultBlockTest {
         val betaTextEditorCodeExecutionToolResultBlock =
             BetaTextEditorCodeExecutionToolResultBlock.builder()
                 .content(
-                    BetaTextEditorCodeExecutionToolResultError.builder()
-                        .errorCode(
-                            BetaTextEditorCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
-                        )
-                        .errorMessage("error_message")
+                    BetaTextEditorCodeExecutionViewResultBlock.builder()
+                        .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                        .fileType(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                        .numLines(4L)
+                        .startLine(1L)
+                        .totalLines(4L)
                         .build()
                 )
                 .toolUseId("srvtoolu_c")
@@ -25,13 +26,13 @@ internal class BetaTextEditorCodeExecutionToolResultBlockTest {
         assertThat(betaTextEditorCodeExecutionToolResultBlock.content())
             .isEqualTo(
                 BetaTextEditorCodeExecutionToolResultBlock.Content
-                    .ofBetaTextEditorCodeExecutionToolResultError(
-                        BetaTextEditorCodeExecutionToolResultError.builder()
-                            .errorCode(
-                                BetaTextEditorCodeExecutionToolResultError.ErrorCode
-                                    .INVALID_TOOL_INPUT
-                            )
-                            .errorMessage("error_message")
+                    .ofBetaTextEditorCodeExecutionViewResultBlock(
+                        BetaTextEditorCodeExecutionViewResultBlock.builder()
+                            .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                            .fileType(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                            .numLines(4L)
+                            .startLine(1L)
+                            .totalLines(4L)
                             .build()
                     )
             )
@@ -44,11 +45,12 @@ internal class BetaTextEditorCodeExecutionToolResultBlockTest {
         val betaTextEditorCodeExecutionToolResultBlock =
             BetaTextEditorCodeExecutionToolResultBlock.builder()
                 .content(
-                    BetaTextEditorCodeExecutionToolResultError.builder()
-                        .errorCode(
-                            BetaTextEditorCodeExecutionToolResultError.ErrorCode.INVALID_TOOL_INPUT
-                        )
-                        .errorMessage("error_message")
+                    BetaTextEditorCodeExecutionViewResultBlock.builder()
+                        .content("{\n  \"setting\": \"value\",\n  \"debug\": true\n}")
+                        .fileType(BetaTextEditorCodeExecutionViewResultBlock.FileType.TEXT)
+                        .numLines(4L)
+                        .startLine(1L)
+                        .totalLines(4L)
                         .build()
                 )
                 .toolUseId("srvtoolu_c")

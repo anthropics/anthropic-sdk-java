@@ -12,19 +12,20 @@ internal class TextEditorCodeExecutionStrReplaceResultBlockTest {
     fun create() {
         val textEditorCodeExecutionStrReplaceResultBlock =
             TextEditorCodeExecutionStrReplaceResultBlock.builder()
-                .addLine("string")
-                .newLines(0L)
-                .newStart(0L)
-                .oldLines(0L)
-                .oldStart(0L)
+                .addLine("-  \"debug\": true")
+                .addLine("+  \"debug\": false")
+                .newLines(1L)
+                .newStart(3L)
+                .oldLines(1L)
+                .oldStart(3L)
                 .build()
 
         assertThat(textEditorCodeExecutionStrReplaceResultBlock.lines().getOrNull())
-            .containsExactly("string")
-        assertThat(textEditorCodeExecutionStrReplaceResultBlock.newLines()).contains(0L)
-        assertThat(textEditorCodeExecutionStrReplaceResultBlock.newStart()).contains(0L)
-        assertThat(textEditorCodeExecutionStrReplaceResultBlock.oldLines()).contains(0L)
-        assertThat(textEditorCodeExecutionStrReplaceResultBlock.oldStart()).contains(0L)
+            .containsExactly("-  \"debug\": true", "+  \"debug\": false")
+        assertThat(textEditorCodeExecutionStrReplaceResultBlock.newLines()).contains(1L)
+        assertThat(textEditorCodeExecutionStrReplaceResultBlock.newStart()).contains(3L)
+        assertThat(textEditorCodeExecutionStrReplaceResultBlock.oldLines()).contains(1L)
+        assertThat(textEditorCodeExecutionStrReplaceResultBlock.oldStart()).contains(3L)
     }
 
     @Test
@@ -32,11 +33,12 @@ internal class TextEditorCodeExecutionStrReplaceResultBlockTest {
         val jsonMapper = jsonMapper()
         val textEditorCodeExecutionStrReplaceResultBlock =
             TextEditorCodeExecutionStrReplaceResultBlock.builder()
-                .addLine("string")
-                .newLines(0L)
-                .newStart(0L)
-                .oldLines(0L)
-                .oldStart(0L)
+                .addLine("-  \"debug\": true")
+                .addLine("+  \"debug\": false")
+                .newLines(1L)
+                .newStart(3L)
+                .oldLines(1L)
+                .oldStart(3L)
                 .build()
 
         val roundtrippedTextEditorCodeExecutionStrReplaceResultBlock =
