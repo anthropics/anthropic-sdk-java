@@ -1,5 +1,80 @@
 # Changelog
 
+## [3.19.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.18.0...v3.19.0) (2026-12-09)
+
+### Features
+
+* **api:** add async tools and Managed Agents custom tool policies
+
+  Adds `status` on tool results, the `wait_20261101` tool and `capabilities.async_tools`. Managed Agents gains `async_tools` on sessions and deployments, and `permission_policy` on custom tools.
+
+* **api:** add Claude Tag Bundle repositories and plugins endpoints
+* **api:** add compliance_api_in_use error for compliance settings updates
+* **api:** add Connectors, Connector Requests and Connector Request Blocks to the Admin API
+* **api:** add cryptanalysis refusal category
+* **api:** add error codes for JSON value and document text limits
+* **api:** add session error types for images and documents that an agent went on without
+* **api:** add support for reading and replacing the IP allowlist
+* **api:** add the baa_confirmation_required error to workspace create and update
+* **api:** add the inference_geo_required error code to messages
+* **api:** add the linked_billing_required error code
+* **api:** add the media_download_failed and media_processing_failed error codes
+* **api:** name the compliance review case action refusal
+* **client:** abort the HTTP request when its future is canceled
+
+  Canceling the `CompletableFuture` of an asynchronous API method now aborts the request in flight, sends no further retry, and closes a response that still arrives. Before, the request ran to completion in the background. Canceling a future derived from it does the same, and so does closing an `AsyncStreamResponse` or `AutoPagerAsync` that still waits for its response. This needs Java 9 or later. `orTimeout` and `completeExceptionally` still leave the request running.
+
+* **client:** call onComplete when an async stream is closed early
+
+  A handler's `onComplete` is now also called when the `AsyncStreamResponse` is closed before its response arrives. Canceling the future of `onCompleteFuture()` now closes the `AsyncStreamResponse` or `AutoPagerAsync`. Before, it ran on to its end.
+
+* **client:** end a message thread's turn when its future is canceled
+
+  Canceling the future that `send` returns on a `BetaMessageThreadAsync` or `StructuredBetaMessageThreadAsync` now ends the turn. So does closing the stream of `sendStreaming` before its response arrives. The messages that the turn added are dropped from the thread's `messages()`, and the next turn can be sent right away, unless the reply arrives at the same moment. Before, the turn stayed in progress until the response arrived, and the thread recorded the reply. This needs Java 9 or later.
+
+
+### Bug Fixes
+
+* **client:** abort a refusal fallback request when its async stream is closed
+
+  Closing an `AsyncStreamResponse` while `BetaRefusalFallbackInterceptor` waits for a fallback model's response now aborts that request. Before, the request stayed open, and `close()` blocked until its response arrived.
+
+* **client:** fail async calls that are waiting to retry when the client is closed
+* **client:** keep going when the federation token cache can't be written
+
+  With a workload identity federation profile, every request failed when the SDK couldn't save the exchanged token under the config folder, as in a read-only or non-root container. The client now uses the token it holds in memory, and each process makes its own exchange.
+
+* **client:** keep the login's scope and account details on token refresh
+* **client:** keep the received type of content blocks in toParam()
+* **client:** keep unknown content block fields when calling toParam()
+* **client:** report an incompatible Jackson version instead of crashing
+* **client:** stop cutting off healthy streams after 10 minutes
+* **google-cloud:** send compliance routes to the organization endpoint
+* **threads:** keep threading when `thread_not_found` follows a change to the request
+
+
+### Chores
+
+* **api:** remove retired Claude Mythos Preview model
+* **docs:** add deprecation messages to deprecated fields
+* **docs:** clarify what the Analytics file count includes
+* **docs:** clarify when a plugin's skill name is already taken
+* **docs:** drop workspace removal advice from telemetry destinations
+* **docs:** say that Managed Agents keeps queued messages after an error
+* **docs:** show successful tool results and valid citations in samples
+* **docs:** use valid dates in Analytics API examples
+* **internal:** derive the future of a traced call from its request
+* **internal:** reuse one helper for failed response reads
+* **tests:** remove a test of canceling a message thread's future
+
+
+### Documentation
+
+* **api:** list the supported order_by values for the analytics endpoints
+* **api:** name the action that a compliance review case records
+* **api:** say what to check when storage_not_ready lasts
+* name the current permission for detaching External Storage
+
 ## [3.18.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.17.0...v3.18.0) (2026-12-07)
 
 ### Features
