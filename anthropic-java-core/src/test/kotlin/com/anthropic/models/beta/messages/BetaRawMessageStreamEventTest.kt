@@ -99,14 +99,7 @@ internal class BetaRawMessageStreamEventTest {
                             .speed(BetaUsage.Speed.STANDARD)
                             .build()
                     )
-                    .addInputTransformation(
-                        BetaThinkingDroppedInputTransformation.builder()
-                            .path("path")
-                            .reason(
-                                BetaThinkingDroppedInputTransformation.Reason.MODEL_BINDING_MISMATCH
-                            )
-                            .build()
-                    )
+                    .inputTransformations(listOf())
                     .build()
             )
 
@@ -202,15 +195,7 @@ internal class BetaRawMessageStreamEventTest {
                                 .speed(BetaUsage.Speed.STANDARD)
                                 .build()
                         )
-                        .addInputTransformation(
-                            BetaThinkingDroppedInputTransformation.builder()
-                                .path("path")
-                                .reason(
-                                    BetaThinkingDroppedInputTransformation.Reason
-                                        .MODEL_BINDING_MISMATCH
-                                )
-                                .build()
-                        )
+                        .inputTransformations(listOf())
                         .build()
                 )
             )

@@ -14,7 +14,6 @@ import com.anthropic.models.beta.messages.BetaOutputTokensDetails
 import com.anthropic.models.beta.messages.BetaServerToolUsage
 import com.anthropic.models.beta.messages.BetaStopReason
 import com.anthropic.models.beta.messages.BetaTextBlock
-import com.anthropic.models.beta.messages.BetaThinkingDroppedInputTransformation
 import com.anthropic.models.beta.messages.BetaUsage
 import com.anthropic.models.messages.Model
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
@@ -110,15 +109,7 @@ internal class BetaMessageBatchIndividualResponseTest {
                                 .speed(BetaUsage.Speed.STANDARD)
                                 .build()
                         )
-                        .addInputTransformation(
-                            BetaThinkingDroppedInputTransformation.builder()
-                                .path("path")
-                                .reason(
-                                    BetaThinkingDroppedInputTransformation.Reason
-                                        .MODEL_BINDING_MISMATCH
-                                )
-                                .build()
-                        )
+                        .inputTransformations(listOf())
                         .build()
                 )
                 .build()
@@ -207,15 +198,7 @@ internal class BetaMessageBatchIndividualResponseTest {
                                 .speed(BetaUsage.Speed.STANDARD)
                                 .build()
                         )
-                        .addInputTransformation(
-                            BetaThinkingDroppedInputTransformation.builder()
-                                .path("path")
-                                .reason(
-                                    BetaThinkingDroppedInputTransformation.Reason
-                                        .MODEL_BINDING_MISMATCH
-                                )
-                                .build()
-                        )
+                        .inputTransformations(listOf())
                         .build()
                 )
             )
@@ -308,15 +291,7 @@ internal class BetaMessageBatchIndividualResponseTest {
                                 .speed(BetaUsage.Speed.STANDARD)
                                 .build()
                         )
-                        .addInputTransformation(
-                            BetaThinkingDroppedInputTransformation.builder()
-                                .path("path")
-                                .reason(
-                                    BetaThinkingDroppedInputTransformation.Reason
-                                        .MODEL_BINDING_MISMATCH
-                                )
-                                .build()
-                        )
+                        .inputTransformations(listOf())
                         .build()
                 )
                 .build()
