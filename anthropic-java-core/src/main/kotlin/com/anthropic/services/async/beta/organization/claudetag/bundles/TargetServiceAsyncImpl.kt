@@ -3,6 +3,7 @@ package com.anthropic.services.async.beta.organization.claudetag.bundles
 import com.anthropic.core.ClientOptions
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.checkRequired
+import com.anthropic.core.getProperty
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
@@ -127,6 +128,12 @@ class TargetServiceAsyncImpl internal constructor(private val clientOptions: Cli
                             if (requestOptions.responseValidation().get()) {
                                 it.validate()
                             }
+                        }
+                        .also {
+                            client.recordCreatedId(
+                                "anthropic.organization.claude_tag.bundle.target.id",
+                                it._json().getOrNull().getProperty<String>("id"),
+                            )
                         }
                 }
             }
