@@ -11,6 +11,7 @@ internal class ModelCapabilitiesTest {
     fun create() {
         val modelCapabilities =
             ModelCapabilities.builder()
+                .asyncTools(CapabilitySupport.of(true))
                 .batch(CapabilitySupport.of(true))
                 .citations(CapabilitySupport.of(true))
                 .codeExecution(CapabilitySupport.of(true))
@@ -57,6 +58,7 @@ internal class ModelCapabilitiesTest {
                 )
                 .build()
 
+        assertThat(modelCapabilities.asyncTools()).isEqualTo(CapabilitySupport.of(true))
         assertThat(modelCapabilities.batch()).isEqualTo(CapabilitySupport.of(true))
         assertThat(modelCapabilities.citations()).isEqualTo(CapabilitySupport.of(true))
         assertThat(modelCapabilities.codeExecution()).isEqualTo(CapabilitySupport.of(true))
@@ -112,6 +114,7 @@ internal class ModelCapabilitiesTest {
         val jsonMapper = jsonMapper()
         val modelCapabilities =
             ModelCapabilities.builder()
+                .asyncTools(CapabilitySupport.of(true))
                 .batch(CapabilitySupport.of(true))
                 .citations(CapabilitySupport.of(true))
                 .codeExecution(CapabilitySupport.of(true))

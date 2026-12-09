@@ -76,6 +76,7 @@ import com.anthropic.models.beta.messages.BetaToolTextEditor20250429
 import com.anthropic.models.beta.messages.BetaToolTextEditor20250728
 import com.anthropic.models.beta.messages.BetaToolUnion
 import com.anthropic.models.beta.messages.BetaUserMessageParam
+import com.anthropic.models.beta.messages.BetaWaitTool20261101
 import com.anthropic.models.beta.messages.BetaWebFetchTool20250910
 import com.anthropic.models.beta.messages.BetaWebFetchTool20260209
 import com.anthropic.models.beta.messages.BetaWebFetchTool20260309
@@ -2974,6 +2975,13 @@ private constructor(
                  */
                 fun addTool(mcpToolset: BetaMcpToolset) =
                     addTool(BetaResponseToolUnion.ofMcpToolset(mcpToolset))
+
+                /**
+                 * Alias for calling [addTool] with
+                 * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+                 */
+                fun addTool(waitTool20261101: BetaWaitTool20261101) =
+                    addTool(BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101))
 
                 /** Alias for calling [addTool] with `BetaToolUnion.ofBetaTool(betaTool)`. */
                 fun addTool(betaTool: BetaTool) = addTool(BetaToolUnion.ofBetaTool(betaTool))

@@ -7,6 +7,8 @@ import com.anthropic.models.beta.BetaCurrency
 import com.anthropic.models.beta.BetaMonetaryAmount
 import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
 import com.anthropic.models.beta.sessions.BetaManagedAgentsFileResourceParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabledParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsParams
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserMessageEventParams
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -21,6 +23,7 @@ internal class DeploymentUpdateParamsTest {
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
             .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
             .agent("string")
+            .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
             .budget(
                 BetaManagedAgentsBudgetLimit.of(
                     BetaMonetaryAmount.builder().amount("2500").currency(BetaCurrency.USD).build()
@@ -75,6 +78,7 @@ internal class DeploymentUpdateParamsTest {
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .agent("string")
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                 .budget(
                     BetaManagedAgentsBudgetLimit.of(
                         BetaMonetaryAmount.builder()
@@ -146,6 +150,7 @@ internal class DeploymentUpdateParamsTest {
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .agent("string")
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                 .budget(
                     BetaManagedAgentsBudgetLimit.of(
                         BetaMonetaryAmount.builder()
@@ -187,6 +192,12 @@ internal class DeploymentUpdateParamsTest {
         val body = params._body()
 
         assertThat(body.agent()).contains(DeploymentUpdateParams.Agent.ofString("string"))
+        assertThat(body.asyncTools())
+            .contains(
+                BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(
+                    BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build()
+                )
+            )
         assertThat(body.budget())
             .contains(
                 BetaManagedAgentsBudgetLimit.of(

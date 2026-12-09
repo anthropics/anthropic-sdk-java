@@ -17,6 +17,7 @@ internal class ToolResultBlockParamTest {
                 )
                 .content("string")
                 .isError(true)
+                .status(ToolResultBlockParam.Status.RUNNING)
                 .toolsetName("toolset_name")
                 .build()
 
@@ -26,6 +27,7 @@ internal class ToolResultBlockParamTest {
         assertThat(toolResultBlockParam.content())
             .contains(ToolResultBlockParam.Content.ofString("string"))
         assertThat(toolResultBlockParam.isError()).contains(true)
+        assertThat(toolResultBlockParam.status()).contains(ToolResultBlockParam.Status.RUNNING)
         assertThat(toolResultBlockParam.toolsetName()).contains("toolset_name")
     }
 
@@ -40,6 +42,7 @@ internal class ToolResultBlockParamTest {
                 )
                 .content("string")
                 .isError(true)
+                .status(ToolResultBlockParam.Status.RUNNING)
                 .toolsetName("toolset_name")
                 .build()
 

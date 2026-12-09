@@ -19,6 +19,7 @@ import kotlin.jvm.optionals.getOrNull
 class BetaModelCapabilities
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val asyncTools: JsonField<BetaCapabilitySupport>,
     private val batch: JsonField<BetaCapabilitySupport>,
     private val citations: JsonField<BetaCapabilitySupport>,
     private val codeExecution: JsonField<BetaCapabilitySupport>,
@@ -35,6 +36,9 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("async_tools")
+        @ExcludeMissing
+        asyncTools: JsonField<BetaCapabilitySupport> = JsonMissing.of(),
         @JsonProperty("batch")
         @ExcludeMissing
         batch: JsonField<BetaCapabilitySupport> = JsonMissing.of(),
@@ -69,6 +73,7 @@ private constructor(
         @ExcludeMissing
         thinking: JsonField<BetaThinkingCapability> = JsonMissing.of(),
     ) : this(
+        asyncTools,
         batch,
         citations,
         codeExecution,
@@ -82,6 +87,16 @@ private constructor(
         thinking,
         mutableMapOf(),
     )
+
+    /**
+     * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose
+     * `status` is `running`, and later results for the same tool call. When `supported` is false, a
+     * request that uses any of them gets a 400 from this model.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun asyncTools(): BetaCapabilitySupport = asyncTools.getRequired("async_tools")
 
     /**
      * Whether the model supports the Batch API.
@@ -177,6 +192,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun thinking(): BetaThinkingCapability = thinking.getRequired("thinking")
+
+    /**
+     * Returns the raw JSON value of [asyncTools].
+     *
+     * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("async_tools")
+    @ExcludeMissing
+    fun _asyncTools(): JsonField<BetaCapabilitySupport> = asyncTools
 
     /**
      * Returns the raw JSON value of [batch].
@@ -294,6 +318,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .asyncTools()
          * .batch()
          * .citations()
          * .codeExecution()
@@ -313,6 +338,7 @@ private constructor(
     /** A builder for [BetaModelCapabilities]. */
     class Builder internal constructor() {
 
+        private var asyncTools: JsonField<BetaCapabilitySupport>? = null
         private var batch: JsonField<BetaCapabilitySupport>? = null
         private var citations: JsonField<BetaCapabilitySupport>? = null
         private var codeExecution: JsonField<BetaCapabilitySupport>? = null
@@ -328,6 +354,7 @@ private constructor(
 
         @JvmSynthetic
         internal fun from(betaModelCapabilities: BetaModelCapabilities) = apply {
+            asyncTools = betaModelCapabilities.asyncTools
             batch = betaModelCapabilities.batch
             citations = betaModelCapabilities.citations
             codeExecution = betaModelCapabilities.codeExecution
@@ -340,6 +367,24 @@ private constructor(
             structuredOutputs = betaModelCapabilities.structuredOutputs
             thinking = betaModelCapabilities.thinking
             additionalProperties = betaModelCapabilities.additionalProperties.toMutableMap()
+        }
+
+        /**
+         * Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose
+         * `status` is `running`, and later results for the same tool call. When `supported` is
+         * false, a request that uses any of them gets a 400 from this model.
+         */
+        fun asyncTools(asyncTools: BetaCapabilitySupport) = asyncTools(JsonField.of(asyncTools))
+
+        /**
+         * Sets [Builder.asyncTools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.asyncTools] with a well-typed [BetaCapabilitySupport]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun asyncTools(asyncTools: JsonField<BetaCapabilitySupport>) = apply {
+            this.asyncTools = asyncTools
         }
 
         /** Whether the model supports the Batch API. */
@@ -539,6 +584,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .asyncTools()
          * .batch()
          * .citations()
          * .codeExecution()
@@ -556,6 +602,7 @@ private constructor(
          */
         fun build(): BetaModelCapabilities =
             BetaModelCapabilities(
+                checkRequired("asyncTools", asyncTools),
                 checkRequired("batch", batch),
                 checkRequired("citations", citations),
                 checkRequired("codeExecution", codeExecution),
@@ -586,6 +633,7 @@ private constructor(
             return@apply
         }
 
+        asyncTools().validate()
         batch().validate()
         citations().validate()
         codeExecution().validate()
@@ -615,7 +663,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (batch.asKnown().getOrNull()?.validity() ?: 0) +
+        (asyncTools.asKnown().getOrNull()?.validity() ?: 0) +
+            (batch.asKnown().getOrNull()?.validity() ?: 0) +
             (citations.asKnown().getOrNull()?.validity() ?: 0) +
             (codeExecution.asKnown().getOrNull()?.validity() ?: 0) +
             (compaction.asKnown().getOrNull()?.validity() ?: 0) +
@@ -633,6 +682,7 @@ private constructor(
         }
 
         return other is BetaModelCapabilities &&
+            asyncTools == other.asyncTools &&
             batch == other.batch &&
             citations == other.citations &&
             codeExecution == other.codeExecution &&
@@ -649,6 +699,7 @@ private constructor(
 
     private val hashCode: Int by lazy {
         Objects.hash(
+            asyncTools,
             batch,
             citations,
             codeExecution,
@@ -667,5 +718,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaModelCapabilities{batch=$batch, citations=$citations, codeExecution=$codeExecution, compaction=$compaction, contextManagement=$contextManagement, effort=$effort, imageInput=$imageInput, pdfInput=$pdfInput, serverTools=$serverTools, structuredOutputs=$structuredOutputs, thinking=$thinking, additionalProperties=$additionalProperties}"
+        "BetaModelCapabilities{asyncTools=$asyncTools, batch=$batch, citations=$citations, codeExecution=$codeExecution, compaction=$compaction, contextManagement=$contextManagement, effort=$effort, imageInput=$imageInput, pdfInput=$pdfInput, serverTools=$serverTools, structuredOutputs=$structuredOutputs, thinking=$thinking, additionalProperties=$additionalProperties}"
 }

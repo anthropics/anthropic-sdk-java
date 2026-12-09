@@ -18,6 +18,7 @@ import com.anthropic.models.beta.deployments.DeploymentUpdateParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsAgentParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
 import com.anthropic.models.beta.sessions.BetaManagedAgentsFileResourceParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabledParams
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserMessageEventParams
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -57,6 +58,7 @@ internal class DeploymentServiceAsyncTest {
                         )
                     )
                     .name("Daily order report")
+                    .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                     .budget(
                         BetaManagedAgentsBudgetLimit.of(
                             BetaMonetaryAmount.builder()
@@ -121,6 +123,7 @@ internal class DeploymentServiceAsyncTest {
                     .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .agent("string")
+                    .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                     .budget(
                         BetaManagedAgentsBudgetLimit.of(
                             BetaMonetaryAmount.builder()

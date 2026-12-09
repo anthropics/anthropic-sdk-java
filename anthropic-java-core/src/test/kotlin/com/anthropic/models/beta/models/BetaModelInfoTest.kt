@@ -17,6 +17,7 @@ internal class BetaModelInfoTest {
                 .addAllowedFallbackModel("string")
                 .capabilities(
                     BetaModelCapabilities.builder()
+                        .asyncTools(BetaCapabilitySupport.of(true))
                         .batch(BetaCapabilitySupport.of(true))
                         .citations(BetaCapabilitySupport.of(true))
                         .codeExecution(BetaCapabilitySupport.of(true))
@@ -84,6 +85,7 @@ internal class BetaModelInfoTest {
         assertThat(betaModelInfo.capabilities())
             .contains(
                 BetaModelCapabilities.builder()
+                    .asyncTools(BetaCapabilitySupport.of(true))
                     .batch(BetaCapabilitySupport.of(true))
                     .citations(BetaCapabilitySupport.of(true))
                     .codeExecution(BetaCapabilitySupport.of(true))
@@ -158,6 +160,7 @@ internal class BetaModelInfoTest {
                 .addAllowedFallbackModel("string")
                 .capabilities(
                     BetaModelCapabilities.builder()
+                        .asyncTools(BetaCapabilitySupport.of(true))
                         .batch(BetaCapabilitySupport.of(true))
                         .citations(BetaCapabilitySupport.of(true))
                         .codeExecution(BetaCapabilitySupport.of(true))

@@ -692,6 +692,15 @@ private constructor(
 
         /**
          * Alias for calling [addDefinitionAdditionToolChange] with
+         * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+         */
+        fun addDefinitionAdditionToolChange(waitTool20261101: BetaWaitTool20261101) =
+            addDefinitionAdditionToolChange(
+                BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)
+            )
+
+        /**
+         * Alias for calling [addDefinitionAdditionToolChange] with
          * `BetaToolUnion.ofBetaTool(betaTool)`.
          */
         fun addDefinitionAdditionToolChange(betaTool: BetaTool) =

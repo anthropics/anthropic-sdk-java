@@ -11,6 +11,7 @@ internal class BetaModelCapabilitiesTest {
     fun create() {
         val betaModelCapabilities =
             BetaModelCapabilities.builder()
+                .asyncTools(BetaCapabilitySupport.of(true))
                 .batch(BetaCapabilitySupport.of(true))
                 .citations(BetaCapabilitySupport.of(true))
                 .codeExecution(BetaCapabilitySupport.of(true))
@@ -63,6 +64,7 @@ internal class BetaModelCapabilitiesTest {
                 )
                 .build()
 
+        assertThat(betaModelCapabilities.asyncTools()).isEqualTo(BetaCapabilitySupport.of(true))
         assertThat(betaModelCapabilities.batch()).isEqualTo(BetaCapabilitySupport.of(true))
         assertThat(betaModelCapabilities.citations()).isEqualTo(BetaCapabilitySupport.of(true))
         assertThat(betaModelCapabilities.codeExecution()).isEqualTo(BetaCapabilitySupport.of(true))
@@ -126,6 +128,7 @@ internal class BetaModelCapabilitiesTest {
         val jsonMapper = jsonMapper()
         val betaModelCapabilities =
             BetaModelCapabilities.builder()
+                .asyncTools(BetaCapabilitySupport.of(true))
                 .batch(BetaCapabilitySupport.of(true))
                 .citations(BetaCapabilitySupport.of(true))
                 .codeExecution(BetaCapabilitySupport.of(true))

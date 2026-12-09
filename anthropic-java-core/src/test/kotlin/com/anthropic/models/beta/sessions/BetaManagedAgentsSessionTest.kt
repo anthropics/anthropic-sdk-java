@@ -83,6 +83,7 @@ internal class BetaManagedAgentsSessionTest {
                         .build()
                 )
                 .archivedAt(null)
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsDisabled.builder().build())
                 .budget(null)
                 .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
@@ -212,6 +213,12 @@ internal class BetaManagedAgentsSessionTest {
                     .build()
             )
         assertThat(betaManagedAgentsSession.archivedAt()).isEmpty
+        assertThat(betaManagedAgentsSession.asyncTools())
+            .isEqualTo(
+                BetaManagedAgentsSessionAsyncTools.ofDisabled(
+                    BetaManagedAgentsSessionAsyncToolsDisabled.builder().build()
+                )
+            )
         assertThat(betaManagedAgentsSession.budget()).isEmpty
         assertThat(betaManagedAgentsSession.createdAt())
             .isEqualTo(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
@@ -357,6 +364,7 @@ internal class BetaManagedAgentsSessionTest {
                         .build()
                 )
                 .archivedAt(null)
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsDisabled.builder().build())
                 .budget(null)
                 .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")

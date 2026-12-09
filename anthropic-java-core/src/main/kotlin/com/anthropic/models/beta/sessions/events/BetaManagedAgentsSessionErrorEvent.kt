@@ -613,7 +613,9 @@ private constructor(
          * tool call and are cut off by the model's output or context limit before the call is
          * complete. None of those calls runs. `message` states the limit that applied. The thread
          * goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the
-         * next `user.message` starts a new turn.
+         * next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun toolUseLimitReached(): Optional<BetaManagedAgentsToolUseLimitReachedError> =
             Optional.ofNullable(toolUseLimitReached)
@@ -622,7 +624,9 @@ private constructor(
          * The turn stopped because the context was compacted the maximum number of times in a row
          * without the model producing a message or a tool call, not because a request failed. The
          * thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates);
-         * the next `user.message` starts a new turn.
+         * the next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun compactionLimitReached(): Optional<BetaManagedAgentsCompactionLimitReachedError> =
             Optional.ofNullable(compactionLimitReached)
@@ -770,7 +774,9 @@ private constructor(
          * tool call and are cut off by the model's output or context limit before the call is
          * complete. None of those calls runs. `message` states the limit that applied. The thread
          * goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the
-         * next `user.message` starts a new turn.
+         * next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun asToolUseLimitReached(): BetaManagedAgentsToolUseLimitReachedError =
             toolUseLimitReached.getOrThrow("toolUseLimitReached")
@@ -779,7 +785,9 @@ private constructor(
          * The turn stopped because the context was compacted the maximum number of times in a row
          * without the model producing a message or a tool call, not because a request failed. The
          * thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates);
-         * the next `user.message` starts a new turn.
+         * the next `user.message` starts a new turn. If the session has `async_tools` enabled, the
+         * thread can stay `running` first. It can also go idle with `requires_action`, without
+         * terminating, if a tool call still waits on the client.
          */
         fun asCompactionLimitReached(): BetaManagedAgentsCompactionLimitReachedError =
             compactionLimitReached.getOrThrow("compactionLimitReached")
@@ -1128,7 +1136,9 @@ private constructor(
              * single tool call and are cut off by the model's output or context limit before the
              * call is complete. None of those calls runs. `message` states the limit that applied.
              * The thread goes idle with `stop_reason: retries_exhausted` (a child thread then
-             * terminates); the next `user.message` starts a new turn.
+             * terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             @JvmStatic
             fun ofToolUseLimitReached(
@@ -1139,7 +1149,9 @@ private constructor(
              * The turn stopped because the context was compacted the maximum number of times in a
              * row without the model producing a message or a tool call, not because a request
              * failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread
-             * then terminates); the next `user.message` starts a new turn.
+             * then terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             @JvmStatic
             fun ofCompactionLimitReached(
@@ -1273,7 +1285,9 @@ private constructor(
              * single tool call and are cut off by the model's output or context limit before the
              * call is complete. None of those calls runs. `message` states the limit that applied.
              * The thread goes idle with `stop_reason: retries_exhausted` (a child thread then
-             * terminates); the next `user.message` starts a new turn.
+             * terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             fun visitToolUseLimitReached(
                 toolUseLimitReached: BetaManagedAgentsToolUseLimitReachedError
@@ -1283,7 +1297,9 @@ private constructor(
              * The turn stopped because the context was compacted the maximum number of times in a
              * row without the model producing a message or a tool call, not because a request
              * failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread
-             * then terminates); the next `user.message` starts a new turn.
+             * then terminates); the next `user.message` starts a new turn. If the session has
+             * `async_tools` enabled, the thread can stay `running` first. It can also go idle with
+             * `requires_action`, without terminating, if a tool call still waits on the client.
              */
             fun visitCompactionLimitReached(
                 compactionLimitReached: BetaManagedAgentsCompactionLimitReachedError

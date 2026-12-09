@@ -38,6 +38,7 @@ private constructor(
     private val cacheControl: JsonField<CacheControlEphemeral>,
     private val content: JsonField<Content>,
     private val isError: JsonField<Boolean>,
+    private val status: JsonField<Status>,
     private val toolsetName: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -53,10 +54,11 @@ private constructor(
         cacheControl: JsonField<CacheControlEphemeral> = JsonMissing.of(),
         @JsonProperty("content") @ExcludeMissing content: JsonField<Content> = JsonMissing.of(),
         @JsonProperty("is_error") @ExcludeMissing isError: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
         @JsonProperty("toolset_name")
         @ExcludeMissing
         toolsetName: JsonField<String> = JsonMissing.of(),
-    ) : this(toolUseId, type, cacheControl, content, isError, toolsetName, mutableMapOf())
+    ) : this(toolUseId, type, cacheControl, content, isError, status, toolsetName, mutableMapOf())
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -96,6 +98,20 @@ private constructor(
     fun isError(): Optional<Boolean> = isError.getOptional("is_error")
 
     /**
+     * The state of the tool call after this result. `running` keeps the call open, so that later
+     * `user` messages can send more results for it. `running` works only for a call to a custom
+     * tool that the request defines, and only when the model made that call directly, not from code
+     * execution. The request must then declare the `wait_20261101` tool. `completed` and `failed`
+     * end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot
+     * be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as
+     * `completed` otherwise.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun status(): Optional<Status> = status.getOptional("status")
+
+    /**
      * For a toolset member tool_result, the toolset family of the paired tool_use.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -132,6 +148,13 @@ private constructor(
      * Unlike [isError], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("is_error") @ExcludeMissing fun _isError(): JsonField<Boolean> = isError
+
+    /**
+     * Returns the raw JSON value of [status].
+     *
+     * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
 
     /**
      * Returns the raw JSON value of [toolsetName].
@@ -181,6 +204,7 @@ private constructor(
         private var cacheControl: JsonField<CacheControlEphemeral> = JsonMissing.of()
         private var content: JsonField<Content> = JsonMissing.of()
         private var isError: JsonField<Boolean> = JsonMissing.of()
+        private var status: JsonField<Status> = JsonMissing.of()
         private var toolsetName: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -191,6 +215,7 @@ private constructor(
             cacheControl = toolResultBlockParam.cacheControl
             content = toolResultBlockParam.content
             isError = toolResultBlockParam.isError
+            status = toolResultBlockParam.status
             toolsetName = toolResultBlockParam.toolsetName
             additionalProperties = toolResultBlockParam.additionalProperties.toMutableMap()
         }
@@ -273,6 +298,25 @@ private constructor(
          */
         fun isError(isError: JsonField<Boolean>) = apply { this.isError = isError }
 
+        /**
+         * The state of the tool call after this result. `running` keeps the call open, so that
+         * later `user` messages can send more results for it. `running` works only for a call to a
+         * custom tool that the request defines, and only when the model made that call directly,
+         * not from code execution. The request must then declare the `wait_20261101` tool.
+         * `completed` and `failed` end the call, and `failed` means the same as `is_error: true`.
+         * `status` and `is_error` cannot be sent together. Without `status`, the call ends as
+         * `failed` if `is_error` is true, and as `completed` otherwise.
+         */
+        fun status(status: Status) = status(JsonField.of(status))
+
+        /**
+         * Sets [Builder.status] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.status] with a well-typed [Status] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun status(status: JsonField<Status>) = apply { this.status = status }
+
         /** For a toolset member tool_result, the toolset family of the paired tool_use. */
         fun toolsetName(toolsetName: String?) = toolsetName(JsonField.ofNullable(toolsetName))
 
@@ -326,6 +370,7 @@ private constructor(
                 cacheControl,
                 content,
                 isError,
+                status,
                 toolsetName,
                 additionalProperties.toMutableMap(),
             )
@@ -355,6 +400,7 @@ private constructor(
         cacheControl().ifPresent { it.validate() }
         content().ifPresent { it.validate() }
         isError()
+        status().ifPresent { it.validate() }
         toolsetName()
         validated = true
     }
@@ -379,6 +425,7 @@ private constructor(
             (cacheControl.asKnown().getOrNull()?.validity() ?: 0) +
             (content.asKnown().getOrNull()?.validity() ?: 0) +
             (if (isError.asKnown().isPresent) 1 else 0) +
+            (status.asKnown().getOrNull()?.validity() ?: 0) +
             (if (toolsetName.asKnown().isPresent) 1 else 0)
 
     @JsonDeserialize(using = Content.Deserializer::class)
@@ -1208,6 +1255,170 @@ private constructor(
         }
     }
 
+    /**
+     * The state of the tool call after this result. `running` keeps the call open, so that later
+     * `user` messages can send more results for it. `running` works only for a call to a custom
+     * tool that the request defines, and only when the model made that call directly, not from code
+     * execution. The request must then declare the `wait_20261101` tool. `completed` and `failed`
+     * end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot
+     * be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as
+     * `completed` otherwise.
+     */
+    class Status private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val RUNNING = Status(JsonField.of("running"))
+
+            @JvmField val COMPLETED = Status(JsonField.of("completed"))
+
+            @JvmField val FAILED = Status(JsonField.of("failed"))
+
+            @JvmStatic
+            fun of(value: String): Status =
+                // Intern known values so `==` works
+                when (value) {
+                    "running" -> RUNNING
+                    "completed" -> COMPLETED
+                    "failed" -> FAILED
+                    else -> Status(JsonField.of(value))
+                }
+
+            @JsonCreator
+            @JvmStatic
+            fun of(value: JsonField<String>): Status =
+                value.asString().getOrNull()?.let { of(it) } ?: Status(value)
+        }
+
+        /** An enum containing [Status]'s known values. */
+        enum class Known {
+            RUNNING,
+            COMPLETED,
+            FAILED,
+        }
+
+        /**
+         * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Status] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            RUNNING,
+            COMPLETED,
+            FAILED,
+            /** An enum member indicating that [Status] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                RUNNING -> Value.RUNNING
+                COMPLETED -> Value.COMPLETED
+                FAILED -> Value.FAILED
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws AnthropicInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                RUNNING -> Known.RUNNING
+                COMPLETED -> Known.COMPLETED
+                FAILED -> Known.FAILED
+                else -> throw AnthropicInvalidDataException("Unknown Status: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws AnthropicInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                AnthropicInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Status = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: AnthropicInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Status && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) {
             return true
@@ -1219,6 +1430,7 @@ private constructor(
             cacheControl == other.cacheControl &&
             content == other.content &&
             isError == other.isError &&
+            status == other.status &&
             toolsetName == other.toolsetName &&
             additionalProperties == other.additionalProperties
     }
@@ -1230,6 +1442,7 @@ private constructor(
             cacheControl,
             content,
             isError,
+            status,
             toolsetName,
             additionalProperties,
         )
@@ -1238,5 +1451,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ToolResultBlockParam{toolUseId=$toolUseId, type=$type, cacheControl=$cacheControl, content=$content, isError=$isError, toolsetName=$toolsetName, additionalProperties=$additionalProperties}"
+        "ToolResultBlockParam{toolUseId=$toolUseId, type=$type, cacheControl=$cacheControl, content=$content, isError=$isError, status=$status, toolsetName=$toolsetName, additionalProperties=$additionalProperties}"
 }

@@ -8,6 +8,8 @@ import com.anthropic.models.beta.BetaMonetaryAmount
 import com.anthropic.models.beta.sessions.BetaManagedAgentsAgentParams
 import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
 import com.anthropic.models.beta.sessions.BetaManagedAgentsFileResourceParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabledParams
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsParams
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserMessageEventParams
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -35,6 +37,7 @@ internal class DeploymentCreateParamsTest {
                 )
             )
             .name("Daily order report")
+            .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
             .budget(
                 BetaManagedAgentsBudgetLimit.of(
                     BetaMonetaryAmount.builder().amount("2500").currency(BetaCurrency.USD).build()
@@ -83,6 +86,7 @@ internal class DeploymentCreateParamsTest {
                     )
                 )
                 .name("Daily order report")
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                 .budget(
                     BetaManagedAgentsBudgetLimit.of(
                         BetaMonetaryAmount.builder()
@@ -169,6 +173,7 @@ internal class DeploymentCreateParamsTest {
                     )
                 )
                 .name("Daily order report")
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
                 .budget(
                     BetaManagedAgentsBudgetLimit.of(
                         BetaMonetaryAmount.builder()
@@ -219,6 +224,12 @@ internal class DeploymentCreateParamsTest {
                 )
             )
         assertThat(body.name()).isEqualTo("Daily order report")
+        assertThat(body.asyncTools())
+            .contains(
+                BetaManagedAgentsSessionAsyncToolsParams.ofEnabled(
+                    BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build()
+                )
+            )
         assertThat(body.budget())
             .contains(
                 BetaManagedAgentsBudgetLimit.of(

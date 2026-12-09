@@ -1781,6 +1781,48 @@ internal class MessageCountTokensToolTest {
         assertThat(roundtrippedMessageCountTokensTool).isEqualTo(messageCountTokensTool)
     }
 
+    @Test
+    fun ofWaitTool20261101() {
+        val waitTool20261101 =
+            WaitTool20261101.builder()
+                .cacheControl(
+                    CacheControlEphemeral.builder().ttl(CacheControlEphemeral.Ttl.TTL_5M).build()
+                )
+                .maxWaitSeconds(1L)
+                .build()
+
+        val messageCountTokensTool = MessageCountTokensTool.ofWaitTool20261101(waitTool20261101)
+
+        assertThat(presentVariants(messageCountTokensTool))
+            .isEqualTo(mapOf("waitTool20261101" to Optional.of(waitTool20261101)))
+
+        assertThat(messageCountTokensTool.name()).contains("wait")
+    }
+
+    @Test
+    fun ofWaitTool20261101Roundtrip() {
+        val jsonMapper = jsonMapper()
+        val messageCountTokensTool =
+            MessageCountTokensTool.ofWaitTool20261101(
+                WaitTool20261101.builder()
+                    .cacheControl(
+                        CacheControlEphemeral.builder()
+                            .ttl(CacheControlEphemeral.Ttl.TTL_5M)
+                            .build()
+                    )
+                    .maxWaitSeconds(1L)
+                    .build()
+            )
+
+        val roundtrippedMessageCountTokensTool =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(messageCountTokensTool),
+                jacksonTypeRef<MessageCountTokensTool>(),
+            )
+
+        assertThat(roundtrippedMessageCountTokensTool).isEqualTo(messageCountTokensTool)
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -1839,6 +1881,7 @@ internal class MessageCountTokensToolTest {
                     messageCountTokensTool.toolSearchToolBm25_20251119(),
                 "toolSearchToolRegex20251119" to
                     messageCountTokensTool.toolSearchToolRegex20251119(),
+                "waitTool20261101" to messageCountTokensTool.waitTool20261101(),
             )
             .filterValues { it.isPresent }
 }

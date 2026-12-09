@@ -313,6 +313,13 @@ private constructor(
         @JvmStatic
         fun of(mcpToolset: BetaMcpToolset) = of(BetaResponseToolUnion.ofMcpToolset(mcpToolset))
 
+        /**
+         * Alias for calling [of] with `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+         */
+        @JvmStatic
+        fun of(waitTool20261101: BetaWaitTool20261101) =
+            of(BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101))
+
         /** Alias for calling [of] with `BetaToolUnion.ofBetaTool(betaTool)`. */
         @JvmStatic fun of(betaTool: BetaTool) = of(BetaToolUnion.ofBetaTool(betaTool))
     }
@@ -545,6 +552,13 @@ private constructor(
         /** Alias for calling [definition] with `BetaResponseToolUnion.ofMcpToolset(mcpToolset)`. */
         fun definition(mcpToolset: BetaMcpToolset) =
             definition(BetaResponseToolUnion.ofMcpToolset(mcpToolset))
+
+        /**
+         * Alias for calling [definition] with
+         * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+         */
+        fun definition(waitTool20261101: BetaWaitTool20261101) =
+            definition(BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101))
 
         /** Alias for calling [definition] with `BetaToolUnion.ofBetaTool(betaTool)`. */
         fun definition(betaTool: BetaTool) = definition(BetaToolUnion.ofBetaTool(betaTool))

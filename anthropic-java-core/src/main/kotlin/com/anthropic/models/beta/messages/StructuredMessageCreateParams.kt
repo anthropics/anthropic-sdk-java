@@ -1410,6 +1410,14 @@ internal constructor(
         /** Alias for calling [addTool] with `BetaResponseToolUnion.ofMcpToolset(mcpToolset)`. */
         fun addTool(mcpToolset: BetaMcpToolset) = apply { delegate.addTool(mcpToolset) }
 
+        /**
+         * Alias for calling [addTool] with
+         * `BetaResponseToolUnion.ofWaitTool20261101(waitTool20261101)`.
+         */
+        fun addTool(waitTool20261101: BetaWaitTool20261101) = apply {
+            delegate.addTool(waitTool20261101)
+        }
+
         /** Alias for calling [addTool] with `BetaToolUnion.ofBetaTool(betaTool)`. */
         fun addTool(betaTool: BetaTool) = apply { delegate.addTool(betaTool) }
 

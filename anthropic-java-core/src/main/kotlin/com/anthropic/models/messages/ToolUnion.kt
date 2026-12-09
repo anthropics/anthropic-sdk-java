@@ -43,6 +43,7 @@ private constructor(
     private val webFetchTool20260318: WebFetchTool20260318? = null,
     private val searchToolBm25_20251119: ToolSearchToolBm25_20251119? = null,
     private val searchToolRegex20251119: ToolSearchToolRegex20251119? = null,
+    private val waitTool20261101: WaitTool20261101? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -78,6 +79,7 @@ private constructor(
                 searchToolBm25_20251119._name().toField<String>().asKnown()
             searchToolRegex20251119 != null ->
                 searchToolRegex20251119._name().toField<String>().asKnown()
+            waitTool20261101 != null -> waitTool20261101._name().toField<String>().asKnown()
             else -> _json.getProperty<String>("name").asKnown()
         }
 
@@ -104,6 +106,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.cacheControl()
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.cacheControl()
             searchToolRegex20251119 != null -> searchToolRegex20251119.cacheControl()
+            waitTool20261101 != null -> waitTool20261101.cacheControl()
             else -> _json.getProperty<CacheControlEphemeral>("cache_control").asKnown()
         }
 
@@ -130,6 +133,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.deferLoading()
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.deferLoading()
             searchToolRegex20251119 != null -> searchToolRegex20251119.deferLoading()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("defer_loading").asKnown()
         }
 
@@ -156,6 +160,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.strict()
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.strict()
             searchToolRegex20251119 != null -> searchToolRegex20251119.strict()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("strict").asKnown()
         }
 
@@ -182,6 +187,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.allowedDomains()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("allowed_domains").asKnown()
         }
 
@@ -208,6 +214,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.blockedDomains()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("blocked_domains").asKnown()
         }
 
@@ -234,6 +241,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.maxUses()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("max_uses").asKnown()
         }
 
@@ -260,6 +268,7 @@ private constructor(
             webFetchTool20260318 != null -> Optional.empty()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<UserLocation>("user_location").asKnown()
         }
 
@@ -286,6 +295,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.citations()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<CitationsConfigParam>("citations").asKnown()
         }
 
@@ -312,6 +322,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.maxContentTokens()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Long>("max_content_tokens").asKnown()
         }
 
@@ -338,6 +349,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.urlSources()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<WebFetchUrlSources>("url_sources").asKnown()
         }
 
@@ -364,6 +376,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.useCache()
             searchToolBm25_20251119 != null -> Optional.empty()
             searchToolRegex20251119 != null -> Optional.empty()
+            waitTool20261101 != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("use_cache").asKnown()
         }
 
@@ -454,6 +467,21 @@ private constructor(
     fun searchToolRegex20251119(): Optional<ToolSearchToolRegex20251119> =
         Optional.ofNullable(searchToolRegex20251119)
 
+    /**
+     * The tool that the model calls when it has nothing to do until a running tool call has a
+     * result.
+     *
+     * Declare it from the first request of a conversation, so that `tools` does not change midway.
+     * A request must declare it once `messages` holds a `tool_result` whose `status` is `running`,
+     * or a later result for the same call.
+     *
+     * The API does not wait. After a `wait` call, send your next request when a result is ready, or
+     * when any `timeout_seconds` in the `wait` call's input or your `max_wait_seconds` has passed.
+     * In that request, answer the `wait` call with a `tool_result` of its own, and send each ready
+     * result as a `tool_result` with the `tool_use_id` of the call that it belongs to.
+     */
+    fun waitTool20261101(): Optional<WaitTool20261101> = Optional.ofNullable(waitTool20261101)
+
     fun isTool(): Boolean = tool != null
 
     fun isBash20250124(): Boolean = bash20250124 != null
@@ -495,6 +523,8 @@ private constructor(
     fun isSearchToolBm25_20251119(): Boolean = searchToolBm25_20251119 != null
 
     fun isSearchToolRegex20251119(): Boolean = searchToolRegex20251119 != null
+
+    fun isWaitTool20261101(): Boolean = waitTool20261101 != null
 
     fun asTool(): Tool = tool.getOrThrow("tool")
 
@@ -584,6 +614,21 @@ private constructor(
     fun asSearchToolRegex20251119(): ToolSearchToolRegex20251119 =
         searchToolRegex20251119.getOrThrow("searchToolRegex20251119")
 
+    /**
+     * The tool that the model calls when it has nothing to do until a running tool call has a
+     * result.
+     *
+     * Declare it from the first request of a conversation, so that `tools` does not change midway.
+     * A request must declare it once `messages` holds a `tool_result` whose `status` is `running`,
+     * or a later result for the same call.
+     *
+     * The API does not wait. After a `wait` call, send your next request when a result is ready, or
+     * when any `timeout_seconds` in the `wait` call's input or your `max_wait_seconds` has passed.
+     * In that request, answer the `wait` call with a `tool_result` of its own, and send each ready
+     * result as a `tool_result` with the `tool_use_id` of the call that it belongs to.
+     */
+    fun asWaitTool20261101(): WaitTool20261101 = waitTool20261101.getOrThrow("waitTool20261101")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -649,6 +694,7 @@ private constructor(
                 visitor.visitSearchToolBm25_20251119(searchToolBm25_20251119)
             searchToolRegex20251119 != null ->
                 visitor.visitSearchToolRegex20251119(searchToolRegex20251119)
+            waitTool20261101 != null -> visitor.visitWaitTool20261101(waitTool20261101)
             else -> visitor.unknown(_json)
         }
 
@@ -689,6 +735,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.validate()
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.validate()
             searchToolRegex20251119 != null -> searchToolRegex20251119.validate()
+            waitTool20261101 != null -> waitTool20261101.validate()
             else -> throw AnthropicInvalidDataException("Unknown ToolUnion: $_json")
         }
         validated = true
@@ -731,6 +778,7 @@ private constructor(
             webFetchTool20260318 != null -> webFetchTool20260318.validity()
             searchToolBm25_20251119 != null -> searchToolBm25_20251119.validity()
             searchToolRegex20251119 != null -> searchToolRegex20251119.validity()
+            waitTool20261101 != null -> waitTool20261101.validity()
             else -> 0
         }
 
@@ -760,7 +808,8 @@ private constructor(
             webSearchTool20260318 == other.webSearchTool20260318 &&
             webFetchTool20260318 == other.webFetchTool20260318 &&
             searchToolBm25_20251119 == other.searchToolBm25_20251119 &&
-            searchToolRegex20251119 == other.searchToolRegex20251119
+            searchToolRegex20251119 == other.searchToolRegex20251119 &&
+            waitTool20261101 == other.waitTool20261101
     }
 
     override fun hashCode(): Int =
@@ -786,6 +835,7 @@ private constructor(
             webFetchTool20260318,
             searchToolBm25_20251119,
             searchToolRegex20251119,
+            waitTool20261101,
         )
 
     override fun toString(): String =
@@ -822,6 +872,7 @@ private constructor(
                 "ToolUnion{searchToolBm25_20251119=$searchToolBm25_20251119}"
             searchToolRegex20251119 != null ->
                 "ToolUnion{searchToolRegex20251119=$searchToolRegex20251119}"
+            waitTool20261101 != null -> "ToolUnion{waitTool20261101=$waitTool20261101}"
             _json != null -> "ToolUnion{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ToolUnion")
         }
@@ -951,6 +1002,24 @@ private constructor(
         @JvmStatic
         fun ofSearchToolRegex20251119(type: ToolSearchToolRegex20251119.Type) =
             ofSearchToolRegex20251119(ToolSearchToolRegex20251119.of(type))
+
+        /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        @JvmStatic
+        fun ofWaitTool20261101(waitTool20261101: WaitTool20261101) =
+            ToolUnion(waitTool20261101 = waitTool20261101)
     }
 
     /** An interface that defines how to map each variant of [ToolUnion] to a value of type [T]. */
@@ -1024,6 +1093,22 @@ private constructor(
         fun visitSearchToolBm25_20251119(searchToolBm25_20251119: ToolSearchToolBm25_20251119): T
 
         fun visitSearchToolRegex20251119(searchToolRegex20251119: ToolSearchToolRegex20251119): T
+
+        /**
+         * The tool that the model calls when it has nothing to do until a running tool call has a
+         * result.
+         *
+         * Declare it from the first request of a conversation, so that `tools` does not change
+         * midway. A request must declare it once `messages` holds a `tool_result` whose `status` is
+         * `running`, or a later result for the same call.
+         *
+         * The API does not wait. After a `wait` call, send your next request when a result is
+         * ready, or when any `timeout_seconds` in the `wait` call's input or your
+         * `max_wait_seconds` has passed. In that request, answer the `wait` call with a
+         * `tool_result` of its own, and send each ready result as a `tool_result` with the
+         * `tool_use_id` of the call that it belongs to.
+         */
+        fun visitWaitTool20261101(waitTool20261101: WaitTool20261101): T
 
         /**
          * Maps an unknown variant of [ToolUnion] to a value of type [T].
@@ -1109,6 +1194,9 @@ private constructor(
                         tryDeserialize(node, jacksonTypeRef<ToolSearchToolRegex20251119>())?.let {
                             ToolUnion(searchToolRegex20251119 = it, _json = json)
                         },
+                        tryDeserialize(node, jacksonTypeRef<WaitTool20261101>())?.let {
+                            ToolUnion(waitTool20261101 = it, _json = json)
+                        },
                     )
                     .filterNotNull()
                     .allMaxBy { it.validity() }
@@ -1169,6 +1257,7 @@ private constructor(
                     generator.writeObject(value.searchToolBm25_20251119)
                 value.searchToolRegex20251119 != null ->
                     generator.writeObject(value.searchToolRegex20251119)
+                value.waitTool20261101 != null -> generator.writeObject(value.waitTool20261101)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ToolUnion")
             }

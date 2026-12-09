@@ -57,6 +57,7 @@ import com.anthropic.models.messages.ToolTextEditor20250429
 import com.anthropic.models.messages.ToolTextEditor20250728
 import com.anthropic.models.messages.ToolUnion
 import com.anthropic.models.messages.UserMessageParam
+import com.anthropic.models.messages.WaitTool20261101
 import com.anthropic.models.messages.WebFetchTool20250910
 import com.anthropic.models.messages.WebFetchTool20260209
 import com.anthropic.models.messages.WebFetchTool20260309
@@ -2263,6 +2264,13 @@ private constructor(
                  */
                 fun addTool(searchToolRegex20251119: ToolSearchToolRegex20251119) =
                     addTool(ToolUnion.ofSearchToolRegex20251119(searchToolRegex20251119))
+
+                /**
+                 * Alias for calling [addTool] with
+                 * `ToolUnion.ofWaitTool20261101(waitTool20261101)`.
+                 */
+                fun addTool(waitTool20261101: WaitTool20261101) =
+                    addTool(ToolUnion.ofWaitTool20261101(waitTool20261101))
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()

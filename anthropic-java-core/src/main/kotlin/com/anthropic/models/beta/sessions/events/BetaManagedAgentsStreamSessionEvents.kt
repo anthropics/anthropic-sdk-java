@@ -454,7 +454,7 @@ private constructor(
             userInterrupt != null -> Optional.empty()
             userToolConfirmation != null -> Optional.empty()
             userCustomToolResult != null -> Optional.empty()
-            agentCustomToolUse != null -> Optional.empty()
+            agentCustomToolUse != null -> agentCustomToolUse.evaluatedPermission()
             agentMessage != null -> Optional.empty()
             agentThinking != null -> Optional.empty()
             agentMcpToolUse != null -> agentMcpToolUse.evaluatedPermission()
@@ -506,7 +506,7 @@ private constructor(
             userInterrupt != null -> Optional.empty()
             userToolConfirmation != null -> Optional.empty()
             userCustomToolResult != null -> Optional.empty()
-            agentCustomToolUse != null -> Optional.empty()
+            agentCustomToolUse != null -> agentCustomToolUse.evaluation()
             agentMessage != null -> Optional.empty()
             agentThinking != null -> Optional.empty()
             agentMcpToolUse != null -> agentMcpToolUse.evaluation()
@@ -970,9 +970,17 @@ private constructor(
         Optional.ofNullable(userCustomToolResult)
 
     /**
-     * Event emitted when the agent calls a custom tool. The session goes idle until the client
-     * sends a `user.custom_tool_result` event with the result. The client can send it as soon as
-     * this event arrives, without waiting for `session.status_idle`.
+     * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act
+     * on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`,
+     * run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on
+     * `deny`, do not run the tool. The session stays `running` while it has other work to do, so an
+     * idle event for this call can come much later, or never. When `evaluated_permission` is
+     * absent, no decision is shown and the server may have refused the call: run it only once a
+     * `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time
+     * or never happens. In either case, the server can close a call before the client answers it,
+     * for example at an interrupt: a result for this event's id that the client did not send then
+     * appears on the thread that made the call. The call is then over: do not start the tool, stop
+     * it if it is running, and send nothing more for this id.
      */
     fun agentCustomToolUse(): Optional<BetaManagedAgentsAgentCustomToolUseEvent> =
         Optional.ofNullable(agentCustomToolUse)
@@ -1320,9 +1328,17 @@ private constructor(
         userCustomToolResult.getOrThrow("userCustomToolResult")
 
     /**
-     * Event emitted when the agent calls a custom tool. The session goes idle until the client
-     * sends a `user.custom_tool_result` event with the result. The client can send it as soon as
-     * this event arrives, without waiting for `session.status_idle`.
+     * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act
+     * on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`,
+     * run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on
+     * `deny`, do not run the tool. The session stays `running` while it has other work to do, so an
+     * idle event for this call can come much later, or never. When `evaluated_permission` is
+     * absent, no decision is shown and the server may have refused the call: run it only once a
+     * `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time
+     * or never happens. In either case, the server can close a call before the client answers it,
+     * for example at an interrupt: a result for this event's id that the client did not send then
+     * appears on the thread that made the call. The call is then over: do not start the tool, stop
+     * it if it is running, and send nothing more for this id.
      */
     fun asAgentCustomToolUse(): BetaManagedAgentsAgentCustomToolUseEvent =
         agentCustomToolUse.getOrThrow("agentCustomToolUse")
@@ -2016,9 +2032,18 @@ private constructor(
         ) = BetaManagedAgentsStreamSessionEvents(userCustomToolResult = userCustomToolResult)
 
         /**
-         * Event emitted when the agent calls a custom tool. The session goes idle until the client
-         * sends a `user.custom_tool_result` event with the result. The client can send it as soon
-         * as this event arrives, without waiting for `session.status_idle`.
+         * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present,
+         * act on it as soon as this event arrives, without waiting for `session.status_idle`: on
+         * `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send
+         * `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running`
+         * while it has other work to do, so an idle event for this call can come much later, or
+         * never. When `evaluated_permission` is absent, no decision is shown and the server may
+         * have refused the call: run it only once a `session.status_idle` lists its id in
+         * `stop_reason.event_ids`, even if that takes a long time or never happens. In either case,
+         * the server can close a call before the client answers it, for example at an interrupt: a
+         * result for this event's id that the client did not send then appears on the thread that
+         * made the call. The call is then over: do not start the tool, stop it if it is running,
+         * and send nothing more for this id.
          */
         @JvmStatic
         fun ofAgentCustomToolUse(agentCustomToolUse: BetaManagedAgentsAgentCustomToolUseEvent) =
@@ -2403,9 +2428,18 @@ private constructor(
         ): T
 
         /**
-         * Event emitted when the agent calls a custom tool. The session goes idle until the client
-         * sends a `user.custom_tool_result` event with the result. The client can send it as soon
-         * as this event arrives, without waiting for `session.status_idle`.
+         * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present,
+         * act on it as soon as this event arrives, without waiting for `session.status_idle`: on
+         * `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send
+         * `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running`
+         * while it has other work to do, so an idle event for this call can come much later, or
+         * never. When `evaluated_permission` is absent, no decision is shown and the server may
+         * have refused the call: run it only once a `session.status_idle` lists its id in
+         * `stop_reason.event_ids`, even if that takes a long time or never happens. In either case,
+         * the server can close a call before the client answers it, for example at an interrupt: a
+         * result for this event's id that the client did not send then appears on the thread that
+         * made the call. The call is then over: do not start the tool, stop it if it is running,
+         * and send nothing more for this id.
          */
         fun visitAgentCustomToolUse(agentCustomToolUse: BetaManagedAgentsAgentCustomToolUseEvent): T
 

@@ -18,9 +18,17 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Event emitted when the agent calls a custom tool. The session goes idle until the client sends a
- * `user.custom_tool_result` event with the result. The client can send it as soon as this event
- * arrives, without waiting for `session.status_idle`.
+ * Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on
+ * it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the
+ * tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do
+ * not run the tool. The session stays `running` while it has other work to do, so an idle event for
+ * this call can come much later, or never. When `evaluated_permission` is absent, no decision is
+ * shown and the server may have refused the call: run it only once a `session.status_idle` lists
+ * its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either
+ * case, the server can close a call before the client answers it, for example at an interrupt: a
+ * result for this event's id that the client did not send then appears on the thread that made the
+ * call. The call is then over: do not start the tool, stop it if it is running, and send nothing
+ * more for this id.
  */
 class BetaManagedAgentsAgentCustomToolUseEvent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -30,6 +38,8 @@ private constructor(
     private val name: JsonField<String>,
     private val processedAt: JsonField<OffsetDateTime>,
     private val type: JsonValue,
+    private val evaluatedPermission: JsonField<BetaManagedAgentsAgentEvaluatedPermission>,
+    private val evaluation: JsonField<BetaManagedAgentsAgentToolEvaluation>,
     private val sessionThreadId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -43,10 +53,27 @@ private constructor(
         @ExcludeMissing
         processedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+        @JsonProperty("evaluated_permission")
+        @ExcludeMissing
+        evaluatedPermission: JsonField<BetaManagedAgentsAgentEvaluatedPermission> =
+            JsonMissing.of(),
+        @JsonProperty("evaluation")
+        @ExcludeMissing
+        evaluation: JsonField<BetaManagedAgentsAgentToolEvaluation> = JsonMissing.of(),
         @JsonProperty("session_thread_id")
         @ExcludeMissing
         sessionThreadId: JsonField<String> = JsonMissing.of(),
-    ) : this(id, input, name, processedAt, type, sessionThreadId, mutableMapOf())
+    ) : this(
+        id,
+        input,
+        name,
+        processedAt,
+        type,
+        evaluatedPermission,
+        evaluation,
+        sessionThreadId,
+        mutableMapOf(),
+    )
 
     /**
      * Unique identifier for this event.
@@ -92,6 +119,36 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * The server's permission decision for this call. allow: the call waits for the client to run
+     * the tool and send `user.custom_tool_result`. ask: the call waits for a
+     * `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs
+     * the tool and sends `user.custom_tool_result` for the same id, and no new
+     * `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the
+     * server closes it with an error result itself, and any result the client sends for this id has
+     * no effect. Can be absent, for example on events recorded before custom tools carried a
+     * permission policy. An absent value is not a decision, and the server may have refused the
+     * call: run such a call only once a `session.status_idle` lists its id in
+     * `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun evaluatedPermission(): Optional<BetaManagedAgentsAgentEvaluatedPermission> =
+        evaluatedPermission.getOptional("evaluated_permission")
+
+    /**
+     * Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or
+     * auto (with the server's per-invocation judgement). Absent when evaluated_permission is
+     * absent, and when the server refused the call before any policy applied (for example, the tool
+     * was removed from the session); such a refusal has evaluated_permission deny.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun evaluation(): Optional<BetaManagedAgentsAgentToolEvaluation> =
+        evaluation.getOptional("evaluation")
+
+    /**
      * When set, this event was cross-posted from a subagent's thread to surface its custom tool use
      * on the primary thread's stream. Empty on the thread's own events. Informational only: the
      * server routes the matching `user.custom_tool_result` by `custom_tool_use_id`, so clients do
@@ -131,6 +188,26 @@ private constructor(
     @JsonProperty("processed_at")
     @ExcludeMissing
     fun _processedAt(): JsonField<OffsetDateTime> = processedAt
+
+    /**
+     * Returns the raw JSON value of [evaluatedPermission].
+     *
+     * Unlike [evaluatedPermission], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("evaluated_permission")
+    @ExcludeMissing
+    fun _evaluatedPermission(): JsonField<BetaManagedAgentsAgentEvaluatedPermission> =
+        evaluatedPermission
+
+    /**
+     * Returns the raw JSON value of [evaluation].
+     *
+     * Unlike [evaluation], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("evaluation")
+    @ExcludeMissing
+    fun _evaluation(): JsonField<BetaManagedAgentsAgentToolEvaluation> = evaluation
 
     /**
      * Returns the raw JSON value of [sessionThreadId].
@@ -178,6 +255,9 @@ private constructor(
         private var name: JsonField<String>? = null
         private var processedAt: JsonField<OffsetDateTime>? = null
         private var type: JsonValue = JsonValue.from("agent.custom_tool_use")
+        private var evaluatedPermission: JsonField<BetaManagedAgentsAgentEvaluatedPermission> =
+            JsonMissing.of()
+        private var evaluation: JsonField<BetaManagedAgentsAgentToolEvaluation> = JsonMissing.of()
         private var sessionThreadId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -190,6 +270,8 @@ private constructor(
             name = betaManagedAgentsAgentCustomToolUseEvent.name
             processedAt = betaManagedAgentsAgentCustomToolUseEvent.processedAt
             type = betaManagedAgentsAgentCustomToolUseEvent.type
+            evaluatedPermission = betaManagedAgentsAgentCustomToolUseEvent.evaluatedPermission
+            evaluation = betaManagedAgentsAgentCustomToolUseEvent.evaluation
             sessionThreadId = betaManagedAgentsAgentCustomToolUseEvent.sessionThreadId
             additionalProperties =
                 betaManagedAgentsAgentCustomToolUseEvent.additionalProperties.toMutableMap()
@@ -257,6 +339,139 @@ private constructor(
         fun type(type: JsonValue) = apply { this.type = type }
 
         /**
+         * The server's permission decision for this call. allow: the call waits for the client to
+         * run the tool and send `user.custom_tool_result`. ask: the call waits for a
+         * `user.tool_confirmation` naming this event's id; if the client allows the call, it then
+         * runs the tool and sends `user.custom_tool_result` for the same id, and no new
+         * `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run;
+         * the server closes it with an error result itself, and any result the client sends for
+         * this id has no effect. Can be absent, for example on events recorded before custom tools
+         * carried a permission policy. An absent value is not a decision, and the server may have
+         * refused the call: run such a call only once a `session.status_idle` lists its id in
+         * `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle
+         * event.
+         */
+        fun evaluatedPermission(evaluatedPermission: BetaManagedAgentsAgentEvaluatedPermission) =
+            evaluatedPermission(JsonField.of(evaluatedPermission))
+
+        /**
+         * Sets [Builder.evaluatedPermission] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.evaluatedPermission] with a well-typed
+         * [BetaManagedAgentsAgentEvaluatedPermission] value instead. This method is primarily for
+         * setting the field to an undocumented or not yet supported value.
+         */
+        fun evaluatedPermission(
+            evaluatedPermission: JsonField<BetaManagedAgentsAgentEvaluatedPermission>
+        ) = apply { this.evaluatedPermission = evaluatedPermission }
+
+        /**
+         * Which resolved permission_policy produced evaluated_permission: always_allow, always_ask,
+         * or auto (with the server's per-invocation judgement). Absent when evaluated_permission is
+         * absent, and when the server refused the call before any policy applied (for example, the
+         * tool was removed from the session); such a refusal has evaluated_permission deny.
+         */
+        fun evaluation(evaluation: BetaManagedAgentsAgentToolEvaluation) =
+            evaluation(JsonField.of(evaluation))
+
+        /**
+         * Sets [Builder.evaluation] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.evaluation] with a well-typed
+         * [BetaManagedAgentsAgentToolEvaluation] value instead. This method is primarily for
+         * setting the field to an undocumented or not yet supported value.
+         */
+        fun evaluation(evaluation: JsonField<BetaManagedAgentsAgentToolEvaluation>) = apply {
+            this.evaluation = evaluation
+        }
+
+        /**
+         * Alias for calling [evaluation] with
+         * `BetaManagedAgentsAgentToolEvaluation.ofAlwaysAllow(alwaysAllow)`.
+         */
+        fun evaluation(alwaysAllow: BetaManagedAgentsAgentToolEvaluationAlwaysAllow) =
+            evaluation(BetaManagedAgentsAgentToolEvaluation.ofAlwaysAllow(alwaysAllow))
+
+        /**
+         * Alias for calling [evaluation] with
+         * `BetaManagedAgentsAgentToolEvaluation.ofAlwaysAsk(alwaysAsk)`.
+         */
+        fun evaluation(alwaysAsk: BetaManagedAgentsAgentToolEvaluationAlwaysAsk) =
+            evaluation(BetaManagedAgentsAgentToolEvaluation.ofAlwaysAsk(alwaysAsk))
+
+        /**
+         * Alias for calling [evaluation] with `BetaManagedAgentsAgentToolEvaluation.ofAuto(auto)`.
+         */
+        fun evaluation(auto: BetaManagedAgentsAgentToolEvaluationAuto) =
+            evaluation(BetaManagedAgentsAgentToolEvaluation.ofAuto(auto))
+
+        /**
+         * Alias for calling [evaluation] with the following:
+         * ```java
+         * BetaManagedAgentsAgentToolEvaluationAuto.builder()
+         *     .evaluatedPermission(evaluatedPermission)
+         *     .build()
+         * ```
+         */
+        fun autoEvaluation(evaluatedPermission: BetaManagedAgentsAgentAutoEvaluatedPermission) =
+            evaluation(
+                BetaManagedAgentsAgentToolEvaluationAuto.builder()
+                    .evaluatedPermission(evaluatedPermission)
+                    .build()
+            )
+
+        /**
+         * Alias for calling [autoEvaluation] with
+         * `BetaManagedAgentsAgentAutoEvaluatedPermission.ofAllow(allow)`.
+         */
+        fun autoEvaluation(allow: BetaManagedAgentsAgentAutoEvaluatedPermissionAllow) =
+            autoEvaluation(BetaManagedAgentsAgentAutoEvaluatedPermission.ofAllow(allow))
+
+        /**
+         * Alias for calling [autoEvaluation] with
+         * `BetaManagedAgentsAgentAutoEvaluatedPermission.ofAsk(ask)`.
+         */
+        fun autoEvaluation(ask: BetaManagedAgentsAgentAutoEvaluatedPermissionAsk) =
+            autoEvaluation(BetaManagedAgentsAgentAutoEvaluatedPermission.ofAsk(ask))
+
+        /**
+         * Alias for calling [autoEvaluation] with the following:
+         * ```java
+         * BetaManagedAgentsAgentAutoEvaluatedPermissionAsk.builder()
+         *     .reasonCode(reasonCode)
+         *     .build()
+         * ```
+         */
+        fun askAutoEvaluation(reasonCode: String) =
+            autoEvaluation(
+                BetaManagedAgentsAgentAutoEvaluatedPermissionAsk.builder()
+                    .reasonCode(reasonCode)
+                    .build()
+            )
+
+        /**
+         * Alias for calling [autoEvaluation] with
+         * `BetaManagedAgentsAgentAutoEvaluatedPermission.ofDeny(deny)`.
+         */
+        fun autoEvaluation(deny: BetaManagedAgentsAgentAutoEvaluatedPermissionDeny) =
+            autoEvaluation(BetaManagedAgentsAgentAutoEvaluatedPermission.ofDeny(deny))
+
+        /**
+         * Alias for calling [autoEvaluation] with the following:
+         * ```java
+         * BetaManagedAgentsAgentAutoEvaluatedPermissionDeny.builder()
+         *     .reasonCode(reasonCode)
+         *     .build()
+         * ```
+         */
+        fun denyAutoEvaluation(reasonCode: String) =
+            autoEvaluation(
+                BetaManagedAgentsAgentAutoEvaluatedPermissionDeny.builder()
+                    .reasonCode(reasonCode)
+                    .build()
+            )
+
+        /**
          * When set, this event was cross-posted from a subagent's thread to surface its custom tool
          * use on the primary thread's stream. Empty on the thread's own events. Informational only:
          * the server routes the matching `user.custom_tool_result` by `custom_tool_use_id`, so
@@ -321,6 +536,8 @@ private constructor(
                 checkRequired("name", name),
                 checkRequired("processedAt", processedAt),
                 type,
+                evaluatedPermission,
+                evaluation,
                 sessionThreadId,
                 additionalProperties.toMutableMap(),
             )
@@ -350,6 +567,8 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        evaluatedPermission().ifPresent { it.validate() }
+        evaluation().ifPresent { it.validate() }
         sessionThreadId()
         validated = true
     }
@@ -374,6 +593,8 @@ private constructor(
             (if (name.asKnown().isPresent) 1 else 0) +
             (if (processedAt.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("agent.custom_tool_use")) 1 else 0 } +
+            (evaluatedPermission.asKnown().getOrNull()?.validity() ?: 0) +
+            (evaluation.asKnown().getOrNull()?.validity() ?: 0) +
             (if (sessionThreadId.asKnown().isPresent) 1 else 0)
 
     /** Input parameters for the tool call. */
@@ -496,16 +717,28 @@ private constructor(
             name == other.name &&
             processedAt == other.processedAt &&
             type == other.type &&
+            evaluatedPermission == other.evaluatedPermission &&
+            evaluation == other.evaluation &&
             sessionThreadId == other.sessionThreadId &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, input, name, processedAt, type, sessionThreadId, additionalProperties)
+        Objects.hash(
+            id,
+            input,
+            name,
+            processedAt,
+            type,
+            evaluatedPermission,
+            evaluation,
+            sessionThreadId,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsAgentCustomToolUseEvent{id=$id, input=$input, name=$name, processedAt=$processedAt, type=$type, sessionThreadId=$sessionThreadId, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsAgentCustomToolUseEvent{id=$id, input=$input, name=$name, processedAt=$processedAt, type=$type, evaluatedPermission=$evaluatedPermission, evaluation=$evaluation, sessionThreadId=$sessionThreadId, additionalProperties=$additionalProperties}"
 }

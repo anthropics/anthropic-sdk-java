@@ -31,6 +31,7 @@ private constructor(
     private val id: JsonField<String>,
     private val agent: JsonField<BetaManagedAgentsSessionAgent>,
     private val archivedAt: JsonField<OffsetDateTime>,
+    private val asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools>,
     private val budget: JsonField<BetaManagedAgentsBudgetLimit>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val environmentId: JsonField<String>,
@@ -57,6 +58,9 @@ private constructor(
         @JsonProperty("archived_at")
         @ExcludeMissing
         archivedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("async_tools")
+        @ExcludeMissing
+        asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools> = JsonMissing.of(),
         @JsonProperty("budget")
         @ExcludeMissing
         budget: JsonField<BetaManagedAgentsBudgetLimit> = JsonMissing.of(),
@@ -96,6 +100,7 @@ private constructor(
         id,
         agent,
         archivedAt,
+        asyncTools,
         budget,
         createdAt,
         environmentId,
@@ -135,6 +140,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun archivedAt(): Optional<OffsetDateTime> = archivedAt.getOptional("archived_at")
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun asyncTools(): BetaManagedAgentsSessionAsyncTools = asyncTools.getRequired("async_tools")
 
     /**
      * The session's enforced spend ceiling, or null when no budget is set.
@@ -266,6 +279,15 @@ private constructor(
     @JsonProperty("archived_at")
     @ExcludeMissing
     fun _archivedAt(): JsonField<OffsetDateTime> = archivedAt
+
+    /**
+     * Returns the raw JSON value of [asyncTools].
+     *
+     * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("async_tools")
+    @ExcludeMissing
+    fun _asyncTools(): JsonField<BetaManagedAgentsSessionAsyncTools> = asyncTools
 
     /**
      * Returns the raw JSON value of [budget].
@@ -400,6 +422,7 @@ private constructor(
          * .id()
          * .agent()
          * .archivedAt()
+         * .asyncTools()
          * .budget()
          * .createdAt()
          * .environmentId()
@@ -423,6 +446,7 @@ private constructor(
         private var id: JsonField<String>? = null
         private var agent: JsonField<BetaManagedAgentsSessionAgent>? = null
         private var archivedAt: JsonField<OffsetDateTime>? = null
+        private var asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools>? = null
         private var budget: JsonField<BetaManagedAgentsBudgetLimit>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var environmentId: JsonField<String>? = null
@@ -446,6 +470,7 @@ private constructor(
             id = betaManagedAgentsSession.id
             agent = betaManagedAgentsSession.agent
             archivedAt = betaManagedAgentsSession.archivedAt
+            asyncTools = betaManagedAgentsSession.asyncTools
             budget = betaManagedAgentsSession.budget
             createdAt = betaManagedAgentsSession.createdAt
             environmentId = betaManagedAgentsSession.environmentId
@@ -513,6 +538,35 @@ private constructor(
         fun archivedAt(archivedAt: JsonField<OffsetDateTime>) = apply {
             this.archivedAt = archivedAt
         }
+
+        /** Whether the agent can keep working and respond to messages while its tool calls run. */
+        fun asyncTools(asyncTools: BetaManagedAgentsSessionAsyncTools) =
+            asyncTools(JsonField.of(asyncTools))
+
+        /**
+         * Sets [Builder.asyncTools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.asyncTools] with a well-typed
+         * [BetaManagedAgentsSessionAsyncTools] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun asyncTools(asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools>) = apply {
+            this.asyncTools = asyncTools
+        }
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncTools.ofEnabled(enabled)`.
+         */
+        fun asyncTools(enabled: BetaManagedAgentsSessionAsyncToolsEnabled) =
+            asyncTools(BetaManagedAgentsSessionAsyncTools.ofEnabled(enabled))
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncTools.ofDisabled(disabled)`.
+         */
+        fun asyncTools(disabled: BetaManagedAgentsSessionAsyncToolsDisabled) =
+            asyncTools(BetaManagedAgentsSessionAsyncTools.ofDisabled(disabled))
 
         /** The session's enforced spend ceiling, or null when no budget is set. */
         fun budget(budget: BetaManagedAgentsBudgetLimit?) = budget(JsonField.ofNullable(budget))
@@ -811,6 +865,7 @@ private constructor(
          * .id()
          * .agent()
          * .archivedAt()
+         * .asyncTools()
          * .budget()
          * .createdAt()
          * .environmentId()
@@ -832,6 +887,7 @@ private constructor(
                 checkRequired("id", id),
                 checkRequired("agent", agent),
                 checkRequired("archivedAt", archivedAt),
+                checkRequired("asyncTools", asyncTools),
                 checkRequired("budget", budget),
                 checkRequired("createdAt", createdAt),
                 checkRequired("environmentId", environmentId),
@@ -868,6 +924,7 @@ private constructor(
         id()
         agent().validate()
         archivedAt()
+        asyncTools().validate()
         budget().ifPresent { it.validate() }
         createdAt()
         environmentId()
@@ -907,6 +964,7 @@ private constructor(
         (if (id.asKnown().isPresent) 1 else 0) +
             (agent.asKnown().getOrNull()?.validity() ?: 0) +
             (if (archivedAt.asKnown().isPresent) 1 else 0) +
+            (asyncTools.asKnown().getOrNull()?.validity() ?: 0) +
             (budget.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (environmentId.asKnown().isPresent) 1 else 0) +
@@ -1222,6 +1280,7 @@ private constructor(
             id == other.id &&
             agent == other.agent &&
             archivedAt == other.archivedAt &&
+            asyncTools == other.asyncTools &&
             budget == other.budget &&
             createdAt == other.createdAt &&
             environmentId == other.environmentId &&
@@ -1244,6 +1303,7 @@ private constructor(
             id,
             agent,
             archivedAt,
+            asyncTools,
             budget,
             createdAt,
             environmentId,
@@ -1265,5 +1325,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsSession{id=$id, agent=$agent, archivedAt=$archivedAt, budget=$budget, createdAt=$createdAt, environmentId=$environmentId, metadata=$metadata, outcomeEvaluations=$outcomeEvaluations, resources=$resources, stats=$stats, status=$status, title=$title, type=$type, updatedAt=$updatedAt, usage=$usage, vaultIds=$vaultIds, deploymentId=$deploymentId, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsSession{id=$id, agent=$agent, archivedAt=$archivedAt, asyncTools=$asyncTools, budget=$budget, createdAt=$createdAt, environmentId=$environmentId, metadata=$metadata, outcomeEvaluations=$outcomeEvaluations, resources=$resources, stats=$stats, status=$status, title=$title, type=$type, updatedAt=$updatedAt, usage=$usage, vaultIds=$vaultIds, deploymentId=$deploymentId, additionalProperties=$additionalProperties}"
 }

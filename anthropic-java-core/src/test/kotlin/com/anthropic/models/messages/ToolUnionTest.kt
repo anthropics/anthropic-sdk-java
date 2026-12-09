@@ -1758,6 +1758,48 @@ internal class ToolUnionTest {
         assertThat(roundtrippedToolUnion).isEqualTo(toolUnion)
     }
 
+    @Test
+    fun ofWaitTool20261101() {
+        val waitTool20261101 =
+            WaitTool20261101.builder()
+                .cacheControl(
+                    CacheControlEphemeral.builder().ttl(CacheControlEphemeral.Ttl.TTL_5M).build()
+                )
+                .maxWaitSeconds(1L)
+                .build()
+
+        val toolUnion = ToolUnion.ofWaitTool20261101(waitTool20261101)
+
+        assertThat(presentVariants(toolUnion))
+            .isEqualTo(mapOf("waitTool20261101" to Optional.of(waitTool20261101)))
+
+        assertThat(toolUnion.name()).contains("wait")
+    }
+
+    @Test
+    fun ofWaitTool20261101Roundtrip() {
+        val jsonMapper = jsonMapper()
+        val toolUnion =
+            ToolUnion.ofWaitTool20261101(
+                WaitTool20261101.builder()
+                    .cacheControl(
+                        CacheControlEphemeral.builder()
+                            .ttl(CacheControlEphemeral.Ttl.TTL_5M)
+                            .build()
+                    )
+                    .maxWaitSeconds(1L)
+                    .build()
+            )
+
+        val roundtrippedToolUnion =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(toolUnion),
+                jacksonTypeRef<ToolUnion>(),
+            )
+
+        assertThat(roundtrippedToolUnion).isEqualTo(toolUnion)
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -1811,6 +1853,7 @@ internal class ToolUnionTest {
                 "webFetchTool20260318" to toolUnion.webFetchTool20260318(),
                 "searchToolBm25_20251119" to toolUnion.searchToolBm25_20251119(),
                 "searchToolRegex20251119" to toolUnion.searchToolRegex20251119(),
+                "waitTool20261101" to toolUnion.waitTool20261101(),
             )
             .filterValues { it.isPresent }
 }

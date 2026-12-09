@@ -11,6 +11,9 @@ import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.BetaMonetaryAmount
 import com.anthropic.models.beta.agents.BetaManagedAgentsAgentReference
 import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncTools
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsDisabled
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabled
 import com.anthropic.models.beta.sessions.BetaManagedAgentsSystemContentBlock
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -32,6 +35,7 @@ private constructor(
     private val id: JsonField<String>,
     private val agent: JsonField<BetaManagedAgentsAgentReference>,
     private val archivedAt: JsonField<OffsetDateTime>,
+    private val asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val description: JsonField<String>,
     private val environmentId: JsonField<String>,
@@ -58,6 +62,9 @@ private constructor(
         @JsonProperty("archived_at")
         @ExcludeMissing
         archivedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("async_tools")
+        @ExcludeMissing
+        asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -98,6 +105,7 @@ private constructor(
         id,
         agent,
         archivedAt,
+        asyncTools,
         createdAt,
         description,
         environmentId,
@@ -138,6 +146,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun archivedAt(): Optional<OffsetDateTime> = archivedAt.getOptional("archived_at")
+
+    /**
+     * Whether the agent can keep working and respond to messages while its tool calls run. Applies
+     * to each session created from this deployment.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun asyncTools(): BetaManagedAgentsSessionAsyncTools = asyncTools.getRequired("async_tools")
 
     /**
      * Time the deployment was created.
@@ -287,6 +304,15 @@ private constructor(
     fun _archivedAt(): JsonField<OffsetDateTime> = archivedAt
 
     /**
+     * Returns the raw JSON value of [asyncTools].
+     *
+     * Unlike [asyncTools], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("async_tools")
+    @ExcludeMissing
+    fun _asyncTools(): JsonField<BetaManagedAgentsSessionAsyncTools> = asyncTools
+
+    /**
      * Returns the raw JSON value of [createdAt].
      *
      * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -417,6 +443,7 @@ private constructor(
          * .id()
          * .agent()
          * .archivedAt()
+         * .asyncTools()
          * .createdAt()
          * .description()
          * .environmentId()
@@ -440,6 +467,7 @@ private constructor(
         private var id: JsonField<String>? = null
         private var agent: JsonField<BetaManagedAgentsAgentReference>? = null
         private var archivedAt: JsonField<OffsetDateTime>? = null
+        private var asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var description: JsonField<String>? = null
         private var environmentId: JsonField<String>? = null
@@ -464,6 +492,7 @@ private constructor(
             id = betaManagedAgentsDeployment.id
             agent = betaManagedAgentsDeployment.agent
             archivedAt = betaManagedAgentsDeployment.archivedAt
+            asyncTools = betaManagedAgentsDeployment.asyncTools
             createdAt = betaManagedAgentsDeployment.createdAt
             description = betaManagedAgentsDeployment.description
             environmentId = betaManagedAgentsDeployment.environmentId
@@ -529,6 +558,38 @@ private constructor(
         fun archivedAt(archivedAt: JsonField<OffsetDateTime>) = apply {
             this.archivedAt = archivedAt
         }
+
+        /**
+         * Whether the agent can keep working and respond to messages while its tool calls run.
+         * Applies to each session created from this deployment.
+         */
+        fun asyncTools(asyncTools: BetaManagedAgentsSessionAsyncTools) =
+            asyncTools(JsonField.of(asyncTools))
+
+        /**
+         * Sets [Builder.asyncTools] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.asyncTools] with a well-typed
+         * [BetaManagedAgentsSessionAsyncTools] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun asyncTools(asyncTools: JsonField<BetaManagedAgentsSessionAsyncTools>) = apply {
+            this.asyncTools = asyncTools
+        }
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncTools.ofEnabled(enabled)`.
+         */
+        fun asyncTools(enabled: BetaManagedAgentsSessionAsyncToolsEnabled) =
+            asyncTools(BetaManagedAgentsSessionAsyncTools.ofEnabled(enabled))
+
+        /**
+         * Alias for calling [asyncTools] with
+         * `BetaManagedAgentsSessionAsyncTools.ofDisabled(disabled)`.
+         */
+        fun asyncTools(disabled: BetaManagedAgentsSessionAsyncToolsDisabled) =
+            asyncTools(BetaManagedAgentsSessionAsyncTools.ofDisabled(disabled))
 
         /** Time the deployment was created. */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
@@ -1122,6 +1183,7 @@ private constructor(
          * .id()
          * .agent()
          * .archivedAt()
+         * .asyncTools()
          * .createdAt()
          * .description()
          * .environmentId()
@@ -1143,6 +1205,7 @@ private constructor(
                 checkRequired("id", id),
                 checkRequired("agent", agent),
                 checkRequired("archivedAt", archivedAt),
+                checkRequired("asyncTools", asyncTools),
                 checkRequired("createdAt", createdAt),
                 checkRequired("description", description),
                 checkRequired("environmentId", environmentId),
@@ -1179,6 +1242,7 @@ private constructor(
         id()
         agent().validate()
         archivedAt()
+        asyncTools().validate()
         createdAt()
         description()
         environmentId()
@@ -1218,6 +1282,7 @@ private constructor(
         (if (id.asKnown().isPresent) 1 else 0) +
             (agent.asKnown().getOrNull()?.validity() ?: 0) +
             (if (archivedAt.asKnown().isPresent) 1 else 0) +
+            (asyncTools.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (description.asKnown().isPresent) 1 else 0) +
             (if (environmentId.asKnown().isPresent) 1 else 0) +
@@ -1351,6 +1416,7 @@ private constructor(
             id == other.id &&
             agent == other.agent &&
             archivedAt == other.archivedAt &&
+            asyncTools == other.asyncTools &&
             createdAt == other.createdAt &&
             description == other.description &&
             environmentId == other.environmentId &&
@@ -1373,6 +1439,7 @@ private constructor(
             id,
             agent,
             archivedAt,
+            asyncTools,
             createdAt,
             description,
             environmentId,
@@ -1394,5 +1461,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsDeployment{id=$id, agent=$agent, archivedAt=$archivedAt, createdAt=$createdAt, description=$description, environmentId=$environmentId, initialEvents=$initialEvents, metadata=$metadata, name=$name, pausedReason=$pausedReason, resources=$resources, schedule=$schedule, status=$status, type=$type, updatedAt=$updatedAt, vaultIds=$vaultIds, budget=$budget, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsDeployment{id=$id, agent=$agent, archivedAt=$archivedAt, asyncTools=$asyncTools, createdAt=$createdAt, description=$description, environmentId=$environmentId, initialEvents=$initialEvents, metadata=$metadata, name=$name, pausedReason=$pausedReason, resources=$resources, schedule=$schedule, status=$status, type=$type, updatedAt=$updatedAt, vaultIds=$vaultIds, budget=$budget, additionalProperties=$additionalProperties}"
 }

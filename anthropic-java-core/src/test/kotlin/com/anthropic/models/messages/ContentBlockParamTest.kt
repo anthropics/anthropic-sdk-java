@@ -377,6 +377,7 @@ internal class ContentBlockParamTest {
                 )
                 .content("string")
                 .isError(true)
+                .status(ToolResultBlockParam.Status.RUNNING)
                 .toolsetName("toolset_name")
                 .build()
 
@@ -400,6 +401,7 @@ internal class ContentBlockParamTest {
                     )
                     .content("string")
                     .isError(true)
+                    .status(ToolResultBlockParam.Status.RUNNING)
                     .toolsetName("toolset_name")
                     .build()
             )

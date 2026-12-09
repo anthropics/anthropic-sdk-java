@@ -379,7 +379,10 @@ private constructor(
 
         /**
          * This turn is dead; queued inputs are flushed and the session returns to idle. Client may
-         * send a new prompt.
+         * send a new prompt. If the session has `async_tools` enabled, it can stay `running` with
+         * no time limit. The client can send a new prompt before it goes idle, which can end open
+         * tool calls. It can also go idle with `requires_action` if a tool call still waits on the
+         * client.
          */
         fun exhausted(): Optional<BetaManagedAgentsRetryStatusExhausted> =
             Optional.ofNullable(exhausted)
@@ -402,7 +405,10 @@ private constructor(
 
         /**
          * This turn is dead; queued inputs are flushed and the session returns to idle. Client may
-         * send a new prompt.
+         * send a new prompt. If the session has `async_tools` enabled, it can stay `running` with
+         * no time limit. The client can send a new prompt before it goes idle, which can end open
+         * tool calls. It can also go idle with `requires_action` if a tool call still waits on the
+         * client.
          */
         fun asExhausted(): BetaManagedAgentsRetryStatusExhausted = exhausted.getOrThrow("exhausted")
 
@@ -530,7 +536,10 @@ private constructor(
 
             /**
              * This turn is dead; queued inputs are flushed and the session returns to idle. Client
-             * may send a new prompt.
+             * may send a new prompt. If the session has `async_tools` enabled, it can stay
+             * `running` with no time limit. The client can send a new prompt before it goes idle,
+             * which can end open tool calls. It can also go idle with `requires_action` if a tool
+             * call still waits on the client.
              */
             @JvmStatic
             fun ofExhausted(exhausted: BetaManagedAgentsRetryStatusExhausted) =
@@ -558,7 +567,10 @@ private constructor(
 
             /**
              * This turn is dead; queued inputs are flushed and the session returns to idle. Client
-             * may send a new prompt.
+             * may send a new prompt. If the session has `async_tools` enabled, it can stay
+             * `running` with no time limit. The client can send a new prompt before it goes idle,
+             * which can end open tool calls. It can also go idle with `requires_action` if a tool
+             * call still waits on the client.
              */
             fun visitExhausted(exhausted: BetaManagedAgentsRetryStatusExhausted): T
 

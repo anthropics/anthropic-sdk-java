@@ -24,6 +24,7 @@ internal class BetaManagedAgentsCustomToolTest {
                         .build()
                 )
                 .name("name")
+                .permissionPolicy(BetaManagedAgentsAlwaysAllowPolicy.builder().build())
                 .build()
 
         assertThat(betaManagedAgentsCustomTool.description()).isEqualTo("description")
@@ -39,6 +40,12 @@ internal class BetaManagedAgentsCustomToolTest {
                     .build()
             )
         assertThat(betaManagedAgentsCustomTool.name()).isEqualTo("name")
+        assertThat(betaManagedAgentsCustomTool.permissionPolicy())
+            .contains(
+                BetaManagedAgentsCustomTool.PermissionPolicy.ofAlwaysAllow(
+                    BetaManagedAgentsAlwaysAllowPolicy.builder().build()
+                )
+            )
     }
 
     @Test
@@ -58,6 +65,7 @@ internal class BetaManagedAgentsCustomToolTest {
                         .build()
                 )
                 .name("name")
+                .permissionPolicy(BetaManagedAgentsAlwaysAllowPolicy.builder().build())
                 .build()
 
         val roundtrippedBetaManagedAgentsCustomTool =

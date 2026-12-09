@@ -15,6 +15,7 @@ internal class ModelInfoTest {
                 .id("claude-opus-5-5")
                 .capabilities(
                     ModelCapabilities.builder()
+                        .asyncTools(CapabilitySupport.of(true))
                         .batch(CapabilitySupport.of(true))
                         .citations(CapabilitySupport.of(true))
                         .codeExecution(CapabilitySupport.of(true))
@@ -75,6 +76,7 @@ internal class ModelInfoTest {
         assertThat(modelInfo.capabilities())
             .contains(
                 ModelCapabilities.builder()
+                    .asyncTools(CapabilitySupport.of(true))
                     .batch(CapabilitySupport.of(true))
                     .citations(CapabilitySupport.of(true))
                     .codeExecution(CapabilitySupport.of(true))
@@ -140,6 +142,7 @@ internal class ModelInfoTest {
                 .id("claude-opus-5-5")
                 .capabilities(
                     ModelCapabilities.builder()
+                        .asyncTools(CapabilitySupport.of(true))
                         .batch(CapabilitySupport.of(true))
                         .citations(CapabilitySupport.of(true))
                         .codeExecution(CapabilitySupport.of(true))

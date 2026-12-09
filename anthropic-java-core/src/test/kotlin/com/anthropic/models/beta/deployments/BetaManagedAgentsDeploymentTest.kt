@@ -5,6 +5,8 @@ import com.anthropic.models.beta.BetaCurrency
 import com.anthropic.models.beta.BetaMonetaryAmount
 import com.anthropic.models.beta.agents.BetaManagedAgentsAgentReference
 import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncTools
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsDisabled
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -24,6 +26,7 @@ internal class BetaManagedAgentsDeploymentTest {
                         .build()
                 )
                 .archivedAt(null)
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsDisabled.builder().build())
                 .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .description("Compiles yesterday's orders into a report every weekday morning.")
                 .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
@@ -69,6 +72,12 @@ internal class BetaManagedAgentsDeploymentTest {
                     .build()
             )
         assertThat(betaManagedAgentsDeployment.archivedAt()).isEmpty
+        assertThat(betaManagedAgentsDeployment.asyncTools())
+            .isEqualTo(
+                BetaManagedAgentsSessionAsyncTools.ofDisabled(
+                    BetaManagedAgentsSessionAsyncToolsDisabled.builder().build()
+                )
+            )
         assertThat(betaManagedAgentsDeployment.createdAt())
             .isEqualTo(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
         assertThat(betaManagedAgentsDeployment.description())
@@ -125,6 +134,7 @@ internal class BetaManagedAgentsDeploymentTest {
                         .build()
                 )
                 .archivedAt(null)
+                .asyncTools(BetaManagedAgentsSessionAsyncToolsDisabled.builder().build())
                 .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                 .description("Compiles yesterday's orders into a report every weekday morning.")
                 .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")

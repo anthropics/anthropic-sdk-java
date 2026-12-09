@@ -437,6 +437,8 @@ internal class BetaManagedAgentsStreamBedrockSessionEventsTest {
                 )
                 .name("name")
                 .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .evaluatedPermission(BetaManagedAgentsAgentEvaluatedPermission.ALLOW)
+                .evaluation(BetaManagedAgentsAgentToolEvaluationAlwaysAllow.builder().build())
                 .sessionThreadId("session_thread_id")
                 .build()
 
@@ -461,6 +463,8 @@ internal class BetaManagedAgentsStreamBedrockSessionEventsTest {
                     )
                     .name("name")
                     .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .evaluatedPermission(BetaManagedAgentsAgentEvaluatedPermission.ALLOW)
+                    .evaluation(BetaManagedAgentsAgentToolEvaluationAlwaysAllow.builder().build())
                     .sessionThreadId("session_thread_id")
                     .build()
             )
@@ -2192,9 +2196,9 @@ internal class BetaManagedAgentsStreamBedrockSessionEventsTest {
                             "is_error" to true,
                             "outcome_id" to "outc_011CZkZRSw2kEfs6ncTVmjxP",
                             "name" to "name",
-                            "mcp_server_name" to "mcp_server_name",
                             "evaluated_permission" to "allow",
                             "evaluation" to mapOf("type" to "always_allow"),
+                            "mcp_server_name" to "mcp_server_name",
                             "mcp_tool_use_id" to "sevt_012LX7dNApLCnCkFdLAa4pCh",
                             "stop_details" to
                                 mapOf(
@@ -2241,8 +2245,6 @@ internal class BetaManagedAgentsStreamBedrockSessionEventsTest {
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.outcomeId())
             .contains("outc_011CZkZRSw2kEfs6ncTVmjxP")
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.name()).contains("name")
-        assertThat(betaManagedAgentsStreamBedrockSessionEvents.mcpServerName())
-            .contains("mcp_server_name")
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.evaluatedPermission())
             .contains(BetaManagedAgentsAgentEvaluatedPermission.ALLOW)
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.evaluation())
@@ -2251,6 +2253,8 @@ internal class BetaManagedAgentsStreamBedrockSessionEventsTest {
                     BetaManagedAgentsAgentToolEvaluationAlwaysAllow.builder().build()
                 )
             )
+        assertThat(betaManagedAgentsStreamBedrockSessionEvents.mcpServerName())
+            .contains("mcp_server_name")
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.mcpToolUseId())
             .contains("sevt_012LX7dNApLCnCkFdLAa4pCh")
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.stopDetails())
@@ -2340,9 +2344,9 @@ internal class BetaManagedAgentsStreamBedrockSessionEventsTest {
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.isError()).isEmpty
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.outcomeId()).isEmpty
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.name()).isEmpty
-        assertThat(betaManagedAgentsStreamBedrockSessionEvents.mcpServerName()).isEmpty
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.evaluatedPermission()).isEmpty
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.evaluation()).isEmpty
+        assertThat(betaManagedAgentsStreamBedrockSessionEvents.mcpServerName()).isEmpty
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.mcpToolUseId()).isEmpty
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.stopDetails()).isEmpty
         assertThat(betaManagedAgentsStreamBedrockSessionEvents.agentName()).isEmpty

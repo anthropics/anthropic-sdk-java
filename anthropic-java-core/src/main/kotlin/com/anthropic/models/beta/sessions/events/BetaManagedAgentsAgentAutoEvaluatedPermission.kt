@@ -61,7 +61,7 @@ private constructor(
     /**
      * The server judged the invocation high-risk, or reached no judgement and did not hold it for
      * client approval (for example, because the organization is out of credits or has reached a
-     * spend limit); it does not execute and a synthetic error tool result is appended.
+     * spend limit): it is not executed, and an error tool result is appended in its place.
      */
     fun deny(): Optional<BetaManagedAgentsAgentAutoEvaluatedPermissionDeny> =
         Optional.ofNullable(deny)
@@ -81,7 +81,7 @@ private constructor(
     /**
      * The server judged the invocation high-risk, or reached no judgement and did not hold it for
      * client approval (for example, because the organization is out of credits or has reached a
-     * spend limit); it does not execute and a synthetic error tool result is appended.
+     * spend limit): it is not executed, and an error tool result is appended in its place.
      */
     fun asDeny(): BetaManagedAgentsAgentAutoEvaluatedPermissionDeny = deny.getOrThrow("deny")
 
@@ -219,8 +219,8 @@ private constructor(
         /**
          * The server judged the invocation high-risk, or reached no judgement and did not hold it
          * for client approval (for example, because the organization is out of credits or has
-         * reached a spend limit); it does not execute and a synthetic error tool result is
-         * appended.
+         * reached a spend limit): it is not executed, and an error tool result is appended in its
+         * place.
          */
         @JvmStatic
         fun ofDeny(deny: BetaManagedAgentsAgentAutoEvaluatedPermissionDeny) =
@@ -250,8 +250,8 @@ private constructor(
         /**
          * The server judged the invocation high-risk, or reached no judgement and did not hold it
          * for client approval (for example, because the organization is out of credits or has
-         * reached a spend limit); it does not execute and a synthetic error tool result is
-         * appended.
+         * reached a spend limit): it is not executed, and an error tool result is appended in its
+         * place.
          */
         fun visitDeny(deny: BetaManagedAgentsAgentAutoEvaluatedPermissionDeny): T
 

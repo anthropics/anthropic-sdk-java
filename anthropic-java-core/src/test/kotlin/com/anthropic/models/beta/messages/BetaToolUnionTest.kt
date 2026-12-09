@@ -2340,6 +2340,50 @@ internal class BetaToolUnionTest {
         assertThat(roundtrippedBetaToolUnion).isEqualTo(betaToolUnion)
     }
 
+    @Test
+    fun ofWaitTool20261101() {
+        val waitTool20261101 =
+            BetaWaitTool20261101.builder()
+                .cacheControl(
+                    BetaCacheControlEphemeral.builder()
+                        .ttl(BetaCacheControlEphemeral.Ttl.TTL_5M)
+                        .build()
+                )
+                .maxWaitSeconds(1L)
+                .build()
+
+        val betaToolUnion = BetaToolUnion.ofWaitTool20261101(waitTool20261101)
+
+        assertThat(presentVariants(betaToolUnion))
+            .isEqualTo(mapOf("waitTool20261101" to Optional.of(waitTool20261101)))
+
+        assertThat(betaToolUnion.name()).contains("wait")
+    }
+
+    @Test
+    fun ofWaitTool20261101Roundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaToolUnion =
+            BetaToolUnion.ofWaitTool20261101(
+                BetaWaitTool20261101.builder()
+                    .cacheControl(
+                        BetaCacheControlEphemeral.builder()
+                            .ttl(BetaCacheControlEphemeral.Ttl.TTL_5M)
+                            .build()
+                    )
+                    .maxWaitSeconds(1L)
+                    .build()
+            )
+
+        val roundtrippedBetaToolUnion =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaToolUnion),
+                jacksonTypeRef<BetaToolUnion>(),
+            )
+
+        assertThat(roundtrippedBetaToolUnion).isEqualTo(betaToolUnion)
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -2404,6 +2448,7 @@ internal class BetaToolUnionTest {
                 "searchToolBm25_20251119" to betaToolUnion.searchToolBm25_20251119(),
                 "searchToolRegex20251119" to betaToolUnion.searchToolRegex20251119(),
                 "mcpToolset" to betaToolUnion.mcpToolset(),
+                "waitTool20261101" to betaToolUnion.waitTool20261101(),
             )
             .filterValues { it.isPresent }
 }

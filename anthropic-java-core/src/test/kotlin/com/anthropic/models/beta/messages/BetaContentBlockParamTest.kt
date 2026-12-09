@@ -391,6 +391,7 @@ internal class BetaContentBlockParamTest {
                 )
                 .content("string")
                 .isError(true)
+                .status(BetaToolResultBlockParam.Status.RUNNING)
                 .toolsetName("toolset_name")
                 .build()
 
@@ -414,6 +415,7 @@ internal class BetaContentBlockParamTest {
                     )
                     .content("string")
                     .isError(true)
+                    .status(BetaToolResultBlockParam.Status.RUNNING)
                     .toolsetName("toolset_name")
                     .build()
             )
