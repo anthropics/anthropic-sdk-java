@@ -31,7 +31,16 @@ import java.time.temporal.ChronoField
 
 fun jsonMapper(): JsonMapper = JSON_MAPPER
 
-private val JSON_MAPPER: JsonMapper =
+private val JSON_MAPPER: JsonMapper by lazy {
+    try {
+        buildJsonMapper()
+    } catch (e: LinkageError) {
+        checkJacksonVersionCompatibility()
+        throw e
+    }
+}
+
+private fun buildJsonMapper(): JsonMapper =
     JsonMapper.builder()
         .addModule(kotlinModule())
         .addModule(Jdk8Module())
