@@ -70,7 +70,6 @@ jobs:
         with:
           distribution: temurin
           java-version: |
-            8
             21
 
       - name: Set up Java's CA certificates
