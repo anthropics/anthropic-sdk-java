@@ -16,6 +16,7 @@ import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
+import com.anthropic.models.beta.BetaIpNotInAllowedRangeErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
@@ -82,6 +83,15 @@ import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAtta
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageVerificationFailedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaUnsupportedRegionErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistBusyErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistCannotRemoveLastRangeErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistChangesDisabledErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistDuplicateRangeErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistRangeTooBroadErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyChangesErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaScanFailedErrorDetails
@@ -317,6 +327,18 @@ private constructor(
     private val storageProfileStillRequired: BetaStorageProfileStillRequiredErrorDetails? = null,
     private val storageChangedConcurrently: BetaStorageChangedConcurrentlyErrorDetails? = null,
     private val workspaceChangedConcurrently: BetaWorkspaceChangedConcurrentlyErrorDetails? = null,
+    private val ipNotInAllowedRange: BetaIpNotInAllowedRangeErrorDetails? = null,
+    private val ipAllowlistCannotRemoveLastRange:
+        BetaIpAllowlistCannotRemoveLastRangeErrorDetails? =
+        null,
+    private val ipAllowlistDuplicateRange: BetaIpAllowlistDuplicateRangeErrorDetails? = null,
+    private val ipAllowlistRangeTooBroad: BetaIpAllowlistRangeTooBroadErrorDetails? = null,
+    private val ipAllowlistTooManyChanges: BetaIpAllowlistTooManyChangesErrorDetails? = null,
+    private val ipAllowlistTooManyRanges: BetaIpAllowlistTooManyRangesErrorDetails? = null,
+    private val ipAllowlistWouldLockOut: BetaIpAllowlistWouldLockOutErrorDetails? = null,
+    private val ipAllowlistChangesDisabled: BetaIpAllowlistChangesDisabledErrorDetails? = null,
+    private val ipAllowlistBusy: BetaIpAllowlistBusyErrorDetails? = null,
+    private val ipAllowlistVersionMismatch: BetaIpAllowlistVersionMismatchErrorDetails? = null,
     private val reportPageTooLarge: BetaReportPageTooLargeErrorDetails? = null,
     private val tooManyReportGroups: BetaTooManyReportGroupsErrorDetails? = null,
     private val spendLimitsAdminApiWritesNotEnabled:
@@ -513,6 +535,17 @@ private constructor(
             storageProfileStillRequired != null -> ErrorCode.STORAGE_PROFILE_STILL_REQUIRED
             storageChangedConcurrently != null -> ErrorCode.STORAGE_CHANGED_CONCURRENTLY
             workspaceChangedConcurrently != null -> ErrorCode.WORKSPACE_CHANGED_CONCURRENTLY
+            ipNotInAllowedRange != null -> ErrorCode.IP_NOT_IN_ALLOWED_RANGE
+            ipAllowlistCannotRemoveLastRange != null ->
+                ErrorCode.IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+            ipAllowlistDuplicateRange != null -> ErrorCode.IP_ALLOWLIST_DUPLICATE_RANGE
+            ipAllowlistRangeTooBroad != null -> ErrorCode.IP_ALLOWLIST_RANGE_TOO_BROAD
+            ipAllowlistTooManyChanges != null -> ErrorCode.IP_ALLOWLIST_TOO_MANY_CHANGES
+            ipAllowlistTooManyRanges != null -> ErrorCode.IP_ALLOWLIST_TOO_MANY_RANGES
+            ipAllowlistWouldLockOut != null -> ErrorCode.IP_ALLOWLIST_WOULD_LOCK_OUT
+            ipAllowlistChangesDisabled != null -> ErrorCode.IP_ALLOWLIST_CHANGES_DISABLED
+            ipAllowlistBusy != null -> ErrorCode.IP_ALLOWLIST_BUSY
+            ipAllowlistVersionMismatch != null -> ErrorCode.IP_ALLOWLIST_VERSION_MISMATCH
             reportPageTooLarge != null -> ErrorCode.REPORT_PAGE_TOO_LARGE
             tooManyReportGroups != null -> ErrorCode.TOO_MANY_REPORT_GROUPS
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -695,6 +728,16 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
@@ -741,6 +784,190 @@ private constructor(
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("paths").asKnown()
+        }
+
+    fun ipRange(): Optional<String> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.of(ipAllowlistDuplicateRange.ipRange())
+            ipAllowlistRangeTooBroad != null -> Optional.of(ipAllowlistRangeTooBroad.ipRange())
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
+            else -> _json.getProperty<String>("ip_range").asKnown()
         }
 
     fun pluginId(): Optional<String> =
@@ -869,6 +1096,16 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
@@ -1043,6 +1280,16 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
@@ -1217,6 +1464,16 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
@@ -1394,6 +1651,16 @@ private constructor(
             storageProfileStillRequired != null -> Optional.empty()
             storageChangedConcurrently != null -> Optional.empty()
             workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
@@ -2258,6 +2525,60 @@ private constructor(
         Optional.ofNullable(workspaceChangedConcurrently)
 
     /**
+     * The organization's IP allowlist is enforced, and the request came from an address outside it
+     * or from an unknown address.
+     */
+    fun ipNotInAllowedRange(): Optional<BetaIpNotInAllowedRangeErrorDetails> =
+        Optional.ofNullable(ipNotInAllowedRange)
+
+    /**
+     * The list cannot be empty while it is enforced. Add a range, or turn enforcement off first.
+     */
+    fun ipAllowlistCannotRemoveLastRange():
+        Optional<BetaIpAllowlistCannotRemoveLastRangeErrorDetails> =
+        Optional.ofNullable(ipAllowlistCannotRemoveLastRange)
+
+    /** Two elements of `ip_ranges` are the same network. */
+    fun ipAllowlistDuplicateRange(): Optional<BetaIpAllowlistDuplicateRangeErrorDetails> =
+        Optional.ofNullable(ipAllowlistDuplicateRange)
+
+    /** A range the request adds is broader than the API accepts. */
+    fun ipAllowlistRangeTooBroad(): Optional<BetaIpAllowlistRangeTooBroadErrorDetails> =
+        Optional.ofNullable(ipAllowlistRangeTooBroad)
+
+    /**
+     * The request adds and removes more ranges than one request can. Make the change over several
+     * requests.
+     */
+    fun ipAllowlistTooManyChanges(): Optional<BetaIpAllowlistTooManyChangesErrorDetails> =
+        Optional.ofNullable(ipAllowlistTooManyChanges)
+
+    /** The list would grow past the most ranges it can hold. */
+    fun ipAllowlistTooManyRanges(): Optional<BetaIpAllowlistTooManyRangesErrorDetails> =
+        Optional.ofNullable(ipAllowlistTooManyRanges)
+
+    /** The list is enforced, and the new list leaves out the address the request came from. */
+    fun ipAllowlistWouldLockOut(): Optional<BetaIpAllowlistWouldLockOutErrorDetails> =
+        Optional.ofNullable(ipAllowlistWouldLockOut)
+
+    /** Anthropic sets this organization's IP allowlist, so only Anthropic support can change it. */
+    fun ipAllowlistChangesDisabled(): Optional<BetaIpAllowlistChangesDisabledErrorDetails> =
+        Optional.ofNullable(ipAllowlistChangesDisabled)
+
+    /**
+     * Other changes to the organization were in progress, so nothing was saved. Repeat the request.
+     */
+    fun ipAllowlistBusy(): Optional<BetaIpAllowlistBusyErrorDetails> =
+        Optional.ofNullable(ipAllowlistBusy)
+
+    /**
+     * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the list
+     * again.
+     */
+    fun ipAllowlistVersionMismatch(): Optional<BetaIpAllowlistVersionMismatchErrorDetails> =
+        Optional.ofNullable(ipAllowlistVersionMismatch)
+
+    /**
      * The requested page of the report has more usage than one page can hold. Send a lower `limit`
      * and page through the rest.
      */
@@ -2794,6 +3115,26 @@ private constructor(
     fun isStorageChangedConcurrently(): Boolean = storageChangedConcurrently != null
 
     fun isWorkspaceChangedConcurrently(): Boolean = workspaceChangedConcurrently != null
+
+    fun isIpNotInAllowedRange(): Boolean = ipNotInAllowedRange != null
+
+    fun isIpAllowlistCannotRemoveLastRange(): Boolean = ipAllowlistCannotRemoveLastRange != null
+
+    fun isIpAllowlistDuplicateRange(): Boolean = ipAllowlistDuplicateRange != null
+
+    fun isIpAllowlistRangeTooBroad(): Boolean = ipAllowlistRangeTooBroad != null
+
+    fun isIpAllowlistTooManyChanges(): Boolean = ipAllowlistTooManyChanges != null
+
+    fun isIpAllowlistTooManyRanges(): Boolean = ipAllowlistTooManyRanges != null
+
+    fun isIpAllowlistWouldLockOut(): Boolean = ipAllowlistWouldLockOut != null
+
+    fun isIpAllowlistChangesDisabled(): Boolean = ipAllowlistChangesDisabled != null
+
+    fun isIpAllowlistBusy(): Boolean = ipAllowlistBusy != null
+
+    fun isIpAllowlistVersionMismatch(): Boolean = ipAllowlistVersionMismatch != null
 
     fun isReportPageTooLarge(): Boolean = reportPageTooLarge != null
 
@@ -3703,6 +4044,59 @@ private constructor(
         workspaceChangedConcurrently.getOrThrow("workspaceChangedConcurrently")
 
     /**
+     * The organization's IP allowlist is enforced, and the request came from an address outside it
+     * or from an unknown address.
+     */
+    fun asIpNotInAllowedRange(): BetaIpNotInAllowedRangeErrorDetails =
+        ipNotInAllowedRange.getOrThrow("ipNotInAllowedRange")
+
+    /**
+     * The list cannot be empty while it is enforced. Add a range, or turn enforcement off first.
+     */
+    fun asIpAllowlistCannotRemoveLastRange(): BetaIpAllowlistCannotRemoveLastRangeErrorDetails =
+        ipAllowlistCannotRemoveLastRange.getOrThrow("ipAllowlistCannotRemoveLastRange")
+
+    /** Two elements of `ip_ranges` are the same network. */
+    fun asIpAllowlistDuplicateRange(): BetaIpAllowlistDuplicateRangeErrorDetails =
+        ipAllowlistDuplicateRange.getOrThrow("ipAllowlistDuplicateRange")
+
+    /** A range the request adds is broader than the API accepts. */
+    fun asIpAllowlistRangeTooBroad(): BetaIpAllowlistRangeTooBroadErrorDetails =
+        ipAllowlistRangeTooBroad.getOrThrow("ipAllowlistRangeTooBroad")
+
+    /**
+     * The request adds and removes more ranges than one request can. Make the change over several
+     * requests.
+     */
+    fun asIpAllowlistTooManyChanges(): BetaIpAllowlistTooManyChangesErrorDetails =
+        ipAllowlistTooManyChanges.getOrThrow("ipAllowlistTooManyChanges")
+
+    /** The list would grow past the most ranges it can hold. */
+    fun asIpAllowlistTooManyRanges(): BetaIpAllowlistTooManyRangesErrorDetails =
+        ipAllowlistTooManyRanges.getOrThrow("ipAllowlistTooManyRanges")
+
+    /** The list is enforced, and the new list leaves out the address the request came from. */
+    fun asIpAllowlistWouldLockOut(): BetaIpAllowlistWouldLockOutErrorDetails =
+        ipAllowlistWouldLockOut.getOrThrow("ipAllowlistWouldLockOut")
+
+    /** Anthropic sets this organization's IP allowlist, so only Anthropic support can change it. */
+    fun asIpAllowlistChangesDisabled(): BetaIpAllowlistChangesDisabledErrorDetails =
+        ipAllowlistChangesDisabled.getOrThrow("ipAllowlistChangesDisabled")
+
+    /**
+     * Other changes to the organization were in progress, so nothing was saved. Repeat the request.
+     */
+    fun asIpAllowlistBusy(): BetaIpAllowlistBusyErrorDetails =
+        ipAllowlistBusy.getOrThrow("ipAllowlistBusy")
+
+    /**
+     * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the list
+     * again.
+     */
+    fun asIpAllowlistVersionMismatch(): BetaIpAllowlistVersionMismatchErrorDetails =
+        ipAllowlistVersionMismatch.getOrThrow("ipAllowlistVersionMismatch")
+
+    /**
      * The requested page of the report has more usage than one page can hold. Send a lower `limit`
      * and page through the rest.
      */
@@ -4235,6 +4629,24 @@ private constructor(
                 visitor.visitStorageChangedConcurrently(storageChangedConcurrently)
             workspaceChangedConcurrently != null ->
                 visitor.visitWorkspaceChangedConcurrently(workspaceChangedConcurrently)
+            ipNotInAllowedRange != null -> visitor.visitIpNotInAllowedRange(ipNotInAllowedRange)
+            ipAllowlistCannotRemoveLastRange != null ->
+                visitor.visitIpAllowlistCannotRemoveLastRange(ipAllowlistCannotRemoveLastRange)
+            ipAllowlistDuplicateRange != null ->
+                visitor.visitIpAllowlistDuplicateRange(ipAllowlistDuplicateRange)
+            ipAllowlistRangeTooBroad != null ->
+                visitor.visitIpAllowlistRangeTooBroad(ipAllowlistRangeTooBroad)
+            ipAllowlistTooManyChanges != null ->
+                visitor.visitIpAllowlistTooManyChanges(ipAllowlistTooManyChanges)
+            ipAllowlistTooManyRanges != null ->
+                visitor.visitIpAllowlistTooManyRanges(ipAllowlistTooManyRanges)
+            ipAllowlistWouldLockOut != null ->
+                visitor.visitIpAllowlistWouldLockOut(ipAllowlistWouldLockOut)
+            ipAllowlistChangesDisabled != null ->
+                visitor.visitIpAllowlistChangesDisabled(ipAllowlistChangesDisabled)
+            ipAllowlistBusy != null -> visitor.visitIpAllowlistBusy(ipAllowlistBusy)
+            ipAllowlistVersionMismatch != null ->
+                visitor.visitIpAllowlistVersionMismatch(ipAllowlistVersionMismatch)
             reportPageTooLarge != null -> visitor.visitReportPageTooLarge(reportPageTooLarge)
             tooManyReportGroups != null -> visitor.visitTooManyReportGroups(tooManyReportGroups)
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -4456,6 +4868,16 @@ private constructor(
             storageProfileStillRequired != null -> storageProfileStillRequired.validate()
             storageChangedConcurrently != null -> storageChangedConcurrently.validate()
             workspaceChangedConcurrently != null -> workspaceChangedConcurrently.validate()
+            ipNotInAllowedRange != null -> ipNotInAllowedRange.validate()
+            ipAllowlistCannotRemoveLastRange != null -> ipAllowlistCannotRemoveLastRange.validate()
+            ipAllowlistDuplicateRange != null -> ipAllowlistDuplicateRange.validate()
+            ipAllowlistRangeTooBroad != null -> ipAllowlistRangeTooBroad.validate()
+            ipAllowlistTooManyChanges != null -> ipAllowlistTooManyChanges.validate()
+            ipAllowlistTooManyRanges != null -> ipAllowlistTooManyRanges.validate()
+            ipAllowlistWouldLockOut != null -> ipAllowlistWouldLockOut.validate()
+            ipAllowlistChangesDisabled != null -> ipAllowlistChangesDisabled.validate()
+            ipAllowlistBusy != null -> ipAllowlistBusy.validate()
+            ipAllowlistVersionMismatch != null -> ipAllowlistVersionMismatch.validate()
             reportPageTooLarge != null -> reportPageTooLarge.validate()
             tooManyReportGroups != null -> tooManyReportGroups.validate()
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -4655,6 +5077,16 @@ private constructor(
             storageProfileStillRequired != null -> storageProfileStillRequired.validity()
             storageChangedConcurrently != null -> storageChangedConcurrently.validity()
             workspaceChangedConcurrently != null -> workspaceChangedConcurrently.validity()
+            ipNotInAllowedRange != null -> ipNotInAllowedRange.validity()
+            ipAllowlistCannotRemoveLastRange != null -> ipAllowlistCannotRemoveLastRange.validity()
+            ipAllowlistDuplicateRange != null -> ipAllowlistDuplicateRange.validity()
+            ipAllowlistRangeTooBroad != null -> ipAllowlistRangeTooBroad.validity()
+            ipAllowlistTooManyChanges != null -> ipAllowlistTooManyChanges.validity()
+            ipAllowlistTooManyRanges != null -> ipAllowlistTooManyRanges.validity()
+            ipAllowlistWouldLockOut != null -> ipAllowlistWouldLockOut.validity()
+            ipAllowlistChangesDisabled != null -> ipAllowlistChangesDisabled.validity()
+            ipAllowlistBusy != null -> ipAllowlistBusy.validity()
+            ipAllowlistVersionMismatch != null -> ipAllowlistVersionMismatch.validity()
             reportPageTooLarge != null -> reportPageTooLarge.validity()
             tooManyReportGroups != null -> tooManyReportGroups.validity()
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -4840,6 +5272,16 @@ private constructor(
             storageProfileStillRequired == other.storageProfileStillRequired &&
             storageChangedConcurrently == other.storageChangedConcurrently &&
             workspaceChangedConcurrently == other.workspaceChangedConcurrently &&
+            ipNotInAllowedRange == other.ipNotInAllowedRange &&
+            ipAllowlistCannotRemoveLastRange == other.ipAllowlistCannotRemoveLastRange &&
+            ipAllowlistDuplicateRange == other.ipAllowlistDuplicateRange &&
+            ipAllowlistRangeTooBroad == other.ipAllowlistRangeTooBroad &&
+            ipAllowlistTooManyChanges == other.ipAllowlistTooManyChanges &&
+            ipAllowlistTooManyRanges == other.ipAllowlistTooManyRanges &&
+            ipAllowlistWouldLockOut == other.ipAllowlistWouldLockOut &&
+            ipAllowlistChangesDisabled == other.ipAllowlistChangesDisabled &&
+            ipAllowlistBusy == other.ipAllowlistBusy &&
+            ipAllowlistVersionMismatch == other.ipAllowlistVersionMismatch &&
             reportPageTooLarge == other.reportPageTooLarge &&
             tooManyReportGroups == other.tooManyReportGroups &&
             spendLimitsAdminApiWritesNotEnabled == other.spendLimitsAdminApiWritesNotEnabled &&
@@ -5013,6 +5455,16 @@ private constructor(
             storageProfileStillRequired,
             storageChangedConcurrently,
             workspaceChangedConcurrently,
+            ipNotInAllowedRange,
+            ipAllowlistCannotRemoveLastRange,
+            ipAllowlistDuplicateRange,
+            ipAllowlistRangeTooBroad,
+            ipAllowlistTooManyChanges,
+            ipAllowlistTooManyRanges,
+            ipAllowlistWouldLockOut,
+            ipAllowlistChangesDisabled,
+            ipAllowlistBusy,
+            ipAllowlistVersionMismatch,
             reportPageTooLarge,
             tooManyReportGroups,
             spendLimitsAdminApiWritesNotEnabled,
@@ -5277,6 +5729,24 @@ private constructor(
                 "ErrorDetails{storageChangedConcurrently=$storageChangedConcurrently}"
             workspaceChangedConcurrently != null ->
                 "ErrorDetails{workspaceChangedConcurrently=$workspaceChangedConcurrently}"
+            ipNotInAllowedRange != null -> "ErrorDetails{ipNotInAllowedRange=$ipNotInAllowedRange}"
+            ipAllowlistCannotRemoveLastRange != null ->
+                "ErrorDetails{ipAllowlistCannotRemoveLastRange=$ipAllowlistCannotRemoveLastRange}"
+            ipAllowlistDuplicateRange != null ->
+                "ErrorDetails{ipAllowlistDuplicateRange=$ipAllowlistDuplicateRange}"
+            ipAllowlistRangeTooBroad != null ->
+                "ErrorDetails{ipAllowlistRangeTooBroad=$ipAllowlistRangeTooBroad}"
+            ipAllowlistTooManyChanges != null ->
+                "ErrorDetails{ipAllowlistTooManyChanges=$ipAllowlistTooManyChanges}"
+            ipAllowlistTooManyRanges != null ->
+                "ErrorDetails{ipAllowlistTooManyRanges=$ipAllowlistTooManyRanges}"
+            ipAllowlistWouldLockOut != null ->
+                "ErrorDetails{ipAllowlistWouldLockOut=$ipAllowlistWouldLockOut}"
+            ipAllowlistChangesDisabled != null ->
+                "ErrorDetails{ipAllowlistChangesDisabled=$ipAllowlistChangesDisabled}"
+            ipAllowlistBusy != null -> "ErrorDetails{ipAllowlistBusy=$ipAllowlistBusy}"
+            ipAllowlistVersionMismatch != null ->
+                "ErrorDetails{ipAllowlistVersionMismatch=$ipAllowlistVersionMismatch}"
             reportPageTooLarge != null -> "ErrorDetails{reportPageTooLarge=$reportPageTooLarge}"
             tooManyReportGroups != null -> "ErrorDetails{tooManyReportGroups=$tooManyReportGroups}"
             spendLimitsAdminApiWritesNotEnabled != null ->
@@ -6490,6 +6960,105 @@ private constructor(
         @JvmStatic
         fun ofWorkspaceChangedConcurrently(field: BetaWorkspaceChangedConcurrentlyField) =
             ofWorkspaceChangedConcurrently(BetaWorkspaceChangedConcurrentlyErrorDetails.of(field))
+
+        /**
+         * The organization's IP allowlist is enforced, and the request came from an address outside
+         * it or from an unknown address.
+         */
+        @JvmStatic
+        fun ofIpNotInAllowedRange(ipNotInAllowedRange: BetaIpNotInAllowedRangeErrorDetails) =
+            ErrorDetails(ipNotInAllowedRange = ipNotInAllowedRange)
+
+        /**
+         * The list cannot be empty while it is enforced. Add a range, or turn enforcement off
+         * first.
+         */
+        @JvmStatic
+        fun ofIpAllowlistCannotRemoveLastRange(
+            ipAllowlistCannotRemoveLastRange: BetaIpAllowlistCannotRemoveLastRangeErrorDetails
+        ) = ErrorDetails(ipAllowlistCannotRemoveLastRange = ipAllowlistCannotRemoveLastRange)
+
+        /** Two elements of `ip_ranges` are the same network. */
+        @JvmStatic
+        fun ofIpAllowlistDuplicateRange(
+            ipAllowlistDuplicateRange: BetaIpAllowlistDuplicateRangeErrorDetails
+        ) = ErrorDetails(ipAllowlistDuplicateRange = ipAllowlistDuplicateRange)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofIpAllowlistDuplicateRange]
+         * variant is built from the given required [ipRange].
+         */
+        @JvmStatic
+        fun ofIpAllowlistDuplicateRange(ipRange: String) =
+            ofIpAllowlistDuplicateRange(BetaIpAllowlistDuplicateRangeErrorDetails.of(ipRange))
+
+        /** A range the request adds is broader than the API accepts. */
+        @JvmStatic
+        fun ofIpAllowlistRangeTooBroad(
+            ipAllowlistRangeTooBroad: BetaIpAllowlistRangeTooBroadErrorDetails
+        ) = ErrorDetails(ipAllowlistRangeTooBroad = ipAllowlistRangeTooBroad)
+
+        /**
+         * The request adds and removes more ranges than one request can. Make the change over
+         * several requests.
+         */
+        @JvmStatic
+        fun ofIpAllowlistTooManyChanges(
+            ipAllowlistTooManyChanges: BetaIpAllowlistTooManyChangesErrorDetails
+        ) = ErrorDetails(ipAllowlistTooManyChanges = ipAllowlistTooManyChanges)
+
+        /** The list would grow past the most ranges it can hold. */
+        @JvmStatic
+        fun ofIpAllowlistTooManyRanges(
+            ipAllowlistTooManyRanges: BetaIpAllowlistTooManyRangesErrorDetails
+        ) = ErrorDetails(ipAllowlistTooManyRanges = ipAllowlistTooManyRanges)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofIpAllowlistTooManyRanges]
+         * variant is built from the given required [maxRanges].
+         */
+        @JvmStatic
+        fun ofIpAllowlistTooManyRanges(maxRanges: Long) =
+            ofIpAllowlistTooManyRanges(BetaIpAllowlistTooManyRangesErrorDetails.of(maxRanges))
+
+        /** The list is enforced, and the new list leaves out the address the request came from. */
+        @JvmStatic
+        fun ofIpAllowlistWouldLockOut(
+            ipAllowlistWouldLockOut: BetaIpAllowlistWouldLockOutErrorDetails
+        ) = ErrorDetails(ipAllowlistWouldLockOut = ipAllowlistWouldLockOut)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofIpAllowlistWouldLockOut] variant
+         * is built from the given required [currentIp].
+         */
+        @JvmStatic
+        fun ofIpAllowlistWouldLockOut(currentIp: String) =
+            ofIpAllowlistWouldLockOut(BetaIpAllowlistWouldLockOutErrorDetails.of(currentIp))
+
+        /**
+         * Anthropic sets this organization's IP allowlist, so only Anthropic support can change it.
+         */
+        @JvmStatic
+        fun ofIpAllowlistChangesDisabled(
+            ipAllowlistChangesDisabled: BetaIpAllowlistChangesDisabledErrorDetails
+        ) = ErrorDetails(ipAllowlistChangesDisabled = ipAllowlistChangesDisabled)
+
+        /**
+         * Other changes to the organization were in progress, so nothing was saved. Repeat the
+         * request.
+         */
+        @JvmStatic
+        fun ofIpAllowlistBusy(ipAllowlistBusy: BetaIpAllowlistBusyErrorDetails) =
+            ErrorDetails(ipAllowlistBusy = ipAllowlistBusy)
+
+        /**
+         * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the
+         * list again.
+         */
+        @JvmStatic
+        fun ofIpAllowlistVersionMismatch(
+            ipAllowlistVersionMismatch: BetaIpAllowlistVersionMismatchErrorDetails
+        ) = ErrorDetails(ipAllowlistVersionMismatch = ipAllowlistVersionMismatch)
 
         /**
          * The requested page of the report has more usage than one page can hold. Send a lower
@@ -7839,6 +8408,69 @@ private constructor(
         ): T
 
         /**
+         * The organization's IP allowlist is enforced, and the request came from an address outside
+         * it or from an unknown address.
+         */
+        fun visitIpNotInAllowedRange(ipNotInAllowedRange: BetaIpNotInAllowedRangeErrorDetails): T
+
+        /**
+         * The list cannot be empty while it is enforced. Add a range, or turn enforcement off
+         * first.
+         */
+        fun visitIpAllowlistCannotRemoveLastRange(
+            ipAllowlistCannotRemoveLastRange: BetaIpAllowlistCannotRemoveLastRangeErrorDetails
+        ): T
+
+        /** Two elements of `ip_ranges` are the same network. */
+        fun visitIpAllowlistDuplicateRange(
+            ipAllowlistDuplicateRange: BetaIpAllowlistDuplicateRangeErrorDetails
+        ): T
+
+        /** A range the request adds is broader than the API accepts. */
+        fun visitIpAllowlistRangeTooBroad(
+            ipAllowlistRangeTooBroad: BetaIpAllowlistRangeTooBroadErrorDetails
+        ): T
+
+        /**
+         * The request adds and removes more ranges than one request can. Make the change over
+         * several requests.
+         */
+        fun visitIpAllowlistTooManyChanges(
+            ipAllowlistTooManyChanges: BetaIpAllowlistTooManyChangesErrorDetails
+        ): T
+
+        /** The list would grow past the most ranges it can hold. */
+        fun visitIpAllowlistTooManyRanges(
+            ipAllowlistTooManyRanges: BetaIpAllowlistTooManyRangesErrorDetails
+        ): T
+
+        /** The list is enforced, and the new list leaves out the address the request came from. */
+        fun visitIpAllowlistWouldLockOut(
+            ipAllowlistWouldLockOut: BetaIpAllowlistWouldLockOutErrorDetails
+        ): T
+
+        /**
+         * Anthropic sets this organization's IP allowlist, so only Anthropic support can change it.
+         */
+        fun visitIpAllowlistChangesDisabled(
+            ipAllowlistChangesDisabled: BetaIpAllowlistChangesDisabledErrorDetails
+        ): T
+
+        /**
+         * Other changes to the organization were in progress, so nothing was saved. Repeat the
+         * request.
+         */
+        fun visitIpAllowlistBusy(ipAllowlistBusy: BetaIpAllowlistBusyErrorDetails): T
+
+        /**
+         * The list has changed since `ip_ranges_version` was read, so nothing was saved. Read the
+         * list again.
+         */
+        fun visitIpAllowlistVersionMismatch(
+            ipAllowlistVersionMismatch: BetaIpAllowlistVersionMismatchErrorDetails
+        ): T
+
+        /**
          * The requested page of the report has more usage than one page can hold. Send a lower
          * `limit` and page through the rest.
          */
@@ -8528,6 +9160,36 @@ private constructor(
                 }
                 "workspace_changed_concurrently" -> {
                     return deserializeWorkspaceChangedConcurrently(node, json)
+                }
+                "ip_not_in_allowed_range" -> {
+                    return deserializeIpNotInAllowedRange(node, json)
+                }
+                "ip_allowlist_cannot_remove_last_range" -> {
+                    return deserializeIpAllowlistCannotRemoveLastRange(node, json)
+                }
+                "ip_allowlist_duplicate_range" -> {
+                    return deserializeIpAllowlistDuplicateRange(node, json)
+                }
+                "ip_allowlist_range_too_broad" -> {
+                    return deserializeIpAllowlistRangeTooBroad(node, json)
+                }
+                "ip_allowlist_too_many_changes" -> {
+                    return deserializeIpAllowlistTooManyChanges(node, json)
+                }
+                "ip_allowlist_too_many_ranges" -> {
+                    return deserializeIpAllowlistTooManyRanges(node, json)
+                }
+                "ip_allowlist_would_lock_out" -> {
+                    return deserializeIpAllowlistWouldLockOut(node, json)
+                }
+                "ip_allowlist_changes_disabled" -> {
+                    return deserializeIpAllowlistChangesDisabled(node, json)
+                }
+                "ip_allowlist_busy" -> {
+                    return deserializeIpAllowlistBusy(node, json)
+                }
+                "ip_allowlist_version_mismatch" -> {
+                    return deserializeIpAllowlistVersionMismatch(node, json)
                 }
                 "report_page_too_large" -> {
                     return deserializeReportPageTooLarge(node, json)
@@ -9860,6 +10522,105 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeIpNotInAllowedRange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpNotInAllowedRangeErrorDetails>())
+                ?.let { ErrorDetails(ipNotInAllowedRange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistCannotRemoveLastRange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaIpAllowlistCannotRemoveLastRangeErrorDetails>(),
+                )
+                ?.let { ErrorDetails(ipAllowlistCannotRemoveLastRange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistDuplicateRange(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistDuplicateRangeErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistDuplicateRange = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistRangeTooBroad(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistRangeTooBroadErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistRangeTooBroad = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistTooManyChanges(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistTooManyChangesErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistTooManyChanges = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistTooManyRanges(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistTooManyRangesErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistTooManyRanges = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistWouldLockOut(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistWouldLockOutErrorDetails>())
+                ?.let { ErrorDetails(ipAllowlistWouldLockOut = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistChangesDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaIpAllowlistChangesDisabledErrorDetails>(),
+                )
+                ?.let { ErrorDetails(ipAllowlistChangesDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistBusy(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaIpAllowlistBusyErrorDetails>())?.let {
+                ErrorDetails(ipAllowlistBusy = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeIpAllowlistVersionMismatch(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaIpAllowlistVersionMismatchErrorDetails>(),
+                )
+                ?.let { ErrorDetails(ipAllowlistVersionMismatch = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeReportPageTooLarge(
             node: JsonNode,
             json: JsonValue,
@@ -10532,6 +11293,25 @@ private constructor(
                     generator.writeObject(value.storageChangedConcurrently)
                 value.workspaceChangedConcurrently != null ->
                     generator.writeObject(value.workspaceChangedConcurrently)
+                value.ipNotInAllowedRange != null ->
+                    generator.writeObject(value.ipNotInAllowedRange)
+                value.ipAllowlistCannotRemoveLastRange != null ->
+                    generator.writeObject(value.ipAllowlistCannotRemoveLastRange)
+                value.ipAllowlistDuplicateRange != null ->
+                    generator.writeObject(value.ipAllowlistDuplicateRange)
+                value.ipAllowlistRangeTooBroad != null ->
+                    generator.writeObject(value.ipAllowlistRangeTooBroad)
+                value.ipAllowlistTooManyChanges != null ->
+                    generator.writeObject(value.ipAllowlistTooManyChanges)
+                value.ipAllowlistTooManyRanges != null ->
+                    generator.writeObject(value.ipAllowlistTooManyRanges)
+                value.ipAllowlistWouldLockOut != null ->
+                    generator.writeObject(value.ipAllowlistWouldLockOut)
+                value.ipAllowlistChangesDisabled != null ->
+                    generator.writeObject(value.ipAllowlistChangesDisabled)
+                value.ipAllowlistBusy != null -> generator.writeObject(value.ipAllowlistBusy)
+                value.ipAllowlistVersionMismatch != null ->
+                    generator.writeObject(value.ipAllowlistVersionMismatch)
                 value.reportPageTooLarge != null -> generator.writeObject(value.reportPageTooLarge)
                 value.tooManyReportGroups != null ->
                     generator.writeObject(value.tooManyReportGroups)
@@ -11010,6 +11790,42 @@ private constructor(
             val WORKSPACE_CHANGED_CONCURRENTLY =
                 ErrorCode(JsonField.of("workspace_changed_concurrently"))
 
+            @JvmField
+            val IP_NOT_IN_ALLOWED_RANGE = ErrorCode(JsonField.of("ip_not_in_allowed_range"))
+
+            @JvmField
+            val IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE =
+                ErrorCode(JsonField.of("ip_allowlist_cannot_remove_last_range"))
+
+            @JvmField
+            val IP_ALLOWLIST_DUPLICATE_RANGE =
+                ErrorCode(JsonField.of("ip_allowlist_duplicate_range"))
+
+            @JvmField
+            val IP_ALLOWLIST_RANGE_TOO_BROAD =
+                ErrorCode(JsonField.of("ip_allowlist_range_too_broad"))
+
+            @JvmField
+            val IP_ALLOWLIST_TOO_MANY_CHANGES =
+                ErrorCode(JsonField.of("ip_allowlist_too_many_changes"))
+
+            @JvmField
+            val IP_ALLOWLIST_TOO_MANY_RANGES =
+                ErrorCode(JsonField.of("ip_allowlist_too_many_ranges"))
+
+            @JvmField
+            val IP_ALLOWLIST_WOULD_LOCK_OUT = ErrorCode(JsonField.of("ip_allowlist_would_lock_out"))
+
+            @JvmField
+            val IP_ALLOWLIST_CHANGES_DISABLED =
+                ErrorCode(JsonField.of("ip_allowlist_changes_disabled"))
+
+            @JvmField val IP_ALLOWLIST_BUSY = ErrorCode(JsonField.of("ip_allowlist_busy"))
+
+            @JvmField
+            val IP_ALLOWLIST_VERSION_MISMATCH =
+                ErrorCode(JsonField.of("ip_allowlist_version_mismatch"))
+
             @JvmField val REPORT_PAGE_TOO_LARGE = ErrorCode(JsonField.of("report_page_too_large"))
 
             @JvmField val TOO_MANY_REPORT_GROUPS = ErrorCode(JsonField.of("too_many_report_groups"))
@@ -11268,6 +12084,16 @@ private constructor(
                     "storage_profile_still_required" -> STORAGE_PROFILE_STILL_REQUIRED
                     "storage_changed_concurrently" -> STORAGE_CHANGED_CONCURRENTLY
                     "workspace_changed_concurrently" -> WORKSPACE_CHANGED_CONCURRENTLY
+                    "ip_not_in_allowed_range" -> IP_NOT_IN_ALLOWED_RANGE
+                    "ip_allowlist_cannot_remove_last_range" -> IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+                    "ip_allowlist_duplicate_range" -> IP_ALLOWLIST_DUPLICATE_RANGE
+                    "ip_allowlist_range_too_broad" -> IP_ALLOWLIST_RANGE_TOO_BROAD
+                    "ip_allowlist_too_many_changes" -> IP_ALLOWLIST_TOO_MANY_CHANGES
+                    "ip_allowlist_too_many_ranges" -> IP_ALLOWLIST_TOO_MANY_RANGES
+                    "ip_allowlist_would_lock_out" -> IP_ALLOWLIST_WOULD_LOCK_OUT
+                    "ip_allowlist_changes_disabled" -> IP_ALLOWLIST_CHANGES_DISABLED
+                    "ip_allowlist_busy" -> IP_ALLOWLIST_BUSY
+                    "ip_allowlist_version_mismatch" -> IP_ALLOWLIST_VERSION_MISMATCH
                     "report_page_too_large" -> REPORT_PAGE_TOO_LARGE
                     "too_many_report_groups" -> TOO_MANY_REPORT_GROUPS
                     "spend_limits_admin_api_writes_not_enabled" ->
@@ -11452,6 +12278,16 @@ private constructor(
             STORAGE_PROFILE_STILL_REQUIRED,
             STORAGE_CHANGED_CONCURRENTLY,
             WORKSPACE_CHANGED_CONCURRENTLY,
+            IP_NOT_IN_ALLOWED_RANGE,
+            IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE,
+            IP_ALLOWLIST_DUPLICATE_RANGE,
+            IP_ALLOWLIST_RANGE_TOO_BROAD,
+            IP_ALLOWLIST_TOO_MANY_CHANGES,
+            IP_ALLOWLIST_TOO_MANY_RANGES,
+            IP_ALLOWLIST_WOULD_LOCK_OUT,
+            IP_ALLOWLIST_CHANGES_DISABLED,
+            IP_ALLOWLIST_BUSY,
+            IP_ALLOWLIST_VERSION_MISMATCH,
             REPORT_PAGE_TOO_LARGE,
             TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
@@ -11633,6 +12469,16 @@ private constructor(
             STORAGE_PROFILE_STILL_REQUIRED,
             STORAGE_CHANGED_CONCURRENTLY,
             WORKSPACE_CHANGED_CONCURRENTLY,
+            IP_NOT_IN_ALLOWED_RANGE,
+            IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE,
+            IP_ALLOWLIST_DUPLICATE_RANGE,
+            IP_ALLOWLIST_RANGE_TOO_BROAD,
+            IP_ALLOWLIST_TOO_MANY_CHANGES,
+            IP_ALLOWLIST_TOO_MANY_RANGES,
+            IP_ALLOWLIST_WOULD_LOCK_OUT,
+            IP_ALLOWLIST_CHANGES_DISABLED,
+            IP_ALLOWLIST_BUSY,
+            IP_ALLOWLIST_VERSION_MISMATCH,
             REPORT_PAGE_TOO_LARGE,
             TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
@@ -11821,6 +12667,16 @@ private constructor(
                 STORAGE_PROFILE_STILL_REQUIRED -> Value.STORAGE_PROFILE_STILL_REQUIRED
                 STORAGE_CHANGED_CONCURRENTLY -> Value.STORAGE_CHANGED_CONCURRENTLY
                 WORKSPACE_CHANGED_CONCURRENTLY -> Value.WORKSPACE_CHANGED_CONCURRENTLY
+                IP_NOT_IN_ALLOWED_RANGE -> Value.IP_NOT_IN_ALLOWED_RANGE
+                IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE -> Value.IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+                IP_ALLOWLIST_DUPLICATE_RANGE -> Value.IP_ALLOWLIST_DUPLICATE_RANGE
+                IP_ALLOWLIST_RANGE_TOO_BROAD -> Value.IP_ALLOWLIST_RANGE_TOO_BROAD
+                IP_ALLOWLIST_TOO_MANY_CHANGES -> Value.IP_ALLOWLIST_TOO_MANY_CHANGES
+                IP_ALLOWLIST_TOO_MANY_RANGES -> Value.IP_ALLOWLIST_TOO_MANY_RANGES
+                IP_ALLOWLIST_WOULD_LOCK_OUT -> Value.IP_ALLOWLIST_WOULD_LOCK_OUT
+                IP_ALLOWLIST_CHANGES_DISABLED -> Value.IP_ALLOWLIST_CHANGES_DISABLED
+                IP_ALLOWLIST_BUSY -> Value.IP_ALLOWLIST_BUSY
+                IP_ALLOWLIST_VERSION_MISMATCH -> Value.IP_ALLOWLIST_VERSION_MISMATCH
                 REPORT_PAGE_TOO_LARGE -> Value.REPORT_PAGE_TOO_LARGE
                 TOO_MANY_REPORT_GROUPS -> Value.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->
@@ -12012,6 +12868,16 @@ private constructor(
                 STORAGE_PROFILE_STILL_REQUIRED -> Known.STORAGE_PROFILE_STILL_REQUIRED
                 STORAGE_CHANGED_CONCURRENTLY -> Known.STORAGE_CHANGED_CONCURRENTLY
                 WORKSPACE_CHANGED_CONCURRENTLY -> Known.WORKSPACE_CHANGED_CONCURRENTLY
+                IP_NOT_IN_ALLOWED_RANGE -> Known.IP_NOT_IN_ALLOWED_RANGE
+                IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE -> Known.IP_ALLOWLIST_CANNOT_REMOVE_LAST_RANGE
+                IP_ALLOWLIST_DUPLICATE_RANGE -> Known.IP_ALLOWLIST_DUPLICATE_RANGE
+                IP_ALLOWLIST_RANGE_TOO_BROAD -> Known.IP_ALLOWLIST_RANGE_TOO_BROAD
+                IP_ALLOWLIST_TOO_MANY_CHANGES -> Known.IP_ALLOWLIST_TOO_MANY_CHANGES
+                IP_ALLOWLIST_TOO_MANY_RANGES -> Known.IP_ALLOWLIST_TOO_MANY_RANGES
+                IP_ALLOWLIST_WOULD_LOCK_OUT -> Known.IP_ALLOWLIST_WOULD_LOCK_OUT
+                IP_ALLOWLIST_CHANGES_DISABLED -> Known.IP_ALLOWLIST_CHANGES_DISABLED
+                IP_ALLOWLIST_BUSY -> Known.IP_ALLOWLIST_BUSY
+                IP_ALLOWLIST_VERSION_MISMATCH -> Known.IP_ALLOWLIST_VERSION_MISMATCH
                 REPORT_PAGE_TOO_LARGE -> Known.REPORT_PAGE_TOO_LARGE
                 TOO_MANY_REPORT_GROUPS -> Known.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->

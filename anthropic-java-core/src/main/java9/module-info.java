@@ -100,6 +100,7 @@ open module com.anthropic.core {
     exports com.anthropic.models.beta.organization.federation.rules;
     exports com.anthropic.models.beta.organization.federation.rules.workspaces;
     exports com.anthropic.models.beta.organization.invites;
+    exports com.anthropic.models.beta.organization.ipallowlist;
     exports com.anthropic.models.beta.organization.pluginmarketplaces;
     exports com.anthropic.models.beta.organization.plugins;
     exports com.anthropic.models.beta.organization.plugins.installationsettings;

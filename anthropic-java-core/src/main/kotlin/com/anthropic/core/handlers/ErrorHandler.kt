@@ -62,6 +62,7 @@ import com.anthropic.models.beta.BetaExternalKeyNotFoundException
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchException
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationException
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedException
+import com.anthropic.models.beta.BetaIpNotInAllowedRangeException
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaException
 import com.anthropic.models.beta.BetaRegionNotSupportedException
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
@@ -126,6 +127,15 @@ import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAtta
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredException
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageVerificationFailedException
 import com.anthropic.models.beta.organization.externalstorage.BetaUnsupportedRegionException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistBusyException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistCannotRemoveLastRangeException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistChangesDisabledException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistDuplicateRangeException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistRangeTooBroadException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyChangesException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchException
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutException
 import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenException
 import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingException
 import com.anthropic.models.beta.organization.plugins.BetaScanFailedException
@@ -835,6 +845,54 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "ip_allowlist_cannot_remove_last_range") to
+            { headers, body, path ->
+                BetaIpAllowlistCannotRemoveLastRangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_duplicate_range") to
+            { headers, body, path ->
+                BetaIpAllowlistDuplicateRangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_range_too_broad") to
+            { headers, body, path ->
+                BetaIpAllowlistRangeTooBroadException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_too_many_changes") to
+            { headers, body, path ->
+                BetaIpAllowlistTooManyChangesException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_too_many_ranges") to
+            { headers, body, path ->
+                BetaIpAllowlistTooManyRangesException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "ip_allowlist_would_lock_out") to
+            { headers, body, path ->
+                BetaIpAllowlistWouldLockOutException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "key_profile_mismatch") to
             { headers, body, path ->
                 KeyProfileMismatchException.builder().headers(headers).body(body).path(path).build()
@@ -1383,6 +1441,22 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (403 to "ip_allowlist_changes_disabled") to
+            { headers, body, path ->
+                BetaIpAllowlistChangesDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "ip_not_in_allowed_range") to
+            { headers, body, path ->
+                BetaIpNotInAllowedRangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (403 to "linked_billing_required") to
             { headers, body, path ->
                 LinkedBillingRequiredException.builder()
@@ -1514,6 +1588,22 @@ private val errorCodeExceptions:
         (409 to "gcp_project_controlled_by_another_organization") to
             { headers, body, path ->
                 BetaGcpProjectControlledByAnotherOrganizationException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (409 to "ip_allowlist_busy") to
+            { headers, body, path ->
+                BetaIpAllowlistBusyException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (409 to "ip_allowlist_version_mismatch") to
+            { headers, body, path ->
+                BetaIpAllowlistVersionMismatchException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

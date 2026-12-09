@@ -216,6 +216,10 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             AnthropicBeta(JsonField.of("ce-user-management-2026-07-13"))
 
         @JvmField
+        val ADMIN_IP_ALLOWLIST_2026_10_22 =
+            AnthropicBeta(JsonField.of("admin-ip-allowlist-2026-10-22"))
+
+        @JvmField
         val CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 =
             AnthropicBeta(JsonField.of("ce-claude-code-managed-settings-2026-10-06"))
 
@@ -300,6 +304,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                 "skills-2025-10-02" -> SKILLS_2025_10_02
                 "cache-diagnosis-2026-04-07" -> CACHE_DIAGNOSIS_2026_04_07
                 "ce-user-management-2026-07-13" -> CE_USER_MANAGEMENT_2026_07_13
+                "admin-ip-allowlist-2026-10-22" -> ADMIN_IP_ALLOWLIST_2026_10_22
                 "ce-claude-code-managed-settings-2026-10-06" ->
                     CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
                 "ce-connectors-2026-09-16" -> CE_CONNECTORS_2026_09_16
@@ -388,6 +393,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         CACHE_DIAGNOSIS_2026_04_07,
         @Deprecated("This value is no longer needed. Remove it from your requests.")
         CE_USER_MANAGEMENT_2026_07_13,
+        ADMIN_IP_ALLOWLIST_2026_10_22,
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         CE_CONNECTORS_2026_09_16,
         EFS_2026_10_01,
@@ -476,6 +482,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         CACHE_DIAGNOSIS_2026_04_07,
         @Deprecated("This value is no longer needed. Remove it from your requests.")
         CE_USER_MANAGEMENT_2026_07_13,
+        ADMIN_IP_ALLOWLIST_2026_10_22,
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         CE_CONNECTORS_2026_09_16,
         EFS_2026_10_01,
@@ -557,6 +564,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             SKILLS_2025_10_02 -> Value.SKILLS_2025_10_02
             CACHE_DIAGNOSIS_2026_04_07 -> Value.CACHE_DIAGNOSIS_2026_04_07
             CE_USER_MANAGEMENT_2026_07_13 -> Value.CE_USER_MANAGEMENT_2026_07_13
+            ADMIN_IP_ALLOWLIST_2026_10_22 -> Value.ADMIN_IP_ALLOWLIST_2026_10_22
             CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 ->
                 Value.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
             CE_CONNECTORS_2026_09_16 -> Value.CE_CONNECTORS_2026_09_16
@@ -637,6 +645,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             SKILLS_2025_10_02 -> Known.SKILLS_2025_10_02
             CACHE_DIAGNOSIS_2026_04_07 -> Known.CACHE_DIAGNOSIS_2026_04_07
             CE_USER_MANAGEMENT_2026_07_13 -> Known.CE_USER_MANAGEMENT_2026_07_13
+            ADMIN_IP_ALLOWLIST_2026_10_22 -> Known.ADMIN_IP_ALLOWLIST_2026_10_22
             CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 ->
                 Known.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
             CE_CONNECTORS_2026_09_16 -> Known.CE_CONNECTORS_2026_09_16

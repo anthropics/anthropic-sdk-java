@@ -17,6 +17,7 @@ import com.anthropic.services.async.beta.organization.ExternalKeyServiceAsync
 import com.anthropic.services.async.beta.organization.ExternalStorageServiceAsync
 import com.anthropic.services.async.beta.organization.FederationServiceAsync
 import com.anthropic.services.async.beta.organization.InviteServiceAsync
+import com.anthropic.services.async.beta.organization.IpAllowlistServiceAsync
 import com.anthropic.services.async.beta.organization.PluginMarketplaceServiceAsync
 import com.anthropic.services.async.beta.organization.PluginServiceAsync
 import com.anthropic.services.async.beta.organization.ProviderServiceAsync
@@ -67,6 +68,8 @@ interface OrganizationServiceAsync {
     fun rateLimits(): RateLimitServiceAsync
 
     fun complianceSettings(): ComplianceSettingServiceAsync
+
+    fun ipAllowlist(): IpAllowlistServiceAsync
 
     fun analytics(): AnalyticsServiceAsync
 
@@ -149,6 +152,8 @@ interface OrganizationServiceAsync {
         fun rateLimits(): RateLimitServiceAsync.WithRawResponse
 
         fun complianceSettings(): ComplianceSettingServiceAsync.WithRawResponse
+
+        fun ipAllowlist(): IpAllowlistServiceAsync.WithRawResponse
 
         fun analytics(): AnalyticsServiceAsync.WithRawResponse
 

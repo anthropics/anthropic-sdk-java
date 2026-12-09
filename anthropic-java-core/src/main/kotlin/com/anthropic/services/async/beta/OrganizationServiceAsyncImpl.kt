@@ -40,6 +40,8 @@ import com.anthropic.services.async.beta.organization.FederationServiceAsync
 import com.anthropic.services.async.beta.organization.FederationServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.InviteServiceAsync
 import com.anthropic.services.async.beta.organization.InviteServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.IpAllowlistServiceAsync
+import com.anthropic.services.async.beta.organization.IpAllowlistServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.PluginMarketplaceServiceAsync
 import com.anthropic.services.async.beta.organization.PluginMarketplaceServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.PluginServiceAsync
@@ -106,6 +108,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
     private val complianceSettings: ComplianceSettingServiceAsync by lazy {
         ComplianceSettingServiceAsyncImpl(clientOptions)
+    }
+
+    private val ipAllowlist: IpAllowlistServiceAsync by lazy {
+        IpAllowlistServiceAsyncImpl(clientOptions)
     }
 
     private val analytics: AnalyticsServiceAsync by lazy {
@@ -180,6 +186,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun rateLimits(): RateLimitServiceAsync = rateLimits
 
     override fun complianceSettings(): ComplianceSettingServiceAsync = complianceSettings
+
+    override fun ipAllowlist(): IpAllowlistServiceAsync = ipAllowlist
 
     override fun analytics(): AnalyticsServiceAsync = analytics
 
@@ -263,6 +271,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         private val complianceSettings: ComplianceSettingServiceAsync.WithRawResponse by lazy {
             ComplianceSettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val ipAllowlist: IpAllowlistServiceAsync.WithRawResponse by lazy {
+            IpAllowlistServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val analytics: AnalyticsServiceAsync.WithRawResponse by lazy {
@@ -349,6 +361,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         override fun complianceSettings(): ComplianceSettingServiceAsync.WithRawResponse =
             complianceSettings
+
+        override fun ipAllowlist(): IpAllowlistServiceAsync.WithRawResponse = ipAllowlist
 
         override fun analytics(): AnalyticsServiceAsync.WithRawResponse = analytics
 

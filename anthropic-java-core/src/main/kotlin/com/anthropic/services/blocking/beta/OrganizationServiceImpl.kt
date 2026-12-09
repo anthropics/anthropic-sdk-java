@@ -40,6 +40,8 @@ import com.anthropic.services.blocking.beta.organization.FederationService
 import com.anthropic.services.blocking.beta.organization.FederationServiceImpl
 import com.anthropic.services.blocking.beta.organization.InviteService
 import com.anthropic.services.blocking.beta.organization.InviteServiceImpl
+import com.anthropic.services.blocking.beta.organization.IpAllowlistService
+import com.anthropic.services.blocking.beta.organization.IpAllowlistServiceImpl
 import com.anthropic.services.blocking.beta.organization.PluginMarketplaceService
 import com.anthropic.services.blocking.beta.organization.PluginMarketplaceServiceImpl
 import com.anthropic.services.blocking.beta.organization.PluginService
@@ -98,6 +100,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     private val complianceSettings: ComplianceSettingService by lazy {
         ComplianceSettingServiceImpl(clientOptions)
     }
+
+    private val ipAllowlist: IpAllowlistService by lazy { IpAllowlistServiceImpl(clientOptions) }
 
     private val analytics: AnalyticsService by lazy { AnalyticsServiceImpl(clientOptions) }
 
@@ -159,6 +163,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun rateLimits(): RateLimitService = rateLimits
 
     override fun complianceSettings(): ComplianceSettingService = complianceSettings
+
+    override fun ipAllowlist(): IpAllowlistService = ipAllowlist
 
     override fun analytics(): AnalyticsService = analytics
 
@@ -243,6 +249,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             ComplianceSettingServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val ipAllowlist: IpAllowlistService.WithRawResponse by lazy {
+            IpAllowlistServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val analytics: AnalyticsService.WithRawResponse by lazy {
             AnalyticsServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -324,6 +334,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
         override fun complianceSettings(): ComplianceSettingService.WithRawResponse =
             complianceSettings
+
+        override fun ipAllowlist(): IpAllowlistService.WithRawResponse = ipAllowlist
 
         override fun analytics(): AnalyticsService.WithRawResponse = analytics
 

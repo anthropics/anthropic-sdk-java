@@ -10,6 +10,7 @@ import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
+import com.anthropic.models.beta.BetaIpNotInAllowedRangeErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
@@ -76,6 +77,15 @@ import com.anthropic.models.beta.organization.externalstorage.BetaStorageNotAtta
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageProfileStillRequiredErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaStorageVerificationFailedErrorDetails
 import com.anthropic.models.beta.organization.externalstorage.BetaUnsupportedRegionErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistBusyErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistCannotRemoveLastRangeErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistChangesDisabledErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistDuplicateRangeErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistRangeTooBroadErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyChangesErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchErrorDetails
+import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingErrorDetails
 import com.anthropic.models.beta.organization.plugins.BetaScanFailedErrorDetails
@@ -3698,6 +3708,301 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofIpNotInAllowedRange() {
+        val ipNotInAllowedRange = BetaIpNotInAllowedRangeErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofIpNotInAllowedRange(ipNotInAllowedRange)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("ipNotInAllowedRange" to Optional.of(ipNotInAllowedRange)))
+    }
+
+    @Test
+    fun ofIpNotInAllowedRangeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpNotInAllowedRange(
+                BetaIpNotInAllowedRangeErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistCannotRemoveLastRange() {
+        val ipAllowlistCannotRemoveLastRange =
+            BetaIpAllowlistCannotRemoveLastRangeErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistCannotRemoveLastRange(ipAllowlistCannotRemoveLastRange)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf(
+                    "ipAllowlistCannotRemoveLastRange" to
+                        Optional.of(ipAllowlistCannotRemoveLastRange)
+                )
+            )
+    }
+
+    @Test
+    fun ofIpAllowlistCannotRemoveLastRangeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistCannotRemoveLastRange(
+                BetaIpAllowlistCannotRemoveLastRangeErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistDuplicateRange() {
+        val ipAllowlistDuplicateRange = BetaIpAllowlistDuplicateRangeErrorDetails.of("ip_range")
+
+        val errorDetails = ErrorDetails.ofIpAllowlistDuplicateRange(ipAllowlistDuplicateRange)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("ipAllowlistDuplicateRange" to Optional.of(ipAllowlistDuplicateRange)))
+    }
+
+    @Test
+    fun ofIpAllowlistDuplicateRangeRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistDuplicateRange(
+                BetaIpAllowlistDuplicateRangeErrorDetails.of("ip_range")
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistRangeTooBroad() {
+        val ipAllowlistRangeTooBroad =
+            BetaIpAllowlistRangeTooBroadErrorDetails.builder()
+                .ipRange("ip_range")
+                .minPrefixLength(0L)
+                .build()
+
+        val errorDetails = ErrorDetails.ofIpAllowlistRangeTooBroad(ipAllowlistRangeTooBroad)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("ipAllowlistRangeTooBroad" to Optional.of(ipAllowlistRangeTooBroad)))
+    }
+
+    @Test
+    fun ofIpAllowlistRangeTooBroadRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistRangeTooBroad(
+                BetaIpAllowlistRangeTooBroadErrorDetails.builder()
+                    .ipRange("ip_range")
+                    .minPrefixLength(0L)
+                    .build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistTooManyChanges() {
+        val ipAllowlistTooManyChanges =
+            BetaIpAllowlistTooManyChangesErrorDetails.builder()
+                .added(0L)
+                .maxChanges(0L)
+                .removed(0L)
+                .build()
+
+        val errorDetails = ErrorDetails.ofIpAllowlistTooManyChanges(ipAllowlistTooManyChanges)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("ipAllowlistTooManyChanges" to Optional.of(ipAllowlistTooManyChanges)))
+    }
+
+    @Test
+    fun ofIpAllowlistTooManyChangesRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistTooManyChanges(
+                BetaIpAllowlistTooManyChangesErrorDetails.builder()
+                    .added(0L)
+                    .maxChanges(0L)
+                    .removed(0L)
+                    .build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistTooManyRanges() {
+        val ipAllowlistTooManyRanges = BetaIpAllowlistTooManyRangesErrorDetails.of(0L)
+
+        val errorDetails = ErrorDetails.ofIpAllowlistTooManyRanges(ipAllowlistTooManyRanges)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("ipAllowlistTooManyRanges" to Optional.of(ipAllowlistTooManyRanges)))
+    }
+
+    @Test
+    fun ofIpAllowlistTooManyRangesRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistTooManyRanges(BetaIpAllowlistTooManyRangesErrorDetails.of(0L))
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistWouldLockOut() {
+        val ipAllowlistWouldLockOut = BetaIpAllowlistWouldLockOutErrorDetails.of("current_ip")
+
+        val errorDetails = ErrorDetails.ofIpAllowlistWouldLockOut(ipAllowlistWouldLockOut)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("ipAllowlistWouldLockOut" to Optional.of(ipAllowlistWouldLockOut)))
+    }
+
+    @Test
+    fun ofIpAllowlistWouldLockOutRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistWouldLockOut(
+                BetaIpAllowlistWouldLockOutErrorDetails.of("current_ip")
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistChangesDisabled() {
+        val ipAllowlistChangesDisabled =
+            BetaIpAllowlistChangesDisabledErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofIpAllowlistChangesDisabled(ipAllowlistChangesDisabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("ipAllowlistChangesDisabled" to Optional.of(ipAllowlistChangesDisabled))
+            )
+    }
+
+    @Test
+    fun ofIpAllowlistChangesDisabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistChangesDisabled(
+                BetaIpAllowlistChangesDisabledErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistBusy() {
+        val ipAllowlistBusy = BetaIpAllowlistBusyErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofIpAllowlistBusy(ipAllowlistBusy)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("ipAllowlistBusy" to Optional.of(ipAllowlistBusy)))
+    }
+
+    @Test
+    fun ofIpAllowlistBusyRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistBusy(BetaIpAllowlistBusyErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofIpAllowlistVersionMismatch() {
+        val ipAllowlistVersionMismatch =
+            BetaIpAllowlistVersionMismatchErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofIpAllowlistVersionMismatch(ipAllowlistVersionMismatch)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("ipAllowlistVersionMismatch" to Optional.of(ipAllowlistVersionMismatch))
+            )
+    }
+
+    @Test
+    fun ofIpAllowlistVersionMismatchRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofIpAllowlistVersionMismatch(
+                BetaIpAllowlistVersionMismatchErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofReportPageTooLarge() {
         val reportPageTooLarge = BetaReportPageTooLargeErrorDetails.builder().build()
 
@@ -4989,6 +5294,7 @@ internal class ErrorDetailsTest {
                         mapOf(
                             "error_code" to "unknown_variant",
                             "paths" to listOf("string"),
+                            "ip_range" to "ip_range",
                             "plugin_id" to "plugin_id",
                             "plugin_version_id" to "plugin_version_id",
                             "slack_channel_id" to "slack_channel_id",
@@ -5002,6 +5308,7 @@ internal class ErrorDetailsTest {
         assertThat(e).hasMessageStartingWith("Unknown ")
 
         assertThat(errorDetails.paths().getOrNull()).containsExactly("string")
+        assertThat(errorDetails.ipRange()).contains("ip_range")
         assertThat(errorDetails.pluginId()).contains("plugin_id")
         assertThat(errorDetails.pluginVersionId()).contains("plugin_version_id")
         assertThat(errorDetails.slackChannelId()).contains("slack_channel_id")
@@ -5013,6 +5320,7 @@ internal class ErrorDetailsTest {
                     JsonValue.from(
                         mapOf(
                             "error_code" to "unknown_variant",
+                            "ip_range" to listOf("invalid"),
                             "plugin_id" to listOf("invalid"),
                             "plugin_version_id" to listOf("invalid"),
                             "slack_channel_id" to listOf("invalid"),
@@ -5021,6 +5329,7 @@ internal class ErrorDetailsTest {
                     jacksonTypeRef<ErrorDetails>(),
                 )
 
+        assertThat(mismatchedErrorDetails.ipRange()).isEmpty
         assertThat(mismatchedErrorDetails.pluginId()).isEmpty
         assertThat(mismatchedErrorDetails.pluginVersionId()).isEmpty
         assertThat(mismatchedErrorDetails.slackChannelId()).isEmpty
@@ -5043,6 +5352,7 @@ internal class ErrorDetailsTest {
         assertThat(e).hasMessageStartingWith("Unknown ")
 
         assertThat(errorDetails.paths()).isEmpty
+        assertThat(errorDetails.ipRange()).isEmpty
         assertThat(errorDetails.pluginId()).isEmpty
         assertThat(errorDetails.pluginVersionId()).isEmpty
         assertThat(errorDetails.slackChannelId()).isEmpty
@@ -5182,6 +5492,17 @@ internal class ErrorDetailsTest {
                 "storageProfileStillRequired" to errorDetails.storageProfileStillRequired(),
                 "storageChangedConcurrently" to errorDetails.storageChangedConcurrently(),
                 "workspaceChangedConcurrently" to errorDetails.workspaceChangedConcurrently(),
+                "ipNotInAllowedRange" to errorDetails.ipNotInAllowedRange(),
+                "ipAllowlistCannotRemoveLastRange" to
+                    errorDetails.ipAllowlistCannotRemoveLastRange(),
+                "ipAllowlistDuplicateRange" to errorDetails.ipAllowlistDuplicateRange(),
+                "ipAllowlistRangeTooBroad" to errorDetails.ipAllowlistRangeTooBroad(),
+                "ipAllowlistTooManyChanges" to errorDetails.ipAllowlistTooManyChanges(),
+                "ipAllowlistTooManyRanges" to errorDetails.ipAllowlistTooManyRanges(),
+                "ipAllowlistWouldLockOut" to errorDetails.ipAllowlistWouldLockOut(),
+                "ipAllowlistChangesDisabled" to errorDetails.ipAllowlistChangesDisabled(),
+                "ipAllowlistBusy" to errorDetails.ipAllowlistBusy(),
+                "ipAllowlistVersionMismatch" to errorDetails.ipAllowlistVersionMismatch(),
                 "reportPageTooLarge" to errorDetails.reportPageTooLarge(),
                 "tooManyReportGroups" to errorDetails.tooManyReportGroups(),
                 "spendLimitsAdminApiWritesNotEnabled" to

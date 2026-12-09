@@ -17,6 +17,7 @@ import com.anthropic.services.blocking.beta.organization.ExternalKeyService
 import com.anthropic.services.blocking.beta.organization.ExternalStorageService
 import com.anthropic.services.blocking.beta.organization.FederationService
 import com.anthropic.services.blocking.beta.organization.InviteService
+import com.anthropic.services.blocking.beta.organization.IpAllowlistService
 import com.anthropic.services.blocking.beta.organization.PluginMarketplaceService
 import com.anthropic.services.blocking.beta.organization.PluginService
 import com.anthropic.services.blocking.beta.organization.ProviderService
@@ -67,6 +68,8 @@ interface OrganizationService {
     fun rateLimits(): RateLimitService
 
     fun complianceSettings(): ComplianceSettingService
+
+    fun ipAllowlist(): IpAllowlistService
 
     fun analytics(): AnalyticsService
 
@@ -147,6 +150,8 @@ interface OrganizationService {
         fun rateLimits(): RateLimitService.WithRawResponse
 
         fun complianceSettings(): ComplianceSettingService.WithRawResponse
+
+        fun ipAllowlist(): IpAllowlistService.WithRawResponse
 
         fun analytics(): AnalyticsService.WithRawResponse
 
