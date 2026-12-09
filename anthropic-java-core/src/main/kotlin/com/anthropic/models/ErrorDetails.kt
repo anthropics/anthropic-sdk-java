@@ -210,6 +210,7 @@ private constructor(
     private val linkedOrganizationSpendLimitReached:
         LinkedOrganizationSpendLimitReachedErrorDetails? =
         null,
+    private val linkedBillingRequired: LinkedBillingRequiredErrorDetails? = null,
     private val userProfileBillingNotAuthorized: UserProfileBillingNotAuthorizedErrorDetails? =
         null,
     private val userProfileNotBillable: UserProfileNotBillableErrorDetails? = null,
@@ -414,6 +415,7 @@ private constructor(
                 ErrorCode.LINKED_ORGANIZATION_BILLING_UNAVAILABLE
             linkedOrganizationSpendLimitReached != null ->
                 ErrorCode.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+            linkedBillingRequired != null -> ErrorCode.LINKED_BILLING_REQUIRED
             userProfileBillingNotAuthorized != null -> ErrorCode.USER_PROFILE_BILLING_NOT_AUTHORIZED
             userProfileNotBillable != null -> ErrorCode.USER_PROFILE_NOT_BILLABLE
             threadNotFound != null -> ErrorCode.THREAD_NOT_FOUND
@@ -600,6 +602,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -773,6 +776,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -946,6 +950,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1119,6 +1124,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1295,6 +1301,7 @@ private constructor(
             userProfileRequired != null -> Optional.empty()
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1634,6 +1641,14 @@ private constructor(
     fun linkedOrganizationSpendLimitReached():
         Optional<LinkedOrganizationSpendLimitReachedErrorDetails> =
         Optional.ofNullable(linkedOrganizationSpendLimitReached)
+
+    /**
+     * The organization can only send requests that are billed to a customer through Linked billing.
+     * Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the
+     * `anthropic-user-profile-id` header.
+     */
+    fun linkedBillingRequired(): Optional<LinkedBillingRequiredErrorDetails> =
+        Optional.ofNullable(linkedBillingRequired)
 
     /**
      * The customer that the request's user profile represents has not authorized the caller to bill
@@ -2592,6 +2607,8 @@ private constructor(
     fun isLinkedOrganizationSpendLimitReached(): Boolean =
         linkedOrganizationSpendLimitReached != null
 
+    fun isLinkedBillingRequired(): Boolean = linkedBillingRequired != null
+
     fun isUserProfileBillingNotAuthorized(): Boolean = userProfileBillingNotAuthorized != null
 
     fun isUserProfileNotBillable(): Boolean = userProfileNotBillable != null
@@ -3068,6 +3085,14 @@ private constructor(
      */
     fun asLinkedOrganizationSpendLimitReached(): LinkedOrganizationSpendLimitReachedErrorDetails =
         linkedOrganizationSpendLimitReached.getOrThrow("linkedOrganizationSpendLimitReached")
+
+    /**
+     * The organization can only send requests that are billed to a customer through Linked billing.
+     * Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the
+     * `anthropic-user-profile-id` header.
+     */
+    fun asLinkedBillingRequired(): LinkedBillingRequiredErrorDetails =
+        linkedBillingRequired.getOrThrow("linkedBillingRequired")
 
     /**
      * The customer that the request's user profile represents has not authorized the caller to bill
@@ -4052,6 +4077,8 @@ private constructor(
                 visitor.visitLinkedOrganizationSpendLimitReached(
                     linkedOrganizationSpendLimitReached
                 )
+            linkedBillingRequired != null ->
+                visitor.visitLinkedBillingRequired(linkedBillingRequired)
             userProfileBillingNotAuthorized != null ->
                 visitor.visitUserProfileBillingNotAuthorized(userProfileBillingNotAuthorized)
             userProfileNotBillable != null ->
@@ -4334,6 +4361,7 @@ private constructor(
                 linkedOrganizationBillingUnavailable.validate()
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validate()
+            linkedBillingRequired != null -> linkedBillingRequired.validate()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validate()
             userProfileNotBillable != null -> userProfileNotBillable.validate()
             threadNotFound != null -> threadNotFound.validate()
@@ -4532,6 +4560,7 @@ private constructor(
                 linkedOrganizationBillingUnavailable.validity()
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validity()
+            linkedBillingRequired != null -> linkedBillingRequired.validity()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validity()
             userProfileNotBillable != null -> userProfileNotBillable.validity()
             threadNotFound != null -> threadNotFound.validity()
@@ -4716,6 +4745,7 @@ private constructor(
             userProfileRequired == other.userProfileRequired &&
             linkedOrganizationBillingUnavailable == other.linkedOrganizationBillingUnavailable &&
             linkedOrganizationSpendLimitReached == other.linkedOrganizationSpendLimitReached &&
+            linkedBillingRequired == other.linkedBillingRequired &&
             userProfileBillingNotAuthorized == other.userProfileBillingNotAuthorized &&
             userProfileNotBillable == other.userProfileNotBillable &&
             threadNotFound == other.threadNotFound &&
@@ -4890,6 +4920,7 @@ private constructor(
             userProfileRequired,
             linkedOrganizationBillingUnavailable,
             linkedOrganizationSpendLimitReached,
+            linkedBillingRequired,
             userProfileBillingNotAuthorized,
             userProfileNotBillable,
             threadNotFound,
@@ -5088,6 +5119,8 @@ private constructor(
                 "ErrorDetails{linkedOrganizationBillingUnavailable=$linkedOrganizationBillingUnavailable}"
             linkedOrganizationSpendLimitReached != null ->
                 "ErrorDetails{linkedOrganizationSpendLimitReached=$linkedOrganizationSpendLimitReached}"
+            linkedBillingRequired != null ->
+                "ErrorDetails{linkedBillingRequired=$linkedBillingRequired}"
             userProfileBillingNotAuthorized != null ->
                 "ErrorDetails{userProfileBillingNotAuthorized=$userProfileBillingNotAuthorized}"
             userProfileNotBillable != null ->
@@ -5592,6 +5625,15 @@ private constructor(
         fun ofLinkedOrganizationSpendLimitReached(
             linkedOrganizationSpendLimitReached: LinkedOrganizationSpendLimitReachedErrorDetails
         ) = ErrorDetails(linkedOrganizationSpendLimitReached = linkedOrganizationSpendLimitReached)
+
+        /**
+         * The organization can only send requests that are billed to a customer through Linked
+         * billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user
+         * profile in the `anthropic-user-profile-id` header.
+         */
+        @JvmStatic
+        fun ofLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails) =
+            ErrorDetails(linkedBillingRequired = linkedBillingRequired)
 
         /**
          * The customer that the request's user profile represents has not authorized the caller to
@@ -7142,6 +7184,13 @@ private constructor(
         ): T
 
         /**
+         * The organization can only send requests that are billed to a customer through Linked
+         * billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user
+         * profile in the `anthropic-user-profile-id` header.
+         */
+        fun visitLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails): T
+
+        /**
          * The customer that the request's user profile represents has not authorized the caller to
          * bill them, or the authorization that the request's credential uses has ended. The
          * response does not say which applies.
@@ -8201,6 +8250,9 @@ private constructor(
                 "linked_organization_spend_limit_reached" -> {
                     return deserializeLinkedOrganizationSpendLimitReached(node, json)
                 }
+                "linked_billing_required" -> {
+                    return deserializeLinkedBillingRequired(node, json)
+                }
                 "user_profile_billing_not_authorized" -> {
                     return deserializeUserProfileBillingNotAuthorized(node, json)
                 }
@@ -8909,6 +8961,15 @@ private constructor(
                 )
                 ?.let { ErrorDetails(linkedOrganizationSpendLimitReached = it, _json = json) }
                 ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeLinkedBillingRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<LinkedBillingRequiredErrorDetails>())?.let {
+                ErrorDetails(linkedBillingRequired = it, _json = json)
+            } ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeUserProfileBillingNotAuthorized(
@@ -10308,6 +10369,8 @@ private constructor(
                     generator.writeObject(value.linkedOrganizationBillingUnavailable)
                 value.linkedOrganizationSpendLimitReached != null ->
                     generator.writeObject(value.linkedOrganizationSpendLimitReached)
+                value.linkedBillingRequired != null ->
+                    generator.writeObject(value.linkedBillingRequired)
                 value.userProfileBillingNotAuthorized != null ->
                     generator.writeObject(value.userProfileBillingNotAuthorized)
                 value.userProfileNotBillable != null ->
@@ -10660,6 +10723,9 @@ private constructor(
             @JvmField
             val LINKED_ORGANIZATION_SPEND_LIMIT_REACHED =
                 ErrorCode(JsonField.of("linked_organization_spend_limit_reached"))
+
+            @JvmField
+            val LINKED_BILLING_REQUIRED = ErrorCode(JsonField.of("linked_billing_required"))
 
             @JvmField
             val USER_PROFILE_BILLING_NOT_AUTHORIZED =
@@ -11107,6 +11173,7 @@ private constructor(
                         LINKED_ORGANIZATION_BILLING_UNAVAILABLE
                     "linked_organization_spend_limit_reached" ->
                         LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+                    "linked_billing_required" -> LINKED_BILLING_REQUIRED
                     "user_profile_billing_not_authorized" -> USER_PROFILE_BILLING_NOT_AUTHORIZED
                     "user_profile_not_billable" -> USER_PROFILE_NOT_BILLABLE
                     "thread_not_found" -> THREAD_NOT_FOUND
@@ -11292,6 +11359,7 @@ private constructor(
             USER_PROFILE_REQUIRED,
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
+            LINKED_BILLING_REQUIRED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -11472,6 +11540,7 @@ private constructor(
             USER_PROFILE_REQUIRED,
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
+            LINKED_BILLING_REQUIRED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -11657,6 +11726,7 @@ private constructor(
                     Value.LINKED_ORGANIZATION_BILLING_UNAVAILABLE
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Value.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+                LINKED_BILLING_REQUIRED -> Value.LINKED_BILLING_REQUIRED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Value.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Value.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Value.THREAD_NOT_FOUND
@@ -11847,6 +11917,7 @@ private constructor(
                     Known.LINKED_ORGANIZATION_BILLING_UNAVAILABLE
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Known.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
+                LINKED_BILLING_REQUIRED -> Known.LINKED_BILLING_REQUIRED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Known.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Known.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Known.THREAD_NOT_FOUND

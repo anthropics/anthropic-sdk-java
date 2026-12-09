@@ -1064,6 +1064,33 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofLinkedBillingRequired() {
+        val linkedBillingRequired = LinkedBillingRequiredErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofLinkedBillingRequired(linkedBillingRequired)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("linkedBillingRequired" to Optional.of(linkedBillingRequired)))
+    }
+
+    @Test
+    fun ofLinkedBillingRequiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofLinkedBillingRequired(
+                LinkedBillingRequiredErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofUserProfileBillingNotAuthorized() {
         val userProfileBillingNotAuthorized =
             UserProfileBillingNotAuthorizedErrorDetails.builder().build()
@@ -5057,6 +5084,7 @@ internal class ErrorDetailsTest {
                     errorDetails.linkedOrganizationBillingUnavailable(),
                 "linkedOrganizationSpendLimitReached" to
                     errorDetails.linkedOrganizationSpendLimitReached(),
+                "linkedBillingRequired" to errorDetails.linkedBillingRequired(),
                 "userProfileBillingNotAuthorized" to errorDetails.userProfileBillingNotAuthorized(),
                 "userProfileNotBillable" to errorDetails.userProfileNotBillable(),
                 "threadNotFound" to errorDetails.threadNotFound(),

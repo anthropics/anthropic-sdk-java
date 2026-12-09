@@ -40,6 +40,7 @@ import com.anthropic.models.CmekKeyUnreachableException
 import com.anthropic.models.ContractSpendLimitReachedException
 import com.anthropic.models.EnforcedSpendLimitReachedException
 import com.anthropic.models.InferenceGeoRequiredException
+import com.anthropic.models.LinkedBillingRequiredException
 import com.anthropic.models.LinkedOrganizationBillingUnavailableException
 import com.anthropic.models.LinkedOrganizationSpendLimitReachedException
 import com.anthropic.models.OrganizationOnHoldException
@@ -1377,6 +1378,14 @@ private val errorCodeExceptions:
         (403 to "environment_update_disabled") to
             { headers, body, path ->
                 BetaEnvironmentUpdateDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "linked_billing_required") to
+            { headers, body, path ->
+                LinkedBillingRequiredException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

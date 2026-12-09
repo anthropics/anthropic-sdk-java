@@ -47,6 +47,7 @@ interface BatchServiceAsync {
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.WorkspaceHumanReviewDisabledException
+     * @throws com.anthropic.models.LinkedBillingRequiredException
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      */
     fun create(params: BatchCreateParams): CompletableFuture<BetaMessageBatch> =

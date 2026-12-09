@@ -78,6 +78,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.userprofiles.UserProfileRequiredException
      * @throws com.anthropic.models.LinkedOrganizationBillingUnavailableException
      * @throws com.anthropic.models.LinkedOrganizationSpendLimitReachedException
+     * @throws com.anthropic.models.LinkedBillingRequiredException
      * @throws com.anthropic.models.userprofiles.UserProfileBillingNotAuthorizedException
      * @throws com.anthropic.models.userprofiles.UserProfileNotBillableException
      * @throws com.anthropic.models.messages.ThreadNotFoundException
@@ -165,6 +166,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.userprofiles.UserProfileRequiredException
      * @throws com.anthropic.models.LinkedOrganizationBillingUnavailableException
      * @throws com.anthropic.models.LinkedOrganizationSpendLimitReachedException
+     * @throws com.anthropic.models.LinkedBillingRequiredException
      * @throws com.anthropic.models.userprofiles.UserProfileBillingNotAuthorizedException
      * @throws com.anthropic.models.userprofiles.UserProfileNotBillableException
      * @throws com.anthropic.models.messages.ThreadNotFoundException
