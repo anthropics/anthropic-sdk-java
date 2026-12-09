@@ -1911,8 +1911,9 @@ private constructor(
 
     /**
      * The organization can only send requests that are billed to a customer through Linked billing.
-     * Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the
-     * `anthropic-user-profile-id` header.
+     * This request doesn't bill a user profile, or it bills one that's linked to the organization
+     * itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile
+     * in the `anthropic-user-profile-id` header.
      */
     fun linkedBillingRequired(): Optional<LinkedBillingRequiredErrorDetails> =
         Optional.ofNullable(linkedBillingRequired)
@@ -3429,8 +3430,9 @@ private constructor(
 
     /**
      * The organization can only send requests that are billed to a customer through Linked billing.
-     * Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the
-     * `anthropic-user-profile-id` header.
+     * This request doesn't bill a user profile, or it bills one that's linked to the organization
+     * itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile
+     * in the `anthropic-user-profile-id` header.
      */
     fun asLinkedBillingRequired(): LinkedBillingRequiredErrorDetails =
         linkedBillingRequired.getOrThrow("linkedBillingRequired")
@@ -6098,8 +6100,9 @@ private constructor(
 
         /**
          * The organization can only send requests that are billed to a customer through Linked
-         * billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user
-         * profile in the `anthropic-user-profile-id` header.
+         * billing. This request doesn't bill a user profile, or it bills one that's linked to the
+         * organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the
+         * customer's user profile in the `anthropic-user-profile-id` header.
          */
         @JvmStatic
         fun ofLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails) =
@@ -7754,8 +7757,9 @@ private constructor(
 
         /**
          * The organization can only send requests that are billed to a customer through Linked
-         * billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user
-         * profile in the `anthropic-user-profile-id` header.
+         * billing. This request doesn't bill a user profile, or it bills one that's linked to the
+         * organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the
+         * customer's user profile in the `anthropic-user-profile-id` header.
          */
         fun visitLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails): T
 
