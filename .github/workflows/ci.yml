@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     name: lint
     runs-on: ${{ github.repository == 'anthropics/anthropic-sdk-java' && 'ubuntu-latest-16core' || 'sdk-ubuntu-latest-16-core' }}
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    if: github.repository == 'anthropics/anthropic-sdk-java' && (github.event_name == 'push' || github.event.pull_request.head.repo.fork)
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -50,7 +50,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ${{ github.repository == 'anthropics/anthropic-sdk-java' && 'ubuntu-latest-16core' || 'sdk-ubuntu-latest-16-core' }}
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    if: github.repository == 'anthropics/anthropic-sdk-java' && (github.event_name == 'push' || github.event.pull_request.head.repo.fork)
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -77,7 +77,7 @@ jobs:
     timeout-minutes: 30
     name: test
     runs-on: ${{ github.repository == 'anthropics/anthropic-sdk-java' && 'ubuntu-latest-16core' || 'sdk-ubuntu-latest-16-core' }}
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    if: github.repository == 'anthropics/anthropic-sdk-java' && (github.event_name == 'push' || github.event.pull_request.head.repo.fork)
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
@@ -193,7 +193,7 @@ jobs:
     timeout-minutes: 5
     name: ci
     needs: [lint, build, test]
-    if: always()
+    if: always() && github.repository == 'anthropics/anthropic-sdk-java'
     runs-on: 'ubuntu-latest'
     permissions: {}
     steps:
