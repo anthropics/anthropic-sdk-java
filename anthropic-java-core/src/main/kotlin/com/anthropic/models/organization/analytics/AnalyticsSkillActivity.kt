@@ -176,12 +176,12 @@ private constructor(
 
     /**
      * Number of distinct users who used the skill on the requested day, or, in date-range mode,
-     * over the requested window — recomputed as an exact distinct count over the window's
-     * per-member daily rows, never a sum of per-day values. A skill counts as used only when it is
-     * explicitly activated — the model (or the user, via the skill's slash command) invokes it,
-     * reading its instructions into context as part of that activation. Skills that are merely
-     * installed or listed as available, or whose content reaches the context without an activation
-     * (preloaded, hook-injected, or read as a plain file), are not counted.
+     * over the requested window — recomputed as an exact distinct count over the window, never a
+     * sum of per-day values. A skill counts as used only when it is explicitly activated — the
+     * model (or the user, via the skill's slash command) invokes it, reading its instructions into
+     * context as part of that activation. Skills that are merely installed or listed as available,
+     * or whose content reaches the context without an activation (preloaded, hook-injected, or read
+     * as a plain file), are not counted.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -725,12 +725,12 @@ private constructor(
 
         /**
          * Number of distinct users who used the skill on the requested day, or, in date-range mode,
-         * over the requested window — recomputed as an exact distinct count over the window's
-         * per-member daily rows, never a sum of per-day values. A skill counts as used only when it
-         * is explicitly activated — the model (or the user, via the skill's slash command) invokes
-         * it, reading its instructions into context as part of that activation. Skills that are
-         * merely installed or listed as available, or whose content reaches the context without an
-         * activation (preloaded, hook-injected, or read as a plain file), are not counted.
+         * over the requested window — recomputed as an exact distinct count over the window, never
+         * a sum of per-day values. A skill counts as used only when it is explicitly activated —
+         * the model (or the user, via the skill's slash command) invokes it, reading its
+         * instructions into context as part of that activation. Skills that are merely installed or
+         * listed as available, or whose content reaches the context without an activation
+         * (preloaded, hook-injected, or read as a plain file), are not counted.
          */
         fun distinctUserCount(distinctUserCount: Long) =
             distinctUserCount(JsonField.of(distinctUserCount))

@@ -110,8 +110,7 @@ private constructor(
     /**
      * Number of distinct users with recorded install or invocation activity for the plugin on the
      * requested day (install-only users count), or, in date-range mode, over the requested window —
-     * recomputed as an exact distinct count over the window's per-member daily rows, never a sum of
-     * per-day values.
+     * recomputed as an exact distinct count over the window, never a sum of per-day values.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -120,8 +119,8 @@ private constructor(
 
     /**
      * Number of distinct users who installed the plugin on the requested day, or, in date-range
-     * mode, over the requested window — recomputed as an exact distinct count over the window's
-     * per-member daily rows, never a sum of per-day values.
+     * mode, over the requested window — recomputed as an exact distinct count over the window,
+     * never a sum of per-day values.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -412,8 +411,8 @@ private constructor(
         /**
          * Number of distinct users with recorded install or invocation activity for the plugin on
          * the requested day (install-only users count), or, in date-range mode, over the requested
-         * window — recomputed as an exact distinct count over the window's per-member daily rows,
-         * never a sum of per-day values.
+         * window — recomputed as an exact distinct count over the window, never a sum of per-day
+         * values.
          */
         fun distinctUserCount(distinctUserCount: Long) =
             distinctUserCount(JsonField.of(distinctUserCount))
@@ -431,8 +430,8 @@ private constructor(
 
         /**
          * Number of distinct users who installed the plugin on the requested day, or, in date-range
-         * mode, over the requested window — recomputed as an exact distinct count over the window's
-         * per-member daily rows, never a sum of per-day values.
+         * mode, over the requested window — recomputed as an exact distinct count over the window,
+         * never a sum of per-day values.
          */
         fun installCount(installCount: Long?) = installCount(JsonField.ofNullable(installCount))
 

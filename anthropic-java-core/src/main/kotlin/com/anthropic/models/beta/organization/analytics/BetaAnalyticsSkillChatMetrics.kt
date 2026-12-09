@@ -36,8 +36,8 @@ private constructor(
      * invokes it, reading its instructions into context as part of that activation. Skills that are
      * merely installed or listed as available, or whose content reaches the context without an
      * activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate
-     * (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count
-     * cannot be computed.
+     * (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot
+     * be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -122,7 +122,7 @@ private constructor(
          * invokes it, reading its instructions into context as part of that activation. Skills that
          * are merely installed or listed as available, or whose content reaches the context without
          * an activation (preloaded, hook-injected, or read as a plain file), are not counted.
-         * Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a
+         * Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a
          * distinct count cannot be computed.
          */
         fun distinctConversationSkillUsedCount(distinctConversationSkillUsedCount: Long?) =

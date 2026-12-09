@@ -109,9 +109,9 @@ private constructor(
 
     /**
      * Distinct claude.ai connectors this user used. Excludes calls whose connector could not be
-     * identified and all calls from organizations with zero data retention. Approximate (HLL,
-     * typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot
-     * be computed.
+     * identified and all calls from organizations with zero data retention. Approximate (typical
+     * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+     * computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -120,8 +120,8 @@ private constructor(
         distinctConnectorsUsedCount.getOptional("distinct_connectors_used_count")
 
     /**
-     * Number of distinct conversations the user participated in. Approximate (HLL, typical error
-     * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct conversations the user participated in. Approximate (typical error <2%) in
+     * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -133,9 +133,9 @@ private constructor(
      * Number of distinct files linked to the user. This includes files they upload and images
      * Claude's tools return while it works, but usually not files Claude delivers to them in Chat.
      * An image or PDF uploaded to a chat while code execution and file creation is on often counts
-     * as two files. Long text pasted into Chat usually counts as one file. Approximate (HLL,
-     * typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot
-     * be computed.
+     * as two files. Long text pasted into Chat usually counts as one file. Approximate (typical
+     * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+     * computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -155,8 +155,8 @@ private constructor(
         distinctProjectsCreatedCount.getRequired("distinct_projects_created_count")
 
     /**
-     * Number of distinct projects used. Approximate (HLL, typical error <2%) in date-range mode.
-     * Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct projects used. Approximate (typical error <2%) in date-range mode. Null on
+     * aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -165,7 +165,7 @@ private constructor(
         distinctProjectsUsedCount.getOptional("distinct_projects_used_count")
 
     /**
-     * Number of distinct shared artifacts the user viewed. Approximate (HLL, typical error <2%) in
+     * Number of distinct shared artifacts the user viewed. Approximate (typical error <2%) in
      * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -175,8 +175,8 @@ private constructor(
         distinctSharedArtifactsViewedCount.getOptional("distinct_shared_artifacts_viewed_count")
 
     /**
-     * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null
-     * on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on
+     * aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -435,8 +435,8 @@ private constructor(
 
         /**
          * Distinct claude.ai connectors this user used. Excludes calls whose connector could not be
-         * identified and all calls from organizations with zero data retention. Approximate (HLL,
-         * typical error <2%) in date-range mode. Null on aggregated rows where a distinct count
+         * identified and all calls from organizations with zero data retention. Approximate
+         * (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count
          * cannot be computed.
          */
         fun distinctConnectorsUsedCount(distinctConnectorsUsedCount: Long?) =
@@ -469,8 +469,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct conversations the user participated in. Approximate (HLL, typical
-         * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+         * Number of distinct conversations the user participated in. Approximate (typical error
+         * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
          * computed.
          */
         fun distinctConversationCount(distinctConversationCount: Long?) =
@@ -507,7 +507,7 @@ private constructor(
          * Claude's tools return while it works, but usually not files Claude delivers to them in
          * Chat. An image or PDF uploaded to a chat while code execution and file creation is on
          * often counts as two files. Long text pasted into Chat usually counts as one file.
-         * Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a
+         * Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a
          * distinct count cannot be computed.
          */
         fun distinctFilesUploadedCount(distinctFilesUploadedCount: Long?) =
@@ -559,8 +559,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct projects used. Approximate (HLL, typical error <2%) in date-range
-         * mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct projects used. Approximate (typical error <2%) in date-range mode.
+         * Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctProjectsUsedCount(distinctProjectsUsedCount: Long?) =
             distinctProjectsUsedCount(JsonField.ofNullable(distinctProjectsUsedCount))
@@ -592,8 +592,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct shared artifacts the user viewed. Approximate (HLL, typical error <2%)
-         * in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct shared artifacts the user viewed. Approximate (typical error <2%) in
+         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSharedArtifactsViewedCount(distinctSharedArtifactsViewedCount: Long?) =
             distinctSharedArtifactsViewedCount(
@@ -627,8 +627,8 @@ private constructor(
         ) = apply { this.distinctSharedArtifactsViewedCount = distinctSharedArtifactsViewedCount }
 
         /**
-         * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode.
-         * Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null
+         * on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSkillsUsedCount(distinctSkillsUsedCount: Long?) =
             distinctSkillsUsedCount(JsonField.ofNullable(distinctSkillsUsedCount))
