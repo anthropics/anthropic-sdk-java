@@ -359,6 +359,7 @@ sealed class JsonValue : JsonField<Nothing>() {
             when (value) {
                 null -> JsonNull.of()
                 is JsonValue -> value
+                is String -> JsonString.of(value)
                 else -> JSON_MAPPER.convertValue(value, JsonValue::class.java)
             }
 

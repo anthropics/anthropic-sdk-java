@@ -42,6 +42,7 @@ internal class ValuesTest {
             expectedAsString = Optional.of("hello"),
         ),
         STRING(JsonString.of("hello"), expectedAsString = Optional.of("hello")),
+        FROM_STRING(JsonValue.from("hello"), expectedAsString = Optional.of("hello")),
         KNOWN_ARRAY_NOT_ALL_JSON(
             KnownValue.of(listOf("a", "b", NON_JSON)),
             expectedAsKnown = Optional.of(listOf("a", "b", NON_JSON)),
