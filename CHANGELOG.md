@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.21.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.20.0...v3.21.0) (2026-12-10)
+
+### Features
+
+* **api:** add the mcp_server_name_invalid error code
+* **api:** report automatic approvals of spend-limit increases
+
+
+### Chores
+
+* **api:** deprecate three delivery_health fields on telemetry destinations
+
 ## [3.20.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.19.0...v3.20.0) (2026-12-10)
 
 ### Features
