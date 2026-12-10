@@ -46,6 +46,7 @@ internal class BetaAnalyticsUsageGroupTest {
                 .speed(BetaAnalyticsSpeed.FAST)
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .build()
 
         assertThat(betaAnalyticsUsageGroup.actor())
@@ -86,6 +87,8 @@ internal class BetaAnalyticsUsageGroupTest {
             .contains("uprof_01M33NeYUQK2WV9PpYcsPHLi")
         assertThat(betaAnalyticsUsageGroup.workspaceId())
             .contains("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+        assertThat(betaAnalyticsUsageGroup.claudeProjectId())
+            .contains("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
     }
 
     @Test
@@ -120,6 +123,7 @@ internal class BetaAnalyticsUsageGroupTest {
                 .speed(BetaAnalyticsSpeed.FAST)
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .build()
 
         val roundtrippedBetaAnalyticsUsageGroup =

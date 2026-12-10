@@ -28,6 +28,9 @@ class BetaAnalyticsUsageGroupBy private constructor(private val value: JsonField
         @JvmField val API_KEY_ID = BetaAnalyticsUsageGroupBy(JsonField.of("api_key_id"))
 
         @JvmField
+        val CLAUDE_PROJECT_ID = BetaAnalyticsUsageGroupBy(JsonField.of("claude_project_id"))
+
+        @JvmField
         val CLAUDE_TAG_CATEGORY = BetaAnalyticsUsageGroupBy(JsonField.of("claude_tag_category"))
 
         @JvmField
@@ -69,6 +72,7 @@ class BetaAnalyticsUsageGroupBy private constructor(private val value: JsonField
                 "actor_type" -> ACTOR_TYPE
                 "agent_id" -> AGENT_ID
                 "api_key_id" -> API_KEY_ID
+                "claude_project_id" -> CLAUDE_PROJECT_ID
                 "claude_tag_category" -> CLAUDE_TAG_CATEGORY
                 "claude_tag_user_id" -> CLAUDE_TAG_USER_ID
                 "context_window" -> CONTEXT_WINDOW
@@ -100,6 +104,7 @@ class BetaAnalyticsUsageGroupBy private constructor(private val value: JsonField
         ACTOR_TYPE,
         AGENT_ID,
         API_KEY_ID,
+        CLAUDE_PROJECT_ID,
         CLAUDE_TAG_CATEGORY,
         CLAUDE_TAG_USER_ID,
         CONTEXT_WINDOW,
@@ -133,6 +138,7 @@ class BetaAnalyticsUsageGroupBy private constructor(private val value: JsonField
         ACTOR_TYPE,
         AGENT_ID,
         API_KEY_ID,
+        CLAUDE_PROJECT_ID,
         CLAUDE_TAG_CATEGORY,
         CLAUDE_TAG_USER_ID,
         CONTEXT_WINDOW,
@@ -169,6 +175,7 @@ class BetaAnalyticsUsageGroupBy private constructor(private val value: JsonField
             ACTOR_TYPE -> Value.ACTOR_TYPE
             AGENT_ID -> Value.AGENT_ID
             API_KEY_ID -> Value.API_KEY_ID
+            CLAUDE_PROJECT_ID -> Value.CLAUDE_PROJECT_ID
             CLAUDE_TAG_CATEGORY -> Value.CLAUDE_TAG_CATEGORY
             CLAUDE_TAG_USER_ID -> Value.CLAUDE_TAG_USER_ID
             CONTEXT_WINDOW -> Value.CONTEXT_WINDOW
@@ -202,6 +209,7 @@ class BetaAnalyticsUsageGroupBy private constructor(private val value: JsonField
             ACTOR_TYPE -> Known.ACTOR_TYPE
             AGENT_ID -> Known.AGENT_ID
             API_KEY_ID -> Known.API_KEY_ID
+            CLAUDE_PROJECT_ID -> Known.CLAUDE_PROJECT_ID
             CLAUDE_TAG_CATEGORY -> Known.CLAUDE_TAG_CATEGORY
             CLAUDE_TAG_USER_ID -> Known.CLAUDE_TAG_USER_ID
             CONTEXT_WINDOW -> Known.CONTEXT_WINDOW

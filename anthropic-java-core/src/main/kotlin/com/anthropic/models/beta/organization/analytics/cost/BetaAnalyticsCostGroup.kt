@@ -54,6 +54,7 @@ private constructor(
     private val tokenType: JsonField<BetaAnalyticsTokenType>,
     private val userProfileId: JsonField<String>,
     private val workspaceId: JsonField<String>,
+    private val claudeProjectId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -115,6 +116,9 @@ private constructor(
         @JsonProperty("workspace_id")
         @ExcludeMissing
         workspaceId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("claude_project_id")
+        @ExcludeMissing
+        claudeProjectId: JsonField<String> = JsonMissing.of(),
     ) : this(
         actor,
         actorType,
@@ -138,6 +142,7 @@ private constructor(
         tokenType,
         userProfileId,
         workspaceId,
+        claudeProjectId,
         mutableMapOf(),
     )
 
@@ -372,6 +377,25 @@ private constructor(
     fun workspaceId(): Optional<String> = workspaceId.getOptional("workspace_id")
 
     /**
+     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`), never
+     * the Project name. Claude Enterprise organizations only: where the organization can't use this
+     * dimension, rows leave the field out, and a request that groups or filters by it gets a 400.
+     * Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project,
+     * for products that do not record a Project, and for usage from before Project IDs were
+     * captured. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the
+     * `rbac_group_ids[]` filter. Grouped by it alone (on `/cost`, `cost_type` and `token_type`
+     * don't count as other dimensions), the date range may span at most 3 days with
+     * `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can
+     * group by it only with daily buckets or none. Grouping by it with any other dimension needs
+     * daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent
+     * organization's API key can't group that way.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun claudeProjectId(): Optional<String> = claudeProjectId.getOptional("claude_project_id")
+
+    /**
      * Returns the raw JSON value of [actor].
      *
      * Unlike [actor], this method doesn't throw if the JSON field has an unexpected type.
@@ -556,6 +580,15 @@ private constructor(
     @ExcludeMissing
     fun _workspaceId(): JsonField<String> = workspaceId
 
+    /**
+     * Returns the raw JSON value of [claudeProjectId].
+     *
+     * Unlike [claudeProjectId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("claude_project_id")
+    @ExcludeMissing
+    fun _claudeProjectId(): JsonField<String> = claudeProjectId
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -627,6 +660,7 @@ private constructor(
         private var tokenType: JsonField<BetaAnalyticsTokenType>? = null
         private var userProfileId: JsonField<String>? = null
         private var workspaceId: JsonField<String>? = null
+        private var claudeProjectId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -653,6 +687,7 @@ private constructor(
             tokenType = betaAnalyticsCostGroup.tokenType
             userProfileId = betaAnalyticsCostGroup.userProfileId
             workspaceId = betaAnalyticsCostGroup.workspaceId
+            claudeProjectId = betaAnalyticsCostGroup.claudeProjectId
             additionalProperties = betaAnalyticsCostGroup.additionalProperties.toMutableMap()
         }
 
@@ -1167,6 +1202,38 @@ private constructor(
          */
         fun workspaceId(workspaceId: JsonField<String>) = apply { this.workspaceId = workspaceId }
 
+        /**
+         * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`),
+         * never the Project name. Claude Enterprise organizations only: where the organization
+         * can't use this dimension, rows leave the field out, and a request that groups or filters
+         * by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage
+         * outside a Project, for products that do not record a Project, and for usage from before
+         * Project IDs were captured. Grouping by it cannot be combined with
+         * `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped by it alone (on
+         * `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range
+         * may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a
+         * parent organization's API key can group by it only with daily buckets or none. Grouping
+         * by it with any other dimension needs daily buckets or none, an `ending_at`, and a date
+         * range of at most 3 days; a parent organization's API key can't group that way.
+         */
+        fun claudeProjectId(claudeProjectId: String?) =
+            claudeProjectId(JsonField.ofNullable(claudeProjectId))
+
+        /** Alias for calling [Builder.claudeProjectId] with `claudeProjectId.orElse(null)`. */
+        fun claudeProjectId(claudeProjectId: Optional<String>) =
+            claudeProjectId(claudeProjectId.getOrNull())
+
+        /**
+         * Sets [Builder.claudeProjectId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.claudeProjectId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun claudeProjectId(claudeProjectId: JsonField<String>) = apply {
+            this.claudeProjectId = claudeProjectId
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -1243,6 +1310,7 @@ private constructor(
                 checkRequired("tokenType", tokenType),
                 checkRequired("userProfileId", userProfileId),
                 checkRequired("workspaceId", workspaceId),
+                claudeProjectId,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -1284,6 +1352,7 @@ private constructor(
         tokenType().ifPresent { it.validate() }
         userProfileId()
         workspaceId()
+        claudeProjectId()
         validated = true
     }
 
@@ -1323,7 +1392,8 @@ private constructor(
             (speed.asKnown().getOrNull()?.validity() ?: 0) +
             (tokenType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (userProfileId.asKnown().isPresent) 1 else 0) +
-            (if (workspaceId.asKnown().isPresent) 1 else 0)
+            (if (workspaceId.asKnown().isPresent) 1 else 0) +
+            (if (claudeProjectId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1353,6 +1423,7 @@ private constructor(
             tokenType == other.tokenType &&
             userProfileId == other.userProfileId &&
             workspaceId == other.workspaceId &&
+            claudeProjectId == other.claudeProjectId &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1380,6 +1451,7 @@ private constructor(
             tokenType,
             userProfileId,
             workspaceId,
+            claudeProjectId,
             additionalProperties,
         )
     }
@@ -1387,5 +1459,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaAnalyticsCostGroup{actor=$actor, actorType=$actorType, agentId=$agentId, apiKeyId=$apiKeyId, claudeTagCategory=$claudeTagCategory, claudeTagUserId=$claudeTagUserId, contextWindow=$contextWindow, costType=$costType, deploymentId=$deploymentId, environmentId=$environmentId, inferenceGeo=$inferenceGeo, model=$model, organizationId=$organizationId, product=$product, rbacGroupId=$rbacGroupId, serviceTier=$serviceTier, sessionId=$sessionId, slackChannelId=$slackChannelId, speed=$speed, tokenType=$tokenType, userProfileId=$userProfileId, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
+        "BetaAnalyticsCostGroup{actor=$actor, actorType=$actorType, agentId=$agentId, apiKeyId=$apiKeyId, claudeTagCategory=$claudeTagCategory, claudeTagUserId=$claudeTagUserId, contextWindow=$contextWindow, costType=$costType, deploymentId=$deploymentId, environmentId=$environmentId, inferenceGeo=$inferenceGeo, model=$model, organizationId=$organizationId, product=$product, rbacGroupId=$rbacGroupId, serviceTier=$serviceTier, sessionId=$sessionId, slackChannelId=$slackChannelId, speed=$speed, tokenType=$tokenType, userProfileId=$userProfileId, workspaceId=$workspaceId, claudeProjectId=$claudeProjectId, additionalProperties=$additionalProperties}"
 }

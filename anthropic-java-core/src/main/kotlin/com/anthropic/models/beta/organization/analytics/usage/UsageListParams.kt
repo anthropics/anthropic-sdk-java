@@ -43,6 +43,7 @@ private constructor(
     private val actorTypes: List<BetaAnalyticsActorType>?,
     private val agentIds: List<String>?,
     private val apiKeyIds: List<String>?,
+    private val claudeProjectIds: List<String>?,
     private val claudeTagCategories: List<BetaAnalyticsClaudeTagCategory>?,
     private val claudeTagUserIds: List<String>?,
     private val contextWindows: List<BetaAnalyticsContextWindow>?,
@@ -107,6 +108,13 @@ private constructor(
      * per-key values; usage without a key has a null `api_key_id`.
      */
     fun apiKeyIds(): Optional<List<String>> = Optional.ofNullable(apiKeyIds)
+
+    /**
+     * Filter to usage in specific claude.ai Projects, by Project ID (for example
+     * `claude_proj_...`), matched exactly. Usage outside a Project never matches. Use
+     * `group_by[]=claude_project_id` to break out per-Project values.
+     */
+    fun claudeProjectIds(): Optional<List<String>> = Optional.ofNullable(claudeProjectIds)
 
     /**
      * Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no
@@ -304,6 +312,7 @@ private constructor(
         private var actorTypes: MutableList<BetaAnalyticsActorType>? = null
         private var agentIds: MutableList<String>? = null
         private var apiKeyIds: MutableList<String>? = null
+        private var claudeProjectIds: MutableList<String>? = null
         private var claudeTagCategories: MutableList<BetaAnalyticsClaudeTagCategory>? = null
         private var claudeTagUserIds: MutableList<String>? = null
         private var contextWindows: MutableList<BetaAnalyticsContextWindow>? = null
@@ -339,6 +348,7 @@ private constructor(
             actorTypes = usageListParams.actorTypes?.toMutableList()
             agentIds = usageListParams.agentIds?.toMutableList()
             apiKeyIds = usageListParams.apiKeyIds?.toMutableList()
+            claudeProjectIds = usageListParams.claudeProjectIds?.toMutableList()
             claudeTagCategories = usageListParams.claudeTagCategories?.toMutableList()
             claudeTagUserIds = usageListParams.claudeTagUserIds?.toMutableList()
             contextWindows = usageListParams.contextWindows?.toMutableList()
@@ -456,6 +466,28 @@ private constructor(
          */
         fun addApiKeyId(apiKeyId: String) = apply {
             apiKeyIds = (apiKeyIds ?: mutableListOf()).apply { add(apiKeyId) }
+        }
+
+        /**
+         * Filter to usage in specific claude.ai Projects, by Project ID (for example
+         * `claude_proj_...`), matched exactly. Usage outside a Project never matches. Use
+         * `group_by[]=claude_project_id` to break out per-Project values.
+         */
+        fun claudeProjectIds(claudeProjectIds: List<String>?) = apply {
+            this.claudeProjectIds = claudeProjectIds?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.claudeProjectIds] with `claudeProjectIds.orElse(null)`. */
+        fun claudeProjectIds(claudeProjectIds: Optional<List<String>>) =
+            claudeProjectIds(claudeProjectIds.getOrNull())
+
+        /**
+         * Adds a single [String] to [claudeProjectIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addClaudeProjectId(claudeProjectId: String) = apply {
+            claudeProjectIds = (claudeProjectIds ?: mutableListOf()).apply { add(claudeProjectId) }
         }
 
         /**
@@ -1059,6 +1091,7 @@ private constructor(
                 actorTypes?.toImmutable(),
                 agentIds?.toImmutable(),
                 apiKeyIds?.toImmutable(),
+                claudeProjectIds?.toImmutable(),
                 claudeTagCategories?.toImmutable(),
                 claudeTagUserIds?.toImmutable(),
                 contextWindows?.toImmutable(),
@@ -1114,6 +1147,7 @@ private constructor(
                 actorTypes?.forEach { put("actor_types[]", it.toString()) }
                 agentIds?.forEach { put("agent_ids[]", it) }
                 apiKeyIds?.forEach { put("api_key_ids[]", it) }
+                claudeProjectIds?.forEach { put("claude_project_ids[]", it) }
                 claudeTagCategories?.forEach { put("claude_tag_categories[]", it.toString()) }
                 claudeTagUserIds?.forEach { put("claude_tag_user_ids[]", it) }
                 contextWindows?.forEach { put("context_windows[]", it.toString()) }
@@ -1154,6 +1188,7 @@ private constructor(
                     "actor_types",
                     "agent_ids",
                     "api_key_ids",
+                    "claude_project_ids",
                     "claude_tag_categories",
                     "claude_tag_user_ids",
                     "context_windows",
@@ -1193,6 +1228,7 @@ private constructor(
             actorTypes == other.actorTypes &&
             agentIds == other.agentIds &&
             apiKeyIds == other.apiKeyIds &&
+            claudeProjectIds == other.claudeProjectIds &&
             claudeTagCategories == other.claudeTagCategories &&
             claudeTagUserIds == other.claudeTagUserIds &&
             contextWindows == other.contextWindows &&
@@ -1229,6 +1265,7 @@ private constructor(
             actorTypes,
             agentIds,
             apiKeyIds,
+            claudeProjectIds,
             claudeTagCategories,
             claudeTagUserIds,
             contextWindows,
@@ -1259,5 +1296,5 @@ private constructor(
         )
 
     override fun toString() =
-        "UsageListParams{startingAt=$startingAt, actorIds=$actorIds, actorTypes=$actorTypes, agentIds=$agentIds, apiKeyIds=$apiKeyIds, claudeTagCategories=$claudeTagCategories, claudeTagUserIds=$claudeTagUserIds, contextWindows=$contextWindows, deploymentIds=$deploymentIds, endingAt=$endingAt, environmentIds=$environmentIds, excludeDeletedUsers=$excludeDeletedUsers, groupBy=$groupBy, inferenceGeos=$inferenceGeos, limit=$limit, models=$models, order=$order, orderBy=$orderBy, organizationIds=$organizationIds, page=$page, products=$products, rbacGroupIds=$rbacGroupIds, serviceTiers=$serviceTiers, sessionIds=$sessionIds, slackChannelIds=$slackChannelIds, speeds=$speeds, timeBucketWidth=$timeBucketWidth, userProfileIds=$userProfileIds, workspaceIds=$workspaceIds, betas=$betas, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "UsageListParams{startingAt=$startingAt, actorIds=$actorIds, actorTypes=$actorTypes, agentIds=$agentIds, apiKeyIds=$apiKeyIds, claudeProjectIds=$claudeProjectIds, claudeTagCategories=$claudeTagCategories, claudeTagUserIds=$claudeTagUserIds, contextWindows=$contextWindows, deploymentIds=$deploymentIds, endingAt=$endingAt, environmentIds=$environmentIds, excludeDeletedUsers=$excludeDeletedUsers, groupBy=$groupBy, inferenceGeos=$inferenceGeos, limit=$limit, models=$models, order=$order, orderBy=$orderBy, organizationIds=$organizationIds, page=$page, products=$products, rbacGroupIds=$rbacGroupIds, serviceTiers=$serviceTiers, sessionIds=$sessionIds, slackChannelIds=$slackChannelIds, speeds=$speeds, timeBucketWidth=$timeBucketWidth, userProfileIds=$userProfileIds, workspaceIds=$workspaceIds, betas=$betas, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

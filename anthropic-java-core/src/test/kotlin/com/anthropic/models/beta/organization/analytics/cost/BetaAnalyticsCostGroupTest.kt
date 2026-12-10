@@ -50,6 +50,7 @@ internal class BetaAnalyticsCostGroupTest {
                 .tokenType(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .build()
 
         assertThat(betaAnalyticsCostGroup.actor())
@@ -91,6 +92,8 @@ internal class BetaAnalyticsCostGroupTest {
         assertThat(betaAnalyticsCostGroup.userProfileId())
             .contains("uprof_01M33NeYUQK2WV9PpYcsPHLi")
         assertThat(betaAnalyticsCostGroup.workspaceId()).contains("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+        assertThat(betaAnalyticsCostGroup.claudeProjectId())
+            .contains("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
     }
 
     @Test
@@ -127,6 +130,7 @@ internal class BetaAnalyticsCostGroupTest {
                 .tokenType(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .build()
 
         val roundtrippedBetaAnalyticsCostGroup =
