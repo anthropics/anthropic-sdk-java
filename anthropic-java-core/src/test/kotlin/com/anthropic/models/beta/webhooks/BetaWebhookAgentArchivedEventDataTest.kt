@@ -12,11 +12,13 @@ internal class BetaWebhookAgentArchivedEventDataTest {
         val betaWebhookAgentArchivedEventData =
             BetaWebhookAgentArchivedEventData.builder()
                 .id("id")
+                .agentId("agent_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
 
         assertThat(betaWebhookAgentArchivedEventData.id()).isEqualTo("id")
+        assertThat(betaWebhookAgentArchivedEventData.agentId()).isEqualTo("agent_id")
         assertThat(betaWebhookAgentArchivedEventData.organizationId()).isEqualTo("organization_id")
         assertThat(betaWebhookAgentArchivedEventData.workspaceId()).isEqualTo("workspace_id")
     }
@@ -27,6 +29,7 @@ internal class BetaWebhookAgentArchivedEventDataTest {
         val betaWebhookAgentArchivedEventData =
             BetaWebhookAgentArchivedEventData.builder()
                 .id("id")
+                .agentId("agent_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()

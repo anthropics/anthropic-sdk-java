@@ -13,6 +13,7 @@ internal class BetaWebhookSessionStatusIdledEventDataTest {
             BetaWebhookSessionStatusIdledEventData.builder()
                 .id("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .organizationId("org_011CZkZZAe0sMna4vkBdtrfx")
+                .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .build()
 
@@ -20,6 +21,8 @@ internal class BetaWebhookSessionStatusIdledEventDataTest {
             .isEqualTo("sesn_011CZkZAtmR3yMPDzynEDxu7")
         assertThat(betaWebhookSessionStatusIdledEventData.organizationId())
             .isEqualTo("org_011CZkZZAe0sMna4vkBdtrfx")
+        assertThat(betaWebhookSessionStatusIdledEventData.sessionId())
+            .isEqualTo("sesn_011CZkZAtmR3yMPDzynEDxu7")
         assertThat(betaWebhookSessionStatusIdledEventData.workspaceId())
             .isEqualTo("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
     }
@@ -31,6 +34,7 @@ internal class BetaWebhookSessionStatusIdledEventDataTest {
             BetaWebhookSessionStatusIdledEventData.builder()
                 .id("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .organizationId("org_011CZkZZAe0sMna4vkBdtrfx")
+                .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .build()
 

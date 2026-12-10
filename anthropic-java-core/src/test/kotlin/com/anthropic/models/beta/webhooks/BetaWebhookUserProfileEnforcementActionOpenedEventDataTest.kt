@@ -14,6 +14,7 @@ internal class BetaWebhookUserProfileEnforcementActionOpenedEventDataTest {
                 .id("id")
                 .enforcementActionId("enforcement_action_id")
                 .organizationId("organization_id")
+                .userProfileId("user_profile_id")
                 .build()
 
         assertThat(betaWebhookUserProfileEnforcementActionOpenedEventData.id()).isEqualTo("id")
@@ -21,6 +22,8 @@ internal class BetaWebhookUserProfileEnforcementActionOpenedEventDataTest {
             .isEqualTo("enforcement_action_id")
         assertThat(betaWebhookUserProfileEnforcementActionOpenedEventData.organizationId())
             .isEqualTo("organization_id")
+        assertThat(betaWebhookUserProfileEnforcementActionOpenedEventData.userProfileId())
+            .isEqualTo("user_profile_id")
     }
 
     @Test
@@ -31,6 +34,7 @@ internal class BetaWebhookUserProfileEnforcementActionOpenedEventDataTest {
                 .id("id")
                 .enforcementActionId("enforcement_action_id")
                 .organizationId("organization_id")
+                .userProfileId("user_profile_id")
                 .build()
 
         val roundtrippedBetaWebhookUserProfileEnforcementActionOpenedEventData =

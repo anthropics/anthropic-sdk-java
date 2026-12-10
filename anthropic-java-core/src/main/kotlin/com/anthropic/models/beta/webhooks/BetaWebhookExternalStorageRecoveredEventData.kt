@@ -17,6 +17,7 @@ class BetaWebhookExternalStorageRecoveredEventData
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val externalStorageId: JsonField<String>,
     private val organizationId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -25,11 +26,25 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("external_storage_id")
+        @ExcludeMissing
+        externalStorageId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("organization_id")
         @ExcludeMissing
         organizationId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, organizationId, type, mutableMapOf())
+    ) : this(id, externalStorageId, organizationId, type, mutableMapOf())
+
+    /**
+     * ID of the resource named by the prefix of `type`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    fun id(): String = id.getRequired("id")
 
     /**
      * ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it
@@ -38,7 +53,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun id(): String = id.getRequired("id")
+    fun externalStorageId(): String = externalStorageId.getRequired("external_storage_id")
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -62,7 +77,22 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [externalStorageId].
+     *
+     * Unlike [externalStorageId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("external_storage_id")
+    @ExcludeMissing
+    fun _externalStorageId(): JsonField<String> = externalStorageId
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -94,6 +124,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .externalStorageId()
          * .organizationId()
          * ```
          */
@@ -104,6 +135,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var externalStorageId: JsonField<String>? = null
         private var organizationId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("external_storage.recovered")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -114,16 +146,17 @@ private constructor(
                 BetaWebhookExternalStorageRecoveredEventData
         ) = apply {
             id = betaWebhookExternalStorageRecoveredEventData.id
+            externalStorageId = betaWebhookExternalStorageRecoveredEventData.externalStorageId
             organizationId = betaWebhookExternalStorageRecoveredEventData.organizationId
             type = betaWebhookExternalStorageRecoveredEventData.type
             additionalProperties =
                 betaWebhookExternalStorageRecoveredEventData.additionalProperties.toMutableMap()
         }
 
-        /**
-         * ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes
-         * it again.
-         */
+        /** ID of the resource named by the prefix of `type`. */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -132,7 +165,28 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /**
+         * ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes
+         * it again.
+         */
+        fun externalStorageId(externalStorageId: String) =
+            externalStorageId(JsonField.of(externalStorageId))
+
+        /**
+         * Sets [Builder.externalStorageId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.externalStorageId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun externalStorageId(externalStorageId: JsonField<String>) = apply {
+            this.externalStorageId = externalStorageId
+        }
 
         fun organizationId(organizationId: String) = organizationId(JsonField.of(organizationId))
 
@@ -188,6 +242,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .externalStorageId()
          * .organizationId()
          * ```
          *
@@ -196,6 +251,7 @@ private constructor(
         fun build(): BetaWebhookExternalStorageRecoveredEventData =
             BetaWebhookExternalStorageRecoveredEventData(
                 checkRequired("id", id),
+                checkRequired("externalStorageId", externalStorageId),
                 checkRequired("organizationId", organizationId),
                 type,
                 additionalProperties.toMutableMap(),
@@ -218,6 +274,7 @@ private constructor(
         }
 
         id()
+        externalStorageId()
         organizationId()
         _type().let {
             if (it != JsonValue.from("external_storage.recovered")) {
@@ -243,6 +300,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (externalStorageId.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("external_storage.recovered")) 1 else 0 }
 
@@ -253,17 +311,18 @@ private constructor(
 
         return other is BetaWebhookExternalStorageRecoveredEventData &&
             id == other.id &&
+            externalStorageId == other.externalStorageId &&
             organizationId == other.organizationId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, organizationId, type, additionalProperties)
+        Objects.hash(id, externalStorageId, organizationId, type, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaWebhookExternalStorageRecoveredEventData{id=$id, organizationId=$organizationId, type=$type, additionalProperties=$additionalProperties}"
+        "BetaWebhookExternalStorageRecoveredEventData{id=$id, externalStorageId=$externalStorageId, organizationId=$organizationId, type=$type, additionalProperties=$additionalProperties}"
 }

@@ -12,11 +12,14 @@ internal class BetaWebhookMemoryStoreArchivedEventDataTest {
         val betaWebhookMemoryStoreArchivedEventData =
             BetaWebhookMemoryStoreArchivedEventData.builder()
                 .id("id")
+                .memoryStoreId("memory_store_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
 
         assertThat(betaWebhookMemoryStoreArchivedEventData.id()).isEqualTo("id")
+        assertThat(betaWebhookMemoryStoreArchivedEventData.memoryStoreId())
+            .isEqualTo("memory_store_id")
         assertThat(betaWebhookMemoryStoreArchivedEventData.organizationId())
             .isEqualTo("organization_id")
         assertThat(betaWebhookMemoryStoreArchivedEventData.workspaceId()).isEqualTo("workspace_id")
@@ -28,6 +31,7 @@ internal class BetaWebhookMemoryStoreArchivedEventDataTest {
         val betaWebhookMemoryStoreArchivedEventData =
             BetaWebhookMemoryStoreArchivedEventData.builder()
                 .id("id")
+                .memoryStoreId("memory_store_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()

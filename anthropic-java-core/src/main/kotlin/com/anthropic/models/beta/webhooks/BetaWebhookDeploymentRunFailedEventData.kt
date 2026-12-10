@@ -17,6 +17,7 @@ class BetaWebhookDeploymentRunFailedEventData
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val deploymentRunId: JsonField<String>,
     private val organizationId: JsonField<String>,
     private val type: JsonValue,
     private val workspaceId: JsonField<String>,
@@ -26,6 +27,9 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("deployment_run_id")
+        @ExcludeMissing
+        deploymentRunId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("organization_id")
         @ExcludeMissing
         organizationId: JsonField<String> = JsonMissing.of(),
@@ -33,7 +37,18 @@ private constructor(
         @JsonProperty("workspace_id")
         @ExcludeMissing
         workspaceId: JsonField<String> = JsonMissing.of(),
-    ) : this(id, organizationId, type, workspaceId, mutableMapOf())
+    ) : this(id, deploymentRunId, organizationId, type, workspaceId, mutableMapOf())
+
+    /**
+     * ID of the resource named by the prefix of `type`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    fun id(): String = id.getRequired("id")
 
     /**
      * ID of the deployment run that triggered the event.
@@ -41,7 +56,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun id(): String = id.getRequired("id")
+    fun deploymentRunId(): String = deploymentRunId.getRequired("deployment_run_id")
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -71,7 +86,21 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [deploymentRunId].
+     *
+     * Unlike [deploymentRunId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("deployment_run_id")
+    @ExcludeMissing
+    fun _deploymentRunId(): JsonField<String> = deploymentRunId
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -112,6 +141,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .deploymentRunId()
          * .organizationId()
          * .workspaceId()
          * ```
@@ -123,6 +153,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var deploymentRunId: JsonField<String>? = null
         private var organizationId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("deployment_run.failed")
         private var workspaceId: JsonField<String>? = null
@@ -133,6 +164,7 @@ private constructor(
             betaWebhookDeploymentRunFailedEventData: BetaWebhookDeploymentRunFailedEventData
         ) = apply {
             id = betaWebhookDeploymentRunFailedEventData.id
+            deploymentRunId = betaWebhookDeploymentRunFailedEventData.deploymentRunId
             organizationId = betaWebhookDeploymentRunFailedEventData.organizationId
             type = betaWebhookDeploymentRunFailedEventData.type
             workspaceId = betaWebhookDeploymentRunFailedEventData.workspaceId
@@ -140,7 +172,10 @@ private constructor(
                 betaWebhookDeploymentRunFailedEventData.additionalProperties.toMutableMap()
         }
 
-        /** ID of the deployment run that triggered the event. */
+        /** ID of the resource named by the prefix of `type`. */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -149,7 +184,25 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the deployment run that triggered the event. */
+        fun deploymentRunId(deploymentRunId: String) =
+            deploymentRunId(JsonField.of(deploymentRunId))
+
+        /**
+         * Sets [Builder.deploymentRunId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.deploymentRunId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun deploymentRunId(deploymentRunId: JsonField<String>) = apply {
+            this.deploymentRunId = deploymentRunId
+        }
 
         fun organizationId(organizationId: String) = organizationId(JsonField.of(organizationId))
 
@@ -216,6 +269,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .deploymentRunId()
          * .organizationId()
          * .workspaceId()
          * ```
@@ -225,6 +279,7 @@ private constructor(
         fun build(): BetaWebhookDeploymentRunFailedEventData =
             BetaWebhookDeploymentRunFailedEventData(
                 checkRequired("id", id),
+                checkRequired("deploymentRunId", deploymentRunId),
                 checkRequired("organizationId", organizationId),
                 type,
                 checkRequired("workspaceId", workspaceId),
@@ -248,6 +303,7 @@ private constructor(
         }
 
         id()
+        deploymentRunId()
         organizationId()
         _type().let {
             if (it != JsonValue.from("deployment_run.failed")) {
@@ -274,6 +330,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (deploymentRunId.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("deployment_run.failed")) 1 else 0 } +
             (if (workspaceId.asKnown().isPresent) 1 else 0)
@@ -285,6 +342,7 @@ private constructor(
 
         return other is BetaWebhookDeploymentRunFailedEventData &&
             id == other.id &&
+            deploymentRunId == other.deploymentRunId &&
             organizationId == other.organizationId &&
             type == other.type &&
             workspaceId == other.workspaceId &&
@@ -292,11 +350,11 @@ private constructor(
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, organizationId, type, workspaceId, additionalProperties)
+        Objects.hash(id, deploymentRunId, organizationId, type, workspaceId, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaWebhookDeploymentRunFailedEventData{id=$id, organizationId=$organizationId, type=$type, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
+        "BetaWebhookDeploymentRunFailedEventData{id=$id, deploymentRunId=$deploymentRunId, organizationId=$organizationId, type=$type, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
 }

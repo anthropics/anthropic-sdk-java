@@ -19,6 +19,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionCreatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -36,6 +37,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionCreatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -55,6 +57,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionPendingEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -72,6 +75,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionPendingEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -91,6 +95,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionRunningEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -108,6 +113,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionRunningEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -127,6 +133,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionIdledEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -144,6 +151,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionIdledEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -163,6 +171,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionRequiresActionEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -181,6 +190,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionRequiresActionEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -200,6 +210,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionArchivedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -217,6 +228,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionArchivedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -236,6 +248,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionDeletedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -253,6 +266,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionDeletedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -272,6 +286,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionStatusRescheduledEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -290,6 +305,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionStatusRescheduledEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -309,6 +325,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionStatusRunStartedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -327,6 +344,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionStatusRunStartedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -346,6 +364,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionStatusIdledEventData.builder()
                 .id("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .organizationId("org_011CZkZZAe0sMna4vkBdtrfx")
+                .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .build()
 
@@ -363,6 +382,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionStatusIdledEventData.builder()
                     .id("sesn_011CZkZAtmR3yMPDzynEDxu7")
                     .organizationId("org_011CZkZZAe0sMna4vkBdtrfx")
+                    .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .build()
             )
@@ -382,6 +402,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionStatusTerminatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -400,6 +421,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionStatusTerminatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -419,6 +441,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionThreadCreatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .sessionThreadId("session_thread_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -437,6 +460,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionThreadCreatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .sessionThreadId("session_thread_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -457,6 +481,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionThreadIdledEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .sessionThreadId("session_thread_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -475,6 +500,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionThreadIdledEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .sessionThreadId("session_thread_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -495,6 +521,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionThreadTerminatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .sessionThreadId("session_thread_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -514,6 +541,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionThreadTerminatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .sessionThreadId("session_thread_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -534,6 +562,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionOutcomeEvaluationEndedEventData.builder()
                 .id("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .organizationId("org_011CZkZZAe0sMna4vkBdtrfx")
+                .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
                 .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                 .build()
 
@@ -554,6 +583,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionOutcomeEvaluationEndedEventData.builder()
                     .id("sesn_011CZkZAtmR3yMPDzynEDxu7")
                     .organizationId("org_011CZkZZAe0sMna4vkBdtrfx")
+                    .sessionId("sesn_011CZkZAtmR3yMPDzynEDxu7")
                     .workspaceId("wrkspc_011CZkZaBF1tNoB5wlCeusgy")
                     .build()
             )
@@ -573,6 +603,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookVaultCreatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -590,6 +621,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookVaultCreatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .vaultId("vault_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -609,6 +641,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookVaultArchivedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -626,6 +659,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookVaultArchivedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .vaultId("vault_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -645,6 +679,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookVaultDeletedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -662,6 +697,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookVaultDeletedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .vaultId("vault_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -681,6 +717,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookVaultCredentialCreatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultCredentialId("vault_credential_id")
                 .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -700,6 +737,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookVaultCredentialCreatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .vaultCredentialId("vault_credential_id")
                     .vaultId("vault_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -720,6 +758,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookVaultCredentialArchivedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultCredentialId("vault_credential_id")
                 .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -739,6 +778,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookVaultCredentialArchivedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .vaultCredentialId("vault_credential_id")
                     .vaultId("vault_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -759,6 +799,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookVaultCredentialDeletedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultCredentialId("vault_credential_id")
                 .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -778,6 +819,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookVaultCredentialDeletedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .vaultCredentialId("vault_credential_id")
                     .vaultId("vault_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -798,6 +840,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookVaultCredentialRefreshFailedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultCredentialId("vault_credential_id")
                 .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -819,6 +862,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookVaultCredentialRefreshFailedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .vaultCredentialId("vault_credential_id")
                     .vaultId("vault_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -839,6 +883,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionUpdatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -856,6 +901,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionUpdatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -874,6 +920,7 @@ internal class BetaWebhookEventDataTest {
         val agentCreated =
             BetaWebhookAgentCreatedEventData.builder()
                 .id("id")
+                .agentId("agent_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -891,6 +938,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofAgentCreated(
                 BetaWebhookAgentCreatedEventData.builder()
                     .id("id")
+                    .agentId("agent_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -910,6 +958,7 @@ internal class BetaWebhookEventDataTest {
         val agentArchived =
             BetaWebhookAgentArchivedEventData.builder()
                 .id("id")
+                .agentId("agent_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -927,6 +976,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofAgentArchived(
                 BetaWebhookAgentArchivedEventData.builder()
                     .id("id")
+                    .agentId("agent_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -946,6 +996,7 @@ internal class BetaWebhookEventDataTest {
         val agentDeleted =
             BetaWebhookAgentDeletedEventData.builder()
                 .id("id")
+                .agentId("agent_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -963,6 +1014,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofAgentDeleted(
                 BetaWebhookAgentDeletedEventData.builder()
                     .id("id")
+                    .agentId("agent_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -982,6 +1034,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentPaused =
             BetaWebhookDeploymentPausedEventData.builder()
                 .id("id")
+                .deploymentId("deployment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -999,6 +1052,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentPaused(
                 BetaWebhookDeploymentPausedEventData.builder()
                     .id("id")
+                    .deploymentId("deployment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1018,6 +1072,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentRunFailed =
             BetaWebhookDeploymentRunFailedEventData.builder()
                 .id("id")
+                .deploymentRunId("deployment_run_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1035,6 +1090,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentRunFailed(
                 BetaWebhookDeploymentRunFailedEventData.builder()
                     .id("id")
+                    .deploymentRunId("deployment_run_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1054,6 +1110,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentCreated =
             BetaWebhookDeploymentCreatedEventData.builder()
                 .id("id")
+                .deploymentId("deployment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1071,6 +1128,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentCreated(
                 BetaWebhookDeploymentCreatedEventData.builder()
                     .id("id")
+                    .deploymentId("deployment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1090,6 +1148,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentUpdated =
             BetaWebhookDeploymentUpdatedEventData.builder()
                 .id("id")
+                .deploymentId("deployment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1107,6 +1166,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentUpdated(
                 BetaWebhookDeploymentUpdatedEventData.builder()
                     .id("id")
+                    .deploymentId("deployment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1126,6 +1186,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentUnpaused =
             BetaWebhookDeploymentUnpausedEventData.builder()
                 .id("id")
+                .deploymentId("deployment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1143,6 +1204,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentUnpaused(
                 BetaWebhookDeploymentUnpausedEventData.builder()
                     .id("id")
+                    .deploymentId("deployment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1162,6 +1224,7 @@ internal class BetaWebhookEventDataTest {
         val agentUpdated =
             BetaWebhookAgentUpdatedEventData.builder()
                 .id("id")
+                .agentId("agent_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1179,6 +1242,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofAgentUpdated(
                 BetaWebhookAgentUpdatedEventData.builder()
                     .id("id")
+                    .agentId("agent_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1198,6 +1262,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentArchived =
             BetaWebhookDeploymentArchivedEventData.builder()
                 .id("id")
+                .deploymentId("deployment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1215,6 +1280,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentArchived(
                 BetaWebhookDeploymentArchivedEventData.builder()
                     .id("id")
+                    .deploymentId("deployment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1234,6 +1300,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentRunStarted =
             BetaWebhookDeploymentRunStartedEventData.builder()
                 .id("id")
+                .deploymentRunId("deployment_run_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1251,6 +1318,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentRunStarted(
                 BetaWebhookDeploymentRunStartedEventData.builder()
                     .id("id")
+                    .deploymentRunId("deployment_run_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1270,6 +1338,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentDeleted =
             BetaWebhookDeploymentDeletedEventData.builder()
                 .id("id")
+                .deploymentId("deployment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1287,6 +1356,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentDeleted(
                 BetaWebhookDeploymentDeletedEventData.builder()
                     .id("id")
+                    .deploymentId("deployment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1306,6 +1376,7 @@ internal class BetaWebhookEventDataTest {
         val deploymentRunSucceeded =
             BetaWebhookDeploymentRunSucceededEventData.builder()
                 .id("id")
+                .deploymentRunId("deployment_run_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1324,6 +1395,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofDeploymentRunSucceeded(
                 BetaWebhookDeploymentRunSucceededEventData.builder()
                     .id("id")
+                    .deploymentRunId("deployment_run_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1343,6 +1415,7 @@ internal class BetaWebhookEventDataTest {
         val environmentCreated =
             BetaWebhookEnvironmentCreatedEventData.builder()
                 .id("id")
+                .environmentId("environment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1360,6 +1433,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofEnvironmentCreated(
                 BetaWebhookEnvironmentCreatedEventData.builder()
                     .id("id")
+                    .environmentId("environment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1379,6 +1453,7 @@ internal class BetaWebhookEventDataTest {
         val environmentUpdated =
             BetaWebhookEnvironmentUpdatedEventData.builder()
                 .id("id")
+                .environmentId("environment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1396,6 +1471,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofEnvironmentUpdated(
                 BetaWebhookEnvironmentUpdatedEventData.builder()
                     .id("id")
+                    .environmentId("environment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1415,6 +1491,7 @@ internal class BetaWebhookEventDataTest {
         val environmentArchived =
             BetaWebhookEnvironmentArchivedEventData.builder()
                 .id("id")
+                .environmentId("environment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1432,6 +1509,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofEnvironmentArchived(
                 BetaWebhookEnvironmentArchivedEventData.builder()
                     .id("id")
+                    .environmentId("environment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1451,6 +1529,7 @@ internal class BetaWebhookEventDataTest {
         val environmentDeleted =
             BetaWebhookEnvironmentDeletedEventData.builder()
                 .id("id")
+                .environmentId("environment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1468,6 +1547,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofEnvironmentDeleted(
                 BetaWebhookEnvironmentDeletedEventData.builder()
                     .id("id")
+                    .environmentId("environment_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1487,6 +1567,7 @@ internal class BetaWebhookEventDataTest {
         val memoryStoreCreated =
             BetaWebhookMemoryStoreCreatedEventData.builder()
                 .id("id")
+                .memoryStoreId("memory_store_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1504,6 +1585,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofMemoryStoreCreated(
                 BetaWebhookMemoryStoreCreatedEventData.builder()
                     .id("id")
+                    .memoryStoreId("memory_store_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1523,6 +1605,7 @@ internal class BetaWebhookEventDataTest {
         val memoryStoreArchived =
             BetaWebhookMemoryStoreArchivedEventData.builder()
                 .id("id")
+                .memoryStoreId("memory_store_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1540,6 +1623,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofMemoryStoreArchived(
                 BetaWebhookMemoryStoreArchivedEventData.builder()
                     .id("id")
+                    .memoryStoreId("memory_store_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1559,6 +1643,7 @@ internal class BetaWebhookEventDataTest {
         val memoryStoreDeleted =
             BetaWebhookMemoryStoreDeletedEventData.builder()
                 .id("id")
+                .memoryStoreId("memory_store_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
@@ -1576,6 +1661,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofMemoryStoreDeleted(
                 BetaWebhookMemoryStoreDeletedEventData.builder()
                     .id("id")
+                    .memoryStoreId("memory_store_id")
                     .organizationId("organization_id")
                     .workspaceId("workspace_id")
                     .build()
@@ -1596,6 +1682,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookSessionBudgetReachedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
@@ -1613,6 +1700,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookSessionBudgetReachedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .sessionId("session_id")
                     .workspaceId("workspace_id")
                     .build()
             )
@@ -1633,6 +1721,7 @@ internal class BetaWebhookEventDataTest {
                 .id("id")
                 .enforcementActionId("enforcement_action_id")
                 .organizationId("organization_id")
+                .userProfileId("user_profile_id")
                 .build()
 
         val betaWebhookEventData =
@@ -1658,6 +1747,7 @@ internal class BetaWebhookEventDataTest {
                     .id("id")
                     .enforcementActionId("enforcement_action_id")
                     .organizationId("organization_id")
+                    .userProfileId("user_profile_id")
                     .build()
             )
 
@@ -1677,6 +1767,7 @@ internal class BetaWebhookEventDataTest {
                 .id("id")
                 .enforcementActionId("enforcement_action_id")
                 .organizationId("organization_id")
+                .userProfileId("user_profile_id")
                 .build()
 
         val betaWebhookEventData =
@@ -1702,6 +1793,7 @@ internal class BetaWebhookEventDataTest {
                     .id("id")
                     .enforcementActionId("enforcement_action_id")
                     .organizationId("organization_id")
+                    .userProfileId("user_profile_id")
                     .build()
             )
 
@@ -1720,6 +1812,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookUserProfileProgramStatusUpdatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .userProfileId("user_profile_id")
                 .build()
 
         val betaWebhookEventData =
@@ -1742,6 +1835,7 @@ internal class BetaWebhookEventDataTest {
                 BetaWebhookUserProfileProgramStatusUpdatedEventData.builder()
                     .id("id")
                     .organizationId("organization_id")
+                    .userProfileId("user_profile_id")
                     .build()
             )
 
@@ -1759,6 +1853,7 @@ internal class BetaWebhookEventDataTest {
         val externalKeyFailed =
             BetaWebhookExternalKeyFailedEventData.builder()
                 .id("id")
+                .externalKeyId("external_key_id")
                 .organizationId("organization_id")
                 .build()
 
@@ -1775,6 +1870,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofExternalKeyFailed(
                 BetaWebhookExternalKeyFailedEventData.builder()
                     .id("id")
+                    .externalKeyId("external_key_id")
                     .organizationId("organization_id")
                     .build()
             )
@@ -1793,6 +1889,7 @@ internal class BetaWebhookEventDataTest {
         val externalKeyRecovered =
             BetaWebhookExternalKeyRecoveredEventData.builder()
                 .id("id")
+                .externalKeyId("external_key_id")
                 .organizationId("organization_id")
                 .build()
 
@@ -1809,6 +1906,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofExternalKeyRecovered(
                 BetaWebhookExternalKeyRecoveredEventData.builder()
                     .id("id")
+                    .externalKeyId("external_key_id")
                     .organizationId("organization_id")
                     .build()
             )
@@ -1827,6 +1925,7 @@ internal class BetaWebhookEventDataTest {
         val externalStorageFailed =
             BetaWebhookExternalStorageFailedEventData.builder()
                 .id("id")
+                .externalStorageId("external_storage_id")
                 .organizationId("organization_id")
                 .build()
 
@@ -1844,6 +1943,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofExternalStorageFailed(
                 BetaWebhookExternalStorageFailedEventData.builder()
                     .id("id")
+                    .externalStorageId("external_storage_id")
                     .organizationId("organization_id")
                     .build()
             )
@@ -1862,6 +1962,7 @@ internal class BetaWebhookEventDataTest {
         val externalStorageRecovered =
             BetaWebhookExternalStorageRecoveredEventData.builder()
                 .id("id")
+                .externalStorageId("external_storage_id")
                 .organizationId("organization_id")
                 .build()
 
@@ -1879,6 +1980,7 @@ internal class BetaWebhookEventDataTest {
             BetaWebhookEventData.ofExternalStorageRecovered(
                 BetaWebhookExternalStorageRecoveredEventData.builder()
                     .id("id")
+                    .externalStorageId("external_storage_id")
                     .organizationId("organization_id")
                     .build()
             )
@@ -1902,10 +2004,20 @@ internal class BetaWebhookEventDataTest {
                             "type" to "unknown_variant",
                             "id" to "id",
                             "organization_id" to "organization_id",
+                            "session_id" to "session_id",
                             "workspace_id" to "workspace_id",
                             "session_thread_id" to "session_thread_id",
                             "vault_id" to "vault_id",
+                            "vault_credential_id" to "vault_credential_id",
+                            "agent_id" to "agent_id",
+                            "deployment_id" to "deployment_id",
+                            "deployment_run_id" to "deployment_run_id",
+                            "environment_id" to "environment_id",
+                            "memory_store_id" to "memory_store_id",
                             "enforcement_action_id" to "enforcement_action_id",
+                            "user_profile_id" to "user_profile_id",
+                            "external_key_id" to "external_key_id",
+                            "external_storage_id" to "external_storage_id",
                         )
                     ),
                     jacksonTypeRef<BetaWebhookEventData>(),
@@ -1916,10 +2028,20 @@ internal class BetaWebhookEventDataTest {
 
         assertThat(betaWebhookEventData.id()).isEqualTo("id")
         assertThat(betaWebhookEventData.organizationId()).isEqualTo("organization_id")
+        assertThat(betaWebhookEventData.sessionId()).contains("session_id")
         assertThat(betaWebhookEventData.workspaceId()).contains("workspace_id")
         assertThat(betaWebhookEventData.sessionThreadId()).contains("session_thread_id")
         assertThat(betaWebhookEventData.vaultId()).contains("vault_id")
+        assertThat(betaWebhookEventData.vaultCredentialId()).contains("vault_credential_id")
+        assertThat(betaWebhookEventData.agentId()).contains("agent_id")
+        assertThat(betaWebhookEventData.deploymentId()).contains("deployment_id")
+        assertThat(betaWebhookEventData.deploymentRunId()).contains("deployment_run_id")
+        assertThat(betaWebhookEventData.environmentId()).contains("environment_id")
+        assertThat(betaWebhookEventData.memoryStoreId()).contains("memory_store_id")
         assertThat(betaWebhookEventData.enforcementActionId()).contains("enforcement_action_id")
+        assertThat(betaWebhookEventData.userProfileId()).contains("user_profile_id")
+        assertThat(betaWebhookEventData.externalKeyId()).contains("external_key_id")
+        assertThat(betaWebhookEventData.externalStorageId()).contains("external_storage_id")
 
         val mismatchedBetaWebhookEventData =
             jsonMapper()
@@ -1929,10 +2051,20 @@ internal class BetaWebhookEventDataTest {
                             "type" to "unknown_variant",
                             "id" to listOf("invalid"),
                             "organization_id" to listOf("invalid"),
+                            "session_id" to listOf("invalid"),
                             "workspace_id" to listOf("invalid"),
                             "session_thread_id" to listOf("invalid"),
                             "vault_id" to listOf("invalid"),
+                            "vault_credential_id" to listOf("invalid"),
+                            "agent_id" to listOf("invalid"),
+                            "deployment_id" to listOf("invalid"),
+                            "deployment_run_id" to listOf("invalid"),
+                            "environment_id" to listOf("invalid"),
+                            "memory_store_id" to listOf("invalid"),
                             "enforcement_action_id" to listOf("invalid"),
+                            "user_profile_id" to listOf("invalid"),
+                            "external_key_id" to listOf("invalid"),
+                            "external_storage_id" to listOf("invalid"),
                         )
                     ),
                     jacksonTypeRef<BetaWebhookEventData>(),
@@ -1942,10 +2074,20 @@ internal class BetaWebhookEventDataTest {
         assertThrows<AnthropicInvalidDataException> {
             mismatchedBetaWebhookEventData.organizationId()
         }
+        assertThat(mismatchedBetaWebhookEventData.sessionId()).isEmpty
         assertThat(mismatchedBetaWebhookEventData.workspaceId()).isEmpty
         assertThat(mismatchedBetaWebhookEventData.sessionThreadId()).isEmpty
         assertThat(mismatchedBetaWebhookEventData.vaultId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.vaultCredentialId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.agentId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.deploymentId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.deploymentRunId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.environmentId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.memoryStoreId()).isEmpty
         assertThat(mismatchedBetaWebhookEventData.enforcementActionId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.userProfileId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.externalKeyId()).isEmpty
+        assertThat(mismatchedBetaWebhookEventData.externalStorageId()).isEmpty
     }
 
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
@@ -1967,10 +2109,20 @@ internal class BetaWebhookEventDataTest {
 
         assertThrows<AnthropicInvalidDataException> { betaWebhookEventData.id() }
         assertThrows<AnthropicInvalidDataException> { betaWebhookEventData.organizationId() }
+        assertThat(betaWebhookEventData.sessionId()).isEmpty
         assertThat(betaWebhookEventData.workspaceId()).isEmpty
         assertThat(betaWebhookEventData.sessionThreadId()).isEmpty
         assertThat(betaWebhookEventData.vaultId()).isEmpty
+        assertThat(betaWebhookEventData.vaultCredentialId()).isEmpty
+        assertThat(betaWebhookEventData.agentId()).isEmpty
+        assertThat(betaWebhookEventData.deploymentId()).isEmpty
+        assertThat(betaWebhookEventData.deploymentRunId()).isEmpty
+        assertThat(betaWebhookEventData.environmentId()).isEmpty
+        assertThat(betaWebhookEventData.memoryStoreId()).isEmpty
         assertThat(betaWebhookEventData.enforcementActionId()).isEmpty
+        assertThat(betaWebhookEventData.userProfileId()).isEmpty
+        assertThat(betaWebhookEventData.externalKeyId()).isEmpty
+        assertThat(betaWebhookEventData.externalStorageId()).isEmpty
     }
 
     private fun presentVariants(

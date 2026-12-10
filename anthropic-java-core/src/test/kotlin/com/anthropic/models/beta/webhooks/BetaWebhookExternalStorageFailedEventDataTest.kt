@@ -12,10 +12,13 @@ internal class BetaWebhookExternalStorageFailedEventDataTest {
         val betaWebhookExternalStorageFailedEventData =
             BetaWebhookExternalStorageFailedEventData.builder()
                 .id("id")
+                .externalStorageId("external_storage_id")
                 .organizationId("organization_id")
                 .build()
 
         assertThat(betaWebhookExternalStorageFailedEventData.id()).isEqualTo("id")
+        assertThat(betaWebhookExternalStorageFailedEventData.externalStorageId())
+            .isEqualTo("external_storage_id")
         assertThat(betaWebhookExternalStorageFailedEventData.organizationId())
             .isEqualTo("organization_id")
     }
@@ -26,6 +29,7 @@ internal class BetaWebhookExternalStorageFailedEventDataTest {
         val betaWebhookExternalStorageFailedEventData =
             BetaWebhookExternalStorageFailedEventData.builder()
                 .id("id")
+                .externalStorageId("external_storage_id")
                 .organizationId("organization_id")
                 .build()
 

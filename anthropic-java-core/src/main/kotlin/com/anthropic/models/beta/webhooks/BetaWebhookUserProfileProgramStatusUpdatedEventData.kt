@@ -19,6 +19,7 @@ private constructor(
     private val id: JsonField<String>,
     private val organizationId: JsonField<String>,
     private val type: JsonValue,
+    private val userProfileId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -29,14 +30,20 @@ private constructor(
         @ExcludeMissing
         organizationId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, organizationId, type, mutableMapOf())
+        @JsonProperty("user_profile_id")
+        @ExcludeMissing
+        userProfileId: JsonField<String> = JsonMissing.of(),
+    ) : this(id, organizationId, type, userProfileId, mutableMapOf())
 
     /**
-     * ID of the user profile that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
     fun id(): String = id.getRequired("id")
 
     /**
@@ -57,11 +64,24 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * ID of the user profile that triggered the event.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun userProfileId(): String = userProfileId.getRequired("user_profile_id")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -71,6 +91,15 @@ private constructor(
     @JsonProperty("organization_id")
     @ExcludeMissing
     fun _organizationId(): JsonField<String> = organizationId
+
+    /**
+     * Returns the raw JSON value of [userProfileId].
+     *
+     * Unlike [userProfileId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("user_profile_id")
+    @ExcludeMissing
+    fun _userProfileId(): JsonField<String> = userProfileId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -94,6 +123,7 @@ private constructor(
          * ```java
          * .id()
          * .organizationId()
+         * .userProfileId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -105,6 +135,7 @@ private constructor(
         private var id: JsonField<String>? = null
         private var organizationId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("user_profile.program_status_updated")
+        private var userProfileId: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -115,12 +146,16 @@ private constructor(
             id = betaWebhookUserProfileProgramStatusUpdatedEventData.id
             organizationId = betaWebhookUserProfileProgramStatusUpdatedEventData.organizationId
             type = betaWebhookUserProfileProgramStatusUpdatedEventData.type
+            userProfileId = betaWebhookUserProfileProgramStatusUpdatedEventData.userProfileId
             additionalProperties =
                 betaWebhookUserProfileProgramStatusUpdatedEventData.additionalProperties
                     .toMutableMap()
         }
 
-        /** ID of the user profile that triggered the event. */
+        /** ID of the resource named by the prefix of `type`. */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -129,6 +164,9 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         fun organizationId(organizationId: String) = organizationId(JsonField.of(organizationId))
@@ -158,6 +196,20 @@ private constructor(
          */
         fun type(type: JsonValue) = apply { this.type = type }
 
+        /** ID of the user profile that triggered the event. */
+        fun userProfileId(userProfileId: String) = userProfileId(JsonField.of(userProfileId))
+
+        /**
+         * Sets [Builder.userProfileId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.userProfileId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun userProfileId(userProfileId: JsonField<String>) = apply {
+            this.userProfileId = userProfileId
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -186,6 +238,7 @@ private constructor(
          * ```java
          * .id()
          * .organizationId()
+         * .userProfileId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -195,6 +248,7 @@ private constructor(
                 checkRequired("id", id),
                 checkRequired("organizationId", organizationId),
                 type,
+                checkRequired("userProfileId", userProfileId),
                 additionalProperties.toMutableMap(),
             )
     }
@@ -221,6 +275,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        userProfileId()
         validated = true
     }
 
@@ -241,7 +296,8 @@ private constructor(
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
-            type.let { if (it == JsonValue.from("user_profile.program_status_updated")) 1 else 0 }
+            type.let { if (it == JsonValue.from("user_profile.program_status_updated")) 1 else 0 } +
+            (if (userProfileId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -252,15 +308,16 @@ private constructor(
             id == other.id &&
             organizationId == other.organizationId &&
             type == other.type &&
+            userProfileId == other.userProfileId &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, organizationId, type, additionalProperties)
+        Objects.hash(id, organizationId, type, userProfileId, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaWebhookUserProfileProgramStatusUpdatedEventData{id=$id, organizationId=$organizationId, type=$type, additionalProperties=$additionalProperties}"
+        "BetaWebhookUserProfileProgramStatusUpdatedEventData{id=$id, organizationId=$organizationId, type=$type, userProfileId=$userProfileId, additionalProperties=$additionalProperties}"
 }

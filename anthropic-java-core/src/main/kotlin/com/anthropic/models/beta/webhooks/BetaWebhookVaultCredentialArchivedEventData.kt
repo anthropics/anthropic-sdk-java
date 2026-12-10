@@ -19,6 +19,7 @@ private constructor(
     private val id: JsonField<String>,
     private val organizationId: JsonField<String>,
     private val type: JsonValue,
+    private val vaultCredentialId: JsonField<String>,
     private val vaultId: JsonField<String>,
     private val workspaceId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -31,18 +32,24 @@ private constructor(
         @ExcludeMissing
         organizationId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+        @JsonProperty("vault_credential_id")
+        @ExcludeMissing
+        vaultCredentialId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("vault_id") @ExcludeMissing vaultId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("workspace_id")
         @ExcludeMissing
         workspaceId: JsonField<String> = JsonMissing.of(),
-    ) : this(id, organizationId, type, vaultId, workspaceId, mutableMapOf())
+    ) : this(id, organizationId, type, vaultCredentialId, vaultId, workspaceId, mutableMapOf())
 
     /**
-     * ID of the vault credential that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
     fun id(): String = id.getRequired("id")
 
     /**
@@ -63,6 +70,14 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * ID of the vault credential that triggered the event.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun vaultCredentialId(): String = vaultCredentialId.getRequired("vault_credential_id")
+
+    /**
      * ID of the vault that owns this credential.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -81,7 +96,12 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -91,6 +111,16 @@ private constructor(
     @JsonProperty("organization_id")
     @ExcludeMissing
     fun _organizationId(): JsonField<String> = organizationId
+
+    /**
+     * Returns the raw JSON value of [vaultCredentialId].
+     *
+     * Unlike [vaultCredentialId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("vault_credential_id")
+    @ExcludeMissing
+    fun _vaultCredentialId(): JsonField<String> = vaultCredentialId
 
     /**
      * Returns the raw JSON value of [vaultId].
@@ -130,6 +160,7 @@ private constructor(
          * ```java
          * .id()
          * .organizationId()
+         * .vaultCredentialId()
          * .vaultId()
          * .workspaceId()
          * ```
@@ -143,6 +174,7 @@ private constructor(
         private var id: JsonField<String>? = null
         private var organizationId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("vault_credential.archived")
+        private var vaultCredentialId: JsonField<String>? = null
         private var vaultId: JsonField<String>? = null
         private var workspaceId: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -154,13 +186,17 @@ private constructor(
             id = betaWebhookVaultCredentialArchivedEventData.id
             organizationId = betaWebhookVaultCredentialArchivedEventData.organizationId
             type = betaWebhookVaultCredentialArchivedEventData.type
+            vaultCredentialId = betaWebhookVaultCredentialArchivedEventData.vaultCredentialId
             vaultId = betaWebhookVaultCredentialArchivedEventData.vaultId
             workspaceId = betaWebhookVaultCredentialArchivedEventData.workspaceId
             additionalProperties =
                 betaWebhookVaultCredentialArchivedEventData.additionalProperties.toMutableMap()
         }
 
-        /** ID of the vault credential that triggered the event. */
+        /** ID of the resource named by the prefix of `type`. */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -169,6 +205,9 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         fun organizationId(organizationId: String) = organizationId(JsonField.of(organizationId))
@@ -197,6 +236,21 @@ private constructor(
          * value.
          */
         fun type(type: JsonValue) = apply { this.type = type }
+
+        /** ID of the vault credential that triggered the event. */
+        fun vaultCredentialId(vaultCredentialId: String) =
+            vaultCredentialId(JsonField.of(vaultCredentialId))
+
+        /**
+         * Sets [Builder.vaultCredentialId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.vaultCredentialId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun vaultCredentialId(vaultCredentialId: JsonField<String>) = apply {
+            this.vaultCredentialId = vaultCredentialId
+        }
 
         /** ID of the vault that owns this credential. */
         fun vaultId(vaultId: String) = vaultId(JsonField.of(vaultId))
@@ -248,6 +302,7 @@ private constructor(
          * ```java
          * .id()
          * .organizationId()
+         * .vaultCredentialId()
          * .vaultId()
          * .workspaceId()
          * ```
@@ -259,6 +314,7 @@ private constructor(
                 checkRequired("id", id),
                 checkRequired("organizationId", organizationId),
                 type,
+                checkRequired("vaultCredentialId", vaultCredentialId),
                 checkRequired("vaultId", vaultId),
                 checkRequired("workspaceId", workspaceId),
                 additionalProperties.toMutableMap(),
@@ -287,6 +343,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        vaultCredentialId()
         vaultId()
         workspaceId()
         validated = true
@@ -310,6 +367,7 @@ private constructor(
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("vault_credential.archived")) 1 else 0 } +
+            (if (vaultCredentialId.asKnown().isPresent) 1 else 0) +
             (if (vaultId.asKnown().isPresent) 1 else 0) +
             (if (workspaceId.asKnown().isPresent) 1 else 0)
 
@@ -322,17 +380,26 @@ private constructor(
             id == other.id &&
             organizationId == other.organizationId &&
             type == other.type &&
+            vaultCredentialId == other.vaultCredentialId &&
             vaultId == other.vaultId &&
             workspaceId == other.workspaceId &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, organizationId, type, vaultId, workspaceId, additionalProperties)
+        Objects.hash(
+            id,
+            organizationId,
+            type,
+            vaultCredentialId,
+            vaultId,
+            workspaceId,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaWebhookVaultCredentialArchivedEventData{id=$id, organizationId=$organizationId, type=$type, vaultId=$vaultId, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
+        "BetaWebhookVaultCredentialArchivedEventData{id=$id, organizationId=$organizationId, type=$type, vaultCredentialId=$vaultCredentialId, vaultId=$vaultId, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
 }
