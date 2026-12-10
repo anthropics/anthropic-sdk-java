@@ -1,6 +1,7 @@
 package com.anthropic.models.organization.spendlimits.increaserequests
 
 import com.anthropic.core.jsonMapper
+import com.anthropic.models.organization.spendlimits.SpendLimitAutoRaise
 import com.anthropic.models.organization.spendlimits.SpendLimitPeriod
 import com.anthropic.models.organization.spendlimits.SpendLimitUserActor
 import com.anthropic.models.organization.spendlimits.SpendSummary
@@ -26,6 +27,7 @@ internal class SpendLimitIncreaseRequestTest {
                 )
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .period(SpendLimitPeriod.DAILY)
+                .resolution(SpendLimitIncreaseRequestDecisionResolution.builder().build())
                 .resolvedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .resolvedBy(
                     SpendLimitUserActor.builder()
@@ -46,6 +48,13 @@ internal class SpendLimitIncreaseRequestTest {
                                 .build()
                         )
                         .amount("50000")
+                        .autoRaise(
+                            SpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .currency("USD")
                         .period(SpendLimitPeriod.DAILY)
                         .periodToDateSpend("12050.5")
@@ -72,6 +81,12 @@ internal class SpendLimitIncreaseRequestTest {
         assertThat(spendLimitIncreaseRequest.createdAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(spendLimitIncreaseRequest.period()).isEqualTo(SpendLimitPeriod.DAILY)
+        assertThat(spendLimitIncreaseRequest.resolution())
+            .contains(
+                SpendLimitIncreaseRequestResolution.ofDecision(
+                    SpendLimitIncreaseRequestDecisionResolution.builder().build()
+                )
+            )
         assertThat(spendLimitIncreaseRequest.resolvedAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(spendLimitIncreaseRequest.resolvedBy())
@@ -97,6 +112,13 @@ internal class SpendLimitIncreaseRequestTest {
                             .build()
                     )
                     .amount("50000")
+                    .autoRaise(
+                        SpendLimitAutoRaise.builder()
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .amountRevertsTo("50000")
+                            .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                            .build()
+                    )
                     .currency("USD")
                     .period(SpendLimitPeriod.DAILY)
                     .periodToDateSpend("12050.5")
@@ -125,6 +147,7 @@ internal class SpendLimitIncreaseRequestTest {
                 )
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .period(SpendLimitPeriod.DAILY)
+                .resolution(SpendLimitIncreaseRequestDecisionResolution.builder().build())
                 .resolvedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .resolvedBy(
                     SpendLimitUserActor.builder()
@@ -145,6 +168,13 @@ internal class SpendLimitIncreaseRequestTest {
                                 .build()
                         )
                         .amount("50000")
+                        .autoRaise(
+                            SpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .currency("USD")
                         .period(SpendLimitPeriod.DAILY)
                         .periodToDateSpend("12050.5")

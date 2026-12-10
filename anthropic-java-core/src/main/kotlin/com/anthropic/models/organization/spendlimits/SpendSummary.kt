@@ -32,6 +32,7 @@ class SpendSummary
 private constructor(
     private val actor: JsonField<Actor>,
     private val amount: JsonField<String>,
+    private val autoRaise: JsonField<SpendLimitAutoRaise>,
     private val currency: JsonField<String>,
     private val period: JsonField<SpendLimitPeriod>,
     private val periodToDateSpend: JsonField<String>,
@@ -45,6 +46,9 @@ private constructor(
     private constructor(
         @JsonProperty("actor") @ExcludeMissing actor: JsonField<Actor> = JsonMissing.of(),
         @JsonProperty("amount") @ExcludeMissing amount: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_raise")
+        @ExcludeMissing
+        autoRaise: JsonField<SpendLimitAutoRaise> = JsonMissing.of(),
         @JsonProperty("currency") @ExcludeMissing currency: JsonField<String> = JsonMissing.of(),
         @JsonProperty("period")
         @ExcludeMissing
@@ -60,6 +64,7 @@ private constructor(
     ) : this(
         actor,
         amount,
+        autoRaise,
         currency,
         period,
         periodToDateSpend,
@@ -84,6 +89,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun amount(): Optional<String> = amount.getOptional("amount")
+
+    /**
+     * The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the
+     * member's own per-user limit (type `user`) and that limit has an automatic raise.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun autoRaise(): Optional<SpendLimitAutoRaise> = autoRaise.getOptional("auto_raise")
 
     /**
      * ISO 4217 code of the organization's billing currency; the unit for `amount` and
@@ -144,6 +158,15 @@ private constructor(
      * Unlike [amount], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("amount") @ExcludeMissing fun _amount(): JsonField<String> = amount
+
+    /**
+     * Returns the raw JSON value of [autoRaise].
+     *
+     * Unlike [autoRaise], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("auto_raise")
+    @ExcludeMissing
+    fun _autoRaise(): JsonField<SpendLimitAutoRaise> = autoRaise
 
     /**
      * Returns the raw JSON value of [currency].
@@ -213,6 +236,7 @@ private constructor(
          * ```java
          * .actor()
          * .amount()
+         * .autoRaise()
          * .currency()
          * .period()
          * .periodToDateSpend()
@@ -229,6 +253,7 @@ private constructor(
 
         private var actor: JsonField<Actor>? = null
         private var amount: JsonField<String>? = null
+        private var autoRaise: JsonField<SpendLimitAutoRaise>? = null
         private var currency: JsonField<String>? = null
         private var period: JsonField<SpendLimitPeriod>? = null
         private var periodToDateSpend: JsonField<String>? = null
@@ -241,6 +266,7 @@ private constructor(
         internal fun from(spendSummary: SpendSummary) = apply {
             actor = spendSummary.actor
             amount = spendSummary.amount
+            autoRaise = spendSummary.autoRaise
             currency = spendSummary.currency
             period = spendSummary.period
             periodToDateSpend = spendSummary.periodToDateSpend
@@ -295,6 +321,26 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun amount(amount: JsonField<String>) = apply { this.amount = amount }
+
+        /**
+         * The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is
+         * the member's own per-user limit (type `user`) and that limit has an automatic raise.
+         */
+        fun autoRaise(autoRaise: SpendLimitAutoRaise?) = autoRaise(JsonField.ofNullable(autoRaise))
+
+        /** Alias for calling [Builder.autoRaise] with `autoRaise.orElse(null)`. */
+        fun autoRaise(autoRaise: Optional<SpendLimitAutoRaise>) = autoRaise(autoRaise.getOrNull())
+
+        /**
+         * Sets [Builder.autoRaise] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoRaise] with a well-typed [SpendLimitAutoRaise] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoRaise(autoRaise: JsonField<SpendLimitAutoRaise>) = apply {
+            this.autoRaise = autoRaise
+        }
 
         /**
          * ISO 4217 code of the organization's billing currency; the unit for `amount` and
@@ -558,6 +604,7 @@ private constructor(
          * ```java
          * .actor()
          * .amount()
+         * .autoRaise()
          * .currency()
          * .period()
          * .periodToDateSpend()
@@ -572,6 +619,7 @@ private constructor(
             SpendSummary(
                 checkRequired("actor", actor),
                 checkRequired("amount", amount),
+                checkRequired("autoRaise", autoRaise),
                 checkRequired("currency", currency),
                 checkRequired("period", period),
                 checkRequired("periodToDateSpend", periodToDateSpend),
@@ -599,6 +647,7 @@ private constructor(
 
         actor().validate()
         amount()
+        autoRaise().ifPresent { it.validate() }
         currency()
         period().validate()
         periodToDateSpend()
@@ -625,6 +674,7 @@ private constructor(
     internal fun validity(): Int =
         (actor.asKnown().getOrNull()?.validity() ?: 0) +
             (if (amount.asKnown().isPresent) 1 else 0) +
+            (autoRaise.asKnown().getOrNull()?.validity() ?: 0) +
             (if (currency.asKnown().isPresent) 1 else 0) +
             (period.asKnown().getOrNull()?.validity() ?: 0) +
             (if (periodToDateSpend.asKnown().isPresent) 1 else 0) +
@@ -2197,6 +2247,7 @@ private constructor(
         return other is SpendSummary &&
             actor == other.actor &&
             amount == other.amount &&
+            autoRaise == other.autoRaise &&
             currency == other.currency &&
             period == other.period &&
             periodToDateSpend == other.periodToDateSpend &&
@@ -2210,6 +2261,7 @@ private constructor(
         Objects.hash(
             actor,
             amount,
+            autoRaise,
             currency,
             period,
             periodToDateSpend,
@@ -2223,5 +2275,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SpendSummary{actor=$actor, amount=$amount, currency=$currency, period=$period, periodToDateSpend=$periodToDateSpend, scope=$scope, source=$source, spendLimitId=$spendLimitId, additionalProperties=$additionalProperties}"
+        "SpendSummary{actor=$actor, amount=$amount, autoRaise=$autoRaise, currency=$currency, period=$period, periodToDateSpend=$periodToDateSpend, scope=$scope, source=$source, spendLimitId=$spendLimitId, additionalProperties=$additionalProperties}"
 }

@@ -2,6 +2,7 @@ package com.anthropic.models.organization.spendlimits
 
 import com.anthropic.core.jsonMapper
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -20,6 +21,13 @@ internal class SpendSummaryTest {
                         .build()
                 )
                 .amount("50000")
+                .autoRaise(
+                    SpendLimitAutoRaise.builder()
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .amountRevertsTo("50000")
+                        .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                        .build()
+                )
                 .currency("USD")
                 .period(SpendLimitPeriod.DAILY)
                 .periodToDateSpend("12050.5")
@@ -40,6 +48,14 @@ internal class SpendSummaryTest {
                 )
             )
         assertThat(spendSummary.amount()).contains("50000")
+        assertThat(spendSummary.autoRaise())
+            .contains(
+                SpendLimitAutoRaise.builder()
+                    .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .amountRevertsTo("50000")
+                    .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                    .build()
+            )
         assertThat(spendSummary.currency()).isEqualTo("USD")
         assertThat(spendSummary.period()).isEqualTo(SpendLimitPeriod.DAILY)
         assertThat(spendSummary.periodToDateSpend()).isEqualTo("12050.5")
@@ -64,6 +80,13 @@ internal class SpendSummaryTest {
                         .build()
                 )
                 .amount("50000")
+                .autoRaise(
+                    SpendLimitAutoRaise.builder()
+                        .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .amountRevertsTo("50000")
+                        .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                        .build()
+                )
                 .currency("USD")
                 .period(SpendLimitPeriod.DAILY)
                 .periodToDateSpend("12050.5")

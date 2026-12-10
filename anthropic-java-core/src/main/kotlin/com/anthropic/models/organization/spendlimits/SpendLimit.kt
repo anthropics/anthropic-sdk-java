@@ -33,6 +33,7 @@ class SpendLimit
 private constructor(
     private val id: JsonField<String>,
     private val amount: JsonField<String>,
+    private val autoRaise: JsonField<SpendLimitAutoRaise>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val currency: JsonField<String>,
     private val isEnabled: JsonField<Boolean>,
@@ -47,6 +48,9 @@ private constructor(
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("amount") @ExcludeMissing amount: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("auto_raise")
+        @ExcludeMissing
+        autoRaise: JsonField<SpendLimitAutoRaise> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -65,6 +69,7 @@ private constructor(
     ) : this(
         id,
         amount,
+        autoRaise,
         createdAt,
         currency,
         isEnabled,
@@ -92,6 +97,21 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun amount(): Optional<String> = amount.getOptional("amount")
+
+    /**
+     * Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude
+     * Enterprise member's per-user limit can have one. The raise is set when the member's
+     * spend-limit increase request is approved automatically, and Anthropic reverts the limit some
+     * time after the raise's `expires_at`. Setting the limit to a different amount before the
+     * revert, through this API or in claude.ai, ends the raise for good: this field becomes `null`
+     * and the limit is not reverted, even if a later write sets the raised amount again. Setting
+     * the same amount leaves the raise in place, and the limit still reverts. A later period's
+     * automatic approval can start a new raise on the same limit.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun autoRaise(): Optional<SpendLimitAutoRaise> = autoRaise.getOptional("auto_raise")
 
     /**
      * RFC 3339 datetime at which the spend limit was created.
@@ -172,6 +192,15 @@ private constructor(
     @JsonProperty("amount") @ExcludeMissing fun _amount(): JsonField<String> = amount
 
     /**
+     * Returns the raw JSON value of [autoRaise].
+     *
+     * Unlike [autoRaise], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("auto_raise")
+    @ExcludeMissing
+    fun _autoRaise(): JsonField<SpendLimitAutoRaise> = autoRaise
+
+    /**
      * Returns the raw JSON value of [createdAt].
      *
      * Unlike [createdAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -238,6 +267,7 @@ private constructor(
          * ```java
          * .id()
          * .amount()
+         * .autoRaise()
          * .createdAt()
          * .currency()
          * .isEnabled()
@@ -254,6 +284,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var amount: JsonField<String>? = null
+        private var autoRaise: JsonField<SpendLimitAutoRaise>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var currency: JsonField<String>? = null
         private var isEnabled: JsonField<Boolean>? = null
@@ -267,6 +298,7 @@ private constructor(
         internal fun from(spendLimit: SpendLimit) = apply {
             id = spendLimit.id
             amount = spendLimit.amount
+            autoRaise = spendLimit.autoRaise
             createdAt = spendLimit.createdAt
             currency = spendLimit.currency
             isEnabled = spendLimit.isEnabled
@@ -305,6 +337,32 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun amount(amount: JsonField<String>) = apply { this.amount = amount }
+
+        /**
+         * Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude
+         * Enterprise member's per-user limit can have one. The raise is set when the member's
+         * spend-limit increase request is approved automatically, and Anthropic reverts the limit
+         * some time after the raise's `expires_at`. Setting the limit to a different amount before
+         * the revert, through this API or in claude.ai, ends the raise for good: this field becomes
+         * `null` and the limit is not reverted, even if a later write sets the raised amount again.
+         * Setting the same amount leaves the raise in place, and the limit still reverts. A later
+         * period's automatic approval can start a new raise on the same limit.
+         */
+        fun autoRaise(autoRaise: SpendLimitAutoRaise?) = autoRaise(JsonField.ofNullable(autoRaise))
+
+        /** Alias for calling [Builder.autoRaise] with `autoRaise.orElse(null)`. */
+        fun autoRaise(autoRaise: Optional<SpendLimitAutoRaise>) = autoRaise(autoRaise.getOrNull())
+
+        /**
+         * Sets [Builder.autoRaise] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.autoRaise] with a well-typed [SpendLimitAutoRaise] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun autoRaise(autoRaise: JsonField<SpendLimitAutoRaise>) = apply {
+            this.autoRaise = autoRaise
+        }
 
         /** RFC 3339 datetime at which the spend limit was created. */
         fun createdAt(createdAt: OffsetDateTime) = createdAt(JsonField.of(createdAt))
@@ -502,6 +560,7 @@ private constructor(
          * ```java
          * .id()
          * .amount()
+         * .autoRaise()
          * .createdAt()
          * .currency()
          * .isEnabled()
@@ -516,6 +575,7 @@ private constructor(
             SpendLimit(
                 checkRequired("id", id),
                 checkRequired("amount", amount),
+                checkRequired("autoRaise", autoRaise),
                 checkRequired("createdAt", createdAt),
                 checkRequired("currency", currency),
                 checkRequired("isEnabled", isEnabled),
@@ -544,6 +604,7 @@ private constructor(
 
         id()
         amount()
+        autoRaise().ifPresent { it.validate() }
         createdAt()
         currency()
         isEnabled()
@@ -575,6 +636,7 @@ private constructor(
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (amount.asKnown().isPresent) 1 else 0) +
+            (autoRaise.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (currency.asKnown().isPresent) 1 else 0) +
             (if (isEnabled.asKnown().isPresent) 1 else 0) +
@@ -1183,6 +1245,7 @@ private constructor(
         return other is SpendLimit &&
             id == other.id &&
             amount == other.amount &&
+            autoRaise == other.autoRaise &&
             createdAt == other.createdAt &&
             currency == other.currency &&
             isEnabled == other.isEnabled &&
@@ -1197,6 +1260,7 @@ private constructor(
         Objects.hash(
             id,
             amount,
+            autoRaise,
             createdAt,
             currency,
             isEnabled,
@@ -1211,5 +1275,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SpendLimit{id=$id, amount=$amount, createdAt=$createdAt, currency=$currency, isEnabled=$isEnabled, period=$period, scope=$scope, type=$type, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "SpendLimit{id=$id, amount=$amount, autoRaise=$autoRaise, createdAt=$createdAt, currency=$currency, isEnabled=$isEnabled, period=$period, scope=$scope, type=$type, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }
