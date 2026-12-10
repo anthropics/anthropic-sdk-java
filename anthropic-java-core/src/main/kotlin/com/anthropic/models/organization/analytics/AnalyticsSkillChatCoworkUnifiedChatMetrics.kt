@@ -34,7 +34,7 @@ private constructor(
 
     /**
      * Same measure as `chat_metrics.distinct_conversation_skill_used_count`, for activity recorded
-     * while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
+     * while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in
      * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -119,8 +119,8 @@ private constructor(
 
         /**
          * Same measure as `chat_metrics.distinct_conversation_skill_used_count`, for activity
-         * recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical
-         * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+         * recorded while members had Chat and Cowork unified turned on. Approximate (typical error
+         * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
          * computed.
          */
         fun distinctConversationSkillUsedCount(distinctConversationSkillUsedCount: Long?) =

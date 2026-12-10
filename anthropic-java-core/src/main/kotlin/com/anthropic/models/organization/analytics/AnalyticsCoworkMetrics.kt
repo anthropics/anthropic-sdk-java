@@ -149,8 +149,8 @@ private constructor(
     fun dispatchTurnCount(): Long = dispatchTurnCount.getRequired("dispatch_turn_count")
 
     /**
-     * Number of distinct connectors used in Cowork sessions. Approximate (HLL, typical error <2%)
-     * in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct connectors used in Cowork sessions. Approximate (typical error <2%) in
+     * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -160,8 +160,8 @@ private constructor(
 
     /**
      * Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are
-     * not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode.
-     * Null on aggregated rows where a distinct count cannot be computed.
+     * not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null
+     * on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -170,8 +170,8 @@ private constructor(
         distinctPluginsUsedCount.getOptional("distinct_plugins_used_count")
 
     /**
-     * Number of distinct Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode.
-     * Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Cowork sessions. Approximate (typical error <2%) in date-range mode. Null
+     * on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -180,7 +180,7 @@ private constructor(
         distinctSessionCount.getOptional("distinct_session_count")
 
     /**
-     * Number of distinct skills used in Cowork sessions. Approximate (HLL, typical error <2%) in
+     * Number of distinct skills used in Cowork sessions. Approximate (typical error <2%) in
      * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -246,9 +246,8 @@ private constructor(
 
     /**
      * Number of distinct Cowork sessions with at least one successful file-edit tool call. Null
-     * while the file-edit metrics are not enabled for this organization. Approximate (HLL, typical
-     * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
-     * computed.
+     * while the file-edit metrics are not enabled for this organization. Approximate (typical error
+     * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -583,9 +582,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct connectors used in Cowork sessions. Approximate (HLL, typical error
-         * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
-         * computed.
+         * Number of distinct connectors used in Cowork sessions. Approximate (typical error <2%) in
+         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctConnectorsUsedCount(distinctConnectorsUsedCount: Long?) =
             distinctConnectorsUsedCount(JsonField.ofNullable(distinctConnectorsUsedCount))
@@ -618,7 +616,7 @@ private constructor(
 
         /**
          * Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics
-         * are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range
+         * are not enabled for this organization. Approximate (typical error <2%) in date-range
          * mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctPluginsUsedCount(distinctPluginsUsedCount: Long?) =
@@ -651,8 +649,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct Cowork sessions. Approximate (HLL, typical error <2%) in date-range
-         * mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct Cowork sessions. Approximate (typical error <2%) in date-range mode.
+         * Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSessionCount(distinctSessionCount: Long?) =
             distinctSessionCount(JsonField.ofNullable(distinctSessionCount))
@@ -684,8 +682,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct skills used in Cowork sessions. Approximate (HLL, typical error <2%)
-         * in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct skills used in Cowork sessions. Approximate (typical error <2%) in
+         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSkillsUsedCount(distinctSkillsUsedCount: Long?) =
             distinctSkillsUsedCount(JsonField.ofNullable(distinctSkillsUsedCount))
@@ -879,9 +877,9 @@ private constructor(
 
         /**
          * Number of distinct Cowork sessions with at least one successful file-edit tool call. Null
-         * while the file-edit metrics are not enabled for this organization. Approximate (HLL,
-         * typical error <2%) in date-range mode. Null on aggregated rows where a distinct count
-         * cannot be computed.
+         * while the file-edit metrics are not enabled for this organization. Approximate (typical
+         * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+         * computed.
          */
         fun sessionsWithFileEditsCount(sessionsWithFileEditsCount: Long?) =
             sessionsWithFileEditsCount(JsonField.ofNullable(sessionsWithFileEditsCount))

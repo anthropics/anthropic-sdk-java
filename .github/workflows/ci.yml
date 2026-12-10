@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     name: lint
     runs-on: ${{ github.repository == 'anthropics/anthropic-sdk-java' && 'ubuntu-latest-16core' || 'sdk-ubuntu-latest-16-core' }}
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    if: github.repository == 'anthropics/anthropic-sdk-java' && (github.event_name == 'push' || github.event.pull_request.head.repo.fork)
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -50,7 +50,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ${{ github.repository == 'anthropics/anthropic-sdk-java' && 'ubuntu-latest-16core' || 'sdk-ubuntu-latest-16-core' }}
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    if: github.repository == 'anthropics/anthropic-sdk-java' && (github.event_name == 'push' || github.event.pull_request.head.repo.fork)
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -77,7 +77,7 @@ jobs:
     timeout-minutes: 30
     name: test
     runs-on: ${{ github.repository == 'anthropics/anthropic-sdk-java' && 'ubuntu-latest-16core' || 'sdk-ubuntu-latest-16-core' }}
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    if: github.repository == 'anthropics/anthropic-sdk-java' && (github.event_name == 'push' || github.event.pull_request.head.repo.fork)
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
@@ -161,6 +161,12 @@ jobs:
             echo "Comparing against $FORK_SHA instead, where this branch left synced/published"
             BASE_SHA=$FORK_SHA
           fi
+          # A breaking-change-baseline-<name> tag acknowledges breaks that are not on synced/published.
+          ACK_SHA=$(git for-each-ref --merged HEAD --no-merged 'origin/synced/published' --sort=-committerdate --count=1 --format='%(objectname)' 'refs/tags/breaking-change-baseline-*' 2>/dev/null || echo "")
+          if [ -n "$ACK_SHA" ]; then
+            echo "Comparing against $ACK_SHA instead, whose breaking changes were acknowledged"
+            BASE_SHA=$ACK_SHA
+          fi
           echo "BASE_SHA=$BASE_SHA" >> "$GITHUB_ENV"
 
       - name: Download the base commit's files
@@ -193,7 +199,7 @@ jobs:
     timeout-minutes: 5
     name: ci
     needs: [lint, build, test]
-    if: always()
+    if: always() && github.repository == 'anthropics/anthropic-sdk-java'
     runs-on: 'ubuntu-latest'
     permissions: {}
     steps:

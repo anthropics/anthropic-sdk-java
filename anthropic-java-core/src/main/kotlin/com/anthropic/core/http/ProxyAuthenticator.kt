@@ -50,9 +50,12 @@ fun interface ProxyAuthenticator {
                 Base64.getEncoder().encodeToString("$username:$password".toByteArray(charset))
             val headerValue = "Basic $token"
             return ProxyAuthenticator { _, request, _ ->
-                Optional.of(
-                    request.toBuilder().putHeader("Proxy-Authorization", headerValue).build()
-                )
+                // The proxy already refused these credentials, so it would refuse them again.
+                if (headerValue in request.headers.values("Proxy-Authorization")) Optional.empty()
+                else
+                    Optional.of(
+                        request.toBuilder().putHeader("Proxy-Authorization", headerValue).build()
+                    )
             }
         }
     }

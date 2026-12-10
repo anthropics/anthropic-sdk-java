@@ -43,6 +43,7 @@ private constructor(
     private val actorTypes: List<BetaAnalyticsActorType>?,
     private val agentIds: List<String>?,
     private val apiKeyIds: List<String>?,
+    private val claudeProjectIds: List<String>?,
     private val claudeTagCategories: List<BetaAnalyticsClaudeTagCategory>?,
     private val claudeTagUserIds: List<String>?,
     private val contextWindows: List<BetaAnalyticsContextWindow>?,
@@ -64,6 +65,7 @@ private constructor(
     private val sessionIds: List<String>?,
     private val slackChannelIds: List<String>?,
     private val speeds: List<BetaAnalyticsSpeed>?,
+    private val tags: Tags?,
     private val timeBucketWidth: BetaAnalyticsTimeBucketWidth?,
     private val userProfileIds: List<String>?,
     private val workspaceIds: List<String>?,
@@ -73,8 +75,8 @@ private constructor(
 ) : Params {
 
     /**
-     * Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier
-     * than 2026-01-01T00:00:00Z.
+     * Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z
+     * and, on the first page, on a UTC day no more than 456 days before the current UTC day.
      */
     fun startingAt(): OffsetDateTime = startingAt
 
@@ -109,6 +111,13 @@ private constructor(
     fun apiKeyIds(): Optional<List<String>> = Optional.ofNullable(apiKeyIds)
 
     /**
+     * Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...`
+     * or `chan_...`), matched exactly. Usage outside a Project never matches. Use
+     * `group_by[]=claude_project_id` to break out per-Project values.
+     */
+    fun claudeProjectIds(): Optional<List<String>> = Optional.ofNullable(claudeProjectIds)
+
+    /**
      * Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no
      * category never matches. Use `group_by[]=claude_tag_category` to break out per-category
      * values.
@@ -140,7 +149,8 @@ private constructor(
     /**
      * End of range, exclusive. Required when `time_bucket_width` is set. Without
      * `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range
-     * may span at most 31 days.
+     * may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the
+     * limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
      */
     fun endingAt(): Optional<OffsetDateTime> = Optional.ofNullable(endingAt)
 
@@ -166,7 +176,14 @@ private constructor(
      * per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed
      * Agents session time); `token_type` returns one row per token type, each with `cost_type:
      * "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution
-     * and session-usage rows. When omitted, a single row aggregates the whole range.
+     * and session-usage rows. When omitted, a single row aggregates the whole range. Also takes up
+     * to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as
+     * `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With
+     * `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range
+     * limits given on the `claude_project_id` row field, and cannot be combined with
+     * `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API
+     * key, or where the organization can't use Project tags, a request that groups by one gets
+     * a 400.
      */
     fun groupBy(): Optional<List<BetaAnalyticsCostGroupBy>> = Optional.ofNullable(groupBy)
 
@@ -251,12 +268,23 @@ private constructor(
     fun speeds(): Optional<List<BetaAnalyticsSpeed>> = Optional.ofNullable(speeds)
 
     /**
+     * Filters by the tags of the claude.ai Project the usage ran in, such as
+     * `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different
+     * keys combine with AND. An empty value matches usage with no value for that key. A request may
+     * hold at most 20 values across all keys. A filter's keys and values are part of the URL, so
+     * they can appear in request logs. For a parent organization's API key, or where the
+     * organization can't use Project tags, a request with this filter gets a 400.
+     */
+    fun tags(): Optional<Tags> = Optional.ofNullable(tags)
+
+    /**
      * Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and
      * dimension combination with usage) and each row's `starting_at` and `ending_at` are that
      * bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when
      * `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24
-     * hours. When omitted, each row aggregates the requested range with `starting_at` and
-     * `ending_at` each rounded down to the hour.
+     * hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted,
+     * each row aggregates the requested range with `starting_at` and `ending_at` each rounded down
+     * to the hour.
      */
     fun timeBucketWidth(): Optional<BetaAnalyticsTimeBucketWidth> =
         Optional.ofNullable(timeBucketWidth)
@@ -308,6 +336,7 @@ private constructor(
         private var actorTypes: MutableList<BetaAnalyticsActorType>? = null
         private var agentIds: MutableList<String>? = null
         private var apiKeyIds: MutableList<String>? = null
+        private var claudeProjectIds: MutableList<String>? = null
         private var claudeTagCategories: MutableList<BetaAnalyticsClaudeTagCategory>? = null
         private var claudeTagUserIds: MutableList<String>? = null
         private var contextWindows: MutableList<BetaAnalyticsContextWindow>? = null
@@ -329,6 +358,7 @@ private constructor(
         private var sessionIds: MutableList<String>? = null
         private var slackChannelIds: MutableList<String>? = null
         private var speeds: MutableList<BetaAnalyticsSpeed>? = null
+        private var tags: Tags? = null
         private var timeBucketWidth: BetaAnalyticsTimeBucketWidth? = null
         private var userProfileIds: MutableList<String>? = null
         private var workspaceIds: MutableList<String>? = null
@@ -343,6 +373,7 @@ private constructor(
             actorTypes = costListParams.actorTypes?.toMutableList()
             agentIds = costListParams.agentIds?.toMutableList()
             apiKeyIds = costListParams.apiKeyIds?.toMutableList()
+            claudeProjectIds = costListParams.claudeProjectIds?.toMutableList()
             claudeTagCategories = costListParams.claudeTagCategories?.toMutableList()
             claudeTagUserIds = costListParams.claudeTagUserIds?.toMutableList()
             contextWindows = costListParams.contextWindows?.toMutableList()
@@ -364,6 +395,7 @@ private constructor(
             sessionIds = costListParams.sessionIds?.toMutableList()
             slackChannelIds = costListParams.slackChannelIds?.toMutableList()
             speeds = costListParams.speeds?.toMutableList()
+            tags = costListParams.tags
             timeBucketWidth = costListParams.timeBucketWidth
             userProfileIds = costListParams.userProfileIds?.toMutableList()
             workspaceIds = costListParams.workspaceIds?.toMutableList()
@@ -373,8 +405,9 @@ private constructor(
         }
 
         /**
-         * Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no
-         * earlier than 2026-01-01T00:00:00Z.
+         * Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than
+         * 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before
+         * the current UTC day.
          */
         fun startingAt(startingAt: OffsetDateTime) = apply { this.startingAt = startingAt }
 
@@ -459,6 +492,28 @@ private constructor(
          */
         fun addApiKeyId(apiKeyId: String) = apply {
             apiKeyIds = (apiKeyIds ?: mutableListOf()).apply { add(apiKeyId) }
+        }
+
+        /**
+         * Filter to usage in specific claude.ai Projects, by Project ID (for example
+         * `claude_proj_...` or `chan_...`), matched exactly. Usage outside a Project never matches.
+         * Use `group_by[]=claude_project_id` to break out per-Project values.
+         */
+        fun claudeProjectIds(claudeProjectIds: List<String>?) = apply {
+            this.claudeProjectIds = claudeProjectIds?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.claudeProjectIds] with `claudeProjectIds.orElse(null)`. */
+        fun claudeProjectIds(claudeProjectIds: Optional<List<String>>) =
+            claudeProjectIds(claudeProjectIds.getOrNull())
+
+        /**
+         * Adds a single [String] to [claudeProjectIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addClaudeProjectId(claudeProjectId: String) = apply {
+            claudeProjectIds = (claudeProjectIds ?: mutableListOf()).apply { add(claudeProjectId) }
         }
 
         /**
@@ -556,7 +611,9 @@ private constructor(
         /**
          * End of range, exclusive. Required when `time_bucket_width` is set. Without
          * `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The
-         * range may span at most 31 days.
+         * range may span at most 31 days. With `claude_project_id` or a Project tag in
+         * `group_by[]`, the limit can be lower and `ending_at` can be required: see the
+         * `claude_project_id` row field.
          */
         fun endingAt(endingAt: OffsetDateTime?) = apply { this.endingAt = endingAt }
 
@@ -617,7 +674,13 @@ private constructor(
          * Claude Managed Agents session time); `token_type` returns one row per token type, each
          * with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the
          * web-search, code-execution and session-usage rows. When omitted, a single row aggregates
-         * the whole range.
+         * the whole range. Also takes up to 5 claude.ai Project tags, as
+         * `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count
+         * toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag.
+         * Grouping by a tag has the date-range limits given on the `claude_project_id` row field,
+         * and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter.
+         * For a parent organization's API key, or where the organization can't use Project tags, a
+         * request that groups by one gets a 400.
          */
         fun groupBy(groupBy: List<BetaAnalyticsCostGroupBy>?) = apply {
             this.groupBy = groupBy?.toMutableList()
@@ -635,6 +698,15 @@ private constructor(
         fun addGroupBy(groupBy: BetaAnalyticsCostGroupBy) = apply {
             this.groupBy = (this.groupBy ?: mutableListOf()).apply { add(groupBy) }
         }
+
+        /**
+         * Sets [addGroupBy] to an arbitrary [String].
+         *
+         * You should usually call [addGroupBy] with a well-typed [BetaAnalyticsCostGroupBy]
+         * constant instead. This method is primarily for setting the field to an undocumented or
+         * not yet supported value.
+         */
+        fun addGroupBy(value: String) = addGroupBy(BetaAnalyticsCostGroupBy.of(value))
 
         /**
          * Filter to specific inference regions. `not_available` matches rows where the region is
@@ -865,12 +937,26 @@ private constructor(
         }
 
         /**
+         * Filters by the tags of the claude.ai Project the usage ran in, such as
+         * `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and
+         * different keys combine with AND. An empty value matches usage with no value for that key.
+         * A request may hold at most 20 values across all keys. A filter's keys and values are part
+         * of the URL, so they can appear in request logs. For a parent organization's API key, or
+         * where the organization can't use Project tags, a request with this filter gets a 400.
+         */
+        fun tags(tags: Tags?) = apply { this.tags = tags }
+
+        /** Alias for calling [Builder.tags] with `tags.orElse(null)`. */
+        fun tags(tags: Optional<Tags>) = tags(tags.getOrNull())
+
+        /**
          * Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and
          * dimension combination with usage) and each row's `starting_at` and `ending_at` are that
          * bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when
          * `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most
-         * 24 hours. When omitted, each row aggregates the requested range with `starting_at` and
-         * `ending_at` each rounded down to the hour.
+         * 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When
+         * omitted, each row aggregates the requested range with `starting_at` and `ending_at` each
+         * rounded down to the hour.
          */
         fun timeBucketWidth(timeBucketWidth: BetaAnalyticsTimeBucketWidth?) = apply {
             this.timeBucketWidth = timeBucketWidth
@@ -1066,6 +1152,7 @@ private constructor(
                 actorTypes?.toImmutable(),
                 agentIds?.toImmutable(),
                 apiKeyIds?.toImmutable(),
+                claudeProjectIds?.toImmutable(),
                 claudeTagCategories?.toImmutable(),
                 claudeTagUserIds?.toImmutable(),
                 contextWindows?.toImmutable(),
@@ -1087,6 +1174,7 @@ private constructor(
                 sessionIds?.toImmutable(),
                 slackChannelIds?.toImmutable(),
                 speeds?.toImmutable(),
+                tags,
                 timeBucketWidth,
                 userProfileIds?.toImmutable(),
                 workspaceIds?.toImmutable(),
@@ -1121,6 +1209,7 @@ private constructor(
                 actorTypes?.forEach { put("actor_types[]", it.toString()) }
                 agentIds?.forEach { put("agent_ids[]", it) }
                 apiKeyIds?.forEach { put("api_key_ids[]", it) }
+                claudeProjectIds?.forEach { put("claude_project_ids[]", it) }
                 claudeTagCategories?.forEach { put("claude_tag_categories[]", it.toString()) }
                 claudeTagUserIds?.forEach { put("claude_tag_user_ids[]", it) }
                 contextWindows?.forEach { put("context_windows[]", it.toString()) }
@@ -1144,6 +1233,20 @@ private constructor(
                 sessionIds?.forEach { put("session_ids[]", it) }
                 slackChannelIds?.forEach { put("slack_channel_ids[]", it) }
                 speeds?.forEach { put("speeds[]", it.toString()) }
+                tags?.let {
+                    it.claudeProject().ifPresent {
+                        it._additionalProperties().keys().forEach { key ->
+                            it._additionalProperties().values(key).forEach { value ->
+                                put("tags[claude_project][$key][]", value)
+                            }
+                        }
+                    }
+                    it._additionalProperties().keys().forEach { key ->
+                        it._additionalProperties().values(key).forEach { value ->
+                            put("tags[$key]", value)
+                        }
+                    }
+                }
                 timeBucketWidth?.let { put("time_bucket_width", it.toString()) }
                 userProfileIds?.forEach { put("user_profile_ids[]", it) }
                 workspaceIds?.forEach { put("workspace_ids[]", it) }
@@ -1161,6 +1264,7 @@ private constructor(
                     "actor_types",
                     "agent_ids",
                     "api_key_ids",
+                    "claude_project_ids",
                     "claude_tag_categories",
                     "claude_tag_user_ids",
                     "context_windows",
@@ -1183,11 +1287,231 @@ private constructor(
                     "slack_channel_ids",
                     "speeds",
                     "starting_at",
+                    "tags",
                     "time_bucket_width",
                     "user_profile_ids",
                     "workspace_ids",
                 ),
         )
+
+    /**
+     * Filters by the tags of the claude.ai Project the usage ran in, such as
+     * `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different
+     * keys combine with AND. An empty value matches usage with no value for that key. A request may
+     * hold at most 20 values across all keys. A filter's keys and values are part of the URL, so
+     * they can appear in request logs. For a parent organization's API key, or where the
+     * organization can't use Project tags, a request with this filter gets a 400.
+     */
+    class Tags
+    private constructor(
+        private val claudeProject: ClaudeProject?,
+        private val additionalProperties: QueryParams,
+    ) {
+
+        fun claudeProject(): Optional<ClaudeProject> = Optional.ofNullable(claudeProject)
+
+        /** Query params to send with the request. */
+        fun _additionalProperties(): QueryParams = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Tags]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Tags]. */
+        class Builder internal constructor() {
+
+            private var claudeProject: ClaudeProject? = null
+            private var additionalProperties: QueryParams.Builder = QueryParams.builder()
+
+            @JvmSynthetic
+            internal fun from(tags: Tags) = apply {
+                claudeProject = tags.claudeProject
+                additionalProperties = tags.additionalProperties.toBuilder()
+            }
+
+            fun claudeProject(claudeProject: ClaudeProject?) = apply {
+                this.claudeProject = claudeProject
+            }
+
+            /** Alias for calling [Builder.claudeProject] with `claudeProject.orElse(null)`. */
+            fun claudeProject(claudeProject: Optional<ClaudeProject>) =
+                claudeProject(claudeProject.getOrNull())
+
+            fun additionalProperties(additionalProperties: QueryParams) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, Iterable<String>>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: String) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                additionalProperties.put(key, values)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, Iterable<String>>) =
+                apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
+
+            fun replaceAdditionalProperties(key: String, value: String) = apply {
+                additionalProperties.replace(key, value)
+            }
+
+            fun replaceAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                additionalProperties.replace(key, values)
+            }
+
+            fun replaceAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                this.additionalProperties.replaceAll(additionalProperties)
+            }
+
+            fun replaceAllAdditionalProperties(
+                additionalProperties: Map<String, Iterable<String>>
+            ) = apply { this.additionalProperties.replaceAll(additionalProperties) }
+
+            fun removeAdditionalProperties(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                additionalProperties.removeAll(keys)
+            }
+
+            /**
+             * Returns an immutable instance of [Tags].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Tags = Tags(claudeProject, additionalProperties.build())
+        }
+
+        class ClaudeProject private constructor(private val additionalProperties: QueryParams) {
+
+            /** Query params to send with the request. */
+            fun _additionalProperties(): QueryParams = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [ClaudeProject]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [ClaudeProject]. */
+            class Builder internal constructor() {
+
+                private var additionalProperties: QueryParams.Builder = QueryParams.builder()
+
+                @JvmSynthetic
+                internal fun from(claudeProject: ClaudeProject) = apply {
+                    additionalProperties = claudeProject.additionalProperties.toBuilder()
+                }
+
+                fun additionalProperties(additionalProperties: QueryParams) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, Iterable<String>>) =
+                    apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                fun putAdditionalProperty(key: String, value: String) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                    additionalProperties.put(key, values)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
+
+                fun putAllAdditionalProperties(
+                    additionalProperties: Map<String, Iterable<String>>
+                ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                fun replaceAdditionalProperties(key: String, value: String) = apply {
+                    additionalProperties.replace(key, value)
+                }
+
+                fun replaceAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                    additionalProperties.replace(key, values)
+                }
+
+                fun replaceAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                    this.additionalProperties.replaceAll(additionalProperties)
+                }
+
+                fun replaceAllAdditionalProperties(
+                    additionalProperties: Map<String, Iterable<String>>
+                ) = apply { this.additionalProperties.replaceAll(additionalProperties) }
+
+                fun removeAdditionalProperties(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    additionalProperties.removeAll(keys)
+                }
+
+                /**
+                 * Returns an immutable instance of [ClaudeProject].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): ClaudeProject = ClaudeProject(additionalProperties.build())
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is ClaudeProject && additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() = "ClaudeProject{additionalProperties=$additionalProperties}"
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Tags &&
+                claudeProject == other.claudeProject &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(claudeProject, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Tags{claudeProject=$claudeProject, additionalProperties=$additionalProperties}"
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1200,6 +1524,7 @@ private constructor(
             actorTypes == other.actorTypes &&
             agentIds == other.agentIds &&
             apiKeyIds == other.apiKeyIds &&
+            claudeProjectIds == other.claudeProjectIds &&
             claudeTagCategories == other.claudeTagCategories &&
             claudeTagUserIds == other.claudeTagUserIds &&
             contextWindows == other.contextWindows &&
@@ -1221,6 +1546,7 @@ private constructor(
             sessionIds == other.sessionIds &&
             slackChannelIds == other.slackChannelIds &&
             speeds == other.speeds &&
+            tags == other.tags &&
             timeBucketWidth == other.timeBucketWidth &&
             userProfileIds == other.userProfileIds &&
             workspaceIds == other.workspaceIds &&
@@ -1236,6 +1562,7 @@ private constructor(
             actorTypes,
             agentIds,
             apiKeyIds,
+            claudeProjectIds,
             claudeTagCategories,
             claudeTagUserIds,
             contextWindows,
@@ -1257,6 +1584,7 @@ private constructor(
             sessionIds,
             slackChannelIds,
             speeds,
+            tags,
             timeBucketWidth,
             userProfileIds,
             workspaceIds,
@@ -1266,5 +1594,5 @@ private constructor(
         )
 
     override fun toString() =
-        "CostListParams{startingAt=$startingAt, actorIds=$actorIds, actorTypes=$actorTypes, agentIds=$agentIds, apiKeyIds=$apiKeyIds, claudeTagCategories=$claudeTagCategories, claudeTagUserIds=$claudeTagUserIds, contextWindows=$contextWindows, deploymentIds=$deploymentIds, endingAt=$endingAt, environmentIds=$environmentIds, excludeDeletedUsers=$excludeDeletedUsers, groupBy=$groupBy, inferenceGeos=$inferenceGeos, limit=$limit, models=$models, order=$order, orderBy=$orderBy, organizationIds=$organizationIds, page=$page, products=$products, rbacGroupIds=$rbacGroupIds, serviceTiers=$serviceTiers, sessionIds=$sessionIds, slackChannelIds=$slackChannelIds, speeds=$speeds, timeBucketWidth=$timeBucketWidth, userProfileIds=$userProfileIds, workspaceIds=$workspaceIds, betas=$betas, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "CostListParams{startingAt=$startingAt, actorIds=$actorIds, actorTypes=$actorTypes, agentIds=$agentIds, apiKeyIds=$apiKeyIds, claudeProjectIds=$claudeProjectIds, claudeTagCategories=$claudeTagCategories, claudeTagUserIds=$claudeTagUserIds, contextWindows=$contextWindows, deploymentIds=$deploymentIds, endingAt=$endingAt, environmentIds=$environmentIds, excludeDeletedUsers=$excludeDeletedUsers, groupBy=$groupBy, inferenceGeos=$inferenceGeos, limit=$limit, models=$models, order=$order, orderBy=$orderBy, organizationIds=$organizationIds, page=$page, products=$products, rbacGroupIds=$rbacGroupIds, serviceTiers=$serviceTiers, sessionIds=$sessionIds, slackChannelIds=$slackChannelIds, speeds=$speeds, tags=$tags, timeBucketWidth=$timeBucketWidth, userProfileIds=$userProfileIds, workspaceIds=$workspaceIds, betas=$betas, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

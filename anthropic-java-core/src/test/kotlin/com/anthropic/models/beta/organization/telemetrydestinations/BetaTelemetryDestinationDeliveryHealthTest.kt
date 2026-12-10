@@ -15,6 +15,13 @@ internal class BetaTelemetryDestinationDeliveryHealthTest {
                 .lastError("last_error")
                 .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .traces(
+                    BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                        .lastError("last_error")
+                        .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .build()
+                )
                 .build()
 
         assertThat(betaTelemetryDestinationDeliveryHealth.lastError()).contains("last_error")
@@ -22,6 +29,14 @@ internal class BetaTelemetryDestinationDeliveryHealthTest {
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(betaTelemetryDestinationDeliveryHealth.lastSuccessAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(betaTelemetryDestinationDeliveryHealth.traces())
+            .isEqualTo(
+                BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                    .lastError("last_error")
+                    .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
     }
 
     @Test
@@ -32,6 +47,13 @@ internal class BetaTelemetryDestinationDeliveryHealthTest {
                 .lastError("last_error")
                 .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .traces(
+                    BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                        .lastError("last_error")
+                        .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .build()
+                )
                 .build()
 
         val roundtrippedBetaTelemetryDestinationDeliveryHealth =

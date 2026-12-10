@@ -5,6 +5,8 @@ import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.messages.*
+import com.anthropic.models.beta.messages.BetaRawContentBlockDelta.Type.Value as DeltaType
+import com.fasterxml.jackson.databind.node.ObjectNode
 
 /** Checks if a content block is one that tracks tool input via input_json_delta events */
 @JvmSynthetic
@@ -212,6 +214,37 @@ class BetaMessageAccumulator private constructor() {
             return BetaContentBlock.ofCompaction(newCompactionBlock)
         }
 
+        private fun mergeIntoUnknownBlock(
+            contentBlock: BetaContentBlock,
+            delta: BetaRawContentBlockDelta,
+        ): BetaContentBlock =
+            contentBlock.withJson {
+                when (delta.type().value()) {
+                    DeltaType.TEXT_DELTA ->
+                        put("text", path("text").asText("") + delta.asText().text())
+                    DeltaType.THINKING_DELTA ->
+                        put("thinking", path("thinking").asText("") + delta.asThinking().thinking())
+                    DeltaType.SIGNATURE_DELTA -> put("signature", delta.asSignature().signature())
+                    DeltaType.CITATIONS_DELTA ->
+                        putPOJO("citations", path("citations") + delta.asCitations().citation())
+                    DeltaType.COMPACTION_DELTA -> {
+                        val compaction = delta.asCompaction()
+                        compaction.content().ifPresent { put("content", it) }
+                        compaction.encryptedContent().ifPresent { put("encrypted_content", it) }
+                    }
+                    DeltaType.INPUT_JSON_DELTA,
+                    DeltaType._UNKNOWN -> {}
+                }
+            }
+
+        private fun BetaContentBlock.isUnknown(): Boolean = _json().isPresent
+
+        private fun BetaContentBlock.withJson(edit: ObjectNode.() -> Unit): BetaContentBlock =
+            JSON_MAPPER.convertValue(
+                JSON_MAPPER.valueToTree<ObjectNode>(this).apply(edit),
+                BetaContentBlock::class.java,
+            )
+
         @JvmSynthetic
         internal fun citationsDeltaToTextCitation(citationsDelta: BetaCitationsDelta) =
             // A `CitationsDelta` only holds _one_ citation.
@@ -237,6 +270,9 @@ class BetaMessageAccumulator private constructor() {
                             searchResultLocation: BetaCitationSearchResultLocation
                         ): BetaTextCitation =
                             BetaTextCitation.ofSearchResultLocation(searchResultLocation)
+
+                        override fun unknown(json: JsonValue?): BetaTextCitation =
+                            JSON_MAPPER.convertValue(json, BetaTextCitation::class.java)
                     }
                 )
     }
@@ -541,6 +577,12 @@ class BetaMessageAccumulator private constructor() {
                                 "Content block not started for index $index."
                             )
 
+                    if (oldContentBlock.isUnknown() && !contentBlockDelta.delta().isInputJson()) {
+                        messageContent[index] =
+                            mergeIntoUnknownBlock(oldContentBlock, contentBlockDelta.delta())
+                        return event
+                    }
+
                     messageContent[index] =
                         contentBlockDelta
                             .delta()
@@ -616,7 +658,10 @@ class BetaMessageAccumulator private constructor() {
                     val inputJson = messageContentInputJson[index]?.toString()
 
                     // A block with no deltas was streamed whole: its start event has the `input`.
-                    if (oldContentBlock.tracksToolInput() && inputJson != null) {
+                    if (
+                        (oldContentBlock.tracksToolInput() || oldContentBlock.isUnknown()) &&
+                            inputJson != null
+                    ) {
                         // Anthropic Streaming Messages API: "the final `tool_use.input`
                         // is always an _object_." However, if a tool function has no
                         // arguments, the concatenated `inputJson` can be an empty
@@ -661,8 +706,7 @@ class BetaMessageAccumulator private constructor() {
                                             .input(parsedInput)
                                             .build()
                                     )
-                                else -> oldContentBlock // Should never happen given tracksToolInput
-                            // check
+                                else -> oldContentBlock.withJson { putPOJO("input", parsedInput) }
                             }
                     }
                 }

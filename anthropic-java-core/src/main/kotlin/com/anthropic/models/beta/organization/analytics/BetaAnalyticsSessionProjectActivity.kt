@@ -148,10 +148,10 @@ private constructor(
 
     /**
      * Number of distinct users with activity in the project on the requested day, or, in date-range
-     * mode, over the requested window — recomputed as an exact distinct count over the window's
-     * per-member daily rows, never a sum of per-day values. A user has activity if they sent a
-     * message, or if a session or routine they started made a request to Claude. A failed or
-     * cancelled request counts only if its list price is above zero.
+     * mode, over the requested window — recomputed as an exact distinct count over the window,
+     * never a sum of per-day values. A user has activity if they sent a message, or if a session or
+     * routine they started made a request to Claude. A failed or cancelled request counts only if
+     * its list price is above zero.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -572,9 +572,9 @@ private constructor(
         /**
          * Number of distinct users with activity in the project on the requested day, or, in
          * date-range mode, over the requested window — recomputed as an exact distinct count over
-         * the window's per-member daily rows, never a sum of per-day values. A user has activity if
-         * they sent a message, or if a session or routine they started made a request to Claude. A
-         * failed or cancelled request counts only if its list price is above zero.
+         * the window, never a sum of per-day values. A user has activity if they sent a message, or
+         * if a session or routine they started made a request to Claude. A failed or cancelled
+         * request counts only if its list price is above zero.
          */
         fun distinctUserCount(distinctUserCount: Long) =
             distinctUserCount(JsonField.of(distinctUserCount))

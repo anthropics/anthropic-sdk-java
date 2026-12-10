@@ -226,6 +226,9 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         @JvmField
         val CE_CONNECTORS_2026_09_16 = AnthropicBeta(JsonField.of("ce-connectors-2026-09-16"))
 
+        @JvmField
+        val CE_PROJECT_TAGS_2026_10_09 = AnthropicBeta(JsonField.of("ce-project-tags-2026-10-09"))
+
         @JvmField val EFS_2026_10_01 = AnthropicBeta(JsonField.of("efs-2026-10-01"))
 
         @JvmField
@@ -308,6 +311,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                 "ce-claude-code-managed-settings-2026-10-06" ->
                     CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
                 "ce-connectors-2026-09-16" -> CE_CONNECTORS_2026_09_16
+                "ce-project-tags-2026-10-09" -> CE_PROJECT_TAGS_2026_10_09
                 "efs-2026-10-01" -> EFS_2026_10_01
                 "google-managed-data-controls-2026-09-01" -> GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
                 "platform-efs-attestation-2026-11-05" -> PLATFORM_EFS_ATTESTATION_2026_11_05
@@ -396,6 +400,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         ADMIN_IP_ALLOWLIST_2026_10_22,
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         CE_CONNECTORS_2026_09_16,
+        CE_PROJECT_TAGS_2026_10_09,
         EFS_2026_10_01,
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
         PLATFORM_EFS_ATTESTATION_2026_11_05,
@@ -485,6 +490,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         ADMIN_IP_ALLOWLIST_2026_10_22,
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         CE_CONNECTORS_2026_09_16,
+        CE_PROJECT_TAGS_2026_10_09,
         EFS_2026_10_01,
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
         PLATFORM_EFS_ATTESTATION_2026_11_05,
@@ -568,6 +574,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 ->
                 Value.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
             CE_CONNECTORS_2026_09_16 -> Value.CE_CONNECTORS_2026_09_16
+            CE_PROJECT_TAGS_2026_10_09 -> Value.CE_PROJECT_TAGS_2026_10_09
             EFS_2026_10_01 -> Value.EFS_2026_10_01
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Value.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
             PLATFORM_EFS_ATTESTATION_2026_11_05 -> Value.PLATFORM_EFS_ATTESTATION_2026_11_05
@@ -649,6 +656,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 ->
                 Known.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
             CE_CONNECTORS_2026_09_16 -> Known.CE_CONNECTORS_2026_09_16
+            CE_PROJECT_TAGS_2026_10_09 -> Known.CE_PROJECT_TAGS_2026_10_09
             EFS_2026_10_01 -> Known.EFS_2026_10_01
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Known.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
             PLATFORM_EFS_ATTESTATION_2026_11_05 -> Known.PLATFORM_EFS_ATTESTATION_2026_11_05

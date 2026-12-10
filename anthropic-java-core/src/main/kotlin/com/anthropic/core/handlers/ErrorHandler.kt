@@ -80,10 +80,18 @@ import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFail
 import com.anthropic.models.beta.organization.BetaApprovalRequiredException
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableException
+import com.anthropic.models.beta.organization.BetaInvalidTagValueException
 import com.anthropic.models.beta.organization.BetaLegalAttestationRequiredException
 import com.anthropic.models.beta.organization.BetaOrganizationNotEligibleException
 import com.anthropic.models.beta.organization.BetaReportPageTooLargeException
 import com.anthropic.models.beta.organization.BetaTooManyReportGroupsException
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagKeyArchivedException
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagKeyNotListException
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagValueArchivedException
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTagValueNotOnListException
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTooManyListedTagValuesException
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaTooManyUnlistedTagValuesException
+import com.anthropic.models.beta.organization.apps.projecttagkeys.BetaUnknownTagKeyException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaCmekFeatureUnsupportedException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupManagedSettingsNotFoundException
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaRbacGroupOrderLimitExceededException
@@ -837,6 +845,14 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "invalid_tag_value") to
+            { headers, body, path ->
+                BetaInvalidTagValueException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "invite_already_exists") to
             { headers, body, path ->
                 InviteAlreadyExistsException.builder()
@@ -1201,6 +1217,30 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "tag_key_archived") to
+            { headers, body, path ->
+                BetaTagKeyArchivedException.builder().headers(headers).body(body).path(path).build()
+            },
+        (400 to "tag_key_not_list") to
+            { headers, body, path ->
+                BetaTagKeyNotListException.builder().headers(headers).body(body).path(path).build()
+            },
+        (400 to "tag_value_archived") to
+            { headers, body, path ->
+                BetaTagValueArchivedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "tag_value_not_on_list") to
+            { headers, body, path ->
+                BetaTagValueNotOnListException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "thread_already_continued") to
             { headers, body, path ->
                 ThreadAlreadyContinuedException.builder()
@@ -1249,9 +1289,25 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "too_many_listed_tag_values") to
+            { headers, body, path ->
+                BetaTooManyListedTagValuesException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "too_many_report_groups") to
             { headers, body, path ->
                 BetaTooManyReportGroupsException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "too_many_unlisted_tag_values") to
+            { headers, body, path ->
+                BetaTooManyUnlistedTagValuesException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -1276,6 +1332,10 @@ private val errorCodeExceptions:
                     .body(body)
                     .path(path)
                     .build()
+            },
+        (400 to "unknown_tag_key") to
+            { headers, body, path ->
+                BetaUnknownTagKeyException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "unsupported_charset") to
             { headers, body, path ->

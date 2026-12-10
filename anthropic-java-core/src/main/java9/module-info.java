@@ -77,6 +77,9 @@ open module com.anthropic.core {
     exports com.anthropic.models.beta.organization.analytics.users;
     exports com.anthropic.models.beta.organization.analytics.userusagereport;
     exports com.anthropic.models.beta.organization.apikeys;
+    exports com.anthropic.models.beta.organization.apps.projects.tags;
+    exports com.anthropic.models.beta.organization.apps.projecttagkeys;
+    exports com.anthropic.models.beta.organization.apps.projecttagkeys.values;
     exports com.anthropic.models.beta.organization.claudecode.managedsettings;
     exports com.anthropic.models.beta.organization.claudecode.managedsettings.configuration;
     exports com.anthropic.models.beta.organization.claudecode.managedsettings.rbacgroupdefault;
@@ -197,6 +200,9 @@ open module com.anthropic.core {
     exports com.anthropic.services.async.beta.organization.analytics;
     exports com.anthropic.services.async.beta.organization.analytics.apps;
     exports com.anthropic.services.async.beta.organization.analytics.apps.chat;
+    exports com.anthropic.services.async.beta.organization.apps;
+    exports com.anthropic.services.async.beta.organization.apps.projects;
+    exports com.anthropic.services.async.beta.organization.apps.projecttagkeys;
     exports com.anthropic.services.async.beta.organization.claudecode;
     exports com.anthropic.services.async.beta.organization.claudecode.managedsettings;
     exports com.anthropic.services.async.beta.organization.claudetag;
@@ -254,6 +260,9 @@ open module com.anthropic.core {
     exports com.anthropic.services.blocking.beta.organization.analytics;
     exports com.anthropic.services.blocking.beta.organization.analytics.apps;
     exports com.anthropic.services.blocking.beta.organization.analytics.apps.chat;
+    exports com.anthropic.services.blocking.beta.organization.apps;
+    exports com.anthropic.services.blocking.beta.organization.apps.projects;
+    exports com.anthropic.services.blocking.beta.organization.apps.projecttagkeys;
     exports com.anthropic.services.blocking.beta.organization.claudecode;
     exports com.anthropic.services.blocking.beta.organization.claudecode.managedsettings;
     exports com.anthropic.services.blocking.beta.organization.claudetag;

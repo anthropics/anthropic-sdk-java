@@ -1,5 +1,6 @@
 package com.anthropic.models.beta.organization.analytics.cost
 
+import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActorType
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsClaudeTagCategory
@@ -43,6 +44,7 @@ internal class BetaAnalyticsCostItemTest {
                         .actorType(BetaAnalyticsActorType.USER_ACTOR)
                         .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                         .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                        .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                         .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                         .claudeTagUserId("U0123ABCDEF")
                         .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -58,6 +60,14 @@ internal class BetaAnalyticsCostItemTest {
                         .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                         .slackChannelId("C0123ABCDEF")
                         .speed(BetaAnalyticsSpeed.FAST)
+                        .tags(
+                            BetaAnalyticsCostGroup.Tags.builder()
+                                .putAdditionalProperty(
+                                    "foo",
+                                    JsonValue.from(mapOf("foo" to "string")),
+                                )
+                                .build()
+                        )
                         .tokenType(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
                         .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                         .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
@@ -91,6 +101,7 @@ internal class BetaAnalyticsCostItemTest {
                     .actorType(BetaAnalyticsActorType.USER_ACTOR)
                     .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                     .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                    .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                     .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                     .claudeTagUserId("U0123ABCDEF")
                     .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -106,6 +117,11 @@ internal class BetaAnalyticsCostItemTest {
                     .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                     .slackChannelId("C0123ABCDEF")
                     .speed(BetaAnalyticsSpeed.FAST)
+                    .tags(
+                        BetaAnalyticsCostGroup.Tags.builder()
+                            .putAdditionalProperty("foo", JsonValue.from(mapOf("foo" to "string")))
+                            .build()
+                    )
                     .tokenType(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
                     .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                     .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
@@ -142,6 +158,7 @@ internal class BetaAnalyticsCostItemTest {
                         .actorType(BetaAnalyticsActorType.USER_ACTOR)
                         .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                         .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                        .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                         .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                         .claudeTagUserId("U0123ABCDEF")
                         .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -157,6 +174,14 @@ internal class BetaAnalyticsCostItemTest {
                         .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                         .slackChannelId("C0123ABCDEF")
                         .speed(BetaAnalyticsSpeed.FAST)
+                        .tags(
+                            BetaAnalyticsCostGroup.Tags.builder()
+                                .putAdditionalProperty(
+                                    "foo",
+                                    JsonValue.from(mapOf("foo" to "string")),
+                                )
+                                .build()
+                        )
                         .tokenType(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
                         .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                         .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")

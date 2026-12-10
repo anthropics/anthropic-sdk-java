@@ -60,8 +60,8 @@ private constructor(
         distinctProjectsCreatedCount.getRequired("distinct_projects_created_count")
 
     /**
-     * Number of distinct Claude Design projects the user worked in. Approximate (HLL, typical error
-     * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Claude Design projects the user worked in. Approximate (typical error <2%)
+     * in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -70,7 +70,7 @@ private constructor(
         distinctProjectsUsedCount.getOptional("distinct_projects_used_count")
 
     /**
-     * Number of distinct Claude Design sessions. Approximate (HLL, typical error <2%) in date-range
+     * Number of distinct Claude Design sessions. Approximate (typical error <2%) in date-range
      * mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -192,8 +192,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct Claude Design projects the user worked in. Approximate (HLL, typical
-         * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+         * Number of distinct Claude Design projects the user worked in. Approximate (typical error
+         * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
          * computed.
          */
         fun distinctProjectsUsedCount(distinctProjectsUsedCount: Long?) =
@@ -226,8 +226,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct Claude Design sessions. Approximate (HLL, typical error <2%) in
-         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct Claude Design sessions. Approximate (typical error <2%) in date-range
+         * mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSessionCount(distinctSessionCount: Long?) =
             distinctSessionCount(JsonField.ofNullable(distinctSessionCount))

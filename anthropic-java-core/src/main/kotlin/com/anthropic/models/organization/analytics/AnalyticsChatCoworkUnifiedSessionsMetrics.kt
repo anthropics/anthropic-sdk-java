@@ -153,8 +153,8 @@ private constructor(
 
     /**
      * Same measure as `cowork_metrics.distinct_connectors_used_count`, for activity recorded while
-     * members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
-     * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range
+     * mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -164,8 +164,8 @@ private constructor(
 
     /**
      * Same measure as `cowork_metrics.distinct_plugins_used_count`, for activity recorded while
-     * members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
-     * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range
+     * mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -175,8 +175,8 @@ private constructor(
 
     /**
      * Same measure as `cowork_metrics.distinct_session_count`, for activity recorded while members
-     * had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range
-     * mode. Null on aggregated rows where a distinct count cannot be computed.
+     * had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode.
+     * Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -186,8 +186,8 @@ private constructor(
 
     /**
      * Same measure as `cowork_metrics.distinct_skills_used_count`, for activity recorded while
-     * members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
-     * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range
+     * mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -255,8 +255,8 @@ private constructor(
 
     /**
      * Same measure as `cowork_metrics.sessions_with_file_edits_count`, for activity recorded while
-     * members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
-     * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+     * members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range
+     * mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -610,8 +610,8 @@ private constructor(
 
         /**
          * Same measure as `cowork_metrics.distinct_connectors_used_count`, for activity recorded
-         * while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%)
-         * in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+         * while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in
+         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctConnectorsUsedCount(distinctConnectorsUsedCount: Long?) =
             distinctConnectorsUsedCount(JsonField.ofNullable(distinctConnectorsUsedCount))
@@ -644,7 +644,7 @@ private constructor(
 
         /**
          * Same measure as `cowork_metrics.distinct_plugins_used_count`, for activity recorded while
-         * members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
+         * members had Chat and Cowork unified turned on. Approximate (typical error <2%) in
          * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctPluginsUsedCount(distinctPluginsUsedCount: Long?) =
@@ -678,7 +678,7 @@ private constructor(
 
         /**
          * Same measure as `cowork_metrics.distinct_session_count`, for activity recorded while
-         * members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
+         * members had Chat and Cowork unified turned on. Approximate (typical error <2%) in
          * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSessionCount(distinctSessionCount: Long?) =
@@ -712,7 +712,7 @@ private constructor(
 
         /**
          * Same measure as `cowork_metrics.distinct_skills_used_count`, for activity recorded while
-         * members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in
+         * members had Chat and Cowork unified turned on. Approximate (typical error <2%) in
          * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSkillsUsedCount(distinctSkillsUsedCount: Long?) =
@@ -911,8 +911,8 @@ private constructor(
 
         /**
          * Same measure as `cowork_metrics.sessions_with_file_edits_count`, for activity recorded
-         * while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%)
-         * in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+         * while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in
+         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun sessionsWithFileEditsCount(sessionsWithFileEditsCount: Long?) =
             sessionsWithFileEditsCount(JsonField.ofNullable(sessionsWithFileEditsCount))

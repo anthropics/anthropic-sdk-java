@@ -1546,6 +1546,45 @@ internal class BetaMessageAccumulatorTest {
     }
 
     @Test
+    fun accumulateDeltasOfUnknownTypes() {
+        val events =
+            """
+            {"type":"content_block_start","index":0,"content_block":{"type":"new_block","data":""}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"new_delta","data":"ignored"}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"a"}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"b"}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"c"}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"S"}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"citations_delta","citation":{"type":"new_location"}}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"compaction_delta","content":"d","encrypted_content":"E"}}
+            {"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"a\":1}"}}
+            {"type":"content_block_stop","index":0}
+            {"type":"content_block_start","index":1,"content_block":{"type":"text","text":"","citations":[]}}
+            {"type":"content_block_delta","index":1,"delta":{"type":"citations_delta","citation":{"type":"new_location"}}}
+            {"type":"content_block_stop","index":1}
+            """
+                .trimIndent()
+                .lines()
+        val accumulator = BetaMessageAccumulator.create()
+
+        accumulator.accumulate(messageStartEvent())
+        events.forEach {
+            accumulator.accumulate(
+                jsonMapper().readValue(it, BetaRawMessageStreamEvent::class.java)
+            )
+        }
+        accumulator.accumulate(messageStopEvent())
+
+        val content = accumulator.message().content()
+        assertThat(jsonMapper().writeValueAsString(content[0]))
+            .isEqualTo(
+                """{"type":"new_block","data":"","text":"ab","thinking":"c","signature":"S","citations":[{"type":"new_location"}],"content":"d","encrypted_content":"E","input":{"a":1}}"""
+            )
+        assertThat(jsonMapper().writeValueAsString(content[1].asText().citations().get()))
+            .isEqualTo("""[{"type":"new_location"}]""")
+    }
+
+    @Test
     fun accumulateUnknownEventTypes() {
         val accumulator = BetaMessageAccumulator.create()
 

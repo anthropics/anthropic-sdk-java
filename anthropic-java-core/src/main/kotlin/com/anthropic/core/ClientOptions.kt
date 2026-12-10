@@ -641,7 +641,7 @@ private constructor(
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): ClientOptions {
-            val rawHttpClient = checkRequired("httpClient", httpClient)
+            val httpClient = checkRequired("httpClient", httpClient)
             val completionExecutor =
                 completionExecutor
                     ?: PhantomReachableExecutorService(
@@ -744,9 +744,9 @@ private constructor(
                             // pass every request through unchanged.
                             if (openTelemetry.traces().enabled())
                                 TracingHttpClient(
-                                    CompletionExecutorHttpClient(rawHttpClient, completionExecutor)
+                                    CompletionExecutorHttpClient(httpClient, completionExecutor)
                                 )
-                            else CompletionExecutorHttpClient(rawHttpClient, completionExecutor)
+                            else CompletionExecutorHttpClient(httpClient, completionExecutor)
                         )
                         .clock(clock)
                         .level(logLevel)
@@ -768,7 +768,7 @@ private constructor(
                 }
 
             return ClientOptions(
-                rawHttpClient,
+                httpClient,
                 RetryingHttpClient.builder()
                     .httpClient(authorizedHttpClient)
                     .sleeper(CompletionExecutorSleeper(sleeper, completionExecutor))

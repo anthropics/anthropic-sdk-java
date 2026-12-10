@@ -18,6 +18,7 @@ import com.anthropic.models.messages.InputJsonDelta
 import com.anthropic.models.messages.Message
 import com.anthropic.models.messages.MessageDeltaUsage
 import com.anthropic.models.messages.RawContentBlockDelta
+import com.anthropic.models.messages.RawContentBlockDelta.Type.Value as DeltaType
 import com.anthropic.models.messages.RawContentBlockStartEvent
 import com.anthropic.models.messages.RawMessageStreamEvent
 import com.anthropic.models.messages.RedactedThinkingBlock
@@ -35,6 +36,7 @@ import com.anthropic.models.messages.ToolUseBlock
 import com.anthropic.models.messages.Usage
 import com.anthropic.models.messages.WebFetchToolResultBlock
 import com.anthropic.models.messages.WebSearchToolResultBlock
+import com.fasterxml.jackson.databind.node.ObjectNode
 
 /** Checks if a content block is one that tracks tool input via input_json_delta events */
 @JvmSynthetic
@@ -199,6 +201,32 @@ class MessageAccumulator private constructor() {
             return ContentBlock.ofThinking(newThinkingBlock)
         }
 
+        private fun mergeIntoUnknownBlock(
+            contentBlock: ContentBlock,
+            delta: RawContentBlockDelta,
+        ): ContentBlock =
+            contentBlock.withJson {
+                when (delta.type().value()) {
+                    DeltaType.TEXT_DELTA ->
+                        put("text", path("text").asText("") + delta.asText().text())
+                    DeltaType.THINKING_DELTA ->
+                        put("thinking", path("thinking").asText("") + delta.asThinking().thinking())
+                    DeltaType.SIGNATURE_DELTA -> put("signature", delta.asSignature().signature())
+                    DeltaType.CITATIONS_DELTA ->
+                        putPOJO("citations", path("citations") + delta.asCitations().citation())
+                    DeltaType.INPUT_JSON_DELTA,
+                    DeltaType._UNKNOWN -> {}
+                }
+            }
+
+        private fun ContentBlock.isUnknown(): Boolean = _json().isPresent
+
+        private fun ContentBlock.withJson(edit: ObjectNode.() -> Unit): ContentBlock =
+            JSON_MAPPER.convertValue(
+                JSON_MAPPER.valueToTree<ObjectNode>(this).apply(edit),
+                ContentBlock::class.java,
+            )
+
         @JvmSynthetic
         internal fun citationsDeltaToTextCitation(citationsDelta: CitationsDelta) =
             // A `CitationsDelta` only holds _one_ citation.
@@ -223,6 +251,9 @@ class MessageAccumulator private constructor() {
                         override fun visitSearchResultLocation(
                             searchResultLocation: CitationsSearchResultLocation
                         ) = TextCitation.ofSearchResultLocation(searchResultLocation)
+
+                        override fun unknown(json: JsonValue?): TextCitation =
+                            JSON_MAPPER.convertValue(json, TextCitation::class.java)
                     }
                 )
     }
@@ -444,6 +475,12 @@ class MessageAccumulator private constructor() {
                                 "Content block not started for index $index."
                             )
 
+                    if (oldContentBlock.isUnknown() && !contentBlockDelta.delta().isInputJson()) {
+                        messageContent[index] =
+                            mergeIntoUnknownBlock(oldContentBlock, contentBlockDelta.delta())
+                        return event
+                    }
+
                     messageContent[index] =
                         contentBlockDelta
                             .delta()
@@ -513,7 +550,10 @@ class MessageAccumulator private constructor() {
                     val inputJson = messageContentInputJson[index]?.toString()
 
                     // A block with no deltas was streamed whole: its start event has the `input`.
-                    if (oldContentBlock.tracksToolInput() && inputJson != null) {
+                    if (
+                        (oldContentBlock.tracksToolInput() || oldContentBlock.isUnknown()) &&
+                            inputJson != null
+                    ) {
                         // Anthropic Streaming Messages API: "the final `tool_use.input` is always
                         // an _object_." However, if a tool function has no arguments, the
                         // concatenated `inputJson` can be an empty string. In that case, interpret
@@ -550,8 +590,7 @@ class MessageAccumulator private constructor() {
                                             .input(parsedInput)
                                             .build()
                                     )
-                                else -> oldContentBlock // Should never happen given tracksToolInput
-                            // check
+                                else -> oldContentBlock.withJson { putPOJO("input", parsedInput) }
                             }
                     }
                 }

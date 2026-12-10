@@ -540,6 +540,19 @@ class AnthropicOkHttpClientAsync private constructor() {
         private fun ensureBackend(): Backend =
             backend ?: ensureDefaultBackendBuilder("ensureBackend").build()
 
+        private fun OkHttpClient.Builder.buildWithBackend(): OkHttpClient {
+            val backend = ensureBackend()
+            val httpClient = this.backend(backend).build()
+
+            clientOptions.baseUrl(backend.baseUrl())
+            clientOptions.backend(backend)
+            clientOptions.openTelemetryProviderName(backend.openTelemetryProviderName())
+            clientOptions.openTelemetryPlatform(backend.openTelemetryPlatform())
+            (backend as? AnthropicBackend)?.applyCredentials(httpClient, clientOptions)
+
+            return httpClient
+        }
+
         /**
          * Returns an immutable instance of [AnthropicClientAsync].
          *
@@ -548,30 +561,23 @@ class AnthropicOkHttpClientAsync private constructor() {
          * @throws IllegalStateException If more than one of [apiKey], [authToken] and
          *   [configurationProvider] is set.
          */
-        fun build(): AnthropicClientAsync {
-            val backend = ensureBackend()
-
-            val rawHttpClient =
-                OkHttpClient.builder()
-                    .timeout(clientOptions.timeout())
-                    .proxy(proxy)
-                    .proxyAuthenticator(proxyAuthenticator)
-                    .maxIdleConnections(maxIdleConnections)
-                    .keepAliveDuration(keepAliveDuration)
-                    .dispatcherExecutorService(dispatcherExecutorService)
-                    .sslSocketFactory(sslSocketFactory)
-                    .trustManager(trustManager)
-                    .hostnameVerifier(hostnameVerifier)
-                    .backend(backend)
+        fun build(): AnthropicClientAsync =
+            AnthropicClientAsyncImpl(
+                clientOptions
+                    .httpClient(
+                        OkHttpClient.builder()
+                            .timeout(clientOptions.timeout())
+                            .proxy(proxy)
+                            .proxyAuthenticator(proxyAuthenticator)
+                            .maxIdleConnections(maxIdleConnections)
+                            .keepAliveDuration(keepAliveDuration)
+                            .dispatcherExecutorService(dispatcherExecutorService)
+                            .sslSocketFactory(sslSocketFactory)
+                            .trustManager(trustManager)
+                            .hostnameVerifier(hostnameVerifier)
+                            .buildWithBackend()
+                    )
                     .build()
-
-            clientOptions.baseUrl(backend.baseUrl())
-            clientOptions.backend(backend)
-            clientOptions.openTelemetryProviderName(backend.openTelemetryProviderName())
-            clientOptions.openTelemetryPlatform(backend.openTelemetryPlatform())
-            (backend as? AnthropicBackend)?.applyCredentials(rawHttpClient, clientOptions)
-
-            return AnthropicClientAsyncImpl(clientOptions.httpClient(rawHttpClient).build())
-        }
+            )
     }
 }

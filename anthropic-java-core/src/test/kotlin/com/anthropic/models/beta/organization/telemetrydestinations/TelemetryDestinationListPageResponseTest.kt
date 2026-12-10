@@ -21,6 +21,17 @@ internal class TelemetryDestinationListPageResponseTest {
                                 .lastError("last_error")
                                 .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .traces(
+                                    BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                                        .lastError("last_error")
+                                        .lastErrorAt(
+                                            OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
+                                        )
+                                        .lastSuccessAt(
+                                            OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
+                                        )
+                                        .build()
+                                )
                                 .build()
                         )
                         .displayName("display_name")
@@ -52,6 +63,13 @@ internal class TelemetryDestinationListPageResponseTest {
                             .lastError("last_error")
                             .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                             .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .traces(
+                                BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                                    .lastError("last_error")
+                                    .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                    .build()
+                            )
                             .build()
                     )
                     .displayName("display_name")
@@ -87,6 +105,17 @@ internal class TelemetryDestinationListPageResponseTest {
                                 .lastError("last_error")
                                 .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                                 .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .traces(
+                                    BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                                        .lastError("last_error")
+                                        .lastErrorAt(
+                                            OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
+                                        )
+                                        .lastSuccessAt(
+                                            OffsetDateTime.parse("2019-12-27T18:11:19.117Z")
+                                        )
+                                        .build()
+                                )
                                 .build()
                         )
                         .displayName("display_name")

@@ -31,9 +31,8 @@ private constructor(
     ) : this(distinctConversationConnectorUsedCount, mutableMapOf())
 
     /**
-     * Number of distinct conversations in which the connector was used. Approximate (HLL, typical
-     * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
-     * computed.
+     * Number of distinct conversations in which the connector was used. Approximate (typical error
+     * <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -120,9 +119,9 @@ private constructor(
             }
 
         /**
-         * Number of distinct conversations in which the connector was used. Approximate (HLL,
-         * typical error <2%) in date-range mode. Null on aggregated rows where a distinct count
-         * cannot be computed.
+         * Number of distinct conversations in which the connector was used. Approximate (typical
+         * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+         * computed.
          */
         fun distinctConversationConnectorUsedCount(distinctConversationConnectorUsedCount: Long?) =
             distinctConversationConnectorUsedCount(

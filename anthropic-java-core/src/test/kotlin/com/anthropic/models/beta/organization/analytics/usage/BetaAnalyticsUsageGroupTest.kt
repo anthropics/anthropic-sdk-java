@@ -1,5 +1,6 @@
 package com.anthropic.models.beta.organization.analytics.usage
 
+import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActor
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActorType
@@ -30,6 +31,7 @@ internal class BetaAnalyticsUsageGroupTest {
                 .actorType(BetaAnalyticsActorType.USER_ACTOR)
                 .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                 .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                 .claudeTagUserId("U0123ABCDEF")
                 .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -44,6 +46,11 @@ internal class BetaAnalyticsUsageGroupTest {
                 .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                 .slackChannelId("C0123ABCDEF")
                 .speed(BetaAnalyticsSpeed.FAST)
+                .tags(
+                    BetaAnalyticsUsageGroup.Tags.builder()
+                        .putAdditionalProperty("foo", JsonValue.from(mapOf("foo" to "string")))
+                        .build()
+                )
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
                 .build()
@@ -62,6 +69,8 @@ internal class BetaAnalyticsUsageGroupTest {
         assertThat(betaAnalyticsUsageGroup.actorType()).contains(BetaAnalyticsActorType.USER_ACTOR)
         assertThat(betaAnalyticsUsageGroup.agentId()).contains("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
         assertThat(betaAnalyticsUsageGroup.apiKeyId()).contains("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+        assertThat(betaAnalyticsUsageGroup.claudeProjectId())
+            .contains("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
         assertThat(betaAnalyticsUsageGroup.claudeTagCategory())
             .contains(BetaAnalyticsClaudeTagCategory.DM)
         assertThat(betaAnalyticsUsageGroup.claudeTagUserId()).contains("U0123ABCDEF")
@@ -82,6 +91,12 @@ internal class BetaAnalyticsUsageGroupTest {
         assertThat(betaAnalyticsUsageGroup.sessionId()).contains("sesn_0187kPDyNCwibNNvfaPEApCJ")
         assertThat(betaAnalyticsUsageGroup.slackChannelId()).contains("C0123ABCDEF")
         assertThat(betaAnalyticsUsageGroup.speed()).contains(BetaAnalyticsSpeed.FAST)
+        assertThat(betaAnalyticsUsageGroup.tags())
+            .contains(
+                BetaAnalyticsUsageGroup.Tags.builder()
+                    .putAdditionalProperty("foo", JsonValue.from(mapOf("foo" to "string")))
+                    .build()
+            )
         assertThat(betaAnalyticsUsageGroup.userProfileId())
             .contains("uprof_01M33NeYUQK2WV9PpYcsPHLi")
         assertThat(betaAnalyticsUsageGroup.workspaceId())
@@ -104,6 +119,7 @@ internal class BetaAnalyticsUsageGroupTest {
                 .actorType(BetaAnalyticsActorType.USER_ACTOR)
                 .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                 .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                 .claudeTagUserId("U0123ABCDEF")
                 .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -118,6 +134,11 @@ internal class BetaAnalyticsUsageGroupTest {
                 .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                 .slackChannelId("C0123ABCDEF")
                 .speed(BetaAnalyticsSpeed.FAST)
+                .tags(
+                    BetaAnalyticsUsageGroup.Tags.builder()
+                        .putAdditionalProperty("foo", JsonValue.from(mapOf("foo" to "string")))
+                        .build()
+                )
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
                 .build()

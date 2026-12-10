@@ -1,5 +1,6 @@
 package com.anthropic.models.beta.organization.analytics.cost
 
+import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActor
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActorType
@@ -32,6 +33,7 @@ internal class BetaAnalyticsCostGroupTest {
                 .actorType(BetaAnalyticsActorType.USER_ACTOR)
                 .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                 .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                 .claudeTagUserId("U0123ABCDEF")
                 .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -47,6 +49,11 @@ internal class BetaAnalyticsCostGroupTest {
                 .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                 .slackChannelId("C0123ABCDEF")
                 .speed(BetaAnalyticsSpeed.FAST)
+                .tags(
+                    BetaAnalyticsCostGroup.Tags.builder()
+                        .putAdditionalProperty("foo", JsonValue.from(mapOf("foo" to "string")))
+                        .build()
+                )
                 .tokenType(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
@@ -66,6 +73,8 @@ internal class BetaAnalyticsCostGroupTest {
         assertThat(betaAnalyticsCostGroup.actorType()).contains(BetaAnalyticsActorType.USER_ACTOR)
         assertThat(betaAnalyticsCostGroup.agentId()).contains("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
         assertThat(betaAnalyticsCostGroup.apiKeyId()).contains("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+        assertThat(betaAnalyticsCostGroup.claudeProjectId())
+            .contains("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
         assertThat(betaAnalyticsCostGroup.claudeTagCategory())
             .contains(BetaAnalyticsClaudeTagCategory.DM)
         assertThat(betaAnalyticsCostGroup.claudeTagUserId()).contains("U0123ABCDEF")
@@ -86,6 +95,12 @@ internal class BetaAnalyticsCostGroupTest {
         assertThat(betaAnalyticsCostGroup.sessionId()).contains("sesn_0187kPDyNCwibNNvfaPEApCJ")
         assertThat(betaAnalyticsCostGroup.slackChannelId()).contains("C0123ABCDEF")
         assertThat(betaAnalyticsCostGroup.speed()).contains(BetaAnalyticsSpeed.FAST)
+        assertThat(betaAnalyticsCostGroup.tags())
+            .contains(
+                BetaAnalyticsCostGroup.Tags.builder()
+                    .putAdditionalProperty("foo", JsonValue.from(mapOf("foo" to "string")))
+                    .build()
+            )
         assertThat(betaAnalyticsCostGroup.tokenType())
             .contains(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
         assertThat(betaAnalyticsCostGroup.userProfileId())
@@ -109,6 +124,7 @@ internal class BetaAnalyticsCostGroupTest {
                 .actorType(BetaAnalyticsActorType.USER_ACTOR)
                 .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                 .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                 .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                 .claudeTagUserId("U0123ABCDEF")
                 .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -124,6 +140,11 @@ internal class BetaAnalyticsCostGroupTest {
                 .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                 .slackChannelId("C0123ABCDEF")
                 .speed(BetaAnalyticsSpeed.FAST)
+                .tags(
+                    BetaAnalyticsCostGroup.Tags.builder()
+                        .putAdditionalProperty("foo", JsonValue.from(mapOf("foo" to "string")))
+                        .build()
+                )
                 .tokenType(BetaAnalyticsTokenType.CACHE_CREATION_EPHEMERAL_1H_INPUT_TOKENS)
                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")

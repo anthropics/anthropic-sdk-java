@@ -31,7 +31,7 @@ private constructor(
     ) : this(distinctSessionConnectorUsedCount, mutableMapOf())
 
     /**
-     * Number of distinct Cowork sessions in which the connector was used. Approximate (HLL, typical
+     * Number of distinct Cowork sessions in which the connector was used. Approximate (typical
      * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
      * computed.
      *
@@ -116,9 +116,9 @@ private constructor(
         }
 
         /**
-         * Number of distinct Cowork sessions in which the connector was used. Approximate (HLL,
-         * typical error <2%) in date-range mode. Null on aggregated rows where a distinct count
-         * cannot be computed.
+         * Number of distinct Cowork sessions in which the connector was used. Approximate (typical
+         * error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be
+         * computed.
          */
         fun distinctSessionConnectorUsedCount(distinctSessionConnectorUsedCount: Long?) =
             distinctSessionConnectorUsedCount(

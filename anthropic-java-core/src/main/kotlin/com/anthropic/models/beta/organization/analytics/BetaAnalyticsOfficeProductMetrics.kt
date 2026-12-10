@@ -67,8 +67,8 @@ private constructor(
     fun connectorsUsedCount(): Long = connectorsUsedCount.getRequired("connectors_used_count")
 
     /**
-     * Number of distinct MCP connectors used. Approximate (HLL, typical error <2%) in date-range
-     * mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct MCP connectors used. Approximate (typical error <2%) in date-range mode.
+     * Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -77,8 +77,8 @@ private constructor(
         distinctConnectorsUsedCount.getOptional("distinct_connectors_used_count")
 
     /**
-     * Number of distinct Office Agent sessions. Approximate (HLL, typical error <2%) in date-range
-     * mode. Null on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct Office Agent sessions. Approximate (typical error <2%) in date-range mode.
+     * Null on aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -87,8 +87,8 @@ private constructor(
         distinctSessionCount.getOptional("distinct_session_count")
 
     /**
-     * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null
-     * on aggregated rows where a distinct count cannot be computed.
+     * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on
+     * aggregated rows where a distinct count cannot be computed.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -242,8 +242,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct MCP connectors used. Approximate (HLL, typical error <2%) in
-         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct MCP connectors used. Approximate (typical error <2%) in date-range
+         * mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctConnectorsUsedCount(distinctConnectorsUsedCount: Long?) =
             distinctConnectorsUsedCount(JsonField.ofNullable(distinctConnectorsUsedCount))
@@ -275,8 +275,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct Office Agent sessions. Approximate (HLL, typical error <2%) in
-         * date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct Office Agent sessions. Approximate (typical error <2%) in date-range
+         * mode. Null on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSessionCount(distinctSessionCount: Long?) =
             distinctSessionCount(JsonField.ofNullable(distinctSessionCount))
@@ -308,8 +308,8 @@ private constructor(
         }
 
         /**
-         * Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode.
-         * Null on aggregated rows where a distinct count cannot be computed.
+         * Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null
+         * on aggregated rows where a distinct count cannot be computed.
          */
         fun distinctSkillsUsedCount(distinctSkillsUsedCount: Long?) =
             distinctSkillsUsedCount(JsonField.ofNullable(distinctSkillsUsedCount))

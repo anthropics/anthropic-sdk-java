@@ -105,8 +105,8 @@ private constructor(
 
     /**
      * Number of distinct users who used the project on the requested day, or, in date-range mode,
-     * over the requested window — recomputed as an exact distinct count over the window's
-     * per-member daily rows, never a sum of per-day values.
+     * over the requested window — recomputed as an exact distinct count over the window, never a
+     * sum of per-day values.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -386,8 +386,8 @@ private constructor(
 
         /**
          * Number of distinct users who used the project on the requested day, or, in date-range
-         * mode, over the requested window — recomputed as an exact distinct count over the window's
-         * per-member daily rows, never a sum of per-day values.
+         * mode, over the requested window — recomputed as an exact distinct count over the window,
+         * never a sum of per-day values.
          */
         fun distinctUserCount(distinctUserCount: Long) =
             distinctUserCount(JsonField.of(distinctUserCount))

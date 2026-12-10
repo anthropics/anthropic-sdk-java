@@ -28,12 +28,11 @@ import kotlin.jvm.optionals.getOrNull
  * To check a `.zip` of the marketplace directory instead, use Validate Plugin Marketplace Archive.
  *
  * The report says whether `marketplace.json` is well-formed, which plugins a synchronization would
- * skip and why, and which plugins would synchronize only in part, with some files left out. A
- * repository that is missing, private, or has no such branch or commit is reported, not refused:
- * the response is a report with `valid: false`. Plugin sources outside the marketplace are fetched
- * anonymously from GitHub, so a private one is reported as not found or as needing a GitHub
- * sign-in; a source on any other host is not fetched here, and the report notes that it will be
- * checked when the marketplace actually synchronizes.
+ * skip and why, and which plugins have warnings. A repository that is missing, private, or has no
+ * such branch or commit is reported, not refused: the response is a report with `valid: false`.
+ * Plugin sources outside the marketplace are fetched anonymously from GitHub, so a private one is
+ * reported as not found or as needing a GitHub sign-in; a source on any other host is not fetched
+ * here, and the report notes that it will be checked when the marketplace actually synchronizes.
  *
  * Nothing is recorded on the Compliance API activity feed.
  *
