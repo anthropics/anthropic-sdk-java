@@ -62,6 +62,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
      * @throws com.anthropic.models.InferenceGeoRequiredException
+     * @throws com.anthropic.models.beta.BetaMcpServerNameInvalidException
      * @throws com.anthropic.models.messages.MediaDownloadFailedException
      * @throws com.anthropic.models.messages.MediaProcessingFailedException
      * @throws com.anthropic.models.OrganizationOnHoldException
@@ -150,6 +151,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.ImageDimensionsTooLargeException
      * @throws com.anthropic.models.InferenceGeoRequiredException
+     * @throws com.anthropic.models.beta.BetaMcpServerNameInvalidException
      * @throws com.anthropic.models.messages.MediaDownloadFailedException
      * @throws com.anthropic.models.messages.MediaProcessingFailedException
      * @throws com.anthropic.models.OrganizationOnHoldException
@@ -266,6 +268,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.messages.CompactionSignatureInvalidException
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.DocumentTextLimitExceededException
+     * @throws com.anthropic.models.beta.BetaMcpServerNameInvalidException
      * @throws com.anthropic.models.messages.MediaProcessingFailedException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException

@@ -63,6 +63,7 @@ import com.anthropic.models.beta.BetaExternalKeyProviderMismatchException
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationException
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedException
 import com.anthropic.models.beta.BetaIpNotInAllowedRangeException
+import com.anthropic.models.beta.BetaMcpServerNameInvalidException
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaException
 import com.anthropic.models.beta.BetaRegionNotSupportedException
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
@@ -916,6 +917,14 @@ private val errorCodeExceptions:
         (400 to "legal_attestation_required") to
             { headers, body, path ->
                 BetaLegalAttestationRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "mcp_server_name_invalid") to
+            { headers, body, path ->
+                BetaMcpServerNameInvalidException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
