@@ -1,10 +1,12 @@
 package com.anthropic.models.organization.spendlimits.effective
 
 import com.anthropic.core.jsonMapper
+import com.anthropic.models.organization.spendlimits.SpendLimitAutoRaise
 import com.anthropic.models.organization.spendlimits.SpendLimitPeriod
 import com.anthropic.models.organization.spendlimits.SpendLimitUserActor
 import com.anthropic.models.organization.spendlimits.SpendSummary
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -25,6 +27,13 @@ internal class EffectiveListPageResponseTest {
                                 .build()
                         )
                         .amount("50000")
+                        .autoRaise(
+                            SpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .currency("USD")
                         .period(SpendLimitPeriod.DAILY)
                         .periodToDateSpend("12050.5")
@@ -48,6 +57,13 @@ internal class EffectiveListPageResponseTest {
                             .build()
                     )
                     .amount("50000")
+                    .autoRaise(
+                        SpendLimitAutoRaise.builder()
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .amountRevertsTo("50000")
+                            .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                            .build()
+                    )
                     .currency("USD")
                     .period(SpendLimitPeriod.DAILY)
                     .periodToDateSpend("12050.5")
@@ -75,6 +91,13 @@ internal class EffectiveListPageResponseTest {
                                 .build()
                         )
                         .amount("50000")
+                        .autoRaise(
+                            SpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .currency("USD")
                         .period(SpendLimitPeriod.DAILY)
                         .periodToDateSpend("12050.5")

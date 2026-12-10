@@ -17,6 +17,7 @@ import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
 import com.anthropic.models.beta.BetaIpNotInAllowedRangeErrorDetails
+import com.anthropic.models.beta.BetaMcpServerNameInvalidErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
@@ -282,6 +283,7 @@ private constructor(
     private val organizationTypeNotSupported: OrganizationTypeNotSupportedErrorDetails? = null,
     private val parentOrganizationRequired: ParentOrganizationRequiredErrorDetails? = null,
     private val rbacRoleNotFound: RbacRoleNotFoundErrorDetails? = null,
+    private val mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails? = null,
     private val environmentCreateDisabled: BetaEnvironmentCreateDisabledErrorDetails? = null,
     private val environmentArchived: BetaEnvironmentArchivedErrorDetails? = null,
     private val invalidConfigTypeChange: BetaInvalidConfigTypeChangeErrorDetails? = null,
@@ -504,6 +506,7 @@ private constructor(
             organizationTypeNotSupported != null -> ErrorCode.ORGANIZATION_TYPE_NOT_SUPPORTED
             parentOrganizationRequired != null -> ErrorCode.PARENT_ORGANIZATION_REQUIRED
             rbacRoleNotFound != null -> ErrorCode.RBAC_ROLE_NOT_FOUND
+            mcpServerNameInvalid != null -> ErrorCode.MCP_SERVER_NAME_INVALID
             environmentCreateDisabled != null -> ErrorCode.ENVIRONMENT_CREATE_DISABLED
             environmentArchived != null -> ErrorCode.ENVIRONMENT_ARCHIVED
             invalidConfigTypeChange != null -> ErrorCode.INVALID_CONFIG_TYPE_CHANGE
@@ -708,6 +711,7 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -900,6 +904,7 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1092,6 +1097,7 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1284,6 +1290,7 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1476,6 +1483,7 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1671,6 +1679,7 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -2300,6 +2309,13 @@ private constructor(
     /** No RBAC Role with this ID was found. */
     fun rbacRoleNotFound(): Optional<RbacRoleNotFoundErrorDetails> =
         Optional.ofNullable(rbacRoleNotFound)
+
+    /**
+     * The model does not accept the name of an MCP server that the request names, in `mcp_servers`
+     * or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
+     */
+    fun mcpServerNameInvalid(): Optional<BetaMcpServerNameInvalidErrorDetails> =
+        Optional.ofNullable(mcpServerNameInvalid)
 
     /**
      * Anthropic has turned off creating environments for this organization. Existing environments
@@ -3159,6 +3175,8 @@ private constructor(
 
     fun isRbacRoleNotFound(): Boolean = rbacRoleNotFound != null
 
+    fun isMcpServerNameInvalid(): Boolean = mcpServerNameInvalid != null
+
     fun isEnvironmentCreateDisabled(): Boolean = environmentCreateDisabled != null
 
     fun isEnvironmentArchived(): Boolean = environmentArchived != null
@@ -3896,6 +3914,13 @@ private constructor(
     /** No RBAC Role with this ID was found. */
     fun asRbacRoleNotFound(): RbacRoleNotFoundErrorDetails =
         rbacRoleNotFound.getOrThrow("rbacRoleNotFound")
+
+    /**
+     * The model does not accept the name of an MCP server that the request names, in `mcp_servers`
+     * or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
+     */
+    fun asMcpServerNameInvalid(): BetaMcpServerNameInvalidErrorDetails =
+        mcpServerNameInvalid.getOrThrow("mcpServerNameInvalid")
 
     /**
      * Anthropic has turned off creating environments for this organization. Existing environments
@@ -4761,6 +4786,7 @@ private constructor(
             parentOrganizationRequired != null ->
                 visitor.visitParentOrganizationRequired(parentOrganizationRequired)
             rbacRoleNotFound != null -> visitor.visitRbacRoleNotFound(rbacRoleNotFound)
+            mcpServerNameInvalid != null -> visitor.visitMcpServerNameInvalid(mcpServerNameInvalid)
             environmentCreateDisabled != null ->
                 visitor.visitEnvironmentCreateDisabled(environmentCreateDisabled)
             environmentArchived != null -> visitor.visitEnvironmentArchived(environmentArchived)
@@ -5039,6 +5065,7 @@ private constructor(
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validate()
             parentOrganizationRequired != null -> parentOrganizationRequired.validate()
             rbacRoleNotFound != null -> rbacRoleNotFound.validate()
+            mcpServerNameInvalid != null -> mcpServerNameInvalid.validate()
             environmentCreateDisabled != null -> environmentCreateDisabled.validate()
             environmentArchived != null -> environmentArchived.validate()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validate()
@@ -5256,6 +5283,7 @@ private constructor(
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validity()
             parentOrganizationRequired != null -> parentOrganizationRequired.validity()
             rbacRoleNotFound != null -> rbacRoleNotFound.validity()
+            mcpServerNameInvalid != null -> mcpServerNameInvalid.validity()
             environmentCreateDisabled != null -> environmentCreateDisabled.validity()
             environmentArchived != null -> environmentArchived.validity()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validity()
@@ -5459,6 +5487,7 @@ private constructor(
             organizationTypeNotSupported == other.organizationTypeNotSupported &&
             parentOrganizationRequired == other.parentOrganizationRequired &&
             rbacRoleNotFound == other.rbacRoleNotFound &&
+            mcpServerNameInvalid == other.mcpServerNameInvalid &&
             environmentCreateDisabled == other.environmentCreateDisabled &&
             environmentArchived == other.environmentArchived &&
             invalidConfigTypeChange == other.invalidConfigTypeChange &&
@@ -5651,6 +5680,7 @@ private constructor(
             organizationTypeNotSupported,
             parentOrganizationRequired,
             rbacRoleNotFound,
+            mcpServerNameInvalid,
             environmentCreateDisabled,
             environmentArchived,
             invalidConfigTypeChange,
@@ -5903,6 +5933,8 @@ private constructor(
             parentOrganizationRequired != null ->
                 "ErrorDetails{parentOrganizationRequired=$parentOrganizationRequired}"
             rbacRoleNotFound != null -> "ErrorDetails{rbacRoleNotFound=$rbacRoleNotFound}"
+            mcpServerNameInvalid != null ->
+                "ErrorDetails{mcpServerNameInvalid=$mcpServerNameInvalid}"
             environmentCreateDisabled != null ->
                 "ErrorDetails{environmentCreateDisabled=$environmentCreateDisabled}"
             environmentArchived != null -> "ErrorDetails{environmentArchived=$environmentArchived}"
@@ -6782,6 +6814,15 @@ private constructor(
         @JvmStatic
         fun ofRbacRoleNotFound(rbacRoleNotFound: RbacRoleNotFoundErrorDetails) =
             ErrorDetails(rbacRoleNotFound = rbacRoleNotFound)
+
+        /**
+         * The model does not accept the name of an MCP server that the request names, in
+         * `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request
+         * names it, then retry.
+         */
+        @JvmStatic
+        fun ofMcpServerNameInvalid(mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails) =
+            ErrorDetails(mcpServerNameInvalid = mcpServerNameInvalid)
 
         /**
          * Anthropic has turned off creating environments for this organization. Existing
@@ -8422,6 +8463,13 @@ private constructor(
         fun visitRbacRoleNotFound(rbacRoleNotFound: RbacRoleNotFoundErrorDetails): T
 
         /**
+         * The model does not accept the name of an MCP server that the request names, in
+         * `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request
+         * names it, then retry.
+         */
+        fun visitMcpServerNameInvalid(mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails): T
+
+        /**
          * Anthropic has turned off creating environments for this organization. Existing
          * environments still work.
          */
@@ -9414,6 +9462,9 @@ private constructor(
                 }
                 "rbac_role_not_found" -> {
                     return deserializeRbacRoleNotFound(node, json)
+                }
+                "mcp_server_name_invalid" -> {
+                    return deserializeMcpServerNameInvalid(node, json)
                 }
                 "environment_create_disabled" -> {
                     return deserializeEnvironmentCreateDisabled(node, json)
@@ -10486,6 +10537,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<RbacRoleNotFoundErrorDetails>())?.let {
                 ErrorDetails(rbacRoleNotFound = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeMcpServerNameInvalid(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaMcpServerNameInvalidErrorDetails>())
+                ?.let { ErrorDetails(mcpServerNameInvalid = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeEnvironmentCreateDisabled(
@@ -11699,6 +11759,8 @@ private constructor(
                 value.parentOrganizationRequired != null ->
                     generator.writeObject(value.parentOrganizationRequired)
                 value.rbacRoleNotFound != null -> generator.writeObject(value.rbacRoleNotFound)
+                value.mcpServerNameInvalid != null ->
+                    generator.writeObject(value.mcpServerNameInvalid)
                 value.environmentCreateDisabled != null ->
                     generator.writeObject(value.environmentCreateDisabled)
                 value.environmentArchived != null ->
@@ -12148,6 +12210,9 @@ private constructor(
             @JvmField val RBAC_ROLE_NOT_FOUND = ErrorCode(JsonField.of("rbac_role_not_found"))
 
             @JvmField
+            val MCP_SERVER_NAME_INVALID = ErrorCode(JsonField.of("mcp_server_name_invalid"))
+
+            @JvmField
             val ENVIRONMENT_CREATE_DISABLED = ErrorCode(JsonField.of("environment_create_disabled"))
 
             @JvmField val ENVIRONMENT_ARCHIVED = ErrorCode(JsonField.of("environment_archived"))
@@ -12550,6 +12615,7 @@ private constructor(
                     "organization_type_not_supported" -> ORGANIZATION_TYPE_NOT_SUPPORTED
                     "parent_organization_required" -> PARENT_ORGANIZATION_REQUIRED
                     "rbac_role_not_found" -> RBAC_ROLE_NOT_FOUND
+                    "mcp_server_name_invalid" -> MCP_SERVER_NAME_INVALID
                     "environment_create_disabled" -> ENVIRONMENT_CREATE_DISABLED
                     "environment_archived" -> ENVIRONMENT_ARCHIVED
                     "invalid_config_type_change" -> INVALID_CONFIG_TYPE_CHANGE
@@ -12753,6 +12819,7 @@ private constructor(
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
+            MCP_SERVER_NAME_INVALID,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -12952,6 +13019,7 @@ private constructor(
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
+            MCP_SERVER_NAME_INVALID,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -13157,6 +13225,7 @@ private constructor(
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Value.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Value.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Value.RBAC_ROLE_NOT_FOUND
+                MCP_SERVER_NAME_INVALID -> Value.MCP_SERVER_NAME_INVALID
                 ENVIRONMENT_CREATE_DISABLED -> Value.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Value.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Value.INVALID_CONFIG_TYPE_CHANGE
@@ -13366,6 +13435,7 @@ private constructor(
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Known.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Known.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Known.RBAC_ROLE_NOT_FOUND
+                MCP_SERVER_NAME_INVALID -> Known.MCP_SERVER_NAME_INVALID
                 ENVIRONMENT_CREATE_DISABLED -> Known.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Known.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Known.INVALID_CONFIG_TYPE_CHANGE

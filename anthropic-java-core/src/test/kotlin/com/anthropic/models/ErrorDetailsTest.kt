@@ -11,6 +11,7 @@ import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
 import com.anthropic.models.beta.BetaIpNotInAllowedRangeErrorDetails
+import com.anthropic.models.beta.BetaMcpServerNameInvalidErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
@@ -2428,6 +2429,33 @@ internal class ErrorDetailsTest {
         val jsonMapper = jsonMapper()
         val errorDetails =
             ErrorDetails.ofRbacRoleNotFound(RbacRoleNotFoundErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofMcpServerNameInvalid() {
+        val mcpServerNameInvalid = BetaMcpServerNameInvalidErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofMcpServerNameInvalid(mcpServerNameInvalid)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("mcpServerNameInvalid" to Optional.of(mcpServerNameInvalid)))
+    }
+
+    @Test
+    fun ofMcpServerNameInvalidRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofMcpServerNameInvalid(
+                BetaMcpServerNameInvalidErrorDetails.builder().build()
+            )
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -5657,6 +5685,7 @@ internal class ErrorDetailsTest {
                 "organizationTypeNotSupported" to errorDetails.organizationTypeNotSupported(),
                 "parentOrganizationRequired" to errorDetails.parentOrganizationRequired(),
                 "rbacRoleNotFound" to errorDetails.rbacRoleNotFound(),
+                "mcpServerNameInvalid" to errorDetails.mcpServerNameInvalid(),
                 "environmentCreateDisabled" to errorDetails.environmentCreateDisabled(),
                 "environmentArchived" to errorDetails.environmentArchived(),
                 "invalidConfigTypeChange" to errorDetails.invalidConfigTypeChange(),

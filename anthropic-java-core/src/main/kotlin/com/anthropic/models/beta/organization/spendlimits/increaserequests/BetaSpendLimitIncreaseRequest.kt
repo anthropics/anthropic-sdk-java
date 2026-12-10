@@ -27,6 +27,7 @@ private constructor(
     private val actor: JsonField<BetaSpendLimitIncreaseRequestActor>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val period: JsonField<BetaSpendLimitPeriod>,
+    private val resolution: JsonField<BetaSpendLimitIncreaseRequestResolution>,
     private val resolvedAt: JsonField<OffsetDateTime>,
     private val resolvedBy: JsonField<BetaSpendLimitIncreaseRequestResolvedBy>,
     private val spendSummary: JsonField<BetaSpendSummary>,
@@ -47,6 +48,9 @@ private constructor(
         @JsonProperty("period")
         @ExcludeMissing
         period: JsonField<BetaSpendLimitPeriod> = JsonMissing.of(),
+        @JsonProperty("resolution")
+        @ExcludeMissing
+        resolution: JsonField<BetaSpendLimitIncreaseRequestResolution> = JsonMissing.of(),
         @JsonProperty("resolved_at")
         @ExcludeMissing
         resolvedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -65,6 +69,7 @@ private constructor(
         actor,
         createdAt,
         period,
+        resolution,
         resolvedAt,
         resolvedBy,
         spendSummary,
@@ -98,6 +103,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun period(): BetaSpendLimitPeriod = period.getRequired("period")
+
+    /**
+     * How the request was resolved, or `null` while it is pending.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun resolution(): Optional<BetaSpendLimitIncreaseRequestResolution> =
+        resolution.getOptional("resolution")
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -172,6 +186,15 @@ private constructor(
     @JsonProperty("period") @ExcludeMissing fun _period(): JsonField<BetaSpendLimitPeriod> = period
 
     /**
+     * Returns the raw JSON value of [resolution].
+     *
+     * Unlike [resolution], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("resolution")
+    @ExcludeMissing
+    fun _resolution(): JsonField<BetaSpendLimitIncreaseRequestResolution> = resolution
+
+    /**
      * Returns the raw JSON value of [resolvedAt].
      *
      * Unlike [resolvedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -231,6 +254,7 @@ private constructor(
          * .actor()
          * .createdAt()
          * .period()
+         * .resolution()
          * .resolvedAt()
          * .resolvedBy()
          * .spendSummary()
@@ -247,6 +271,7 @@ private constructor(
         private var actor: JsonField<BetaSpendLimitIncreaseRequestActor>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var period: JsonField<BetaSpendLimitPeriod>? = null
+        private var resolution: JsonField<BetaSpendLimitIncreaseRequestResolution>? = null
         private var resolvedAt: JsonField<OffsetDateTime>? = null
         private var resolvedBy: JsonField<BetaSpendLimitIncreaseRequestResolvedBy>? = null
         private var spendSummary: JsonField<BetaSpendSummary>? = null
@@ -260,6 +285,7 @@ private constructor(
             actor = betaSpendLimitIncreaseRequest.actor
             createdAt = betaSpendLimitIncreaseRequest.createdAt
             period = betaSpendLimitIncreaseRequest.period
+            resolution = betaSpendLimitIncreaseRequest.resolution
             resolvedAt = betaSpendLimitIncreaseRequest.resolvedAt
             resolvedBy = betaSpendLimitIncreaseRequest.resolvedBy
             spendSummary = betaSpendLimitIncreaseRequest.spendSummary
@@ -335,6 +361,39 @@ private constructor(
          * supported value.
          */
         fun period(period: JsonField<BetaSpendLimitPeriod>) = apply { this.period = period }
+
+        /** How the request was resolved, or `null` while it is pending. */
+        fun resolution(resolution: BetaSpendLimitIncreaseRequestResolution?) =
+            resolution(JsonField.ofNullable(resolution))
+
+        /** Alias for calling [Builder.resolution] with `resolution.orElse(null)`. */
+        fun resolution(resolution: Optional<BetaSpendLimitIncreaseRequestResolution>) =
+            resolution(resolution.getOrNull())
+
+        /**
+         * Sets [Builder.resolution] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.resolution] with a well-typed
+         * [BetaSpendLimitIncreaseRequestResolution] value instead. This method is primarily for
+         * setting the field to an undocumented or not yet supported value.
+         */
+        fun resolution(resolution: JsonField<BetaSpendLimitIncreaseRequestResolution>) = apply {
+            this.resolution = resolution
+        }
+
+        /**
+         * Alias for calling [resolution] with
+         * `BetaSpendLimitIncreaseRequestResolution.ofDecision(decision)`.
+         */
+        fun resolution(decision: BetaSpendLimitIncreaseRequestDecisionResolution) =
+            resolution(BetaSpendLimitIncreaseRequestResolution.ofDecision(decision))
+
+        /**
+         * Alias for calling [resolution] with
+         * `BetaSpendLimitIncreaseRequestResolution.ofAutoApproval(autoApproval)`.
+         */
+        fun resolution(autoApproval: BetaSpendLimitIncreaseRequestAutoApprovalResolution) =
+            resolution(BetaSpendLimitIncreaseRequestResolution.ofAutoApproval(autoApproval))
 
         fun resolvedAt(resolvedAt: OffsetDateTime?) = resolvedAt(JsonField.ofNullable(resolvedAt))
 
@@ -476,6 +535,7 @@ private constructor(
          * .actor()
          * .createdAt()
          * .period()
+         * .resolution()
          * .resolvedAt()
          * .resolvedBy()
          * .spendSummary()
@@ -490,6 +550,7 @@ private constructor(
                 checkRequired("actor", actor),
                 checkRequired("createdAt", createdAt),
                 checkRequired("period", period),
+                checkRequired("resolution", resolution),
                 checkRequired("resolvedAt", resolvedAt),
                 checkRequired("resolvedBy", resolvedBy),
                 checkRequired("spendSummary", spendSummary),
@@ -518,6 +579,7 @@ private constructor(
         actor().validate()
         createdAt()
         period().validate()
+        resolution().ifPresent { it.validate() }
         resolvedAt()
         resolvedBy().ifPresent { it.validate() }
         spendSummary().ifPresent { it.validate() }
@@ -549,6 +611,7 @@ private constructor(
             (actor.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (period.asKnown().getOrNull()?.validity() ?: 0) +
+            (resolution.asKnown().getOrNull()?.validity() ?: 0) +
             (if (resolvedAt.asKnown().isPresent) 1 else 0) +
             (resolvedBy.asKnown().getOrNull()?.validity() ?: 0) +
             (spendSummary.asKnown().getOrNull()?.validity() ?: 0) +
@@ -565,6 +628,7 @@ private constructor(
             actor == other.actor &&
             createdAt == other.createdAt &&
             period == other.period &&
+            resolution == other.resolution &&
             resolvedAt == other.resolvedAt &&
             resolvedBy == other.resolvedBy &&
             spendSummary == other.spendSummary &&
@@ -579,6 +643,7 @@ private constructor(
             actor,
             createdAt,
             period,
+            resolution,
             resolvedAt,
             resolvedBy,
             spendSummary,
@@ -591,5 +656,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaSpendLimitIncreaseRequest{id=$id, actor=$actor, createdAt=$createdAt, period=$period, resolvedAt=$resolvedAt, resolvedBy=$resolvedBy, spendSummary=$spendSummary, status=$status, type=$type, additionalProperties=$additionalProperties}"
+        "BetaSpendLimitIncreaseRequest{id=$id, actor=$actor, createdAt=$createdAt, period=$period, resolution=$resolution, resolvedAt=$resolvedAt, resolvedBy=$resolvedBy, spendSummary=$spendSummary, status=$status, type=$type, additionalProperties=$additionalProperties}"
 }

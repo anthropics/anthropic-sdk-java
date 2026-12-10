@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")/.."
+
+built=build/local-maven-repo
+if [[ -n "$(find "$built" ! -type f ! -type d)" ]]; then
+  echo "Not publishing: $built has something that is neither a file nor a folder, which a build never makes. Tell the release owner."
+  exit 1
+fi
+
+# Central takes one zip with each module's files and, beside each file, its signature and checksums
+version="$(jq -er 'to_entries[0].value' .version-manifest.json)"
+bundle="$(mktemp -d)"
+for build_file in $(grep -l 'id("anthropic.publish")' */build.gradle.kts); do
+  module="$(dirname "$build_file")"
+  folder="com/anthropic/$module/$version"
+  mkdir -p "$bundle/$folder"
+  for suffix in .pom .module .jar -sources.jar -javadoc.jar; do
+    cp "$built/$folder/$module-$version$suffix" "$bundle/$folder/"
+  done
+done
+
+GNUPGHOME="$(mktemp -d)"
+export GNUPGHOME
+gpg --batch --passphrase-fd 3 --pinentry-mode loopback --import <<<"$GPG_SIGNING_KEY" 3<<<"$GPG_SIGNING_PASSWORD"
+key="$(gpg --with-colons --list-secret-keys | awk -F : '/^fpr:/ { print $10; exit }')"
+
+mapfile -t files < <(find "$bundle" -type f)
+for file in "${files[@]}"; do
+  gpg --batch --passphrase-fd 3 --pinentry-mode loopback --local-user "$key!" --armor --detach-sign "$file" 3<<<"$GPG_SIGNING_PASSWORD"
+  for checksum in md5 sha1 sha256 sha512; do
+    "${checksum}sum" <"$file" | awk '{ printf "%s", $1 }' >"$file.$checksum"
+  done
+done
+(cd "$bundle" && zip -qrD "$bundle.zip" .)
+
+central() {
+  curl --fail-with-body --silent --show-error --connect-timeout 60 --request POST \
+    --config <(printf 'header = "Authorization: Bearer %s"\n' "$(printf '%s:%s' "$SONATYPE_USERNAME" "$SONATYPE_PASSWORD" | base64 -w 0)") \
+    "https://central.sonatype.com/api/v1/publisher/$1" "${@:2}"
+}
+
+deployment="$(central "upload?name=anthropic-$version&publishingType=AUTOMATIC" --form "bundle=@$bundle.zip")" || {
+  echo "The upload failed. Unless Central's answer says why, check https://central.sonatype.com/publishing/deployments before running this again. Its answer: $deployment"
+  exit 1
+}
+echo "Uploaded to Central as deployment $deployment: https://central.sonatype.com/publishing/deployments"
+
+for _ in {1..180}; do
+  sleep 5
+  status="$(central "status?id=$deployment" --max-time 60)" || continue
+  case "$(jq -r .deploymentState <<<"$status")" in
+    VALIDATED | PUBLISHING | PUBLISHED)
+      echo "Central has validated $version and is publishing it"
+      exit 0
+      ;;
+    FAILED)
+      echo "Central refused $version: $status"
+      exit 1
+      ;;
+  esac
+done
+echo "Central has not validated $version after 15 minutes and may still publish it. Check the deployment before running this again. Its last answer: $status"
+exit 1

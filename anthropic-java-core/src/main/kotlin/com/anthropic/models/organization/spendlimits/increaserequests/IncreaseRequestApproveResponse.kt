@@ -28,6 +28,7 @@ private constructor(
     private val actor: JsonField<SpendLimitIncreaseRequestActor>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val period: JsonField<SpendLimitPeriod>,
+    private val resolution: JsonField<SpendLimitIncreaseRequestResolution>,
     private val resolvedAt: JsonField<OffsetDateTime>,
     private val resolvedBy: JsonField<SpendLimitIncreaseRequestResolvedBy>,
     private val spendLimit: JsonField<SpendLimit>,
@@ -49,6 +50,9 @@ private constructor(
         @JsonProperty("period")
         @ExcludeMissing
         period: JsonField<SpendLimitPeriod> = JsonMissing.of(),
+        @JsonProperty("resolution")
+        @ExcludeMissing
+        resolution: JsonField<SpendLimitIncreaseRequestResolution> = JsonMissing.of(),
         @JsonProperty("resolved_at")
         @ExcludeMissing
         resolvedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -70,6 +74,7 @@ private constructor(
         actor,
         createdAt,
         period,
+        resolution,
         resolvedAt,
         resolvedBy,
         spendLimit,
@@ -104,6 +109,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun period(): SpendLimitPeriod = period.getRequired("period")
+
+    /**
+     * How the request was resolved, or `null` while it is pending.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun resolution(): Optional<SpendLimitIncreaseRequestResolution> =
+        resolution.getOptional("resolution")
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -186,6 +200,15 @@ private constructor(
     @JsonProperty("period") @ExcludeMissing fun _period(): JsonField<SpendLimitPeriod> = period
 
     /**
+     * Returns the raw JSON value of [resolution].
+     *
+     * Unlike [resolution], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("resolution")
+    @ExcludeMissing
+    fun _resolution(): JsonField<SpendLimitIncreaseRequestResolution> = resolution
+
+    /**
      * Returns the raw JSON value of [resolvedAt].
      *
      * Unlike [resolvedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -254,6 +277,7 @@ private constructor(
          * .actor()
          * .createdAt()
          * .period()
+         * .resolution()
          * .resolvedAt()
          * .resolvedBy()
          * .spendLimit()
@@ -271,6 +295,7 @@ private constructor(
         private var actor: JsonField<SpendLimitIncreaseRequestActor>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var period: JsonField<SpendLimitPeriod>? = null
+        private var resolution: JsonField<SpendLimitIncreaseRequestResolution>? = null
         private var resolvedAt: JsonField<OffsetDateTime>? = null
         private var resolvedBy: JsonField<SpendLimitIncreaseRequestResolvedBy>? = null
         private var spendLimit: JsonField<SpendLimit>? = null
@@ -285,6 +310,7 @@ private constructor(
             actor = increaseRequestApproveResponse.actor
             createdAt = increaseRequestApproveResponse.createdAt
             period = increaseRequestApproveResponse.period
+            resolution = increaseRequestApproveResponse.resolution
             resolvedAt = increaseRequestApproveResponse.resolvedAt
             resolvedBy = increaseRequestApproveResponse.resolvedBy
             spendLimit = increaseRequestApproveResponse.spendLimit
@@ -359,6 +385,39 @@ private constructor(
          * supported value.
          */
         fun period(period: JsonField<SpendLimitPeriod>) = apply { this.period = period }
+
+        /** How the request was resolved, or `null` while it is pending. */
+        fun resolution(resolution: SpendLimitIncreaseRequestResolution?) =
+            resolution(JsonField.ofNullable(resolution))
+
+        /** Alias for calling [Builder.resolution] with `resolution.orElse(null)`. */
+        fun resolution(resolution: Optional<SpendLimitIncreaseRequestResolution>) =
+            resolution(resolution.getOrNull())
+
+        /**
+         * Sets [Builder.resolution] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.resolution] with a well-typed
+         * [SpendLimitIncreaseRequestResolution] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun resolution(resolution: JsonField<SpendLimitIncreaseRequestResolution>) = apply {
+            this.resolution = resolution
+        }
+
+        /**
+         * Alias for calling [resolution] with
+         * `SpendLimitIncreaseRequestResolution.ofDecision(decision)`.
+         */
+        fun resolution(decision: SpendLimitIncreaseRequestDecisionResolution) =
+            resolution(SpendLimitIncreaseRequestResolution.ofDecision(decision))
+
+        /**
+         * Alias for calling [resolution] with
+         * `SpendLimitIncreaseRequestResolution.ofAutoApproval(autoApproval)`.
+         */
+        fun resolution(autoApproval: SpendLimitIncreaseRequestAutoApprovalResolution) =
+            resolution(SpendLimitIncreaseRequestResolution.ofAutoApproval(autoApproval))
 
         fun resolvedAt(resolvedAt: OffsetDateTime?) = resolvedAt(JsonField.ofNullable(resolvedAt))
 
@@ -511,6 +570,7 @@ private constructor(
          * .actor()
          * .createdAt()
          * .period()
+         * .resolution()
          * .resolvedAt()
          * .resolvedBy()
          * .spendLimit()
@@ -526,6 +586,7 @@ private constructor(
                 checkRequired("actor", actor),
                 checkRequired("createdAt", createdAt),
                 checkRequired("period", period),
+                checkRequired("resolution", resolution),
                 checkRequired("resolvedAt", resolvedAt),
                 checkRequired("resolvedBy", resolvedBy),
                 checkRequired("spendLimit", spendLimit),
@@ -555,6 +616,7 @@ private constructor(
         actor().validate()
         createdAt()
         period().validate()
+        resolution().ifPresent { it.validate() }
         resolvedAt()
         resolvedBy().ifPresent { it.validate() }
         spendLimit().ifPresent { it.validate() }
@@ -587,6 +649,7 @@ private constructor(
             (actor.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (period.asKnown().getOrNull()?.validity() ?: 0) +
+            (resolution.asKnown().getOrNull()?.validity() ?: 0) +
             (if (resolvedAt.asKnown().isPresent) 1 else 0) +
             (resolvedBy.asKnown().getOrNull()?.validity() ?: 0) +
             (spendLimit.asKnown().getOrNull()?.validity() ?: 0) +
@@ -604,6 +667,7 @@ private constructor(
             actor == other.actor &&
             createdAt == other.createdAt &&
             period == other.period &&
+            resolution == other.resolution &&
             resolvedAt == other.resolvedAt &&
             resolvedBy == other.resolvedBy &&
             spendLimit == other.spendLimit &&
@@ -619,6 +683,7 @@ private constructor(
             actor,
             createdAt,
             period,
+            resolution,
             resolvedAt,
             resolvedBy,
             spendLimit,
@@ -632,5 +697,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "IncreaseRequestApproveResponse{id=$id, actor=$actor, createdAt=$createdAt, period=$period, resolvedAt=$resolvedAt, resolvedBy=$resolvedBy, spendLimit=$spendLimit, spendSummary=$spendSummary, status=$status, type=$type, additionalProperties=$additionalProperties}"
+        "IncreaseRequestApproveResponse{id=$id, actor=$actor, createdAt=$createdAt, period=$period, resolution=$resolution, resolvedAt=$resolvedAt, resolvedBy=$resolvedBy, spendLimit=$spendLimit, spendSummary=$spendSummary, status=$status, type=$type, additionalProperties=$additionalProperties}"
 }

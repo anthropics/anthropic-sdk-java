@@ -2,6 +2,7 @@ package com.anthropic.models.beta.organization.spendlimits.increaserequests
 
 import com.anthropic.core.jsonMapper
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimit
+import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimitAutoRaise
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimitPeriod
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimitUserActor
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendSummary
@@ -27,6 +28,7 @@ internal class IncreaseRequestApproveResponseTest {
                 )
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .period(BetaSpendLimitPeriod.DAILY)
+                .resolution(BetaSpendLimitIncreaseRequestDecisionResolution.builder().build())
                 .resolvedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .resolvedBy(
                     BetaSpendLimitUserActor.builder()
@@ -40,6 +42,13 @@ internal class IncreaseRequestApproveResponseTest {
                     BetaSpendLimit.builder()
                         .id("id")
                         .amount("50000")
+                        .autoRaise(
+                            BetaSpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .currency("USD")
                         .isEnabled(true)
@@ -59,6 +68,13 @@ internal class IncreaseRequestApproveResponseTest {
                                 .build()
                         )
                         .amount("50000")
+                        .autoRaise(
+                            BetaSpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .currency("USD")
                         .period(BetaSpendLimitPeriod.DAILY)
                         .periodToDateSpend("12050.5")
@@ -85,6 +101,12 @@ internal class IncreaseRequestApproveResponseTest {
         assertThat(increaseRequestApproveResponse.createdAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(increaseRequestApproveResponse.period()).isEqualTo(BetaSpendLimitPeriod.DAILY)
+        assertThat(increaseRequestApproveResponse.resolution())
+            .contains(
+                BetaSpendLimitIncreaseRequestResolution.ofDecision(
+                    BetaSpendLimitIncreaseRequestDecisionResolution.builder().build()
+                )
+            )
         assertThat(increaseRequestApproveResponse.resolvedAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(increaseRequestApproveResponse.resolvedBy())
@@ -103,6 +125,13 @@ internal class IncreaseRequestApproveResponseTest {
                 BetaSpendLimit.builder()
                     .id("id")
                     .amount("50000")
+                    .autoRaise(
+                        BetaSpendLimitAutoRaise.builder()
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .amountRevertsTo("50000")
+                            .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                            .build()
+                    )
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .currency("USD")
                     .isEnabled(true)
@@ -123,6 +152,13 @@ internal class IncreaseRequestApproveResponseTest {
                             .build()
                     )
                     .amount("50000")
+                    .autoRaise(
+                        BetaSpendLimitAutoRaise.builder()
+                            .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                            .amountRevertsTo("50000")
+                            .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                            .build()
+                    )
                     .currency("USD")
                     .period(BetaSpendLimitPeriod.DAILY)
                     .periodToDateSpend("12050.5")
@@ -151,6 +187,7 @@ internal class IncreaseRequestApproveResponseTest {
                 )
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .period(BetaSpendLimitPeriod.DAILY)
+                .resolution(BetaSpendLimitIncreaseRequestDecisionResolution.builder().build())
                 .resolvedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .resolvedBy(
                     BetaSpendLimitUserActor.builder()
@@ -164,6 +201,13 @@ internal class IncreaseRequestApproveResponseTest {
                     BetaSpendLimit.builder()
                         .id("id")
                         .amount("50000")
+                        .autoRaise(
+                            BetaSpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .currency("USD")
                         .isEnabled(true)
@@ -183,6 +227,13 @@ internal class IncreaseRequestApproveResponseTest {
                                 .build()
                         )
                         .amount("50000")
+                        .autoRaise(
+                            BetaSpendLimitAutoRaise.builder()
+                                .expiresAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                                .amountRevertsTo("50000")
+                                .spendLimitIncreaseRequestId("spend_limit_increase_request_id")
+                                .build()
+                        )
                         .currency("USD")
                         .period(BetaSpendLimitPeriod.DAILY)
                         .periodToDateSpend("12050.5")
