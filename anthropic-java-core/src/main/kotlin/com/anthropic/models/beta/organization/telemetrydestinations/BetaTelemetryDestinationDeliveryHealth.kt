@@ -32,6 +32,7 @@ private constructor(
     private val lastError: JsonField<String>,
     private val lastErrorAt: JsonField<OffsetDateTime>,
     private val lastSuccessAt: JsonField<OffsetDateTime>,
+    private val traces: JsonField<BetaTelemetryDestinationSignalDeliveryHealth>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -44,9 +45,14 @@ private constructor(
         @JsonProperty("last_success_at")
         @ExcludeMissing
         lastSuccessAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-    ) : this(lastError, lastErrorAt, lastSuccessAt, mutableMapOf())
+        @JsonProperty("traces")
+        @ExcludeMissing
+        traces: JsonField<BetaTelemetryDestinationSignalDeliveryHealth> = JsonMissing.of(),
+    ) : this(lastError, lastErrorAt, lastSuccessAt, traces, mutableMapOf())
 
     /**
+     * Deprecated: read `delivery_health.traces.last_error` instead.
+     *
      * A message that describes the most recent failed delivery to the destination, or `null` if no
      * delivery has failed yet.
      *
@@ -70,6 +76,8 @@ private constructor(
     fun lastError(): Optional<String> = lastError.getOptional("last_error")
 
     /**
+     * Deprecated: read `delivery_health.traces.last_error_at` instead.
+     *
      * Time of the failure that `last_error` describes. Changes together with `last_error`. Null
      * until a delivery first fails.
      *
@@ -79,6 +87,8 @@ private constructor(
     fun lastErrorAt(): Optional<OffsetDateTime> = lastErrorAt.getOptional("last_error_at")
 
     /**
+     * Deprecated: read `delivery_health.traces.last_success_at` instead.
+     *
      * Time of the most recent successful delivery to the destination, or `null` if no delivery has
      * succeeded yet.
      *
@@ -86,6 +96,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun lastSuccessAt(): Optional<OffsetDateTime> = lastSuccessAt.getOptional("last_success_at")
+
+    /**
+     * The most recent results of the deliveries of spans to this destination.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun traces(): BetaTelemetryDestinationSignalDeliveryHealth = traces.getRequired("traces")
 
     /**
      * Returns the raw JSON value of [lastError].
@@ -112,6 +130,15 @@ private constructor(
     @ExcludeMissing
     fun _lastSuccessAt(): JsonField<OffsetDateTime> = lastSuccessAt
 
+    /**
+     * Returns the raw JSON value of [traces].
+     *
+     * Unlike [traces], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("traces")
+    @ExcludeMissing
+    fun _traces(): JsonField<BetaTelemetryDestinationSignalDeliveryHealth> = traces
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -135,6 +162,7 @@ private constructor(
          * .lastError()
          * .lastErrorAt()
          * .lastSuccessAt()
+         * .traces()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -146,6 +174,7 @@ private constructor(
         private var lastError: JsonField<String>? = null
         private var lastErrorAt: JsonField<OffsetDateTime>? = null
         private var lastSuccessAt: JsonField<OffsetDateTime>? = null
+        private var traces: JsonField<BetaTelemetryDestinationSignalDeliveryHealth>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -155,11 +184,14 @@ private constructor(
             lastError = betaTelemetryDestinationDeliveryHealth.lastError
             lastErrorAt = betaTelemetryDestinationDeliveryHealth.lastErrorAt
             lastSuccessAt = betaTelemetryDestinationDeliveryHealth.lastSuccessAt
+            traces = betaTelemetryDestinationDeliveryHealth.traces
             additionalProperties =
                 betaTelemetryDestinationDeliveryHealth.additionalProperties.toMutableMap()
         }
 
         /**
+         * Deprecated: read `delivery_health.traces.last_error` instead.
+         *
          * A message that describes the most recent failed delivery to the destination, or `null` if
          * no delivery has failed yet.
          *
@@ -192,6 +224,8 @@ private constructor(
         fun lastError(lastError: JsonField<String>) = apply { this.lastError = lastError }
 
         /**
+         * Deprecated: read `delivery_health.traces.last_error_at` instead.
+         *
          * Time of the failure that `last_error` describes. Changes together with `last_error`. Null
          * until a delivery first fails.
          */
@@ -214,6 +248,8 @@ private constructor(
         }
 
         /**
+         * Deprecated: read `delivery_health.traces.last_success_at` instead.
+         *
          * Time of the most recent successful delivery to the destination, or `null` if no delivery
          * has succeeded yet.
          */
@@ -233,6 +269,21 @@ private constructor(
          */
         fun lastSuccessAt(lastSuccessAt: JsonField<OffsetDateTime>) = apply {
             this.lastSuccessAt = lastSuccessAt
+        }
+
+        /** The most recent results of the deliveries of spans to this destination. */
+        fun traces(traces: BetaTelemetryDestinationSignalDeliveryHealth) =
+            traces(JsonField.of(traces))
+
+        /**
+         * Sets [Builder.traces] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.traces] with a well-typed
+         * [BetaTelemetryDestinationSignalDeliveryHealth] value instead. This method is primarily
+         * for setting the field to an undocumented or not yet supported value.
+         */
+        fun traces(traces: JsonField<BetaTelemetryDestinationSignalDeliveryHealth>) = apply {
+            this.traces = traces
         }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -264,6 +315,7 @@ private constructor(
          * .lastError()
          * .lastErrorAt()
          * .lastSuccessAt()
+         * .traces()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -273,6 +325,7 @@ private constructor(
                 checkRequired("lastError", lastError),
                 checkRequired("lastErrorAt", lastErrorAt),
                 checkRequired("lastSuccessAt", lastSuccessAt),
+                checkRequired("traces", traces),
                 additionalProperties.toMutableMap(),
             )
     }
@@ -295,6 +348,7 @@ private constructor(
         lastError()
         lastErrorAt()
         lastSuccessAt()
+        traces().validate()
         validated = true
     }
 
@@ -315,7 +369,8 @@ private constructor(
     internal fun validity(): Int =
         (if (lastError.asKnown().isPresent) 1 else 0) +
             (if (lastErrorAt.asKnown().isPresent) 1 else 0) +
-            (if (lastSuccessAt.asKnown().isPresent) 1 else 0)
+            (if (lastSuccessAt.asKnown().isPresent) 1 else 0) +
+            (traces.asKnown().getOrNull()?.validity() ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -326,15 +381,16 @@ private constructor(
             lastError == other.lastError &&
             lastErrorAt == other.lastErrorAt &&
             lastSuccessAt == other.lastSuccessAt &&
+            traces == other.traces &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(lastError, lastErrorAt, lastSuccessAt, additionalProperties)
+        Objects.hash(lastError, lastErrorAt, lastSuccessAt, traces, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaTelemetryDestinationDeliveryHealth{lastError=$lastError, lastErrorAt=$lastErrorAt, lastSuccessAt=$lastSuccessAt, additionalProperties=$additionalProperties}"
+        "BetaTelemetryDestinationDeliveryHealth{lastError=$lastError, lastErrorAt=$lastErrorAt, lastSuccessAt=$lastSuccessAt, traces=$traces, additionalProperties=$additionalProperties}"
 }
