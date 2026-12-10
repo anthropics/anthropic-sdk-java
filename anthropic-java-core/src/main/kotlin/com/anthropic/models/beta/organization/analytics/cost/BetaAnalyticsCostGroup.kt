@@ -5,6 +5,7 @@ import com.anthropic.core.JsonField
 import com.anthropic.core.JsonMissing
 import com.anthropic.core.JsonValue
 import com.anthropic.core.checkRequired
+import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActor
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActorType
@@ -36,6 +37,7 @@ private constructor(
     private val actorType: JsonField<BetaAnalyticsActorType>,
     private val agentId: JsonField<String>,
     private val apiKeyId: JsonField<String>,
+    private val claudeProjectId: JsonField<String>,
     private val claudeTagCategory: JsonField<BetaAnalyticsClaudeTagCategory>,
     private val claudeTagUserId: JsonField<String>,
     private val contextWindow: JsonField<BetaAnalyticsContextWindow>,
@@ -51,10 +53,10 @@ private constructor(
     private val sessionId: JsonField<String>,
     private val slackChannelId: JsonField<String>,
     private val speed: JsonField<BetaAnalyticsSpeed>,
+    private val tags: JsonField<Tags>,
     private val tokenType: JsonField<BetaAnalyticsTokenType>,
     private val userProfileId: JsonField<String>,
     private val workspaceId: JsonField<String>,
-    private val claudeProjectId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -68,6 +70,9 @@ private constructor(
         actorType: JsonField<BetaAnalyticsActorType> = JsonMissing.of(),
         @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("api_key_id") @ExcludeMissing apiKeyId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("claude_project_id")
+        @ExcludeMissing
+        claudeProjectId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("claude_tag_category")
         @ExcludeMissing
         claudeTagCategory: JsonField<BetaAnalyticsClaudeTagCategory> = JsonMissing.of(),
@@ -107,6 +112,7 @@ private constructor(
         @JsonProperty("speed")
         @ExcludeMissing
         speed: JsonField<BetaAnalyticsSpeed> = JsonMissing.of(),
+        @JsonProperty("tags") @ExcludeMissing tags: JsonField<Tags> = JsonMissing.of(),
         @JsonProperty("token_type")
         @ExcludeMissing
         tokenType: JsonField<BetaAnalyticsTokenType> = JsonMissing.of(),
@@ -116,14 +122,12 @@ private constructor(
         @JsonProperty("workspace_id")
         @ExcludeMissing
         workspaceId: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("claude_project_id")
-        @ExcludeMissing
-        claudeProjectId: JsonField<String> = JsonMissing.of(),
     ) : this(
         actor,
         actorType,
         agentId,
         apiKeyId,
+        claudeProjectId,
         claudeTagCategory,
         claudeTagUserId,
         contextWindow,
@@ -139,10 +143,10 @@ private constructor(
         sessionId,
         slackChannelId,
         speed,
+        tags,
         tokenType,
         userProfileId,
         workspaceId,
-        claudeProjectId,
         mutableMapOf(),
     )
 
@@ -185,6 +189,26 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun apiKeyId(): Optional<String> = apiKeyId.getOptional("api_key_id")
+
+    /**
+     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...` or
+     * `chan_...`), never the Project name. Claude Enterprise organizations only: where the
+     * organization can't use this dimension, a request that groups or filters by it gets a 400.
+     * Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project,
+     * for products that do not record a Project, for most usage from before Project IDs were
+     * captured, and for some usage that had no Project assigned when it ran. Grouping by it cannot
+     * be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped only by
+     * it, by Project tags, or by both (on `/cost`, `cost_type` and `token_type` don't count as
+     * other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and
+     * at most 6 hours with "1m"; a parent organization's API key can group by it only with daily
+     * buckets or none, and can't group by a Project tag. Grouping by it or a Project tag with any
+     * other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3
+     * days; a parent organization's API key can't group that way.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun claudeProjectId(): Optional<String> = claudeProjectId.getOptional("claude_project_id")
 
     /**
      * Claude Tag (Claude in Slack) spend category: `engaged` (a person addressed Claude in a
@@ -349,6 +373,17 @@ private constructor(
     fun speed(): Optional<BetaAnalyticsSpeed> = speed.getOptional("speed")
 
     /**
+     * The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project":
+     * {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag
+     * keys match ignoring case, so a row's key can differ in case from the key you sent. Null
+     * unless a tag is in `group_by[]`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun tags(): Optional<Tags> = tags.getOptional("tags")
+
+    /**
      * Token type when `cost_type` is `tokens`; null otherwise.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -375,25 +410,6 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun workspaceId(): Optional<String> = workspaceId.getOptional("workspace_id")
-
-    /**
-     * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`), never
-     * the Project name. Claude Enterprise organizations only: where the organization can't use this
-     * dimension, rows leave the field out, and a request that groups or filters by it gets a 400.
-     * Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project,
-     * for products that do not record a Project, and for usage from before Project IDs were
-     * captured. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the
-     * `rbac_group_ids[]` filter. Grouped by it alone (on `/cost`, `cost_type` and `token_type`
-     * don't count as other dimensions), the date range may span at most 3 days with
-     * `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can
-     * group by it only with daily buckets or none. Grouping by it with any other dimension needs
-     * daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent
-     * organization's API key can't group that way.
-     *
-     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun claudeProjectId(): Optional<String> = claudeProjectId.getOptional("claude_project_id")
 
     /**
      * Returns the raw JSON value of [actor].
@@ -424,6 +440,15 @@ private constructor(
      * Unlike [apiKeyId], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("api_key_id") @ExcludeMissing fun _apiKeyId(): JsonField<String> = apiKeyId
+
+    /**
+     * Returns the raw JSON value of [claudeProjectId].
+     *
+     * Unlike [claudeProjectId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("claude_project_id")
+    @ExcludeMissing
+    fun _claudeProjectId(): JsonField<String> = claudeProjectId
 
     /**
      * Returns the raw JSON value of [claudeTagCategory].
@@ -554,6 +579,13 @@ private constructor(
     @JsonProperty("speed") @ExcludeMissing fun _speed(): JsonField<BetaAnalyticsSpeed> = speed
 
     /**
+     * Returns the raw JSON value of [tags].
+     *
+     * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<Tags> = tags
+
+    /**
      * Returns the raw JSON value of [tokenType].
      *
      * Unlike [tokenType], this method doesn't throw if the JSON field has an unexpected type.
@@ -580,15 +612,6 @@ private constructor(
     @ExcludeMissing
     fun _workspaceId(): JsonField<String> = workspaceId
 
-    /**
-     * Returns the raw JSON value of [claudeProjectId].
-     *
-     * Unlike [claudeProjectId], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("claude_project_id")
-    @ExcludeMissing
-    fun _claudeProjectId(): JsonField<String> = claudeProjectId
-
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -612,6 +635,7 @@ private constructor(
          * .actorType()
          * .agentId()
          * .apiKeyId()
+         * .claudeProjectId()
          * .claudeTagCategory()
          * .claudeTagUserId()
          * .contextWindow()
@@ -627,6 +651,7 @@ private constructor(
          * .sessionId()
          * .slackChannelId()
          * .speed()
+         * .tags()
          * .tokenType()
          * .userProfileId()
          * .workspaceId()
@@ -642,6 +667,7 @@ private constructor(
         private var actorType: JsonField<BetaAnalyticsActorType>? = null
         private var agentId: JsonField<String>? = null
         private var apiKeyId: JsonField<String>? = null
+        private var claudeProjectId: JsonField<String>? = null
         private var claudeTagCategory: JsonField<BetaAnalyticsClaudeTagCategory>? = null
         private var claudeTagUserId: JsonField<String>? = null
         private var contextWindow: JsonField<BetaAnalyticsContextWindow>? = null
@@ -657,10 +683,10 @@ private constructor(
         private var sessionId: JsonField<String>? = null
         private var slackChannelId: JsonField<String>? = null
         private var speed: JsonField<BetaAnalyticsSpeed>? = null
+        private var tags: JsonField<Tags>? = null
         private var tokenType: JsonField<BetaAnalyticsTokenType>? = null
         private var userProfileId: JsonField<String>? = null
         private var workspaceId: JsonField<String>? = null
-        private var claudeProjectId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -669,6 +695,7 @@ private constructor(
             actorType = betaAnalyticsCostGroup.actorType
             agentId = betaAnalyticsCostGroup.agentId
             apiKeyId = betaAnalyticsCostGroup.apiKeyId
+            claudeProjectId = betaAnalyticsCostGroup.claudeProjectId
             claudeTagCategory = betaAnalyticsCostGroup.claudeTagCategory
             claudeTagUserId = betaAnalyticsCostGroup.claudeTagUserId
             contextWindow = betaAnalyticsCostGroup.contextWindow
@@ -684,10 +711,10 @@ private constructor(
             sessionId = betaAnalyticsCostGroup.sessionId
             slackChannelId = betaAnalyticsCostGroup.slackChannelId
             speed = betaAnalyticsCostGroup.speed
+            tags = betaAnalyticsCostGroup.tags
             tokenType = betaAnalyticsCostGroup.tokenType
             userProfileId = betaAnalyticsCostGroup.userProfileId
             workspaceId = betaAnalyticsCostGroup.workspaceId
-            claudeProjectId = betaAnalyticsCostGroup.claudeProjectId
             additionalProperties = betaAnalyticsCostGroup.additionalProperties.toMutableMap()
         }
 
@@ -809,6 +836,40 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun apiKeyId(apiKeyId: JsonField<String>) = apply { this.apiKeyId = apiKeyId }
+
+        /**
+         * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...` or
+         * `chan_...`), never the Project name. Claude Enterprise organizations only: where the
+         * organization can't use this dimension, a request that groups or filters by it gets a 400.
+         * Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a
+         * Project, for products that do not record a Project, for most usage from before Project
+         * IDs were captured, and for some usage that had no Project assigned when it ran. Grouping
+         * by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]`
+         * filter. Grouped only by it, by Project tags, or by both (on `/cost`, `cost_type` and
+         * `token_type` don't count as other dimensions), the date range may span at most 3 days
+         * with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API
+         * key can group by it only with daily buckets or none, and can't group by a Project tag.
+         * Grouping by it or a Project tag with any other dimension needs daily buckets or none, an
+         * `ending_at`, and a date range of at most 3 days; a parent organization's API key can't
+         * group that way.
+         */
+        fun claudeProjectId(claudeProjectId: String?) =
+            claudeProjectId(JsonField.ofNullable(claudeProjectId))
+
+        /** Alias for calling [Builder.claudeProjectId] with `claudeProjectId.orElse(null)`. */
+        fun claudeProjectId(claudeProjectId: Optional<String>) =
+            claudeProjectId(claudeProjectId.getOrNull())
+
+        /**
+         * Sets [Builder.claudeProjectId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.claudeProjectId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun claudeProjectId(claudeProjectId: JsonField<String>) = apply {
+            this.claudeProjectId = claudeProjectId
+        }
 
         /**
          * Claude Tag (Claude in Slack) spend category: `engaged` (a person addressed Claude in a
@@ -1141,6 +1202,25 @@ private constructor(
          */
         fun speed(speed: JsonField<BetaAnalyticsSpeed>) = apply { this.speed = speed }
 
+        /**
+         * The row's value for each tag in `group_by[]`, under its namespace, as in
+         * `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value
+         * for that key. Project tag keys match ignoring case, so a row's key can differ in case
+         * from the key you sent. Null unless a tag is in `group_by[]`.
+         */
+        fun tags(tags: Tags?) = tags(JsonField.ofNullable(tags))
+
+        /** Alias for calling [Builder.tags] with `tags.orElse(null)`. */
+        fun tags(tags: Optional<Tags>) = tags(tags.getOrNull())
+
+        /**
+         * Sets [Builder.tags] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tags] with a well-typed [Tags] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun tags(tags: JsonField<Tags>) = apply { this.tags = tags }
+
         /** Token type when `cost_type` is `tokens`; null otherwise. */
         fun tokenType(tokenType: BetaAnalyticsTokenType?) =
             tokenType(JsonField.ofNullable(tokenType))
@@ -1202,38 +1282,6 @@ private constructor(
          */
         fun workspaceId(workspaceId: JsonField<String>) = apply { this.workspaceId = workspaceId }
 
-        /**
-         * claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...`),
-         * never the Project name. Claude Enterprise organizations only: where the organization
-         * can't use this dimension, rows leave the field out, and a request that groups or filters
-         * by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage
-         * outside a Project, for products that do not record a Project, and for usage from before
-         * Project IDs were captured. Grouping by it cannot be combined with
-         * `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped by it alone (on
-         * `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range
-         * may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a
-         * parent organization's API key can group by it only with daily buckets or none. Grouping
-         * by it with any other dimension needs daily buckets or none, an `ending_at`, and a date
-         * range of at most 3 days; a parent organization's API key can't group that way.
-         */
-        fun claudeProjectId(claudeProjectId: String?) =
-            claudeProjectId(JsonField.ofNullable(claudeProjectId))
-
-        /** Alias for calling [Builder.claudeProjectId] with `claudeProjectId.orElse(null)`. */
-        fun claudeProjectId(claudeProjectId: Optional<String>) =
-            claudeProjectId(claudeProjectId.getOrNull())
-
-        /**
-         * Sets [Builder.claudeProjectId] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.claudeProjectId] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun claudeProjectId(claudeProjectId: JsonField<String>) = apply {
-            this.claudeProjectId = claudeProjectId
-        }
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -1264,6 +1312,7 @@ private constructor(
          * .actorType()
          * .agentId()
          * .apiKeyId()
+         * .claudeProjectId()
          * .claudeTagCategory()
          * .claudeTagUserId()
          * .contextWindow()
@@ -1279,6 +1328,7 @@ private constructor(
          * .sessionId()
          * .slackChannelId()
          * .speed()
+         * .tags()
          * .tokenType()
          * .userProfileId()
          * .workspaceId()
@@ -1292,6 +1342,7 @@ private constructor(
                 checkRequired("actorType", actorType),
                 checkRequired("agentId", agentId),
                 checkRequired("apiKeyId", apiKeyId),
+                checkRequired("claudeProjectId", claudeProjectId),
                 checkRequired("claudeTagCategory", claudeTagCategory),
                 checkRequired("claudeTagUserId", claudeTagUserId),
                 checkRequired("contextWindow", contextWindow),
@@ -1307,10 +1358,10 @@ private constructor(
                 checkRequired("sessionId", sessionId),
                 checkRequired("slackChannelId", slackChannelId),
                 checkRequired("speed", speed),
+                checkRequired("tags", tags),
                 checkRequired("tokenType", tokenType),
                 checkRequired("userProfileId", userProfileId),
                 checkRequired("workspaceId", workspaceId),
-                claudeProjectId,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -1334,6 +1385,7 @@ private constructor(
         actorType().ifPresent { it.validate() }
         agentId()
         apiKeyId()
+        claudeProjectId()
         claudeTagCategory().ifPresent { it.validate() }
         claudeTagUserId()
         contextWindow().ifPresent { it.validate() }
@@ -1349,10 +1401,10 @@ private constructor(
         sessionId()
         slackChannelId()
         speed().ifPresent { it.validate() }
+        tags().ifPresent { it.validate() }
         tokenType().ifPresent { it.validate() }
         userProfileId()
         workspaceId()
-        claudeProjectId()
         validated = true
     }
 
@@ -1375,6 +1427,7 @@ private constructor(
             (actorType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (agentId.asKnown().isPresent) 1 else 0) +
             (if (apiKeyId.asKnown().isPresent) 1 else 0) +
+            (if (claudeProjectId.asKnown().isPresent) 1 else 0) +
             (claudeTagCategory.asKnown().getOrNull()?.validity() ?: 0) +
             (if (claudeTagUserId.asKnown().isPresent) 1 else 0) +
             (contextWindow.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1390,10 +1443,124 @@ private constructor(
             (if (sessionId.asKnown().isPresent) 1 else 0) +
             (if (slackChannelId.asKnown().isPresent) 1 else 0) +
             (speed.asKnown().getOrNull()?.validity() ?: 0) +
+            (tags.asKnown().getOrNull()?.validity() ?: 0) +
             (tokenType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (userProfileId.asKnown().isPresent) 1 else 0) +
-            (if (workspaceId.asKnown().isPresent) 1 else 0) +
-            (if (claudeProjectId.asKnown().isPresent) 1 else 0)
+            (if (workspaceId.asKnown().isPresent) 1 else 0)
+
+    /**
+     * The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project":
+     * {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag
+     * keys match ignoring case, so a row's key can differ in case from the key you sent. Null
+     * unless a tag is in `group_by[]`.
+     */
+    class Tags
+    @JsonCreator
+    private constructor(
+        @com.fasterxml.jackson.annotation.JsonValue
+        private val additionalProperties: Map<String, JsonValue>
+    ) {
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [Tags]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Tags]. */
+        class Builder internal constructor() {
+
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(tags: Tags) = apply {
+                additionalProperties = tags.additionalProperties.toMutableMap()
+            }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Tags].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): Tags = Tags(additionalProperties.toImmutable())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Tags = apply {
+            if (validated) {
+                return@apply
+            }
+
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: AnthropicInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Tags && additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() = "Tags{additionalProperties=$additionalProperties}"
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -1405,6 +1572,7 @@ private constructor(
             actorType == other.actorType &&
             agentId == other.agentId &&
             apiKeyId == other.apiKeyId &&
+            claudeProjectId == other.claudeProjectId &&
             claudeTagCategory == other.claudeTagCategory &&
             claudeTagUserId == other.claudeTagUserId &&
             contextWindow == other.contextWindow &&
@@ -1420,10 +1588,10 @@ private constructor(
             sessionId == other.sessionId &&
             slackChannelId == other.slackChannelId &&
             speed == other.speed &&
+            tags == other.tags &&
             tokenType == other.tokenType &&
             userProfileId == other.userProfileId &&
             workspaceId == other.workspaceId &&
-            claudeProjectId == other.claudeProjectId &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1433,6 +1601,7 @@ private constructor(
             actorType,
             agentId,
             apiKeyId,
+            claudeProjectId,
             claudeTagCategory,
             claudeTagUserId,
             contextWindow,
@@ -1448,10 +1617,10 @@ private constructor(
             sessionId,
             slackChannelId,
             speed,
+            tags,
             tokenType,
             userProfileId,
             workspaceId,
-            claudeProjectId,
             additionalProperties,
         )
     }
@@ -1459,5 +1628,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaAnalyticsCostGroup{actor=$actor, actorType=$actorType, agentId=$agentId, apiKeyId=$apiKeyId, claudeTagCategory=$claudeTagCategory, claudeTagUserId=$claudeTagUserId, contextWindow=$contextWindow, costType=$costType, deploymentId=$deploymentId, environmentId=$environmentId, inferenceGeo=$inferenceGeo, model=$model, organizationId=$organizationId, product=$product, rbacGroupId=$rbacGroupId, serviceTier=$serviceTier, sessionId=$sessionId, slackChannelId=$slackChannelId, speed=$speed, tokenType=$tokenType, userProfileId=$userProfileId, workspaceId=$workspaceId, claudeProjectId=$claudeProjectId, additionalProperties=$additionalProperties}"
+        "BetaAnalyticsCostGroup{actor=$actor, actorType=$actorType, agentId=$agentId, apiKeyId=$apiKeyId, claudeProjectId=$claudeProjectId, claudeTagCategory=$claudeTagCategory, claudeTagUserId=$claudeTagUserId, contextWindow=$contextWindow, costType=$costType, deploymentId=$deploymentId, environmentId=$environmentId, inferenceGeo=$inferenceGeo, model=$model, organizationId=$organizationId, product=$product, rbacGroupId=$rbacGroupId, serviceTier=$serviceTier, sessionId=$sessionId, slackChannelId=$slackChannelId, speed=$speed, tags=$tags, tokenType=$tokenType, userProfileId=$userProfileId, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
 }

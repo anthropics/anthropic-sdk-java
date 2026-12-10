@@ -1,5 +1,6 @@
 package com.anthropic.models.beta.organization.analytics.usage
 
+import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.models.beta.messages.BetaCacheCreation
 import com.anthropic.models.beta.organization.analytics.BetaAnalyticsActorType
@@ -37,6 +38,7 @@ internal class UsageListPageResponseTest {
                                 .actorType(BetaAnalyticsActorType.USER_ACTOR)
                                 .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                                 .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                                 .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                                 .claudeTagUserId("U0123ABCDEF")
                                 .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -51,9 +53,16 @@ internal class UsageListPageResponseTest {
                                 .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                                 .slackChannelId("C0123ABCDEF")
                                 .speed(BetaAnalyticsSpeed.FAST)
+                                .tags(
+                                    BetaAnalyticsUsageGroup.Tags.builder()
+                                        .putAdditionalProperty(
+                                            "foo",
+                                            JsonValue.from(mapOf("foo" to "string")),
+                                        )
+                                        .build()
+                                )
                                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
-                                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                                 .build()
                         )
                         .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
@@ -97,6 +106,7 @@ internal class UsageListPageResponseTest {
                             .actorType(BetaAnalyticsActorType.USER_ACTOR)
                             .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                             .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                            .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                             .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                             .claudeTagUserId("U0123ABCDEF")
                             .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -111,9 +121,16 @@ internal class UsageListPageResponseTest {
                             .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                             .slackChannelId("C0123ABCDEF")
                             .speed(BetaAnalyticsSpeed.FAST)
+                            .tags(
+                                BetaAnalyticsUsageGroup.Tags.builder()
+                                    .putAdditionalProperty(
+                                        "foo",
+                                        JsonValue.from(mapOf("foo" to "string")),
+                                    )
+                                    .build()
+                            )
                             .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                             .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
-                            .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                             .build()
                     )
                     .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
@@ -162,6 +179,7 @@ internal class UsageListPageResponseTest {
                                 .actorType(BetaAnalyticsActorType.USER_ACTOR)
                                 .agentId("agent_01VHd3EAGJ6PLkP9LM7DDu3f")
                                 .apiKeyId("apikey_01BcDeFgHjKmNpQrStUvWxYz")
+                                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                                 .claudeTagCategory(BetaAnalyticsClaudeTagCategory.DM)
                                 .claudeTagUserId("U0123ABCDEF")
                                 .contextWindow(BetaAnalyticsContextWindow.FROM_0_TO_200K)
@@ -176,9 +194,16 @@ internal class UsageListPageResponseTest {
                                 .sessionId("sesn_0187kPDyNCwibNNvfaPEApCJ")
                                 .slackChannelId("C0123ABCDEF")
                                 .speed(BetaAnalyticsSpeed.FAST)
+                                .tags(
+                                    BetaAnalyticsUsageGroup.Tags.builder()
+                                        .putAdditionalProperty(
+                                            "foo",
+                                            JsonValue.from(mapOf("foo" to "string")),
+                                        )
+                                        .build()
+                                )
                                 .userProfileId("uprof_01M33NeYUQK2WV9PpYcsPHLi")
                                 .workspaceId("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
-                                .claudeProjectId("claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH")
                                 .build()
                         )
                         .startingAt(OffsetDateTime.parse("2026-09-01T00:00:00Z"))
