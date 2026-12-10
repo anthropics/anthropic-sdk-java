@@ -51,8 +51,6 @@ private constructor(
     ) : this(lastError, lastErrorAt, lastSuccessAt, traces, mutableMapOf())
 
     /**
-     * Deprecated: read `delivery_health.traces.last_error` instead.
-     *
      * A message that describes the most recent failed delivery to the destination, or `null` if no
      * delivery has failed yet.
      *
@@ -73,28 +71,27 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
+    @Deprecated("Read `delivery_health.traces.last_error` instead.")
     fun lastError(): Optional<String> = lastError.getOptional("last_error")
 
     /**
-     * Deprecated: read `delivery_health.traces.last_error_at` instead.
-     *
      * Time of the failure that `last_error` describes. Changes together with `last_error`. Null
      * until a delivery first fails.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
+    @Deprecated("Read `delivery_health.traces.last_error_at` instead.")
     fun lastErrorAt(): Optional<OffsetDateTime> = lastErrorAt.getOptional("last_error_at")
 
     /**
-     * Deprecated: read `delivery_health.traces.last_success_at` instead.
-     *
      * Time of the most recent successful delivery to the destination, or `null` if no delivery has
      * succeeded yet.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
+    @Deprecated("Read `delivery_health.traces.last_success_at` instead.")
     fun lastSuccessAt(): Optional<OffsetDateTime> = lastSuccessAt.getOptional("last_success_at")
 
     /**
@@ -110,13 +107,17 @@ private constructor(
      *
      * Unlike [lastError], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("last_error") @ExcludeMissing fun _lastError(): JsonField<String> = lastError
+    @Deprecated("Read `delivery_health.traces.last_error` instead.")
+    @JsonProperty("last_error")
+    @ExcludeMissing
+    fun _lastError(): JsonField<String> = lastError
 
     /**
      * Returns the raw JSON value of [lastErrorAt].
      *
      * Unlike [lastErrorAt], this method doesn't throw if the JSON field has an unexpected type.
      */
+    @Deprecated("Read `delivery_health.traces.last_error_at` instead.")
     @JsonProperty("last_error_at")
     @ExcludeMissing
     fun _lastErrorAt(): JsonField<OffsetDateTime> = lastErrorAt
@@ -126,6 +127,7 @@ private constructor(
      *
      * Unlike [lastSuccessAt], this method doesn't throw if the JSON field has an unexpected type.
      */
+    @Deprecated("Read `delivery_health.traces.last_success_at` instead.")
     @JsonProperty("last_success_at")
     @ExcludeMissing
     fun _lastSuccessAt(): JsonField<OffsetDateTime> = lastSuccessAt
@@ -190,8 +192,6 @@ private constructor(
         }
 
         /**
-         * Deprecated: read `delivery_health.traces.last_error` instead.
-         *
          * A message that describes the most recent failed delivery to the destination, or `null` if
          * no delivery has failed yet.
          *
@@ -209,9 +209,11 @@ private constructor(
          * [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api#delivery-errors)
          * to learn the likely cause of each error.
          */
+        @Deprecated("Read `delivery_health.traces.last_error` instead.")
         fun lastError(lastError: String?) = lastError(JsonField.ofNullable(lastError))
 
         /** Alias for calling [Builder.lastError] with `lastError.orElse(null)`. */
+        @Deprecated("Read `delivery_health.traces.last_error` instead.")
         fun lastError(lastError: Optional<String>) = lastError(lastError.getOrNull())
 
         /**
@@ -221,18 +223,19 @@ private constructor(
          * This method is primarily for setting the field to an undocumented or not yet supported
          * value.
          */
+        @Deprecated("Read `delivery_health.traces.last_error` instead.")
         fun lastError(lastError: JsonField<String>) = apply { this.lastError = lastError }
 
         /**
-         * Deprecated: read `delivery_health.traces.last_error_at` instead.
-         *
          * Time of the failure that `last_error` describes. Changes together with `last_error`. Null
          * until a delivery first fails.
          */
+        @Deprecated("Read `delivery_health.traces.last_error_at` instead.")
         fun lastErrorAt(lastErrorAt: OffsetDateTime?) =
             lastErrorAt(JsonField.ofNullable(lastErrorAt))
 
         /** Alias for calling [Builder.lastErrorAt] with `lastErrorAt.orElse(null)`. */
+        @Deprecated("Read `delivery_health.traces.last_error_at` instead.")
         fun lastErrorAt(lastErrorAt: Optional<OffsetDateTime>) =
             lastErrorAt(lastErrorAt.getOrNull())
 
@@ -243,20 +246,21 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("Read `delivery_health.traces.last_error_at` instead.")
         fun lastErrorAt(lastErrorAt: JsonField<OffsetDateTime>) = apply {
             this.lastErrorAt = lastErrorAt
         }
 
         /**
-         * Deprecated: read `delivery_health.traces.last_success_at` instead.
-         *
          * Time of the most recent successful delivery to the destination, or `null` if no delivery
          * has succeeded yet.
          */
+        @Deprecated("Read `delivery_health.traces.last_success_at` instead.")
         fun lastSuccessAt(lastSuccessAt: OffsetDateTime?) =
             lastSuccessAt(JsonField.ofNullable(lastSuccessAt))
 
         /** Alias for calling [Builder.lastSuccessAt] with `lastSuccessAt.orElse(null)`. */
+        @Deprecated("Read `delivery_health.traces.last_success_at` instead.")
         fun lastSuccessAt(lastSuccessAt: Optional<OffsetDateTime>) =
             lastSuccessAt(lastSuccessAt.getOrNull())
 
@@ -267,6 +271,7 @@ private constructor(
          * instead. This method is primarily for setting the field to an undocumented or not yet
          * supported value.
          */
+        @Deprecated("Read `delivery_health.traces.last_success_at` instead.")
         fun lastSuccessAt(lastSuccessAt: JsonField<OffsetDateTime>) = apply {
             this.lastSuccessAt = lastSuccessAt
         }
