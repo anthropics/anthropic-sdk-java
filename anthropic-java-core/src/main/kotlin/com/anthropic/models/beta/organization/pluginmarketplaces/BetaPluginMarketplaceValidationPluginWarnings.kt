@@ -41,7 +41,7 @@ private constructor(
     fun name(): String = name.getRequired("name")
 
     /**
-     * The parts of the plugin a synchronization would leave out.
+     * The plugin's warnings.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -126,7 +126,7 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { this.name = name }
 
-        /** The parts of the plugin a synchronization would leave out. */
+        /** The plugin's warnings. */
         fun warnings(warnings: List<BetaPluginMarketplaceValidationPluginWarning>) =
             warnings(JsonField.of(warnings))
 

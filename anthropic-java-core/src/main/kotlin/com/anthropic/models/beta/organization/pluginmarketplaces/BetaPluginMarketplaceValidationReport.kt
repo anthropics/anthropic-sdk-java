@@ -110,8 +110,7 @@ private constructor(
         pluginErrors.getRequired("plugin_errors")
 
     /**
-     * One entry per plugin that would synchronize with some of its contents left out, keyed by the
-     * plugin's name in marketplace.json.
+     * One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -394,8 +393,7 @@ private constructor(
         }
 
         /**
-         * One entry per plugin that would synchronize with some of its contents left out, keyed by
-         * the plugin's name in marketplace.json.
+         * One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
          */
         fun pluginWarnings(pluginWarnings: List<BetaPluginMarketplaceValidationPluginWarnings>) =
             pluginWarnings(JsonField.of(pluginWarnings))

@@ -36,7 +36,7 @@ private constructor(
     fun errorCode(): String = errorCode.getRequired("error_code")
 
     /**
-     * What would be left out, and why.
+     * What the warning is about, such as what would be left out and why.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -114,7 +114,7 @@ private constructor(
          */
         fun errorCode(errorCode: JsonField<String>) = apply { this.errorCode = errorCode }
 
-        /** What would be left out, and why. */
+        /** What the warning is about, such as what would be left out and why. */
         fun message(message: String) = message(JsonField.of(message))
 
         /**
