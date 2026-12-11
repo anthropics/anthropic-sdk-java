@@ -11,6 +11,7 @@ import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.ProxyAuthenticator
+import com.anthropic.core.http.encodePathSegment
 import com.anthropic.core.http.withRequestPath
 import com.anthropic.errors.AnthropicIoException
 import java.io.IOException
@@ -449,30 +450,6 @@ private fun HttpRequest.toUrl(): String {
 
     return builder.toString()
 }
-
-private fun String.encodePathSegment(): String {
-    if (all { it.code < 128 && PATH_SEGMENT_CHARS_TO_KEEP[it.code] }) {
-        return this
-    }
-    return buildString {
-        for (byte in this@encodePathSegment.toByteArray()) {
-            val code = byte.toInt() and 0xFF
-            if (code < 128 && PATH_SEGMENT_CHARS_TO_KEEP[code]) {
-                append(code.toChar())
-            } else {
-                append('%')
-                    .append("0123456789ABCDEF"[code shr 4])
-                    .append("0123456789ABCDEF"[code and 0xF])
-            }
-        }
-    }
-}
-
-private val PATH_SEGMENT_CHARS_TO_KEEP =
-    BooleanArray(128) {
-        val char = it.toChar()
-        char in 'A'..'Z' || char in 'a'..'z' || char in '0'..'9' || char in "-._~!$&'()*+,;=:@"
-    }
 
 private fun HttpRequestBody.toRequestBody(): RequestBody {
     val mediaType = contentType()?.toMediaType()
