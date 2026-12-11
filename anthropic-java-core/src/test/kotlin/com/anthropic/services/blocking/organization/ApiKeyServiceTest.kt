@@ -48,4 +48,13 @@ internal class ApiKeyServiceTest {
 
         page.response().validate()
     }
+
+    @Test
+    fun delete() {
+        val apiKeyService = client.organization().apiKeys()
+
+        val deletedApiKey = apiKeyService.delete("api_key_id")
+
+        deletedApiKey.validate()
+    }
 }

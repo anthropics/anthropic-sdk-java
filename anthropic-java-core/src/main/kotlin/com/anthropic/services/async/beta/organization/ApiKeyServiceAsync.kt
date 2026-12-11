@@ -3,11 +3,13 @@ package com.anthropic.services.async.beta.organization
 import com.anthropic.core.ClientOptions
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.http.HttpResponseFor
+import com.anthropic.models.beta.organization.apikeys.ApiKeyDeleteParams
 import com.anthropic.models.beta.organization.apikeys.ApiKeyListPageAsync
 import com.anthropic.models.beta.organization.apikeys.ApiKeyListParams
 import com.anthropic.models.beta.organization.apikeys.ApiKeyRetrieveParams
 import com.anthropic.models.beta.organization.apikeys.ApiKeyUpdateParams
 import com.anthropic.models.beta.organization.apikeys.BetaApiKey
+import com.anthropic.models.beta.organization.apikeys.BetaDeletedApiKey
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -113,6 +115,47 @@ interface ApiKeyServiceAsync {
     /** @see list */
     fun list(requestOptions: RequestOptions): CompletableFuture<ApiKeyListPageAsync> =
         list(ApiKeyListParams.none(), requestOptions)
+
+    /**
+     * Only an Admin API key can be deleted. Archive any other API key instead.
+     *
+     * Requires an API key that acts as a user or service account.
+     *
+     * @throws com.anthropic.models.SandboxEgressRestrictedException
+     */
+    fun delete(apiKeyId: String): CompletableFuture<BetaDeletedApiKey> =
+        delete(apiKeyId, ApiKeyDeleteParams.none())
+
+    /** @see delete */
+    fun delete(
+        apiKeyId: String,
+        params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<BetaDeletedApiKey> =
+        delete(params.toBuilder().apiKeyId(apiKeyId).build(), requestOptions)
+
+    /** @see delete */
+    fun delete(
+        apiKeyId: String,
+        params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
+    ): CompletableFuture<BetaDeletedApiKey> = delete(apiKeyId, params, RequestOptions.none())
+
+    /** @see delete */
+    fun delete(
+        params: ApiKeyDeleteParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<BetaDeletedApiKey>
+
+    /** @see delete */
+    fun delete(params: ApiKeyDeleteParams): CompletableFuture<BetaDeletedApiKey> =
+        delete(params, RequestOptions.none())
+
+    /** @see delete */
+    fun delete(
+        apiKeyId: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<BetaDeletedApiKey> =
+        delete(apiKeyId, ApiKeyDeleteParams.none(), requestOptions)
 
     /**
      * A view of [ApiKeyServiceAsync] that provides access to raw HTTP responses for each method.
@@ -230,5 +273,46 @@ interface ApiKeyServiceAsync {
             requestOptions: RequestOptions
         ): CompletableFuture<HttpResponseFor<ApiKeyListPageAsync>> =
             list(ApiKeyListParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `delete /v1/organizations/api_keys/{api_key_id}`, but is
+         * otherwise the same as [ApiKeyServiceAsync.delete].
+         */
+        fun delete(apiKeyId: String): CompletableFuture<HttpResponseFor<BetaDeletedApiKey>> =
+            delete(apiKeyId, ApiKeyDeleteParams.none())
+
+        /** @see delete */
+        fun delete(
+            apiKeyId: String,
+            params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<BetaDeletedApiKey>> =
+            delete(params.toBuilder().apiKeyId(apiKeyId).build(), requestOptions)
+
+        /** @see delete */
+        fun delete(
+            apiKeyId: String,
+            params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
+        ): CompletableFuture<HttpResponseFor<BetaDeletedApiKey>> =
+            delete(apiKeyId, params, RequestOptions.none())
+
+        /** @see delete */
+        fun delete(
+            params: ApiKeyDeleteParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<BetaDeletedApiKey>>
+
+        /** @see delete */
+        fun delete(
+            params: ApiKeyDeleteParams
+        ): CompletableFuture<HttpResponseFor<BetaDeletedApiKey>> =
+            delete(params, RequestOptions.none())
+
+        /** @see delete */
+        fun delete(
+            apiKeyId: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<BetaDeletedApiKey>> =
+            delete(apiKeyId, ApiKeyDeleteParams.none(), requestOptions)
     }
 }
