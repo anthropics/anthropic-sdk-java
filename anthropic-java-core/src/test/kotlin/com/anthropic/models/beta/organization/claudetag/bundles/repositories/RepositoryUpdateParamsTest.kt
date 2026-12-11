@@ -13,6 +13,7 @@ internal class RepositoryUpdateParamsTest {
         RepositoryUpdateParams.builder()
             .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+            .addReadOnlyRepository("acme/docs")
             .addRepository("acme/api")
             .addRepository("acme-labs/*")
             .build()
@@ -34,6 +35,7 @@ internal class RepositoryUpdateParamsTest {
             RepositoryUpdateParams.builder()
                 .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                .addReadOnlyRepository("acme/docs")
                 .addRepository("acme/api")
                 .addRepository("acme-labs/*")
                 .build()
@@ -68,12 +70,14 @@ internal class RepositoryUpdateParamsTest {
             RepositoryUpdateParams.builder()
                 .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                .addReadOnlyRepository("acme/docs")
                 .addRepository("acme/api")
                 .addRepository("acme-labs/*")
                 .build()
 
         val body = params._body()
 
+        assertThat(body.readOnlyRepositories().getOrNull()).containsExactly("acme/docs")
         assertThat(body.repositories().getOrNull()).containsExactly("acme/api", "acme-labs/*")
     }
 

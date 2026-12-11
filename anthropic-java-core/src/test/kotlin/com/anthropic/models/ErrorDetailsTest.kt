@@ -59,6 +59,7 @@ import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExcee
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryWritableErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
@@ -5526,6 +5527,34 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofRepositoryWritable() {
+        val repositoryWritable =
+            BetaRepositoryWritableErrorDetails.builder().addRepository("string").build()
+
+        val errorDetails = ErrorDetails.ofRepositoryWritable(repositoryWritable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("repositoryWritable" to Optional.of(repositoryWritable)))
+    }
+
+    @Test
+    fun ofRepositoryWritableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRepositoryWritable(
+                BetaRepositoryWritableErrorDetails.builder().addRepository("string").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun unknownVariantCommonProperties() {
         val errorDetails =
             jsonMapper()
@@ -5804,6 +5833,7 @@ internal class ErrorDetailsTest {
                 "repositoryNotAvailable" to errorDetails.repositoryNotAvailable(),
                 "repositoryReadOnly" to errorDetails.repositoryReadOnly(),
                 "repositoryRenamed" to errorDetails.repositoryRenamed(),
+                "repositoryWritable" to errorDetails.repositoryWritable(),
             )
             .filterValues { it.isPresent }
 }

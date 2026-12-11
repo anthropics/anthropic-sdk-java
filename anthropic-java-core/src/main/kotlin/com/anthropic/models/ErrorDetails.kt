@@ -65,6 +65,7 @@ import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExcee
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryWritableErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
@@ -417,6 +418,7 @@ private constructor(
     private val repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails? = null,
     private val repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails? = null,
     private val repositoryRenamed: BetaRepositoryRenamedErrorDetails? = null,
+    private val repositoryWritable: BetaRepositoryWritableErrorDetails? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -625,6 +627,7 @@ private constructor(
             repositoryNotAvailable != null -> ErrorCode.REPOSITORY_NOT_AVAILABLE
             repositoryReadOnly != null -> ErrorCode.REPOSITORY_READ_ONLY
             repositoryRenamed != null -> ErrorCode.REPOSITORY_RENAMED
+            repositoryWritable != null -> ErrorCode.REPOSITORY_WRITABLE
             else ->
                 ErrorCode.of(_json?.asObject()?.getOrNull()?.get("error_code") ?: JsonMissing.of())
         }
@@ -819,6 +822,7 @@ private constructor(
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("paths").asKnown()
         }
 
@@ -1012,6 +1016,7 @@ private constructor(
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
             else -> _json.getProperty<String>("ip_range").asKnown()
         }
 
@@ -1205,6 +1210,7 @@ private constructor(
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_id").asKnown()
         }
 
@@ -1398,6 +1404,7 @@ private constructor(
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_version_id").asKnown()
         }
 
@@ -1594,6 +1601,7 @@ private constructor(
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
             else -> _json.getProperty<String>("slack_channel_id").asKnown()
         }
 
@@ -1787,6 +1795,7 @@ private constructor(
             repositoryNotAvailable != null -> Optional.of(repositoryNotAvailable.repositories())
             repositoryReadOnly != null -> Optional.of(repositoryReadOnly.repositories())
             repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.of(repositoryWritable.repositories())
             else -> _json.getProperty<List<String>>("repositories").asKnown()
         }
 
@@ -3002,8 +3011,8 @@ private constructor(
         Optional.ofNullable(repositoryNotAvailable)
 
     /**
-     * An added entry would raise read-only access that the Bundle grants. Read-only access is
-     * changed in claude.ai.
+     * An added entry of `repositories` would raise read-only access that the Bundle grants, and the
+     * request leaves `read_only_repositories` out.
      */
     fun repositoryReadOnly(): Optional<BetaRepositoryReadOnlyErrorDetails> =
         Optional.ofNullable(repositoryReadOnly)
@@ -3011,6 +3020,13 @@ private constructor(
     /** An added entry is a former name of a repository that is available to the organization. */
     fun repositoryRenamed(): Optional<BetaRepositoryRenamedErrorDetails> =
         Optional.ofNullable(repositoryRenamed)
+
+    /**
+     * An added entry of `read_only_repositories` names a repository that the Bundle grants write
+     * access to, and the request leaves `repositories` out.
+     */
+    fun repositoryWritable(): Optional<BetaRepositoryWritableErrorDetails> =
+        Optional.ofNullable(repositoryWritable)
 
     fun isAvailableToolsLimitExceeded(): Boolean = availableToolsLimitExceeded != null
 
@@ -3394,6 +3410,8 @@ private constructor(
     fun isRepositoryReadOnly(): Boolean = repositoryReadOnly != null
 
     fun isRepositoryRenamed(): Boolean = repositoryRenamed != null
+
+    fun isRepositoryWritable(): Boolean = repositoryWritable != null
 
     /** The tools available after a message exceed a limit on their number or their size. */
     fun asAvailableToolsLimitExceeded(): AvailableToolsLimitExceededErrorDetails =
@@ -4599,8 +4617,8 @@ private constructor(
         repositoryNotAvailable.getOrThrow("repositoryNotAvailable")
 
     /**
-     * An added entry would raise read-only access that the Bundle grants. Read-only access is
-     * changed in claude.ai.
+     * An added entry of `repositories` would raise read-only access that the Bundle grants, and the
+     * request leaves `read_only_repositories` out.
      */
     fun asRepositoryReadOnly(): BetaRepositoryReadOnlyErrorDetails =
         repositoryReadOnly.getOrThrow("repositoryReadOnly")
@@ -4608,6 +4626,13 @@ private constructor(
     /** An added entry is a former name of a repository that is available to the organization. */
     fun asRepositoryRenamed(): BetaRepositoryRenamedErrorDetails =
         repositoryRenamed.getOrThrow("repositoryRenamed")
+
+    /**
+     * An added entry of `read_only_repositories` names a repository that the Bundle grants write
+     * access to, and the request leaves `repositories` out.
+     */
+    fun asRepositoryWritable(): BetaRepositoryWritableErrorDetails =
+        repositoryWritable.getOrThrow("repositoryWritable")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -4963,6 +4988,7 @@ private constructor(
                 visitor.visitRepositoryNotAvailable(repositoryNotAvailable)
             repositoryReadOnly != null -> visitor.visitRepositoryReadOnly(repositoryReadOnly)
             repositoryRenamed != null -> visitor.visitRepositoryRenamed(repositoryRenamed)
+            repositoryWritable != null -> visitor.visitRepositoryWritable(repositoryWritable)
             else -> visitor.unknown(_json)
         }
 
@@ -5179,6 +5205,7 @@ private constructor(
             repositoryNotAvailable != null -> repositoryNotAvailable.validate()
             repositoryReadOnly != null -> repositoryReadOnly.validate()
             repositoryRenamed != null -> repositoryRenamed.validate()
+            repositoryWritable != null -> repositoryWritable.validate()
             else -> throw AnthropicInvalidDataException("Unknown ErrorDetails: $_json")
         }
         validated = true
@@ -5397,6 +5424,7 @@ private constructor(
             repositoryNotAvailable != null -> repositoryNotAvailable.validity()
             repositoryReadOnly != null -> repositoryReadOnly.validity()
             repositoryRenamed != null -> repositoryRenamed.validity()
+            repositoryWritable != null -> repositoryWritable.validity()
             else -> 0
         }
 
@@ -5595,7 +5623,8 @@ private constructor(
             repositoryLimitExceeded == other.repositoryLimitExceeded &&
             repositoryNotAvailable == other.repositoryNotAvailable &&
             repositoryReadOnly == other.repositoryReadOnly &&
-            repositoryRenamed == other.repositoryRenamed
+            repositoryRenamed == other.repositoryRenamed &&
+            repositoryWritable == other.repositoryWritable
     }
 
     override fun hashCode(): Int =
@@ -5788,6 +5817,7 @@ private constructor(
             repositoryNotAvailable,
             repositoryReadOnly,
             repositoryRenamed,
+            repositoryWritable,
         )
 
     override fun toString(): String =
@@ -6106,6 +6136,7 @@ private constructor(
                 "ErrorDetails{repositoryNotAvailable=$repositoryNotAvailable}"
             repositoryReadOnly != null -> "ErrorDetails{repositoryReadOnly=$repositoryReadOnly}"
             repositoryRenamed != null -> "ErrorDetails{repositoryRenamed=$repositoryRenamed}"
+            repositoryWritable != null -> "ErrorDetails{repositoryWritable=$repositoryWritable}"
             _json != null -> "ErrorDetails{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ErrorDetails")
         }
@@ -7868,8 +7899,8 @@ private constructor(
             ofRepositoryNotAvailable(BetaRepositoryNotAvailableErrorDetails.of(repositories))
 
         /**
-         * An added entry would raise read-only access that the Bundle grants. Read-only access is
-         * changed in claude.ai.
+         * An added entry of `repositories` would raise read-only access that the Bundle grants, and
+         * the request leaves `read_only_repositories` out.
          */
         @JvmStatic
         fun ofRepositoryReadOnly(repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails) =
@@ -7897,6 +7928,22 @@ private constructor(
         @JvmStatic
         fun ofRepositoryRenamed(currentNames: BetaRepositoryRenamedErrorDetails.CurrentNames) =
             ofRepositoryRenamed(BetaRepositoryRenamedErrorDetails.of(currentNames))
+
+        /**
+         * An added entry of `read_only_repositories` names a repository that the Bundle grants
+         * write access to, and the request leaves `repositories` out.
+         */
+        @JvmStatic
+        fun ofRepositoryWritable(repositoryWritable: BetaRepositoryWritableErrorDetails) =
+            ErrorDetails(repositoryWritable = repositoryWritable)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofRepositoryWritable] variant is
+         * built from the given required [repositories].
+         */
+        @JvmStatic
+        fun ofRepositoryWritable(repositories: List<String>) =
+            ofRepositoryWritable(BetaRepositoryWritableErrorDetails.of(repositories))
     }
 
     /**
@@ -9192,8 +9239,8 @@ private constructor(
         ): T
 
         /**
-         * An added entry would raise read-only access that the Bundle grants. Read-only access is
-         * changed in claude.ai.
+         * An added entry of `repositories` would raise read-only access that the Bundle grants, and
+         * the request leaves `read_only_repositories` out.
          */
         fun visitRepositoryReadOnly(repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails): T
 
@@ -9201,6 +9248,12 @@ private constructor(
          * An added entry is a former name of a repository that is available to the organization.
          */
         fun visitRepositoryRenamed(repositoryRenamed: BetaRepositoryRenamedErrorDetails): T
+
+        /**
+         * An added entry of `read_only_repositories` names a repository that the Bundle grants
+         * write access to, and the request leaves `repositories` out.
+         */
+        fun visitRepositoryWritable(repositoryWritable: BetaRepositoryWritableErrorDetails): T
 
         /**
          * Maps an unknown variant of [ErrorDetails] to a value of type [T].
@@ -9786,6 +9839,9 @@ private constructor(
                 }
                 "repository_renamed" -> {
                     return deserializeRepositoryRenamed(node, json)
+                }
+                "repository_writable" -> {
+                    return deserializeRepositoryWritable(node, json)
                 }
             }
 
@@ -11603,6 +11659,15 @@ private constructor(
                 ErrorDetails(repositoryRenamed = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
+
+        private fun ObjectCodec.deserializeRepositoryWritable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRepositoryWritableErrorDetails>())?.let {
+                ErrorDetails(repositoryWritable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
     }
 
     internal class Serializer : BaseSerializer<ErrorDetails>(ErrorDetails::class) {
@@ -11939,6 +12004,7 @@ private constructor(
                     generator.writeObject(value.repositoryNotAvailable)
                 value.repositoryReadOnly != null -> generator.writeObject(value.repositoryReadOnly)
                 value.repositoryRenamed != null -> generator.writeObject(value.repositoryRenamed)
+                value.repositoryWritable != null -> generator.writeObject(value.repositoryWritable)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ErrorDetails")
             }
@@ -12528,6 +12594,8 @@ private constructor(
 
             @JvmField val REPOSITORY_RENAMED = ErrorCode(JsonField.of("repository_renamed"))
 
+            @JvmField val REPOSITORY_WRITABLE = ErrorCode(JsonField.of("repository_writable"))
+
             @JvmStatic
             fun of(value: String): ErrorCode =
                 // Intern known values so `==` works
@@ -12728,6 +12796,7 @@ private constructor(
                     "repository_not_available" -> REPOSITORY_NOT_AVAILABLE
                     "repository_read_only" -> REPOSITORY_READ_ONLY
                     "repository_renamed" -> REPOSITORY_RENAMED
+                    "repository_writable" -> REPOSITORY_WRITABLE
                     else -> ErrorCode(JsonField.of(value))
                 }
 
@@ -12927,6 +12996,7 @@ private constructor(
             REPOSITORY_NOT_AVAILABLE,
             REPOSITORY_READ_ONLY,
             REPOSITORY_RENAMED,
+            REPOSITORY_WRITABLE,
         }
 
         /**
@@ -13127,6 +13197,7 @@ private constructor(
             REPOSITORY_NOT_AVAILABLE,
             REPOSITORY_READ_ONLY,
             REPOSITORY_RENAMED,
+            REPOSITORY_WRITABLE,
             /**
              * An enum member indicating that [ErrorCode] was instantiated with an unknown value.
              */
@@ -13338,6 +13409,7 @@ private constructor(
                 REPOSITORY_NOT_AVAILABLE -> Value.REPOSITORY_NOT_AVAILABLE
                 REPOSITORY_READ_ONLY -> Value.REPOSITORY_READ_ONLY
                 REPOSITORY_RENAMED -> Value.REPOSITORY_RENAMED
+                REPOSITORY_WRITABLE -> Value.REPOSITORY_WRITABLE
                 else -> Value._UNKNOWN
             }
 
@@ -13548,6 +13620,7 @@ private constructor(
                 REPOSITORY_NOT_AVAILABLE -> Known.REPOSITORY_NOT_AVAILABLE
                 REPOSITORY_READ_ONLY -> Known.REPOSITORY_READ_ONLY
                 REPOSITORY_RENAMED -> Known.REPOSITORY_RENAMED
+                REPOSITORY_WRITABLE -> Known.REPOSITORY_WRITABLE
                 else -> throw AnthropicInvalidDataException("Unknown ErrorCode: $value")
             }
 

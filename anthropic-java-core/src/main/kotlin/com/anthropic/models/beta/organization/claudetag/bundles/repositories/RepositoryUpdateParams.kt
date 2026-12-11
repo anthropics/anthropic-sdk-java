@@ -22,12 +22,13 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Replace the GitHub repositories a Bundle grants Claude read and write access to. `repositories`
- * left out changes nothing, and null or an empty list clears them. An entry the Bundle does not
- * hold must be available to the organization. Access that a read does not return is left as it is,
- * except that adding `owner&#47;*` removes access to a repository that Claude's GitHub App no
- * longer reaches in that GitHub organization. The later of two updates wins. Some Bundles are
- * managed in claude.ai, and an update of one returns 400.
+ * Replace the GitHub repositories a Bundle grants Claude write access or read-only access to. A
+ * list left out is unchanged, and null or an empty list clears it. To move a repository from one
+ * list to the other, send both lists. An entry the list does not hold must be available to the
+ * organization. Access that a read does not return is left as it is, except that adding
+ * `owner&#47;*` removes access to a repository that Claude's GitHub App no longer reaches in that
+ * GitHub organization. The later of two updates wins. Some Bundles are managed in claude.ai, and an
+ * update of one returns 400.
  */
 class RepositoryUpdateParams
 private constructor(
@@ -48,6 +49,16 @@ private constructor(
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /**
+     * The whole list of repositories with read-only access. Each entry the update adds has the form
+     * `owner/repo`. Order and letter case are ignored. At most 1,000 distinct entries when the
+     * update adds one. Null or an empty list clears it.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun readOnlyRepositories(): Optional<List<String>> = body.readOnlyRepositories()
+
+    /**
      * The whole list, in the forms a read returns. Order and letter case are ignored. At most 1,000
      * distinct entries when the update adds one. Null or an empty list clears it.
      *
@@ -55,6 +66,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun repositories(): Optional<List<String>> = body.repositories()
+
+    /**
+     * Returns the raw JSON value of [readOnlyRepositories].
+     *
+     * Unlike [readOnlyRepositories], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _readOnlyRepositories(): JsonField<List<String>> = body._readOnlyRepositories()
 
     /**
      * Returns the raw JSON value of [repositories].
@@ -137,9 +156,46 @@ private constructor(
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
+         * - [readOnlyRepositories]
          * - [repositories]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
+
+        /**
+         * The whole list of repositories with read-only access. Each entry the update adds has the
+         * form `owner/repo`. Order and letter case are ignored. At most 1,000 distinct entries when
+         * the update adds one. Null or an empty list clears it.
+         */
+        fun readOnlyRepositories(readOnlyRepositories: List<String>?) = apply {
+            body.readOnlyRepositories(readOnlyRepositories)
+        }
+
+        /**
+         * Alias for calling [Builder.readOnlyRepositories] with
+         * `readOnlyRepositories.orElse(null)`.
+         */
+        fun readOnlyRepositories(readOnlyRepositories: Optional<List<String>>) =
+            readOnlyRepositories(readOnlyRepositories.getOrNull())
+
+        /**
+         * Sets [Builder.readOnlyRepositories] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.readOnlyRepositories] with a well-typed `List<String>`
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun readOnlyRepositories(readOnlyRepositories: JsonField<List<String>>) = apply {
+            body.readOnlyRepositories(readOnlyRepositories)
+        }
+
+        /**
+         * Adds a single [String] to [readOnlyRepositories].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addReadOnlyRepository(readOnlyRepository: String) = apply {
+            body.addReadOnlyRepository(readOnlyRepository)
+        }
 
         /**
          * The whole list, in the forms a read returns. Order and letter case are ignored. At most
@@ -338,16 +394,31 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val readOnlyRepositories: JsonField<List<String>>,
         private val repositories: JsonField<List<String>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
+            @JsonProperty("read_only_repositories")
+            @ExcludeMissing
+            readOnlyRepositories: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("repositories")
             @ExcludeMissing
-            repositories: JsonField<List<String>> = JsonMissing.of()
-        ) : this(repositories, mutableMapOf())
+            repositories: JsonField<List<String>> = JsonMissing.of(),
+        ) : this(readOnlyRepositories, repositories, mutableMapOf())
+
+        /**
+         * The whole list of repositories with read-only access. Each entry the update adds has the
+         * form `owner/repo`. Order and letter case are ignored. At most 1,000 distinct entries when
+         * the update adds one. Null or an empty list clears it.
+         *
+         * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun readOnlyRepositories(): Optional<List<String>> =
+            readOnlyRepositories.getOptional("read_only_repositories")
 
         /**
          * The whole list, in the forms a read returns. Order and letter case are ignored. At most
@@ -357,6 +428,16 @@ private constructor(
          *   the server responded with an unexpected value).
          */
         fun repositories(): Optional<List<String>> = repositories.getOptional("repositories")
+
+        /**
+         * Returns the raw JSON value of [readOnlyRepositories].
+         *
+         * Unlike [readOnlyRepositories], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("read_only_repositories")
+        @ExcludeMissing
+        fun _readOnlyRepositories(): JsonField<List<String>> = readOnlyRepositories
 
         /**
          * Returns the raw JSON value of [repositories].
@@ -389,14 +470,57 @@ private constructor(
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
+            private var readOnlyRepositories: JsonField<MutableList<String>>? = null
             private var repositories: JsonField<MutableList<String>>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
+                readOnlyRepositories =
+                    body.readOnlyRepositories
+                        .map { it.toMutableList() }
+                        .takeUnless { it.isMissing() }
                 repositories =
                     body.repositories.map { it.toMutableList() }.takeUnless { it.isMissing() }
                 additionalProperties = body.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * The whole list of repositories with read-only access. Each entry the update adds has
+             * the form `owner/repo`. Order and letter case are ignored. At most 1,000 distinct
+             * entries when the update adds one. Null or an empty list clears it.
+             */
+            fun readOnlyRepositories(readOnlyRepositories: List<String>?) =
+                readOnlyRepositories(JsonField.ofNullable(readOnlyRepositories))
+
+            /**
+             * Alias for calling [Builder.readOnlyRepositories] with
+             * `readOnlyRepositories.orElse(null)`.
+             */
+            fun readOnlyRepositories(readOnlyRepositories: Optional<List<String>>) =
+                readOnlyRepositories(readOnlyRepositories.getOrNull())
+
+            /**
+             * Sets [Builder.readOnlyRepositories] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.readOnlyRepositories] with a well-typed
+             * `List<String>` value instead. This method is primarily for setting the field to an
+             * undocumented or not yet supported value.
+             */
+            fun readOnlyRepositories(readOnlyRepositories: JsonField<List<String>>) = apply {
+                this.readOnlyRepositories = readOnlyRepositories.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [readOnlyRepositories].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addReadOnlyRepository(readOnlyRepository: String) = apply {
+                readOnlyRepositories =
+                    (readOnlyRepositories ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("readOnlyRepositories", it).add(readOnlyRepository)
+                    }
             }
 
             /**
@@ -460,6 +584,7 @@ private constructor(
              */
             fun build(): Body =
                 Body(
+                    (readOnlyRepositories ?: JsonMissing.of()).map { it.toImmutable() },
                     (repositories ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
@@ -481,6 +606,7 @@ private constructor(
                 return@apply
             }
 
+            readOnlyRepositories()
             repositories()
             validated = true
         }
@@ -499,7 +625,10 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        @JvmSynthetic internal fun validity(): Int = (repositories.asKnown().getOrNull()?.size ?: 0)
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (readOnlyRepositories.asKnown().getOrNull()?.size ?: 0) +
+                (repositories.asKnown().getOrNull()?.size ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -507,16 +636,19 @@ private constructor(
             }
 
             return other is Body &&
+                readOnlyRepositories == other.readOnlyRepositories &&
                 repositories == other.repositories &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(repositories, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(readOnlyRepositories, repositories, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{repositories=$repositories, additionalProperties=$additionalProperties}"
+            "Body{readOnlyRepositories=$readOnlyRepositories, repositories=$repositories, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

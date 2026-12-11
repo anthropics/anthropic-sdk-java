@@ -110,6 +110,7 @@ import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExcee
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableException
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyException
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedException
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryWritableException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictException
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedException
@@ -1097,6 +1098,14 @@ private val errorCodeExceptions:
         (400 to "repository_renamed") to
             { headers, body, path ->
                 BetaRepositoryRenamedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "repository_writable") to
+            { headers, body, path ->
+                BetaRepositoryWritableException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

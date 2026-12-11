@@ -12,12 +12,15 @@ internal class BetaClaudeTagBundleRepositoriesTest {
         val betaClaudeTagBundleRepositories =
             BetaClaudeTagBundleRepositories.builder()
                 .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
+                .addReadOnlyRepository("acme/docs")
                 .addRepository("acme/api")
                 .addRepository("acme-labs/*")
                 .build()
 
         assertThat(betaClaudeTagBundleRepositories.bundleId())
             .isEqualTo("capp_011CZkZjLP1cWxj5EtMmdgbq")
+        assertThat(betaClaudeTagBundleRepositories.readOnlyRepositories())
+            .containsExactly("acme/docs")
         assertThat(betaClaudeTagBundleRepositories.repositories())
             .containsExactly("acme/api", "acme-labs/*")
     }
@@ -28,6 +31,7 @@ internal class BetaClaudeTagBundleRepositoriesTest {
         val betaClaudeTagBundleRepositories =
             BetaClaudeTagBundleRepositories.builder()
                 .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
+                .addReadOnlyRepository("acme/docs")
                 .addRepository("acme/api")
                 .addRepository("acme-labs/*")
                 .build()
