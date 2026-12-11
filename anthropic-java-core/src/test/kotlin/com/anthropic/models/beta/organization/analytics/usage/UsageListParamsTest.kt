@@ -50,6 +50,11 @@ internal class UsageListParamsTest {
             .addSpeed(BetaAnalyticsSpeed.FAST)
             .tags(
                 UsageListParams.Tags.builder()
+                    .claudeApps(
+                        UsageListParams.Tags.ClaudeApps.builder()
+                            .putAdditionalProperties("foo", listOf("string"))
+                            .build()
+                    )
                     .claudeProject(
                         UsageListParams.Tags.ClaudeProject.builder()
                             .putAdditionalProperties("foo", listOf("string"))
@@ -97,6 +102,11 @@ internal class UsageListParamsTest {
                 .addSpeed(BetaAnalyticsSpeed.FAST)
                 .tags(
                     UsageListParams.Tags.builder()
+                        .claudeApps(
+                            UsageListParams.Tags.ClaudeApps.builder()
+                                .putAdditionalProperties("foo", listOf("string"))
+                                .build()
+                        )
                         .claudeProject(
                             UsageListParams.Tags.ClaudeProject.builder()
                                 .putAdditionalProperties("foo", listOf("string"))
@@ -169,6 +179,11 @@ internal class UsageListParamsTest {
                 .addSpeed(BetaAnalyticsSpeed.FAST)
                 .tags(
                     UsageListParams.Tags.builder()
+                        .claudeApps(
+                            UsageListParams.Tags.ClaudeApps.builder()
+                                .putAdditionalProperties("foo", listOf("string"))
+                                .build()
+                        )
                         .claudeProject(
                             UsageListParams.Tags.ClaudeProject.builder()
                                 .putAdditionalProperties("foo", listOf("string"))
@@ -214,6 +229,7 @@ internal class UsageListParamsTest {
                     .put("session_ids[]", "sesn_0187kPDyNCwibNNvfaPEApCJ")
                     .put("slack_channel_ids[]", "C0123ABCDEF")
                     .put("speeds[]", "fast")
+                    .put("tags[claude_apps][foo][]", "string")
                     .put("tags[claude_project][foo][]", "string")
                     .put("time_bucket_width", "1d")
                     .put("user_profile_ids[]", "uprof_01M33NeYUQK2WV9PpYcsPHLi")

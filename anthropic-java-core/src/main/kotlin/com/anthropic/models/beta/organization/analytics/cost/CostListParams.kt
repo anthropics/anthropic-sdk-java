@@ -149,8 +149,9 @@ private constructor(
     /**
      * End of range, exclusive. Required when `time_bucket_width` is set. Without
      * `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range
-     * may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the
-     * limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
+     * may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the limit can be
+     * lower and `ending_at` can be required: see the `claude_project_id` row field and
+     * `group_by[]`.
      */
     fun endingAt(): Optional<OffsetDateTime> = Optional.ofNullable(endingAt)
 
@@ -178,12 +179,19 @@ private constructor(
      * "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution
      * and session-usage rows. When omitted, a single row aggregates the whole range. Also takes up
      * to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as
-     * `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With
-     * `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range
-     * limits given on the `claude_project_id` row field, and cannot be combined with
-     * `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API
-     * key, or where the organization can't use Project tags, a request that groups by one gets
-     * a 400.
+     * `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions.
+     * `tags.claude_apps[<key>]` tags work the same way, and the two kinds share the limit of 5. A
+     * `tags.claude_apps[<key>]` tag shows the chat or session's value for usage with no
+     * `claude_project_id`, and otherwise the Project's value. If the Project has no value for the
+     * key, it's null. A value set on a chat or session while it's in that Project may or may not
+     * count. With `time_bucket_width` "1h" or "1m", `group_by[]` takes only 1 tag. Grouping by a
+     * tag has the date-range limits given on the `claude_project_id` row field, and cannot be
+     * combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For those
+     * date-range limits, one `tags.claude_apps[<key>]` key counts as grouping by Project. Beside
+     * `claude_project_id`, it needs daily buckets or none. Beside a Project tag or another
+     * `tags.claude_apps[<key>]` key, it counts as another dimension for those limits, though not
+     * toward the 5 dimensions. For a parent organization's API key, or where the organization can't
+     * use these tags, a request that groups by one gets a 400.
      */
     fun groupBy(): Optional<List<BetaAnalyticsCostGroupBy>> = Optional.ofNullable(groupBy)
 
@@ -268,12 +276,13 @@ private constructor(
     fun speeds(): Optional<List<BetaAnalyticsSpeed>> = Optional.ofNullable(speeds)
 
     /**
-     * Filters by the tags of the claude.ai Project the usage ran in, such as
-     * `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different
-     * keys combine with AND. An empty value matches usage with no value for that key. A request may
-     * hold at most 20 values across all keys. A filter's keys and values are part of the URL, so
-     * they can appear in request logs. For a parent organization's API key, or where the
-     * organization can't use Project tags, a request with this filter gets a 400.
+     * Filters by tag value. `tags[claude_project][cost_code][]=CC4410` matches the tags of the
+     * claude.ai Project the usage ran in. `tags[claude_apps][cost_code][]=CC4410` matches the value
+     * that `tags.claude_apps[cost_code]` shows in `group_by[]`. Values for one key combine with OR,
+     * and different keys combine with AND. An empty value matches usage with no value for that key.
+     * A request may hold at most 20 values across all keys. A filter's keys and values are part of
+     * the URL, so they can appear in request logs. For a parent organization's API key, or where
+     * the organization can't use these tags, a request with this filter gets a 400.
      */
     fun tags(): Optional<Tags> = Optional.ofNullable(tags)
 
@@ -282,9 +291,9 @@ private constructor(
      * dimension combination with usage) and each row's `starting_at` and `ending_at` are that
      * bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when
      * `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24
-     * hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted,
-     * each row aggregates the requested range with `starting_at` and `ending_at` each rounded down
-     * to the hour.
+     * hours, or 6 hours when `group_by[]` has `claude_project_id` or a tag. When omitted, each row
+     * aggregates the requested range with `starting_at` and `ending_at` each rounded down to the
+     * hour.
      */
     fun timeBucketWidth(): Optional<BetaAnalyticsTimeBucketWidth> =
         Optional.ofNullable(timeBucketWidth)
@@ -611,9 +620,9 @@ private constructor(
         /**
          * End of range, exclusive. Required when `time_bucket_width` is set. Without
          * `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The
-         * range may span at most 31 days. With `claude_project_id` or a Project tag in
-         * `group_by[]`, the limit can be lower and `ending_at` can be required: see the
-         * `claude_project_id` row field.
+         * range may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the
+         * limit can be lower and `ending_at` can be required: see the `claude_project_id` row field
+         * and `group_by[]`.
          */
         fun endingAt(endingAt: OffsetDateTime?) = apply { this.endingAt = endingAt }
 
@@ -676,11 +685,19 @@ private constructor(
          * web-search, code-execution and session-usage rows. When omitted, a single row aggregates
          * the whole range. Also takes up to 5 claude.ai Project tags, as
          * `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count
-         * toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag.
-         * Grouping by a tag has the date-range limits given on the `claude_project_id` row field,
-         * and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter.
-         * For a parent organization's API key, or where the organization can't use Project tags, a
-         * request that groups by one gets a 400.
+         * toward the 5 dimensions. `tags.claude_apps[<key>]` tags work the same way, and the two
+         * kinds share the limit of 5. A `tags.claude_apps[<key>]` tag shows the chat or session's
+         * value for usage with no `claude_project_id`, and otherwise the Project's value. If the
+         * Project has no value for the key, it's null. A value set on a chat or session while it's
+         * in that Project may or may not count. With `time_bucket_width` "1h" or "1m", `group_by[]`
+         * takes only 1 tag. Grouping by a tag has the date-range limits given on the
+         * `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or
+         * the `rbac_group_ids[]` filter. For those date-range limits, one `tags.claude_apps[<key>]`
+         * key counts as grouping by Project. Beside `claude_project_id`, it needs daily buckets or
+         * none. Beside a Project tag or another `tags.claude_apps[<key>]` key, it counts as another
+         * dimension for those limits, though not toward the 5 dimensions. For a parent
+         * organization's API key, or where the organization can't use these tags, a request that
+         * groups by one gets a 400.
          */
         fun groupBy(groupBy: List<BetaAnalyticsCostGroupBy>?) = apply {
             this.groupBy = groupBy?.toMutableList()
@@ -937,12 +954,14 @@ private constructor(
         }
 
         /**
-         * Filters by the tags of the claude.ai Project the usage ran in, such as
-         * `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and
-         * different keys combine with AND. An empty value matches usage with no value for that key.
-         * A request may hold at most 20 values across all keys. A filter's keys and values are part
-         * of the URL, so they can appear in request logs. For a parent organization's API key, or
-         * where the organization can't use Project tags, a request with this filter gets a 400.
+         * Filters by tag value. `tags[claude_project][cost_code][]=CC4410` matches the tags of the
+         * claude.ai Project the usage ran in. `tags[claude_apps][cost_code][]=CC4410` matches the
+         * value that `tags.claude_apps[cost_code]` shows in `group_by[]`. Values for one key
+         * combine with OR, and different keys combine with AND. An empty value matches usage with
+         * no value for that key. A request may hold at most 20 values across all keys. A filter's
+         * keys and values are part of the URL, so they can appear in request logs. For a parent
+         * organization's API key, or where the organization can't use these tags, a request with
+         * this filter gets a 400.
          */
         fun tags(tags: Tags?) = apply { this.tags = tags }
 
@@ -954,9 +973,9 @@ private constructor(
          * dimension combination with usage) and each row's `starting_at` and `ending_at` are that
          * bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when
          * `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most
-         * 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When
-         * omitted, each row aggregates the requested range with `starting_at` and `ending_at` each
-         * rounded down to the hour.
+         * 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a tag. When omitted,
+         * each row aggregates the requested range with `starting_at` and `ending_at` each rounded
+         * down to the hour.
          */
         fun timeBucketWidth(timeBucketWidth: BetaAnalyticsTimeBucketWidth?) = apply {
             this.timeBucketWidth = timeBucketWidth
@@ -1234,6 +1253,13 @@ private constructor(
                 slackChannelIds?.forEach { put("slack_channel_ids[]", it) }
                 speeds?.forEach { put("speeds[]", it.toString()) }
                 tags?.let {
+                    it.claudeApps().ifPresent {
+                        it._additionalProperties().keys().forEach { key ->
+                            it._additionalProperties().values(key).forEach { value ->
+                                put("tags[claude_apps][$key][]", value)
+                            }
+                        }
+                    }
                     it.claudeProject().ifPresent {
                         it._additionalProperties().keys().forEach { key ->
                             it._additionalProperties().values(key).forEach { value ->
@@ -1295,18 +1321,22 @@ private constructor(
         )
 
     /**
-     * Filters by the tags of the claude.ai Project the usage ran in, such as
-     * `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different
-     * keys combine with AND. An empty value matches usage with no value for that key. A request may
-     * hold at most 20 values across all keys. A filter's keys and values are part of the URL, so
-     * they can appear in request logs. For a parent organization's API key, or where the
-     * organization can't use Project tags, a request with this filter gets a 400.
+     * Filters by tag value. `tags[claude_project][cost_code][]=CC4410` matches the tags of the
+     * claude.ai Project the usage ran in. `tags[claude_apps][cost_code][]=CC4410` matches the value
+     * that `tags.claude_apps[cost_code]` shows in `group_by[]`. Values for one key combine with OR,
+     * and different keys combine with AND. An empty value matches usage with no value for that key.
+     * A request may hold at most 20 values across all keys. A filter's keys and values are part of
+     * the URL, so they can appear in request logs. For a parent organization's API key, or where
+     * the organization can't use these tags, a request with this filter gets a 400.
      */
     class Tags
     private constructor(
+        private val claudeApps: ClaudeApps?,
         private val claudeProject: ClaudeProject?,
         private val additionalProperties: QueryParams,
     ) {
+
+        fun claudeApps(): Optional<ClaudeApps> = Optional.ofNullable(claudeApps)
 
         fun claudeProject(): Optional<ClaudeProject> = Optional.ofNullable(claudeProject)
 
@@ -1324,14 +1354,21 @@ private constructor(
         /** A builder for [Tags]. */
         class Builder internal constructor() {
 
+            private var claudeApps: ClaudeApps? = null
             private var claudeProject: ClaudeProject? = null
             private var additionalProperties: QueryParams.Builder = QueryParams.builder()
 
             @JvmSynthetic
             internal fun from(tags: Tags) = apply {
+                claudeApps = tags.claudeApps
                 claudeProject = tags.claudeProject
                 additionalProperties = tags.additionalProperties.toBuilder()
             }
+
+            fun claudeApps(claudeApps: ClaudeApps?) = apply { this.claudeApps = claudeApps }
+
+            /** Alias for calling [Builder.claudeApps] with `claudeApps.orElse(null)`. */
+            fun claudeApps(claudeApps: Optional<ClaudeApps>) = claudeApps(claudeApps.getOrNull())
 
             fun claudeProject(claudeProject: ClaudeProject?) = apply {
                 this.claudeProject = claudeProject
@@ -1395,7 +1432,104 @@ private constructor(
              *
              * Further updates to this [Builder] will not mutate the returned instance.
              */
-            fun build(): Tags = Tags(claudeProject, additionalProperties.build())
+            fun build(): Tags = Tags(claudeApps, claudeProject, additionalProperties.build())
+        }
+
+        class ClaudeApps private constructor(private val additionalProperties: QueryParams) {
+
+            /** Query params to send with the request. */
+            fun _additionalProperties(): QueryParams = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [ClaudeApps]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [ClaudeApps]. */
+            class Builder internal constructor() {
+
+                private var additionalProperties: QueryParams.Builder = QueryParams.builder()
+
+                @JvmSynthetic
+                internal fun from(claudeApps: ClaudeApps) = apply {
+                    additionalProperties = claudeApps.additionalProperties.toBuilder()
+                }
+
+                fun additionalProperties(additionalProperties: QueryParams) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, Iterable<String>>) =
+                    apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                fun putAdditionalProperty(key: String, value: String) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                    additionalProperties.put(key, values)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                    this.additionalProperties.putAll(additionalProperties)
+                }
+
+                fun putAllAdditionalProperties(
+                    additionalProperties: Map<String, Iterable<String>>
+                ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                fun replaceAdditionalProperties(key: String, value: String) = apply {
+                    additionalProperties.replace(key, value)
+                }
+
+                fun replaceAdditionalProperties(key: String, values: Iterable<String>) = apply {
+                    additionalProperties.replace(key, values)
+                }
+
+                fun replaceAllAdditionalProperties(additionalProperties: QueryParams) = apply {
+                    this.additionalProperties.replaceAll(additionalProperties)
+                }
+
+                fun replaceAllAdditionalProperties(
+                    additionalProperties: Map<String, Iterable<String>>
+                ) = apply { this.additionalProperties.replaceAll(additionalProperties) }
+
+                fun removeAdditionalProperties(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    additionalProperties.removeAll(keys)
+                }
+
+                /**
+                 * Returns an immutable instance of [ClaudeApps].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): ClaudeApps = ClaudeApps(additionalProperties.build())
+            }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is ClaudeApps && additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() = "ClaudeApps{additionalProperties=$additionalProperties}"
         }
 
         class ClaudeProject private constructor(private val additionalProperties: QueryParams) {
@@ -1501,16 +1635,19 @@ private constructor(
             }
 
             return other is Tags &&
+                claudeApps == other.claudeApps &&
                 claudeProject == other.claudeProject &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(claudeProject, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(claudeApps, claudeProject, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Tags{claudeProject=$claudeProject, additionalProperties=$additionalProperties}"
+            "Tags{claudeApps=$claudeApps, claudeProject=$claudeProject, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
