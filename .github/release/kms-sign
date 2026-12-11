@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+#
+# kms-sign <file>...
+# Writes <file>.asc for each file with a key in Cloud KMS, and prints the OpenPGP public key.
+
+set -euo pipefail
+shopt -s inherit_errexit
+
+: "${RELEASE_SIGNING_WIF_PROVIDER:?}" "${RELEASE_SIGNING_KMS_KEY_VERSION:?}"
+work="$(mktemp -d)"
+
+# Leaves out error bodies, because Google's name the key and this log is public
+request() {
+  curl --fail --silent --show-error --retry 3 --max-time 30 "$@"
+}
+request_as() {
+  request --config <(printf 'header = "Authorization: Bearer %s"\n' "$1") "${@:2}"
+}
+kms() {
+  request_as "$google_token" "https://cloudkms.googleapis.com/v1/$RELEASE_SIGNING_KMS_KEY_VERSION$1" "${@:2}"
+}
+sign_digest() {
+  kms :asymmetricSign --json "{\"digest\": {\"sha384\": \"$1\"}}" | jq -er .signature | base64 -d
+}
+
+while read -r name sha256; do
+  request --output "$work/$name.jar" "https://repo.maven.apache.org/maven2/org/bouncycastle/$name/1.87/$name-1.87.jar"
+  sha256sum --check --quiet <<<"$sha256  $work/$name.jar"
+done <<EOF
+bcpg-jdk18on e947b0a18f4f5fc62c925b65f0eaf5987ed3605c6f8b42147d8ac72f11351234
+bcprov-jdk18on 12d2d3dd82a9ec15e92ec7c7943ee64f6097c6dc12c07e984f1693b77565b9aa
+bcutil-jdk18on af46dd381553fdc466cd0c18f8bf2144c7dbcb7337eee3e16cab15e96613ddf0
+EOF
+
+echo "Signing in to Google Cloud"
+provider="//iam.googleapis.com/$RELEASE_SIGNING_WIF_PROVIDER"
+github_token="$(request_as "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" --get --data-urlencode "audience=https:$provider" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value)"
+google_token="$(
+  printf %s "$github_token" | request https://sts.googleapis.com/v1/token \
+    --data-urlencode subject_token@- \
+    --data-urlencode "audience=$provider" \
+    --data grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+    --data subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+    --data requested_token_type=urn:ietf:params:oauth:token-type:access_token \
+    --data scope=https://www.googleapis.com/auth/cloud-platform | jq -er .access_token
+)"
+
+echo "Reading the key from Cloud KMS"
+pem="$(kms /publicKey | jq -er .pem)"
+created="$(kms "" | jq -er .createTime)"
+
+echo "Signing $# files"
+export google_token
+export -f request request_as kms sign_digest
+java --class-path "$work/*" "$(dirname -- "$0")/KmsSign.java" \
+  "$pem" "$created" "Anthropic Java SDK Release Signing <security@anthropic.com>" "$work/key.asc" "$@"
+
+fingerprint="$(gpg --homedir "$work" --quiet --with-colons --show-keys "$work/key.asc" | awk -F : '/^fpr:/ { print $10 }')"
+echo "Signed with key $fingerprint:"
+cat "$work/key.asc"
