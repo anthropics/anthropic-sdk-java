@@ -18,6 +18,7 @@ class UserRemoveResponse
 private constructor(
     private val id: JsonField<String>,
     private val type: JsonValue,
+    private val userId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -25,7 +26,8 @@ private constructor(
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+        @JsonProperty("user_id") @ExcludeMissing userId: JsonField<String> = JsonMissing.of(),
+    ) : this(id, type, userId, mutableMapOf())
 
     /**
      * ID of the User.
@@ -33,6 +35,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `user_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
 
     /**
@@ -51,11 +54,29 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * ID of the User.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun userId(): String = userId.getRequired("user_id")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `user_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [userId].
+     *
+     * Unlike [userId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("user_id") @ExcludeMissing fun _userId(): JsonField<String> = userId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -77,15 +98,10 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .userId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [UserRemoveResponse] with the required [id] set to the
-         * given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [UserRemoveResponse]. */
@@ -93,16 +109,19 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("user_deleted")
+        private var userId: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(userRemoveResponse: UserRemoveResponse) = apply {
             id = userRemoveResponse.id
             type = userRemoveResponse.type
+            userId = userRemoveResponse.userId
             additionalProperties = userRemoveResponse.additionalProperties.toMutableMap()
         }
 
         /** ID of the User. */
+        @Deprecated("Use `user_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,6 +130,7 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `user_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
@@ -126,6 +146,17 @@ private constructor(
          * value.
          */
         fun type(type: JsonValue) = apply { this.type = type }
+
+        /** ID of the User. */
+        fun userId(userId: String) = userId(JsonField.of(userId))
+
+        /**
+         * Sets [Builder.userId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.userId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun userId(userId: JsonField<String>) = apply { this.userId = userId }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -154,12 +185,18 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .userId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): UserRemoveResponse =
-            UserRemoveResponse(checkRequired("id", id), type, additionalProperties.toMutableMap())
+            UserRemoveResponse(
+                checkRequired("id", id),
+                type,
+                checkRequired("userId", userId),
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -183,6 +220,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        userId()
         validated = true
     }
 
@@ -202,7 +240,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
-            type.let { if (it == JsonValue.from("user_deleted")) 1 else 0 }
+            type.let { if (it == JsonValue.from("user_deleted")) 1 else 0 } +
+            (if (userId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -212,13 +251,14 @@ private constructor(
         return other is UserRemoveResponse &&
             id == other.id &&
             type == other.type &&
+            userId == other.userId &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(id, type, userId, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "UserRemoveResponse{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "UserRemoveResponse{id=$id, type=$type, userId=$userId, additionalProperties=$additionalProperties}"
 }

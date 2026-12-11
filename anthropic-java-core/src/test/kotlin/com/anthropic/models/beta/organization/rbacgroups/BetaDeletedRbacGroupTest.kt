@@ -9,15 +9,25 @@ internal class BetaDeletedRbacGroupTest {
 
     @Test
     fun create() {
-        val betaDeletedRbacGroup = BetaDeletedRbacGroup.of("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
+        val betaDeletedRbacGroup =
+            BetaDeletedRbacGroup.builder()
+                .id("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
+                .rbacGroupId("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
+                .build()
 
         assertThat(betaDeletedRbacGroup.id()).isEqualTo("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
+        assertThat(betaDeletedRbacGroup.rbacGroupId())
+            .isEqualTo("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaDeletedRbacGroup = BetaDeletedRbacGroup.of("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
+        val betaDeletedRbacGroup =
+            BetaDeletedRbacGroup.builder()
+                .id("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
+                .rbacGroupId("rbac_group_012rppKaSVsmTo6NqRDXQXNF")
+                .build()
 
         val roundtrippedBetaDeletedRbacGroup =
             jsonMapper.readValue(

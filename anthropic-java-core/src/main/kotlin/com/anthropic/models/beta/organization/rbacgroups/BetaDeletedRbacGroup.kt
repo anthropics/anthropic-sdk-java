@@ -17,6 +17,7 @@ class BetaDeletedRbacGroup
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val rbacGroupId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -24,8 +25,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("rbac_group_id")
+        @ExcludeMissing
+        rbacGroupId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, rbacGroupId, type, mutableMapOf())
 
     /**
      * ID of the RBAC Group.
@@ -33,7 +37,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `rbac_group_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * ID of the RBAC Group.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun rbacGroupId(): String = rbacGroupId.getRequired("rbac_group_id")
 
     /**
      * Deleted object type.
@@ -55,7 +68,19 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `rbac_group_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [rbacGroupId].
+     *
+     * Unlike [rbacGroupId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("rbac_group_id")
+    @ExcludeMissing
+    fun _rbacGroupId(): JsonField<String> = rbacGroupId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -77,32 +102,30 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .rbacGroupId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaDeletedRbacGroup] with the required [id] set to the
-         * given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaDeletedRbacGroup]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var rbacGroupId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("rbac_group_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(betaDeletedRbacGroup: BetaDeletedRbacGroup) = apply {
             id = betaDeletedRbacGroup.id
+            rbacGroupId = betaDeletedRbacGroup.rbacGroupId
             type = betaDeletedRbacGroup.type
             additionalProperties = betaDeletedRbacGroup.additionalProperties.toMutableMap()
         }
 
         /** ID of the RBAC Group. */
+        @Deprecated("Use `rbac_group_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,7 +134,20 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `rbac_group_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the RBAC Group. */
+        fun rbacGroupId(rbacGroupId: String) = rbacGroupId(JsonField.of(rbacGroupId))
+
+        /**
+         * Sets [Builder.rbacGroupId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.rbacGroupId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun rbacGroupId(rbacGroupId: JsonField<String>) = apply { this.rbacGroupId = rbacGroupId }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -154,12 +190,18 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .rbacGroupId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): BetaDeletedRbacGroup =
-            BetaDeletedRbacGroup(checkRequired("id", id), type, additionalProperties.toMutableMap())
+            BetaDeletedRbacGroup(
+                checkRequired("id", id),
+                checkRequired("rbacGroupId", rbacGroupId),
+                type,
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -178,6 +220,7 @@ private constructor(
         }
 
         id()
+        rbacGroupId()
         _type().let {
             if (it != JsonValue.from("rbac_group_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -202,6 +245,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (rbacGroupId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("rbac_group_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -211,14 +255,15 @@ private constructor(
 
         return other is BetaDeletedRbacGroup &&
             id == other.id &&
+            rbacGroupId == other.rbacGroupId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(id, rbacGroupId, type, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaDeletedRbacGroup{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaDeletedRbacGroup{id=$id, rbacGroupId=$rbacGroupId, type=$type, additionalProperties=$additionalProperties}"
 }

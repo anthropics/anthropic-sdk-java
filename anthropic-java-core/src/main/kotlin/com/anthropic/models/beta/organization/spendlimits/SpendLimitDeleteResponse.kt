@@ -17,6 +17,7 @@ class SpendLimitDeleteResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val spendLimitId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -24,14 +25,26 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("spend_limit_id")
+        @ExcludeMissing
+        spendLimitId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, spendLimitId, type, mutableMapOf())
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `spend_limit_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * ID of the deleted spend limit.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun spendLimitId(): String = spendLimitId.getRequired("spend_limit_id")
 
     /**
      * Expected to always return the following:
@@ -49,7 +62,19 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `spend_limit_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [spendLimitId].
+     *
+     * Unlike [spendLimitId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("spend_limit_id")
+    @ExcludeMissing
+    fun _spendLimitId(): JsonField<String> = spendLimitId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -71,31 +96,29 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .spendLimitId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [SpendLimitDeleteResponse] with the required [id] set to
-         * the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [SpendLimitDeleteResponse]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var spendLimitId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("spend_limit_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(spendLimitDeleteResponse: SpendLimitDeleteResponse) = apply {
             id = spendLimitDeleteResponse.id
+            spendLimitId = spendLimitDeleteResponse.spendLimitId
             type = spendLimitDeleteResponse.type
             additionalProperties = spendLimitDeleteResponse.additionalProperties.toMutableMap()
         }
 
+        @Deprecated("Use `spend_limit_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -104,7 +127,22 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `spend_limit_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the deleted spend limit. */
+        fun spendLimitId(spendLimitId: String) = spendLimitId(JsonField.of(spendLimitId))
+
+        /**
+         * Sets [Builder.spendLimitId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.spendLimitId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun spendLimitId(spendLimitId: JsonField<String>) = apply {
+            this.spendLimitId = spendLimitId
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -147,6 +185,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .spendLimitId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -154,6 +193,7 @@ private constructor(
         fun build(): SpendLimitDeleteResponse =
             SpendLimitDeleteResponse(
                 checkRequired("id", id),
+                checkRequired("spendLimitId", spendLimitId),
                 type,
                 additionalProperties.toMutableMap(),
             )
@@ -175,6 +215,7 @@ private constructor(
         }
 
         id()
+        spendLimitId()
         _type().let {
             if (it != JsonValue.from("spend_limit_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -199,6 +240,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (spendLimitId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("spend_limit_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -208,14 +250,15 @@ private constructor(
 
         return other is SpendLimitDeleteResponse &&
             id == other.id &&
+            spendLimitId == other.spendLimitId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(id, spendLimitId, type, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SpendLimitDeleteResponse{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "SpendLimitDeleteResponse{id=$id, spendLimitId=$spendLimitId, type=$type, additionalProperties=$additionalProperties}"
 }

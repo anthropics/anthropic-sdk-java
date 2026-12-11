@@ -18,6 +18,7 @@ class BetaEnvironmentDeleteResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val environmentId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -25,8 +26,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("environment_id")
+        @ExcludeMissing
+        environmentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, environmentId, type, mutableMapOf())
 
     /**
      * Environment identifier
@@ -34,7 +38,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `environment_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * Environment identifier
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun environmentId(): String = environmentId.getRequired("environment_id")
 
     /**
      * The type of response
@@ -54,7 +67,19 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `environment_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [environmentId].
+     *
+     * Unlike [environmentId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("environment_id")
+    @ExcludeMissing
+    fun _environmentId(): JsonField<String> = environmentId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -77,32 +102,30 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .environmentId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaEnvironmentDeleteResponse] with the required [id]
-         * set to the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaEnvironmentDeleteResponse]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var environmentId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("environment_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(betaEnvironmentDeleteResponse: BetaEnvironmentDeleteResponse) = apply {
             id = betaEnvironmentDeleteResponse.id
+            environmentId = betaEnvironmentDeleteResponse.environmentId
             type = betaEnvironmentDeleteResponse.type
             additionalProperties = betaEnvironmentDeleteResponse.additionalProperties.toMutableMap()
         }
 
         /** Environment identifier */
+        @Deprecated("Use `environment_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,7 +134,22 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `environment_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** Environment identifier */
+        fun environmentId(environmentId: String) = environmentId(JsonField.of(environmentId))
+
+        /**
+         * Sets [Builder.environmentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.environmentId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun environmentId(environmentId: JsonField<String>) = apply {
+            this.environmentId = environmentId
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -154,6 +192,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .environmentId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -161,6 +200,7 @@ private constructor(
         fun build(): BetaEnvironmentDeleteResponse =
             BetaEnvironmentDeleteResponse(
                 checkRequired("id", id),
+                checkRequired("environmentId", environmentId),
                 type,
                 additionalProperties.toMutableMap(),
             )
@@ -182,6 +222,7 @@ private constructor(
         }
 
         id()
+        environmentId()
         _type().let {
             if (it != JsonValue.from("environment_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -206,6 +247,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (environmentId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("environment_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -215,14 +257,17 @@ private constructor(
 
         return other is BetaEnvironmentDeleteResponse &&
             id == other.id &&
+            environmentId == other.environmentId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, environmentId, type, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaEnvironmentDeleteResponse{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaEnvironmentDeleteResponse{id=$id, environmentId=$environmentId, type=$type, additionalProperties=$additionalProperties}"
 }

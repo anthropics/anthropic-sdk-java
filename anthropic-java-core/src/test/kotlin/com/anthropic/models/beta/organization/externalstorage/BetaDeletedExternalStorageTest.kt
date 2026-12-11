@@ -10,16 +10,24 @@ internal class BetaDeletedExternalStorageTest {
     @Test
     fun create() {
         val betaDeletedExternalStorage =
-            BetaDeletedExternalStorage.of("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+            BetaDeletedExternalStorage.builder()
+                .id("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+                .externalStorageId("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+                .build()
 
         assertThat(betaDeletedExternalStorage.id()).isEqualTo("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+        assertThat(betaDeletedExternalStorage.externalStorageId())
+            .isEqualTo("estrg_01SDCCSbTxrXDpWc1phhtcfK")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaDeletedExternalStorage =
-            BetaDeletedExternalStorage.of("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+            BetaDeletedExternalStorage.builder()
+                .id("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+                .externalStorageId("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+                .build()
 
         val roundtrippedBetaDeletedExternalStorage =
             jsonMapper.readValue(

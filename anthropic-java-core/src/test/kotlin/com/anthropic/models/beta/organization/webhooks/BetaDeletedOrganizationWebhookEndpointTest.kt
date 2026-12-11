@@ -9,15 +9,25 @@ internal class BetaDeletedOrganizationWebhookEndpointTest {
 
     @Test
     fun create() {
-        val betaDeletedOrganizationWebhookEndpoint = BetaDeletedOrganizationWebhookEndpoint.of("id")
+        val betaDeletedOrganizationWebhookEndpoint =
+            BetaDeletedOrganizationWebhookEndpoint.builder()
+                .id("id")
+                .webhookEndpointId("webhook_endpoint_id")
+                .build()
 
         assertThat(betaDeletedOrganizationWebhookEndpoint.id()).isEqualTo("id")
+        assertThat(betaDeletedOrganizationWebhookEndpoint.webhookEndpointId())
+            .isEqualTo("webhook_endpoint_id")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaDeletedOrganizationWebhookEndpoint = BetaDeletedOrganizationWebhookEndpoint.of("id")
+        val betaDeletedOrganizationWebhookEndpoint =
+            BetaDeletedOrganizationWebhookEndpoint.builder()
+                .id("id")
+                .webhookEndpointId("webhook_endpoint_id")
+                .build()
 
         val roundtrippedBetaDeletedOrganizationWebhookEndpoint =
             jsonMapper.readValue(

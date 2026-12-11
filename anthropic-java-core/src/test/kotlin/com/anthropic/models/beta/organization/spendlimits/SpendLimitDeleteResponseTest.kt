@@ -9,15 +9,18 @@ internal class SpendLimitDeleteResponseTest {
 
     @Test
     fun create() {
-        val spendLimitDeleteResponse = SpendLimitDeleteResponse.of("id")
+        val spendLimitDeleteResponse =
+            SpendLimitDeleteResponse.builder().id("id").spendLimitId("spend_limit_id").build()
 
         assertThat(spendLimitDeleteResponse.id()).isEqualTo("id")
+        assertThat(spendLimitDeleteResponse.spendLimitId()).isEqualTo("spend_limit_id")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val spendLimitDeleteResponse = SpendLimitDeleteResponse.of("id")
+        val spendLimitDeleteResponse =
+            SpendLimitDeleteResponse.builder().id("id").spendLimitId("spend_limit_id").build()
 
         val roundtrippedSpendLimitDeleteResponse =
             jsonMapper.readValue(

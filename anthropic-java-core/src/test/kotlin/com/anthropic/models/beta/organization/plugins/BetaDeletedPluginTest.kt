@@ -9,15 +9,24 @@ internal class BetaDeletedPluginTest {
 
     @Test
     fun create() {
-        val betaDeletedPlugin = BetaDeletedPlugin.of("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
+        val betaDeletedPlugin =
+            BetaDeletedPlugin.builder()
+                .id("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
+                .pluginId("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
+                .build()
 
         assertThat(betaDeletedPlugin.id()).isEqualTo("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
+        assertThat(betaDeletedPlugin.pluginId()).isEqualTo("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaDeletedPlugin = BetaDeletedPlugin.of("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
+        val betaDeletedPlugin =
+            BetaDeletedPlugin.builder()
+                .id("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
+                .pluginId("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
+                .build()
 
         val roundtrippedBetaDeletedPlugin =
             jsonMapper.readValue(

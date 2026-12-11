@@ -17,6 +17,7 @@ class DeletedMessageBatch
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val messageBatchId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -24,8 +25,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("message_batch_id")
+        @ExcludeMissing
+        messageBatchId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, messageBatchId, type, mutableMapOf())
 
     /**
      * ID of the Message Batch.
@@ -33,7 +37,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `message_batch_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * ID of the Message Batch.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun messageBatchId(): String = messageBatchId.getRequired("message_batch_id")
 
     /**
      * Deleted object type.
@@ -55,7 +68,19 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `message_batch_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [messageBatchId].
+     *
+     * Unlike [messageBatchId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("message_batch_id")
+    @ExcludeMissing
+    fun _messageBatchId(): JsonField<String> = messageBatchId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -77,32 +102,30 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .messageBatchId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [DeletedMessageBatch] with the required [id] set to the
-         * given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [DeletedMessageBatch]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var messageBatchId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("message_batch_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(deletedMessageBatch: DeletedMessageBatch) = apply {
             id = deletedMessageBatch.id
+            messageBatchId = deletedMessageBatch.messageBatchId
             type = deletedMessageBatch.type
             additionalProperties = deletedMessageBatch.additionalProperties.toMutableMap()
         }
 
         /** ID of the Message Batch. */
+        @Deprecated("Use `message_batch_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,7 +134,22 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `message_batch_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the Message Batch. */
+        fun messageBatchId(messageBatchId: String) = messageBatchId(JsonField.of(messageBatchId))
+
+        /**
+         * Sets [Builder.messageBatchId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.messageBatchId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun messageBatchId(messageBatchId: JsonField<String>) = apply {
+            this.messageBatchId = messageBatchId
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -154,12 +192,18 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .messageBatchId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): DeletedMessageBatch =
-            DeletedMessageBatch(checkRequired("id", id), type, additionalProperties.toMutableMap())
+            DeletedMessageBatch(
+                checkRequired("id", id),
+                checkRequired("messageBatchId", messageBatchId),
+                type,
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -178,6 +222,7 @@ private constructor(
         }
 
         id()
+        messageBatchId()
         _type().let {
             if (it != JsonValue.from("message_batch_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -202,6 +247,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (messageBatchId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("message_batch_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -211,14 +257,17 @@ private constructor(
 
         return other is DeletedMessageBatch &&
             id == other.id &&
+            messageBatchId == other.messageBatchId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, messageBatchId, type, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "DeletedMessageBatch{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "DeletedMessageBatch{id=$id, messageBatchId=$messageBatchId, type=$type, additionalProperties=$additionalProperties}"
 }
