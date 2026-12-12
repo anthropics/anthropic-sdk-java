@@ -21,6 +21,10 @@ public final class MessagesStreamingCancellationAsyncExample {
                 .addUserMessage("Tell me a story about building the best SDK!")
                 .build();
 
+        // A match can start in one text delta and finish in another.
+        String stopText = "API";
+        StringBuilder tail = new StringBuilder();
+
         AsyncStreamResponse<RawMessageStreamEvent> streamResponse =
                 client.messages().createStreaming(createParams);
         streamResponse
@@ -29,9 +33,11 @@ public final class MessagesStreamingCancellationAsyncExample {
                         .map(TextDelta::text)
                         .forEach(text -> {
                             System.out.print(text);
-                            if (text.contains("API")) {
-                                // Close the stream early.
+                            tail.append(text);
+                            if (tail.indexOf(stopText) >= 0) {
                                 streamResponse.close();
+                            } else {
+                                tail.delete(0, Math.max(0, tail.length() - (stopText.length() - 1)));
                             }
                         }))
                 .onCompleteFuture()
