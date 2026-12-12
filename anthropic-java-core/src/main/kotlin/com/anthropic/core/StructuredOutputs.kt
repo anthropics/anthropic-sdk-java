@@ -18,6 +18,7 @@ import com.github.victools.jsonschema.generator.Option
 import com.github.victools.jsonschema.generator.OptionPreset
 import com.github.victools.jsonschema.generator.SchemaGenerator
 import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder
+import com.github.victools.jsonschema.generator.impl.module.EnumModule
 import com.github.victools.jsonschema.module.jackson.JacksonModule
 import com.github.victools.jsonschema.module.swagger2.Swagger2Module
 import java.util.concurrent.ConcurrentHashMap
@@ -222,6 +223,9 @@ private fun generateSchema(type: Class<*>): ObjectNode {
             // Use `JacksonModule` to support the use of Jackson annotations to set property and
             // class names and descriptions and to mark fields with `@JsonIgnore`.
             .with(JacksonModule())
+            // Use Jackson's string values even when only some enum constants have @JsonProperty.
+            // Keep the default name for non-string values since EnumModule emits a string schema.
+            .with(EnumModule { MAPPER.valueToTree<JsonNode>(it).textValue() ?: it.name })
             // Use `Swagger2Module` to support OpenAPI Swagger 2 `@Schema` annotations to set
             // property constraints (e.g., a `"pattern"` constraint for a string property).
             .with(Swagger2Module())
