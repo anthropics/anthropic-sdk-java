@@ -225,10 +225,18 @@ import com.fasterxml.jackson.core.util.DefaultPrettyPrinter
 import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import kotlin.jvm.optionals.getOrNull
 
+private const val DEFAULT_MAX_ERROR_BODY_BYTES = 1024 * 1024
+
 @JvmSynthetic
-internal fun errorBodyHandler(jsonMapper: JsonMapper): Handler<JsonValue> {
+internal fun errorBodyHandler(jsonMapper: JsonMapper): Handler<JsonValue> =
+    errorBodyHandler(jsonMapper, DEFAULT_MAX_ERROR_BODY_BYTES)
+
+@JvmSynthetic
+internal fun errorBodyHandler(jsonMapper: JsonMapper, maxBodyBytes: Int): Handler<JsonValue> {
     val reader =
         jsonMapper
             .readerFor(jacksonTypeRef<JsonValue>())
@@ -236,20 +244,45 @@ internal fun errorBodyHandler(jsonMapper: JsonMapper): Handler<JsonValue> {
 
     return object : Handler<JsonValue> {
         override fun handle(response: HttpResponse): JsonValue {
-            val body =
+            val (body, truncated) =
                 try {
-                    response.body().readBytes()
+                    readUpTo(response.body(), maxBodyBytes)
                 } catch (e: Exception) {
                     return JsonMissing.of()
                 }
-            return try {
-                reader.readValue<JsonValue>(body)
-            } catch (e: Exception) {
-                // Not JSON (e.g. a plain-text gateway error), so keep the raw text.
-                if (body.isEmpty()) JsonMissing.of()
-                else JsonString.of(body.toString(Charsets.UTF_8))
+            if (body.isEmpty()) {
+                return JsonMissing.of()
             }
+            if (!truncated) {
+                try {
+                    return reader.readValue<JsonValue>(body)
+                } catch (_: Exception) {
+                    // Not JSON (e.g. a plain-text gateway error), so keep the raw text.
+                }
+            }
+            val text = body.toString(Charsets.UTF_8)
+            return JsonString.of(if (truncated) "$text... (truncated)" else text)
         }
+    }
+}
+
+private fun readUpTo(input: InputStream, maxBytes: Int): Pair<ByteArray, Boolean> {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(minOf(8192, maxBytes + 1))
+    var remaining = maxBytes + 1
+    while (remaining > 0) {
+        val read = input.read(buffer, 0, minOf(buffer.size, remaining))
+        if (read == -1) {
+            break
+        }
+        out.write(buffer, 0, read)
+        remaining -= read
+    }
+    val bytes = out.toByteArray()
+    return if (bytes.size > maxBytes) {
+        bytes.copyOf(maxBytes) to true
+    } else {
+        bytes to false
     }
 }
 

@@ -9,44 +9,53 @@ import com.anthropic.core.http.SseMessage
 import com.anthropic.core.http.StreamResponse
 import com.anthropic.core.http.map
 import com.anthropic.core.http.requestPath
+import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.SseException
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 
+private const val DEFAULT_MAX_SSE_EVENT_CHARS = 16 * 1024 * 1024
+
 @JvmSynthetic
 internal fun sseHandler(jsonMapper: JsonMapper): Handler<StreamResponse<SseMessage>> =
-    streamHandler { response, lines ->
-        val state = SseState(jsonMapper)
-        for (line in lines) {
-            val message = state.decode(line) ?: continue
+    sseHandler(jsonMapper, DEFAULT_MAX_SSE_EVENT_CHARS)
 
-            when (message.event) {
-                "ping",
-                null -> continue
-                "error" -> {
-                    throw SseException.builder()
-                        .statusCode(response.statusCode())
-                        .headers(response.headers())
-                        .body(
-                            try {
-                                jsonMapper.readValue(message.data, jacksonTypeRef())
-                            } catch (e: Exception) {
-                                JsonMissing.of()
-                            }
-                        )
-                        .path(response.requestPath())
-                        .build()
-                }
-                else -> {
-                    if (message.data.isEmpty()) {
-                        continue
-                    }
+@JvmSynthetic
+internal fun sseHandler(
+    jsonMapper: JsonMapper,
+    maxEventChars: Int,
+): Handler<StreamResponse<SseMessage>> = streamHandler { response, lines ->
+    val state = SseState(jsonMapper, maxEventChars = maxEventChars)
+    for (line in lines) {
+        val message = state.decode(line) ?: continue
 
-                    yield(message)
+        when (message.event) {
+            "ping",
+            null -> continue
+            "error" -> {
+                throw SseException.builder()
+                    .statusCode(response.statusCode())
+                    .headers(response.headers())
+                    .body(
+                        try {
+                            jsonMapper.readValue(message.data, jacksonTypeRef())
+                        } catch (e: Exception) {
+                            JsonMissing.of()
+                        }
+                    )
+                    .path(response.requestPath())
+                    .build()
+            }
+            else -> {
+                if (message.data.isEmpty()) {
+                    continue
                 }
+
+                yield(message)
             }
         }
     }
+}
 
 /**
  * Like [sseHandler], but yields every decoded [SseMessage] — no event-name filtering, no `ping`
@@ -56,25 +65,34 @@ internal fun sseHandler(jsonMapper: JsonMapper): Handler<StreamResponse<SseMessa
  */
 @JvmSynthetic
 internal fun rawSseHandler(jsonMapper: JsonMapper): Handler<StreamResponse<SseMessage>> =
-    streamHandler { _, lines ->
-        val state = SseState(jsonMapper, collectRawLines = true)
-        for (line in lines) {
-            state.decode(line)?.let { yield(it) }
-        }
-        // A stream ending without a trailing blank line still flushes its final message.
-        state.decode("")?.let { yield(it) }
+    rawSseHandler(jsonMapper, DEFAULT_MAX_SSE_EVENT_CHARS)
+
+@JvmSynthetic
+internal fun rawSseHandler(
+    jsonMapper: JsonMapper,
+    maxEventChars: Int,
+): Handler<StreamResponse<SseMessage>> = streamHandler { _, lines ->
+    val state = SseState(jsonMapper, collectRawLines = true, maxEventChars = maxEventChars)
+    for (line in lines) {
+        state.decode(line)?.let { yield(it) }
     }
+    // A stream ending without a trailing blank line still flushes its final message.
+    state.decode("")?.let { yield(it) }
+}
 
 private class SseState(
     val jsonMapper: JsonMapper,
     /** Only [rawSseHandler] reads [SseMessage.rawLines]; skip the per-event copies otherwise. */
     val collectRawLines: Boolean = false,
+    val maxEventChars: Int = DEFAULT_MAX_SSE_EVENT_CHARS,
     var event: String? = null,
     val data: MutableList<String> = mutableListOf(),
     var lastId: String? = null,
     var retry: Int? = null,
     val rawLines: MutableList<String> = mutableListOf(),
 ) {
+    private var bufferedChars: Int = 0
+
     // https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation
     fun decode(line: String): SseMessage? {
         if (line.isEmpty()) {
@@ -82,6 +100,7 @@ private class SseState(
         }
 
         if (collectRawLines) {
+            recordBufferedChars(line.length + 1)
             rawLines.add(line)
         }
 
@@ -106,8 +125,18 @@ private class SseState(
         }
 
         when (fieldName) {
-            "event" -> event = value
-            "data" -> data.add(value)
+            "event" -> {
+                if (!collectRawLines) {
+                    recordBufferedChars(value.length)
+                }
+                event = value
+            }
+            "data" -> {
+                if (!collectRawLines) {
+                    recordBufferedChars(value.length + 1)
+                }
+                data.add(value)
+            }
             "id" -> {
                 if (!value.contains('\u0000')) {
                     lastId = value
@@ -117,6 +146,15 @@ private class SseState(
         }
 
         return null
+    }
+
+    private fun recordBufferedChars(added: Int) {
+        bufferedChars += added
+        if (bufferedChars > maxEventChars) {
+            throw AnthropicIoException(
+                "SSE event exceeded maximum buffered size of $maxEventChars characters"
+            )
+        }
     }
 
     private fun flush(): SseMessage? {
@@ -140,6 +178,7 @@ private class SseState(
         data.clear()
         retry = null
         rawLines.clear()
+        bufferedChars = 0
 
         return message
     }

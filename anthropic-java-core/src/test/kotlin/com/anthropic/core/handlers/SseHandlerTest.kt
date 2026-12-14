@@ -5,6 +5,7 @@ import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.SseMessage
 import com.anthropic.core.jsonMapper
+import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.SseException
 import java.io.InputStream
 import java.util.stream.Collectors.toList
@@ -166,6 +167,39 @@ internal class SseHandlerTest {
             }
 
         assertThat(throwable).isInstanceOf(IllegalStateException::class.java)
+    }
+
+    @Test
+    fun sseHandler_whenUnflushedDataExceedsMaxEventChars_throwsAnthropicIoException() {
+        val body = buildString {
+            append("event: message\n")
+            repeat(20) { append("data: 0123456789abcdef\n") }
+        }
+        val response = httpResponse(body)
+
+        val throwable =
+            sseHandler(jsonMapper(), maxEventChars = 128).handle(response).use { stream ->
+                catchThrowable { stream.stream().collect(toList()) }
+            }
+
+        assertThat(throwable)
+            .isInstanceOf(AnthropicIoException::class.java)
+            .hasMessageContaining("SSE event exceeded maximum buffered size of 128")
+    }
+
+    @Test
+    fun rawSseHandler_whenCommentOnlyFlushesExceedMaxEventChars_throwsAnthropicIoException() {
+        val body = buildString { repeat(30) { append(": keep-alive-comment\n\n") } }
+        val response = httpResponse(body)
+
+        val throwable =
+            rawSseHandler(jsonMapper(), maxEventChars = 128).handle(response).use { stream ->
+                catchThrowable { stream.stream().collect(toList()) }
+            }
+
+        assertThat(throwable)
+            .isInstanceOf(AnthropicIoException::class.java)
+            .hasMessageContaining("SSE event exceeded maximum buffered size of 128")
     }
 }
 

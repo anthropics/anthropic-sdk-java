@@ -161,6 +161,38 @@ internal class StreamHandlerTest {
         assertThat(e).isSameAs(ioException)
     }
 
+    @Test
+    fun streamHandler_splitsCrLfAndStandaloneCrAcrossChunks() {
+        val handler = streamHandler(maxLineChars = 4) { _, lines -> yieldAll(lines) }
+        val streamResponse = handler.handle(httpResponse("a\r\nbb\r\rccc\rdddd".byteInputStream()))
+
+        val lines = streamResponse.stream().asSequence().toList()
+
+        assertThat(lines).containsExactly("a", "bb", "", "ccc", "dddd")
+    }
+
+    @Test
+    fun streamHandler_whenLineExceedsMaxLength_throwsAnthropicIoException() {
+        val endlessLine =
+            object : InputStream() {
+                override fun read(): Int = 'a'.code
+
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    for (i in off until off + len) {
+                        b[i] = 'a'.code.toByte()
+                    }
+                    return len
+                }
+            }
+        val handler = streamHandler(maxLineChars = 128) { _, lines -> yieldAll(lines) }
+        val streamResponse = handler.handle(httpResponse(endlessLine))
+
+        val e = assertThrows<AnthropicIoException> { streamResponse.stream().forEach {} }
+        assertThat(e).hasMessage("Stream failed")
+        assertThat(e.cause).isInstanceOf(IOException::class.java)
+        assertThat(e.cause?.message).contains("Stream line exceeded maximum length of 128")
+    }
+
     private fun httpResponse(body: InputStream): HttpResponse =
         object : HttpResponse {
 
