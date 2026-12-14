@@ -9,15 +9,24 @@ internal class InviteDeleteResponseTest {
 
     @Test
     fun create() {
-        val inviteDeleteResponse = InviteDeleteResponse.of("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
+        val inviteDeleteResponse =
+            InviteDeleteResponse.builder()
+                .id("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
+                .inviteId("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
+                .build()
 
         assertThat(inviteDeleteResponse.id()).isEqualTo("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
+        assertThat(inviteDeleteResponse.inviteId()).isEqualTo("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val inviteDeleteResponse = InviteDeleteResponse.of("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
+        val inviteDeleteResponse =
+            InviteDeleteResponse.builder()
+                .id("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
+                .inviteId("invite_015gWxCN9Hfg2QhZwTK7Mdeu")
+                .build()
 
         val roundtrippedInviteDeleteResponse =
             jsonMapper.readValue(

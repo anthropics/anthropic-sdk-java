@@ -332,7 +332,11 @@ private constructor(
          * The settings for the traces that the destination receives. If you leave it out, every
          * setting takes its default.
          */
-        fun traces(traces: BetaTelemetryDestinationTracesParams) = apply { body.traces(traces) }
+        fun traces(traces: BetaTelemetryDestinationTracesParams?) = apply { body.traces(traces) }
+
+        /** Alias for calling [Builder.traces] with `traces.orElse(null)`. */
+        fun traces(traces: Optional<BetaTelemetryDestinationTracesParams>) =
+            traces(traces.getOrNull())
 
         /**
          * Sets [Builder.traces] to an arbitrary JSON value.
@@ -803,7 +807,12 @@ private constructor(
              * The settings for the traces that the destination receives. If you leave it out, every
              * setting takes its default.
              */
-            fun traces(traces: BetaTelemetryDestinationTracesParams) = traces(JsonField.of(traces))
+            fun traces(traces: BetaTelemetryDestinationTracesParams?) =
+                traces(JsonField.ofNullable(traces))
+
+            /** Alias for calling [Builder.traces] with `traces.orElse(null)`. */
+            fun traces(traces: Optional<BetaTelemetryDestinationTracesParams>) =
+                traces(traces.getOrNull())
 
             /**
              * Sets [Builder.traces] to an arbitrary JSON value.

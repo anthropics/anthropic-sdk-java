@@ -10,16 +10,24 @@ internal class BetaDeletedMessageBatchTest {
     @Test
     fun create() {
         val betaDeletedMessageBatch =
-            BetaDeletedMessageBatch.of("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
+            BetaDeletedMessageBatch.builder()
+                .id("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
+                .messageBatchId("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
+                .build()
 
         assertThat(betaDeletedMessageBatch.id()).isEqualTo("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
+        assertThat(betaDeletedMessageBatch.messageBatchId())
+            .isEqualTo("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaDeletedMessageBatch =
-            BetaDeletedMessageBatch.of("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
+            BetaDeletedMessageBatch.builder()
+                .id("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
+                .messageBatchId("msgbatch_013Zva2CMHLNnXjNJJKqJ2EF")
+                .build()
 
         val roundtrippedBetaDeletedMessageBatch =
             jsonMapper.readValue(

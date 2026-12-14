@@ -13,11 +13,13 @@ internal class BetaWebhookSessionUpdatedEventDataTest {
             BetaWebhookSessionUpdatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 
         assertThat(betaWebhookSessionUpdatedEventData.id()).isEqualTo("id")
         assertThat(betaWebhookSessionUpdatedEventData.organizationId()).isEqualTo("organization_id")
+        assertThat(betaWebhookSessionUpdatedEventData.sessionId()).isEqualTo("session_id")
         assertThat(betaWebhookSessionUpdatedEventData.workspaceId()).isEqualTo("workspace_id")
     }
 
@@ -28,6 +30,7 @@ internal class BetaWebhookSessionUpdatedEventDataTest {
             BetaWebhookSessionUpdatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .sessionId("session_id")
                 .workspaceId("workspace_id")
                 .build()
 

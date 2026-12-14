@@ -17,6 +17,7 @@ class BetaDeletedPlugin
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val pluginId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -24,8 +25,9 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("plugin_id") @ExcludeMissing pluginId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, pluginId, type, mutableMapOf())
 
     /**
      * The deleted Plugin's ID.
@@ -33,7 +35,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `plugin_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * The deleted Plugin's ID.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun pluginId(): String = pluginId.getRequired("plugin_id")
 
     /**
      * Always `plugin_deleted`.
@@ -53,7 +64,17 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `plugin_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [pluginId].
+     *
+     * Unlike [pluginId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("plugin_id") @ExcludeMissing fun _pluginId(): JsonField<String> = pluginId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -75,32 +96,30 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .pluginId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaDeletedPlugin] with the required [id] set to the
-         * given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaDeletedPlugin]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var pluginId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("plugin_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(betaDeletedPlugin: BetaDeletedPlugin) = apply {
             id = betaDeletedPlugin.id
+            pluginId = betaDeletedPlugin.pluginId
             type = betaDeletedPlugin.type
             additionalProperties = betaDeletedPlugin.additionalProperties.toMutableMap()
         }
 
         /** The deleted Plugin's ID. */
+        @Deprecated("Use `plugin_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -109,7 +128,19 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `plugin_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** The deleted Plugin's ID. */
+        fun pluginId(pluginId: String) = pluginId(JsonField.of(pluginId))
+
+        /**
+         * Sets [Builder.pluginId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pluginId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun pluginId(pluginId: JsonField<String>) = apply { this.pluginId = pluginId }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -152,12 +183,18 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .pluginId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): BetaDeletedPlugin =
-            BetaDeletedPlugin(checkRequired("id", id), type, additionalProperties.toMutableMap())
+            BetaDeletedPlugin(
+                checkRequired("id", id),
+                checkRequired("pluginId", pluginId),
+                type,
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -176,6 +213,7 @@ private constructor(
         }
 
         id()
+        pluginId()
         _type().let {
             if (it != JsonValue.from("plugin_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -200,6 +238,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (pluginId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("plugin_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -209,14 +248,15 @@ private constructor(
 
         return other is BetaDeletedPlugin &&
             id == other.id &&
+            pluginId == other.pluginId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(id, pluginId, type, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaDeletedPlugin{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaDeletedPlugin{id=$id, pluginId=$pluginId, type=$type, additionalProperties=$additionalProperties}"
 }

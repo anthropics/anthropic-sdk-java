@@ -12,11 +12,14 @@ internal class BetaWebhookEnvironmentUpdatedEventDataTest {
         val betaWebhookEnvironmentUpdatedEventData =
             BetaWebhookEnvironmentUpdatedEventData.builder()
                 .id("id")
+                .environmentId("environment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
 
         assertThat(betaWebhookEnvironmentUpdatedEventData.id()).isEqualTo("id")
+        assertThat(betaWebhookEnvironmentUpdatedEventData.environmentId())
+            .isEqualTo("environment_id")
         assertThat(betaWebhookEnvironmentUpdatedEventData.organizationId())
             .isEqualTo("organization_id")
         assertThat(betaWebhookEnvironmentUpdatedEventData.workspaceId()).isEqualTo("workspace_id")
@@ -28,6 +31,7 @@ internal class BetaWebhookEnvironmentUpdatedEventDataTest {
         val betaWebhookEnvironmentUpdatedEventData =
             BetaWebhookEnvironmentUpdatedEventData.builder()
                 .id("id")
+                .environmentId("environment_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()

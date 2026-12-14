@@ -6,6 +6,7 @@ import com.anthropic.core.Params
 import com.anthropic.core.http.Headers
 import com.anthropic.core.http.QueryParams
 import com.anthropic.core.opentelemetry.SpanData
+import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.fasterxml.jackson.annotation.JsonCreator
 import java.util.Objects
@@ -18,7 +19,9 @@ private constructor(
     private val afterId: String?,
     private val beforeId: String?,
     private val createdByUserId: String?,
+    private val keyTypes: List<BetaApiKeyType>?,
     private val limit: Long?,
+    private val principalIds: List<String>?,
     private val status: Status?,
     private val workspaceId: String?,
     private val additionalHeaders: Headers,
@@ -40,12 +43,21 @@ private constructor(
     /** Filter by the ID of the User who created the object. */
     fun createdByUserId(): Optional<String> = Optional.ofNullable(createdByUserId)
 
+    /** Filter by type of API key. Admin API keys are listed only if you ask for them. */
+    fun keyTypes(): Optional<List<BetaApiKeyType>> = Optional.ofNullable(keyTypes)
+
     /**
      * Number of items to return per page.
      *
      * Defaults to `20`. Ranges from `1` to `1000`.
      */
     fun limit(): Optional<Long> = Optional.ofNullable(limit)
+
+    /**
+     * Filter by the ID of the user or service account that the API key acts as. An empty value
+     * matches the API keys that act as neither.
+     */
+    fun principalIds(): Optional<List<String>> = Optional.ofNullable(principalIds)
 
     /** Filter by API key status. */
     fun status(): Optional<Status> = Optional.ofNullable(status)
@@ -75,7 +87,9 @@ private constructor(
         private var afterId: String? = null
         private var beforeId: String? = null
         private var createdByUserId: String? = null
+        private var keyTypes: MutableList<BetaApiKeyType>? = null
         private var limit: Long? = null
+        private var principalIds: MutableList<String>? = null
         private var status: Status? = null
         private var workspaceId: String? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
@@ -86,7 +100,9 @@ private constructor(
             afterId = apiKeyListParams.afterId
             beforeId = apiKeyListParams.beforeId
             createdByUserId = apiKeyListParams.createdByUserId
+            keyTypes = apiKeyListParams.keyTypes?.toMutableList()
             limit = apiKeyListParams.limit
+            principalIds = apiKeyListParams.principalIds?.toMutableList()
             status = apiKeyListParams.status
             workspaceId = apiKeyListParams.workspaceId
             additionalHeaders = apiKeyListParams.additionalHeaders.toBuilder()
@@ -120,6 +136,23 @@ private constructor(
         fun createdByUserId(createdByUserId: Optional<String>) =
             createdByUserId(createdByUserId.getOrNull())
 
+        /** Filter by type of API key. Admin API keys are listed only if you ask for them. */
+        fun keyTypes(keyTypes: List<BetaApiKeyType>?) = apply {
+            this.keyTypes = keyTypes?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.keyTypes] with `keyTypes.orElse(null)`. */
+        fun keyTypes(keyTypes: Optional<List<BetaApiKeyType>>) = keyTypes(keyTypes.getOrNull())
+
+        /**
+         * Adds a single [BetaApiKeyType] to [keyTypes].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addKeyType(keyType: BetaApiKeyType) = apply {
+            keyTypes = (keyTypes ?: mutableListOf()).apply { add(keyType) }
+        }
+
         /**
          * Number of items to return per page.
          *
@@ -136,6 +169,27 @@ private constructor(
 
         /** Alias for calling [Builder.limit] with `limit.orElse(null)`. */
         fun limit(limit: Optional<Long>) = limit(limit.getOrNull())
+
+        /**
+         * Filter by the ID of the user or service account that the API key acts as. An empty value
+         * matches the API keys that act as neither.
+         */
+        fun principalIds(principalIds: List<String>?) = apply {
+            this.principalIds = principalIds?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.principalIds] with `principalIds.orElse(null)`. */
+        fun principalIds(principalIds: Optional<List<String>>) =
+            principalIds(principalIds.getOrNull())
+
+        /**
+         * Adds a single [String] to [principalIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addPrincipalId(principalId: String) = apply {
+            principalIds = (principalIds ?: mutableListOf()).apply { add(principalId) }
+        }
 
         /** Filter by API key status. */
         fun status(status: Status?) = apply { this.status = status }
@@ -257,7 +311,9 @@ private constructor(
                 afterId,
                 beforeId,
                 createdByUserId,
+                keyTypes?.toImmutable(),
                 limit,
+                principalIds?.toImmutable(),
                 status,
                 workspaceId,
                 additionalHeaders.build(),
@@ -273,7 +329,9 @@ private constructor(
                 afterId?.let { put("after_id", it) }
                 beforeId?.let { put("before_id", it) }
                 createdByUserId?.let { put("created_by_user_id", it) }
+                keyTypes?.forEach { put("key_types[]", it.toString()) }
                 limit?.let { put("limit", it.toString()) }
+                principalIds?.forEach { put("principal_ids[]", it) }
                 status?.let { put("status", it.toString()) }
                 workspaceId?.let { put("workspace_id", it) }
                 putAll(additionalQueryParams)
@@ -289,7 +347,9 @@ private constructor(
                     "after_id",
                     "before_id",
                     "created_by_user_id",
+                    "key_types",
                     "limit",
+                    "principal_ids",
                     "status",
                     "workspace_id",
                 ),
@@ -467,7 +527,9 @@ private constructor(
             afterId == other.afterId &&
             beforeId == other.beforeId &&
             createdByUserId == other.createdByUserId &&
+            keyTypes == other.keyTypes &&
             limit == other.limit &&
+            principalIds == other.principalIds &&
             status == other.status &&
             workspaceId == other.workspaceId &&
             additionalHeaders == other.additionalHeaders &&
@@ -479,7 +541,9 @@ private constructor(
             afterId,
             beforeId,
             createdByUserId,
+            keyTypes,
             limit,
+            principalIds,
             status,
             workspaceId,
             additionalHeaders,
@@ -487,5 +551,5 @@ private constructor(
         )
 
     override fun toString() =
-        "ApiKeyListParams{afterId=$afterId, beforeId=$beforeId, createdByUserId=$createdByUserId, limit=$limit, status=$status, workspaceId=$workspaceId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "ApiKeyListParams{afterId=$afterId, beforeId=$beforeId, createdByUserId=$createdByUserId, keyTypes=$keyTypes, limit=$limit, principalIds=$principalIds, status=$status, workspaceId=$workspaceId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

@@ -14,6 +14,7 @@ internal class BetaProjectTagKeyTest {
             BetaProjectTagKey.builder()
                 .id("id")
                 .allowAnyValue(true)
+                .allowOnChatsAndSessions(true)
                 .archivedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .key("key")
@@ -21,6 +22,7 @@ internal class BetaProjectTagKeyTest {
 
         assertThat(betaProjectTagKey.id()).isEqualTo("id")
         assertThat(betaProjectTagKey.allowAnyValue()).isEqualTo(true)
+        assertThat(betaProjectTagKey.allowOnChatsAndSessions()).isEqualTo(true)
         assertThat(betaProjectTagKey.archivedAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(betaProjectTagKey.createdAt())
@@ -35,6 +37,7 @@ internal class BetaProjectTagKeyTest {
             BetaProjectTagKey.builder()
                 .id("id")
                 .allowAnyValue(true)
+                .allowOnChatsAndSessions(true)
                 .archivedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .key("key")

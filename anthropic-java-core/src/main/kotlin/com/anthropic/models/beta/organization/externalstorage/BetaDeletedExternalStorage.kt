@@ -17,6 +17,7 @@ class BetaDeletedExternalStorage
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val externalStorageId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -24,8 +25,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("external_storage_id")
+        @ExcludeMissing
+        externalStorageId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, externalStorageId, type, mutableMapOf())
 
     /**
      * The External Storage ID, which starts with `estrg_`. Through Claude Platform on AWS, storage
@@ -36,7 +40,19 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `external_storage_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * The External Storage ID, which starts with `estrg_`. Through Claude Platform on AWS, storage
+     * whose `provider_config.type` is `aws` has its bucket ARN as its ID instead:
+     * `arn:<partition>:s3:::<bucket_name>`, where `<partition>` is the partition of the bucket's
+     * region.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun externalStorageId(): String = externalStorageId.getRequired("external_storage_id")
 
     /**
      * Expected to always return the following:
@@ -54,7 +70,20 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `external_storage_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [externalStorageId].
+     *
+     * Unlike [externalStorageId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("external_storage_id")
+    @ExcludeMissing
+    fun _externalStorageId(): JsonField<String> = externalStorageId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -76,27 +105,24 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .externalStorageId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaDeletedExternalStorage] with the required [id] set
-         * to the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaDeletedExternalStorage]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var externalStorageId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("external_storage_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(betaDeletedExternalStorage: BetaDeletedExternalStorage) = apply {
             id = betaDeletedExternalStorage.id
+            externalStorageId = betaDeletedExternalStorage.externalStorageId
             type = betaDeletedExternalStorage.type
             additionalProperties = betaDeletedExternalStorage.additionalProperties.toMutableMap()
         }
@@ -107,6 +133,7 @@ private constructor(
          * `arn:<partition>:s3:::<bucket_name>`, where `<partition>` is the partition of the
          * bucket's region.
          */
+        @Deprecated("Use `external_storage_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -115,7 +142,28 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `external_storage_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /**
+         * The External Storage ID, which starts with `estrg_`. Through Claude Platform on AWS,
+         * storage whose `provider_config.type` is `aws` has its bucket ARN as its ID instead:
+         * `arn:<partition>:s3:::<bucket_name>`, where `<partition>` is the partition of the
+         * bucket's region.
+         */
+        fun externalStorageId(externalStorageId: String) =
+            externalStorageId(JsonField.of(externalStorageId))
+
+        /**
+         * Sets [Builder.externalStorageId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.externalStorageId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun externalStorageId(externalStorageId: JsonField<String>) = apply {
+            this.externalStorageId = externalStorageId
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -158,6 +206,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .externalStorageId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -165,6 +214,7 @@ private constructor(
         fun build(): BetaDeletedExternalStorage =
             BetaDeletedExternalStorage(
                 checkRequired("id", id),
+                checkRequired("externalStorageId", externalStorageId),
                 type,
                 additionalProperties.toMutableMap(),
             )
@@ -186,6 +236,7 @@ private constructor(
         }
 
         id()
+        externalStorageId()
         _type().let {
             if (it != JsonValue.from("external_storage_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -210,6 +261,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (externalStorageId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("external_storage_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -219,14 +271,17 @@ private constructor(
 
         return other is BetaDeletedExternalStorage &&
             id == other.id &&
+            externalStorageId == other.externalStorageId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, externalStorageId, type, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaDeletedExternalStorage{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaDeletedExternalStorage{id=$id, externalStorageId=$externalStorageId, type=$type, additionalProperties=$additionalProperties}"
 }

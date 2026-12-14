@@ -10,16 +10,24 @@ internal class ExternalKeyDeleteResponseTest {
     @Test
     fun create() {
         val externalKeyDeleteResponse =
-            ExternalKeyDeleteResponse.of("ekey_01AbCdEfGhIjKlMnOpQrStUv")
+            ExternalKeyDeleteResponse.builder()
+                .id("ekey_01AbCdEfGhIjKlMnOpQrStUv")
+                .externalKeyId("ekey_01AbCdEfGhIjKlMnOpQrStUv")
+                .build()
 
         assertThat(externalKeyDeleteResponse.id()).isEqualTo("ekey_01AbCdEfGhIjKlMnOpQrStUv")
+        assertThat(externalKeyDeleteResponse.externalKeyId())
+            .isEqualTo("ekey_01AbCdEfGhIjKlMnOpQrStUv")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val externalKeyDeleteResponse =
-            ExternalKeyDeleteResponse.of("ekey_01AbCdEfGhIjKlMnOpQrStUv")
+            ExternalKeyDeleteResponse.builder()
+                .id("ekey_01AbCdEfGhIjKlMnOpQrStUv")
+                .externalKeyId("ekey_01AbCdEfGhIjKlMnOpQrStUv")
+                .build()
 
         val roundtrippedExternalKeyDeleteResponse =
             jsonMapper.readValue(

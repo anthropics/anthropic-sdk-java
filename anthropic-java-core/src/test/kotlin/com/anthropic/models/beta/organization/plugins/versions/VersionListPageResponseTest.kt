@@ -3,6 +3,7 @@ package com.anthropic.models.beta.organization.plugins.versions
 import com.anthropic.core.jsonMapper
 import com.anthropic.models.beta.organization.plugins.BetaPluginComponent
 import com.anthropic.models.beta.organization.plugins.BetaPluginContentScan
+import com.anthropic.models.beta.organization.plugins.BetaPluginReach
 import com.anthropic.models.beta.organization.plugins.BetaPluginUserActor
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
@@ -28,7 +29,7 @@ internal class VersionListPageResponseTest {
                         .contentScan(
                             BetaPluginContentScan.builder()
                                 .assessment(BetaPluginContentScan.Assessment.WARN)
-                                .reason("credential-exposure")
+                                .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                                 .status(BetaPluginContentScan.Status.COMPLETED)
                                 .build()
                         )
@@ -43,7 +44,7 @@ internal class VersionListPageResponseTest {
                         .displayName("Code Review Helper")
                         .manifestVersion("1.2.0")
                         .pluginId("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
-                        .reach(BetaPluginVersion.Reach.CONTAINED)
+                        .reach(BetaPluginReach.CONTAINED)
                         .releaseNotes("Adds a review checklist for database migrations.")
                         .build()
                 )
@@ -64,7 +65,7 @@ internal class VersionListPageResponseTest {
                     .contentScan(
                         BetaPluginContentScan.builder()
                             .assessment(BetaPluginContentScan.Assessment.WARN)
-                            .reason("credential-exposure")
+                            .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                             .status(BetaPluginContentScan.Status.COMPLETED)
                             .build()
                     )
@@ -79,7 +80,7 @@ internal class VersionListPageResponseTest {
                     .displayName("Code Review Helper")
                     .manifestVersion("1.2.0")
                     .pluginId("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
-                    .reach(BetaPluginVersion.Reach.CONTAINED)
+                    .reach(BetaPluginReach.CONTAINED)
                     .releaseNotes("Adds a review checklist for database migrations.")
                     .build()
             )
@@ -104,7 +105,7 @@ internal class VersionListPageResponseTest {
                         .contentScan(
                             BetaPluginContentScan.builder()
                                 .assessment(BetaPluginContentScan.Assessment.WARN)
-                                .reason("credential-exposure")
+                                .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                                 .status(BetaPluginContentScan.Status.COMPLETED)
                                 .build()
                         )
@@ -119,7 +120,7 @@ internal class VersionListPageResponseTest {
                         .displayName("Code Review Helper")
                         .manifestVersion("1.2.0")
                         .pluginId("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
-                        .reach(BetaPluginVersion.Reach.CONTAINED)
+                        .reach(BetaPluginReach.CONTAINED)
                         .releaseNotes("Adds a review checklist for database migrations.")
                         .build()
                 )

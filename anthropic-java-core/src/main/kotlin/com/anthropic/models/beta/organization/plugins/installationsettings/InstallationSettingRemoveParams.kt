@@ -32,10 +32,10 @@ import kotlin.jvm.optionals.getOrNull
  *
  * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
- * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta
- * and is available to Claude Enterprise organizations only. It is not available to Claude Platform
- * (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+ * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+ * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to
+ * organizations with HIPAA readiness enabled.
  */
 class InstallationSettingRemoveParams
 private constructor(
@@ -58,7 +58,7 @@ private constructor(
      */
     fun target(): Optional<String> = Optional.ofNullable(target)
 
-    /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+    /** Optional header to specify the beta version(s) you want to use. */
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /** Additional body properties to send with the request. */
@@ -123,7 +123,7 @@ private constructor(
         /** Alias for calling [Builder.target] with `target.orElse(null)`. */
         fun target(target: Optional<String>) = target(target.getOrNull())
 
-        /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+        /** Optional header to specify the beta version(s) you want to use. */
         fun betas(betas: List<AnthropicBeta>?) = apply { this.betas = betas?.toMutableList() }
 
         /** Alias for calling [Builder.betas] with `betas.orElse(null)`. */
@@ -305,12 +305,7 @@ private constructor(
             .apply {
                 betas?.let {
                     if (it.isNotEmpty()) {
-                        put(
-                            "anthropic-beta",
-                            it.map { it.toString() }
-                                .let { it + (listOf("ce-plugins-2026-09-01") - it) }
-                                .joinToString(","),
-                        )
+                        put("anthropic-beta", it.joinToString(","))
                     }
                 }
                 putAll(additionalHeaders)

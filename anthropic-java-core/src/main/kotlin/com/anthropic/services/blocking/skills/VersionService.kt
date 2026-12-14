@@ -34,6 +34,7 @@ interface VersionService {
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.CmekKeyNetworkBlockedException
      * @throws com.anthropic.models.OrganizationOnHoldException
+     * @throws com.anthropic.models.files.StorageQuotaExceededException
      * @throws com.anthropic.models.CmekContextUnavailableException
      */
     fun create(skillId: String, params: VersionCreateParams): SkillVersion =

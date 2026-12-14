@@ -31,7 +31,7 @@ private constructor(
             if (!endsWith("/")) {
                 append("/")
             }
-            append(URLEncoder.encode(segment, "UTF-8"))
+            append(segment.encodePathSegment())
         }
 
         if (queryParams.isEmpty()) {

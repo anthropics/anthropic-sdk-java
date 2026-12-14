@@ -12,10 +12,13 @@ internal class BetaWebhookExternalKeyRecoveredEventDataTest {
         val betaWebhookExternalKeyRecoveredEventData =
             BetaWebhookExternalKeyRecoveredEventData.builder()
                 .id("id")
+                .externalKeyId("external_key_id")
                 .organizationId("organization_id")
                 .build()
 
         assertThat(betaWebhookExternalKeyRecoveredEventData.id()).isEqualTo("id")
+        assertThat(betaWebhookExternalKeyRecoveredEventData.externalKeyId())
+            .isEqualTo("external_key_id")
         assertThat(betaWebhookExternalKeyRecoveredEventData.organizationId())
             .isEqualTo("organization_id")
     }
@@ -26,6 +29,7 @@ internal class BetaWebhookExternalKeyRecoveredEventDataTest {
         val betaWebhookExternalKeyRecoveredEventData =
             BetaWebhookExternalKeyRecoveredEventData.builder()
                 .id("id")
+                .externalKeyId("external_key_id")
                 .organizationId("organization_id")
                 .build()
 

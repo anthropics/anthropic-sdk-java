@@ -24,7 +24,7 @@ internal class BetaPluginTest {
                 .contentScan(
                     BetaPluginContentScan.builder()
                         .assessment(BetaPluginContentScan.Assessment.WARN)
-                        .reason("credential-exposure")
+                        .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                         .status(BetaPluginContentScan.Status.COMPLETED)
                         .build()
                 )
@@ -41,12 +41,10 @@ internal class BetaPluginTest {
                 .manifestVersion("1.2.0")
                 .marketplaceId("marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7")
                 .name("code-review-helper")
-                .organizationInstallationPreference(
-                    BetaPlugin.OrganizationInstallationPreference.AVAILABLE
-                )
+                .organizationInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .organizationInstallationPreferenceInherited(true)
                 .owner(BetaPluginOwnerOrganization.builder().build())
-                .reach(BetaPlugin.Reach.CONTAINED)
+                .reach(BetaPluginReach.CONTAINED)
                 .servedVersionId("pluginver_01K9wPcHd4Rm2Tx8Vq6Ln3Sb")
                 .servedVersionPinned(true)
                 .updatedAt(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))
@@ -65,7 +63,7 @@ internal class BetaPluginTest {
             .contains(
                 BetaPluginContentScan.builder()
                     .assessment(BetaPluginContentScan.Assessment.WARN)
-                    .reason("credential-exposure")
+                    .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                     .status(BetaPluginContentScan.Status.COMPLETED)
                     .build()
             )
@@ -73,7 +71,7 @@ internal class BetaPluginTest {
             .isEqualTo(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))
         assertThat(betaPlugin.createdBy())
             .contains(
-                BetaPlugin.CreatedBy.ofUserActor(
+                BetaPluginActor.ofUser(
                     BetaPluginUserActor.builder()
                         .emailAddress("user@example.com")
                         .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
@@ -88,13 +86,13 @@ internal class BetaPluginTest {
         assertThat(betaPlugin.marketplaceId()).isEqualTo("marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7")
         assertThat(betaPlugin.name()).isEqualTo("code-review-helper")
         assertThat(betaPlugin.organizationInstallationPreference())
-            .contains(BetaPlugin.OrganizationInstallationPreference.AVAILABLE)
+            .contains(BetaPluginInstallationPreference.AUTO_INSTALL)
         assertThat(betaPlugin.organizationInstallationPreferenceInherited()).contains(true)
         assertThat(betaPlugin.owner())
             .isEqualTo(
-                BetaPlugin.Owner.ofOrganization(BetaPluginOwnerOrganization.builder().build())
+                BetaPluginOwner.ofOrganization(BetaPluginOwnerOrganization.builder().build())
             )
-        assertThat(betaPlugin.reach()).contains(BetaPlugin.Reach.CONTAINED)
+        assertThat(betaPlugin.reach()).contains(BetaPluginReach.CONTAINED)
         assertThat(betaPlugin.servedVersionId()).isEqualTo("pluginver_01K9wPcHd4Rm2Tx8Vq6Ln3Sb")
         assertThat(betaPlugin.servedVersionPinned()).isEqualTo(true)
         assertThat(betaPlugin.updatedAt())
@@ -117,7 +115,7 @@ internal class BetaPluginTest {
                 .contentScan(
                     BetaPluginContentScan.builder()
                         .assessment(BetaPluginContentScan.Assessment.WARN)
-                        .reason("credential-exposure")
+                        .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                         .status(BetaPluginContentScan.Status.COMPLETED)
                         .build()
                 )
@@ -134,12 +132,10 @@ internal class BetaPluginTest {
                 .manifestVersion("1.2.0")
                 .marketplaceId("marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7")
                 .name("code-review-helper")
-                .organizationInstallationPreference(
-                    BetaPlugin.OrganizationInstallationPreference.AVAILABLE
-                )
+                .organizationInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .organizationInstallationPreferenceInherited(true)
                 .owner(BetaPluginOwnerOrganization.builder().build())
-                .reach(BetaPlugin.Reach.CONTAINED)
+                .reach(BetaPluginReach.CONTAINED)
                 .servedVersionId("pluginver_01K9wPcHd4Rm2Tx8Vq6Ln3Sb")
                 .servedVersionPinned(true)
                 .updatedAt(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))

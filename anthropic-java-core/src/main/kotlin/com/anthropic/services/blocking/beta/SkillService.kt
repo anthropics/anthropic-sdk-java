@@ -37,6 +37,7 @@ interface SkillService {
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.CmekKeyNetworkBlockedException
      * @throws com.anthropic.models.OrganizationOnHoldException
+     * @throws com.anthropic.models.files.StorageQuotaExceededException
      * @throws com.anthropic.models.CmekContextUnavailableException
      */
     fun create(params: SkillCreateParams): BetaSkill = create(params, RequestOptions.none())

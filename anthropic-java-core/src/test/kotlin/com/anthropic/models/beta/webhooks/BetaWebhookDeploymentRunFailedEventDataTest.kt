@@ -12,11 +12,14 @@ internal class BetaWebhookDeploymentRunFailedEventDataTest {
         val betaWebhookDeploymentRunFailedEventData =
             BetaWebhookDeploymentRunFailedEventData.builder()
                 .id("id")
+                .deploymentRunId("deployment_run_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()
 
         assertThat(betaWebhookDeploymentRunFailedEventData.id()).isEqualTo("id")
+        assertThat(betaWebhookDeploymentRunFailedEventData.deploymentRunId())
+            .isEqualTo("deployment_run_id")
         assertThat(betaWebhookDeploymentRunFailedEventData.organizationId())
             .isEqualTo("organization_id")
         assertThat(betaWebhookDeploymentRunFailedEventData.workspaceId()).isEqualTo("workspace_id")
@@ -28,6 +31,7 @@ internal class BetaWebhookDeploymentRunFailedEventDataTest {
         val betaWebhookDeploymentRunFailedEventData =
             BetaWebhookDeploymentRunFailedEventData.builder()
                 .id("id")
+                .deploymentRunId("deployment_run_id")
                 .organizationId("organization_id")
                 .workspaceId("workspace_id")
                 .build()

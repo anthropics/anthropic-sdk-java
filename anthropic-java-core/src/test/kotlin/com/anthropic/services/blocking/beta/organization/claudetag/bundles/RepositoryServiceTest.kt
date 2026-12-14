@@ -47,6 +47,7 @@ internal class RepositoryServiceTest {
                 RepositoryUpdateParams.builder()
                     .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
                     .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                    .addReadOnlyRepository("acme/docs")
                     .addRepository("acme/api")
                     .addRepository("acme-labs/*")
                     .build()

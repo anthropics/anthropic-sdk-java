@@ -44,10 +44,7 @@ internal class VersionRetrieveParamsTest {
         assertThat(headers)
             .isEqualTo(
                 Headers.builder()
-                    .put(
-                        "anthropic-beta",
-                        listOf("computer-use-2024-10-22", "ce-plugins-2026-09-01").joinToString(","),
-                    )
+                    .put("anthropic-beta", listOf("computer-use-2024-10-22").joinToString(","))
                     .build()
             )
     }

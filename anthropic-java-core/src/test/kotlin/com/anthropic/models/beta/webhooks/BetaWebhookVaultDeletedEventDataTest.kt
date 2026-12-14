@@ -13,11 +13,13 @@ internal class BetaWebhookVaultDeletedEventDataTest {
             BetaWebhookVaultDeletedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
 
         assertThat(betaWebhookVaultDeletedEventData.id()).isEqualTo("id")
         assertThat(betaWebhookVaultDeletedEventData.organizationId()).isEqualTo("organization_id")
+        assertThat(betaWebhookVaultDeletedEventData.vaultId()).isEqualTo("vault_id")
         assertThat(betaWebhookVaultDeletedEventData.workspaceId()).isEqualTo("workspace_id")
     }
 
@@ -28,6 +30,7 @@ internal class BetaWebhookVaultDeletedEventDataTest {
             BetaWebhookVaultDeletedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
 

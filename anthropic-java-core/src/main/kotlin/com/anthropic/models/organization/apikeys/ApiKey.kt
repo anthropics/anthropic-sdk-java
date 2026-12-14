@@ -34,6 +34,7 @@ private constructor(
     private val createdAt: JsonField<OffsetDateTime>,
     private val createdBy: JsonField<ApiKeyCreatedBy>,
     private val expiresAt: JsonField<OffsetDateTime>,
+    private val keyType: JsonField<ApiKeyType>,
     private val name: JsonField<String>,
     private val partialKeyHint: JsonField<String>,
     private val principal: JsonField<Principal>,
@@ -55,6 +56,7 @@ private constructor(
         @JsonProperty("expires_at")
         @ExcludeMissing
         expiresAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("key_type") @ExcludeMissing keyType: JsonField<ApiKeyType> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("partial_key_hint")
         @ExcludeMissing
@@ -70,6 +72,7 @@ private constructor(
         createdAt,
         createdBy,
         expiresAt,
+        keyType,
         name,
         partialKeyHint,
         principal,
@@ -113,6 +116,19 @@ private constructor(
     fun expiresAt(): Optional<OffsetDateTime> = expiresAt.getOptional("expires_at")
 
     /**
+     * Type of the API key.
+     * - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+     * - `"legacy_workspace"`: has a Workspace and no `principal`.
+     * - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+     *
+     * No type will ever need more data, because `principal` and `scope` hold it.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun keyType(): ApiKeyType = keyType.getRequired("key_type")
+
+    /**
      * Name of the API key.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -140,8 +156,8 @@ private constructor(
     /**
      * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id":
      * "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default
-     * Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key
-     * that has no Workspace.
+     * Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a
+     * principal-bound API key that has no Workspace.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -206,6 +222,13 @@ private constructor(
     fun _expiresAt(): JsonField<OffsetDateTime> = expiresAt
 
     /**
+     * Returns the raw JSON value of [keyType].
+     *
+     * Unlike [keyType], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("key_type") @ExcludeMissing fun _keyType(): JsonField<ApiKeyType> = keyType
+
+    /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
@@ -265,6 +288,7 @@ private constructor(
          * .createdAt()
          * .createdBy()
          * .expiresAt()
+         * .keyType()
          * .name()
          * .partialKeyHint()
          * .principal()
@@ -282,6 +306,7 @@ private constructor(
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var createdBy: JsonField<ApiKeyCreatedBy>? = null
         private var expiresAt: JsonField<OffsetDateTime>? = null
+        private var keyType: JsonField<ApiKeyType>? = null
         private var name: JsonField<String>? = null
         private var partialKeyHint: JsonField<String>? = null
         private var principal: JsonField<Principal>? = null
@@ -296,6 +321,7 @@ private constructor(
             createdAt = apiKey.createdAt
             createdBy = apiKey.createdBy
             expiresAt = apiKey.expiresAt
+            keyType = apiKey.keyType
             name = apiKey.name
             partialKeyHint = apiKey.partialKeyHint
             principal = apiKey.principal
@@ -363,6 +389,25 @@ private constructor(
          * supported value.
          */
         fun expiresAt(expiresAt: JsonField<OffsetDateTime>) = apply { this.expiresAt = expiresAt }
+
+        /**
+         * Type of the API key.
+         * - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+         * - `"legacy_workspace"`: has a Workspace and no `principal`.
+         * - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+         *
+         * No type will ever need more data, because `principal` and `scope` hold it.
+         */
+        fun keyType(keyType: ApiKeyType) = keyType(JsonField.of(keyType))
+
+        /**
+         * Sets [Builder.keyType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.keyType] with a well-typed [ApiKeyType] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun keyType(keyType: JsonField<ApiKeyType>) = apply { this.keyType = keyType }
 
         /** Name of the API key. */
         fun name(name: String) = name(JsonField.of(name))
@@ -449,8 +494,8 @@ private constructor(
         /**
          * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id":
          * "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default
-         * Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API
-         * key that has no Workspace.
+         * Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a
+         * principal-bound API key that has no Workspace.
          */
         fun scope(scope: Scope) = scope(JsonField.of(scope))
 
@@ -534,6 +579,7 @@ private constructor(
          * .createdAt()
          * .createdBy()
          * .expiresAt()
+         * .keyType()
          * .name()
          * .partialKeyHint()
          * .principal()
@@ -549,6 +595,7 @@ private constructor(
                 checkRequired("createdAt", createdAt),
                 checkRequired("createdBy", createdBy),
                 checkRequired("expiresAt", expiresAt),
+                checkRequired("keyType", keyType),
                 checkRequired("name", name),
                 checkRequired("partialKeyHint", partialKeyHint),
                 checkRequired("principal", principal),
@@ -578,6 +625,7 @@ private constructor(
         createdAt()
         createdBy().ifPresent { it.validate() }
         expiresAt()
+        keyType().validate()
         name()
         partialKeyHint()
         principal().ifPresent { it.validate() }
@@ -610,6 +658,7 @@ private constructor(
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (createdBy.asKnown().getOrNull()?.validity() ?: 0) +
             (if (expiresAt.asKnown().isPresent) 1 else 0) +
+            (keyType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
             (if (partialKeyHint.asKnown().isPresent) 1 else 0) +
             (principal.asKnown().getOrNull()?.validity() ?: 0) +
@@ -996,8 +1045,8 @@ private constructor(
     /**
      * Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id":
      * "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default
-     * Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key
-     * that has no Workspace.
+     * Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a
+     * principal-bound API key that has no Workspace.
      */
     @JsonDeserialize(using = Scope.Deserializer::class)
     @JsonSerialize(using = Scope.Serializer::class)
@@ -1531,6 +1580,7 @@ private constructor(
             createdAt == other.createdAt &&
             createdBy == other.createdBy &&
             expiresAt == other.expiresAt &&
+            keyType == other.keyType &&
             name == other.name &&
             partialKeyHint == other.partialKeyHint &&
             principal == other.principal &&
@@ -1546,6 +1596,7 @@ private constructor(
             createdAt,
             createdBy,
             expiresAt,
+            keyType,
             name,
             partialKeyHint,
             principal,
@@ -1559,5 +1610,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ApiKey{id=$id, createdAt=$createdAt, createdBy=$createdBy, expiresAt=$expiresAt, name=$name, partialKeyHint=$partialKeyHint, principal=$principal, scope=$scope, status=$status, type=$type, additionalProperties=$additionalProperties}"
+        "ApiKey{id=$id, createdAt=$createdAt, createdBy=$createdBy, expiresAt=$expiresAt, keyType=$keyType, name=$name, partialKeyHint=$partialKeyHint, principal=$principal, scope=$scope, status=$status, type=$type, additionalProperties=$additionalProperties}"
 }

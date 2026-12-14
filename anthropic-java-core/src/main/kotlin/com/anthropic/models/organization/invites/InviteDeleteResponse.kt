@@ -17,6 +17,7 @@ class InviteDeleteResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val inviteId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -24,8 +25,9 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("invite_id") @ExcludeMissing inviteId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, inviteId, type, mutableMapOf())
 
     /**
      * ID of the Invite.
@@ -33,7 +35,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `invite_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * ID of the Invite.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun inviteId(): String = inviteId.getRequired("invite_id")
 
     /**
      * Deleted object type.
@@ -55,7 +66,17 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `invite_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [inviteId].
+     *
+     * Unlike [inviteId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("invite_id") @ExcludeMissing fun _inviteId(): JsonField<String> = inviteId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -77,32 +98,30 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .inviteId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [InviteDeleteResponse] with the required [id] set to the
-         * given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [InviteDeleteResponse]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var inviteId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("invite_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(inviteDeleteResponse: InviteDeleteResponse) = apply {
             id = inviteDeleteResponse.id
+            inviteId = inviteDeleteResponse.inviteId
             type = inviteDeleteResponse.type
             additionalProperties = inviteDeleteResponse.additionalProperties.toMutableMap()
         }
 
         /** ID of the Invite. */
+        @Deprecated("Use `invite_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,7 +130,19 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `invite_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the Invite. */
+        fun inviteId(inviteId: String) = inviteId(JsonField.of(inviteId))
+
+        /**
+         * Sets [Builder.inviteId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.inviteId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun inviteId(inviteId: JsonField<String>) = apply { this.inviteId = inviteId }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -154,12 +185,18 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .inviteId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): InviteDeleteResponse =
-            InviteDeleteResponse(checkRequired("id", id), type, additionalProperties.toMutableMap())
+            InviteDeleteResponse(
+                checkRequired("id", id),
+                checkRequired("inviteId", inviteId),
+                type,
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -178,6 +215,7 @@ private constructor(
         }
 
         id()
+        inviteId()
         _type().let {
             if (it != JsonValue.from("invite_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -202,6 +240,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (inviteId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("invite_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -211,14 +250,15 @@ private constructor(
 
         return other is InviteDeleteResponse &&
             id == other.id &&
+            inviteId == other.inviteId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(id, inviteId, type, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "InviteDeleteResponse{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "InviteDeleteResponse{id=$id, inviteId=$inviteId, type=$type, additionalProperties=$additionalProperties}"
 }

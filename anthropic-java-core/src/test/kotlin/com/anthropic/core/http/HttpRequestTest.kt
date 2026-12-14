@@ -193,7 +193,15 @@ internal class HttpRequestTest {
                 .baseUrl("https://api.example.com")
                 .addPathSegment("user name")
                 .build(),
-            expectedUrl = "https://api.example.com/user+name",
+            expectedUrl = "https://api.example.com/user%20name",
+        ),
+        PATH_SEGMENT_WITH_CHARS_TO_KEEP(
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl("https://api.example.com")
+                .addPathSegment("-._~!$&'()*+,;=:@")
+                .build(),
+            expectedUrl = "https://api.example.com/-._~!$&'()*+,;=:@",
         ),
         SINGLE_QUERY_PARAM(
             HttpRequest.builder()

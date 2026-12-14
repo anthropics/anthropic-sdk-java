@@ -18,7 +18,6 @@ import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
 import com.anthropic.models.beta.BetaRequestBodyTimeoutErrorDetails
 import com.anthropic.models.beta.BetaStorageInUseErrorDetails
 import com.anthropic.models.beta.BetaStorageNotApprovedErrorDetails
-import com.anthropic.models.beta.BetaUnsupportedCharsetErrorDetails
 import com.anthropic.models.beta.environments.BetaEnvironmentArchivedErrorDetails
 import com.anthropic.models.beta.environments.BetaEnvironmentCreateDisabledErrorDetails
 import com.anthropic.models.beta.environments.BetaEnvironmentNotFoundErrorDetails
@@ -59,6 +58,7 @@ import com.anthropic.models.beta.organization.claudetag.BetaRepositoryLimitExcee
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryNotAvailableErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryReadOnlyErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaRepositoryRenamedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaRepositoryWritableErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpEnvironmentNotFoundErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsRefusedErrorDetails
@@ -95,11 +95,6 @@ import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooMany
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesErrorDetails
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchErrorDetails
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaScanFailedErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaScanPendingErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaSkillNameTakenErrorDetails
 import com.anthropic.models.beta.organization.rbacgroups.BetaRbacGroupNotFoundErrorDetails
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.users.BetaCannotSignOutManagedMemberErrorDetails
@@ -155,6 +150,10 @@ import com.anthropic.models.organization.invites.AlreadyMemberErrorDetails
 import com.anthropic.models.organization.invites.CannotInviteEmailsWithUnverifiedDomainsErrorDetails
 import com.anthropic.models.organization.invites.EmailDomainNotAllowedErrorDetails
 import com.anthropic.models.organization.invites.InviteAlreadyExistsErrorDetails
+import com.anthropic.models.organization.plugins.PluginNameTakenErrorDetails
+import com.anthropic.models.organization.plugins.RegistrationPendingErrorDetails
+import com.anthropic.models.organization.plugins.ScanFailedErrorDetails
+import com.anthropic.models.organization.plugins.ScanPendingErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedErrorDetails
 import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetails
@@ -2440,6 +2439,166 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofUnsupportedCharset() {
+        val unsupportedCharset = UnsupportedCharsetErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofUnsupportedCharset(unsupportedCharset)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("unsupportedCharset" to Optional.of(unsupportedCharset)))
+    }
+
+    @Test
+    fun ofUnsupportedCharsetRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofUnsupportedCharset(UnsupportedCharsetErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofPluginNameTaken() {
+        val pluginNameTaken = PluginNameTakenErrorDetails.builder().pluginId("plugin_id").build()
+
+        val errorDetails = ErrorDetails.ofPluginNameTaken(pluginNameTaken)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("pluginNameTaken" to Optional.of(pluginNameTaken)))
+    }
+
+    @Test
+    fun ofPluginNameTakenRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofPluginNameTaken(
+                PluginNameTakenErrorDetails.builder().pluginId("plugin_id").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofSkillNameTaken() {
+        val skillNameTaken = SkillNameTakenErrorDetails.of("skill_name")
+
+        val errorDetails = ErrorDetails.ofSkillNameTaken(skillNameTaken)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("skillNameTaken" to Optional.of(skillNameTaken)))
+    }
+
+    @Test
+    fun ofSkillNameTakenRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofSkillNameTaken(SkillNameTakenErrorDetails.of("skill_name"))
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofRegistrationPending() {
+        val registrationPending =
+            RegistrationPendingErrorDetails.builder()
+                .pluginId("plugin_id")
+                .pluginVersionId("plugin_version_id")
+                .build()
+
+        val errorDetails = ErrorDetails.ofRegistrationPending(registrationPending)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("registrationPending" to Optional.of(registrationPending)))
+    }
+
+    @Test
+    fun ofRegistrationPendingRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRegistrationPending(
+                RegistrationPendingErrorDetails.builder()
+                    .pluginId("plugin_id")
+                    .pluginVersionId("plugin_version_id")
+                    .build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofScanFailed() {
+        val scanFailed = ScanFailedErrorDetails.of("plugin_version_id")
+
+        val errorDetails = ErrorDetails.ofScanFailed(scanFailed)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("scanFailed" to Optional.of(scanFailed)))
+    }
+
+    @Test
+    fun ofScanFailedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails = ErrorDetails.ofScanFailed(ScanFailedErrorDetails.of("plugin_version_id"))
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofScanPending() {
+        val scanPending = ScanPendingErrorDetails.of("plugin_version_id")
+
+        val errorDetails = ErrorDetails.ofScanPending(scanPending)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("scanPending" to Optional.of(scanPending)))
+    }
+
+    @Test
+    fun ofScanPendingRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofScanPending(ScanPendingErrorDetails.of("plugin_version_id"))
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofMcpServerNameInvalid() {
         val mcpServerNameInvalid = BetaMcpServerNameInvalidErrorDetails.builder().build()
 
@@ -4125,168 +4284,6 @@ internal class ErrorDetailsTest {
     }
 
     @Test
-    fun ofUnsupportedCharset() {
-        val unsupportedCharset = BetaUnsupportedCharsetErrorDetails.builder().build()
-
-        val errorDetails = ErrorDetails.ofUnsupportedCharset(unsupportedCharset)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("unsupportedCharset" to Optional.of(unsupportedCharset)))
-    }
-
-    @Test
-    fun ofUnsupportedCharsetRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofUnsupportedCharset(BetaUnsupportedCharsetErrorDetails.builder().build())
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofPluginNameTaken() {
-        val pluginNameTaken =
-            BetaPluginNameTakenErrorDetails.builder().pluginId("plugin_id").build()
-
-        val errorDetails = ErrorDetails.ofPluginNameTaken(pluginNameTaken)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("pluginNameTaken" to Optional.of(pluginNameTaken)))
-    }
-
-    @Test
-    fun ofPluginNameTakenRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofPluginNameTaken(
-                BetaPluginNameTakenErrorDetails.builder().pluginId("plugin_id").build()
-            )
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofSkillNameTaken() {
-        val skillNameTaken = BetaSkillNameTakenErrorDetails.of("skill_name")
-
-        val errorDetails = ErrorDetails.ofSkillNameTaken(skillNameTaken)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("skillNameTaken" to Optional.of(skillNameTaken)))
-    }
-
-    @Test
-    fun ofSkillNameTakenRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofSkillNameTaken(BetaSkillNameTakenErrorDetails.of("skill_name"))
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofRegistrationPending() {
-        val registrationPending =
-            BetaRegistrationPendingErrorDetails.builder()
-                .pluginId("plugin_id")
-                .pluginVersionId("plugin_version_id")
-                .build()
-
-        val errorDetails = ErrorDetails.ofRegistrationPending(registrationPending)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("registrationPending" to Optional.of(registrationPending)))
-    }
-
-    @Test
-    fun ofRegistrationPendingRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofRegistrationPending(
-                BetaRegistrationPendingErrorDetails.builder()
-                    .pluginId("plugin_id")
-                    .pluginVersionId("plugin_version_id")
-                    .build()
-            )
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofScanFailed() {
-        val scanFailed = BetaScanFailedErrorDetails.of("plugin_version_id")
-
-        val errorDetails = ErrorDetails.ofScanFailed(scanFailed)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("scanFailed" to Optional.of(scanFailed)))
-    }
-
-    @Test
-    fun ofScanFailedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofScanFailed(BetaScanFailedErrorDetails.of("plugin_version_id"))
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofScanPending() {
-        val scanPending = BetaScanPendingErrorDetails.of("plugin_version_id")
-
-        val errorDetails = ErrorDetails.ofScanPending(scanPending)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("scanPending" to Optional.of(scanPending)))
-    }
-
-    @Test
-    fun ofScanPendingRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofScanPending(BetaScanPendingErrorDetails.of("plugin_version_id"))
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
     fun ofTooManyConnectors() {
         val tooManyConnectors = BetaTooManyConnectorsErrorDetails.builder().build()
 
@@ -5526,6 +5523,34 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofRepositoryWritable() {
+        val repositoryWritable =
+            BetaRepositoryWritableErrorDetails.builder().addRepository("string").build()
+
+        val errorDetails = ErrorDetails.ofRepositoryWritable(repositoryWritable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("repositoryWritable" to Optional.of(repositoryWritable)))
+    }
+
+    @Test
+    fun ofRepositoryWritableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRepositoryWritable(
+                BetaRepositoryWritableErrorDetails.builder().addRepository("string").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun unknownVariantCommonProperties() {
         val errorDetails =
             jsonMapper()
@@ -5534,9 +5559,9 @@ internal class ErrorDetailsTest {
                         mapOf(
                             "error_code" to "unknown_variant",
                             "paths" to listOf("string"),
-                            "ip_range" to "ip_range",
                             "plugin_id" to "plugin_id",
                             "plugin_version_id" to "plugin_version_id",
+                            "ip_range" to "ip_range",
                             "slack_channel_id" to "slack_channel_id",
                             "repositories" to listOf("string"),
                         )
@@ -5548,9 +5573,9 @@ internal class ErrorDetailsTest {
         assertThat(e).hasMessageStartingWith("Unknown ")
 
         assertThat(errorDetails.paths().getOrNull()).containsExactly("string")
-        assertThat(errorDetails.ipRange()).contains("ip_range")
         assertThat(errorDetails.pluginId()).contains("plugin_id")
         assertThat(errorDetails.pluginVersionId()).contains("plugin_version_id")
+        assertThat(errorDetails.ipRange()).contains("ip_range")
         assertThat(errorDetails.slackChannelId()).contains("slack_channel_id")
         assertThat(errorDetails.repositories().getOrNull()).containsExactly("string")
 
@@ -5560,18 +5585,18 @@ internal class ErrorDetailsTest {
                     JsonValue.from(
                         mapOf(
                             "error_code" to "unknown_variant",
-                            "ip_range" to listOf("invalid"),
                             "plugin_id" to listOf("invalid"),
                             "plugin_version_id" to listOf("invalid"),
+                            "ip_range" to listOf("invalid"),
                             "slack_channel_id" to listOf("invalid"),
                         )
                     ),
                     jacksonTypeRef<ErrorDetails>(),
                 )
 
-        assertThat(mismatchedErrorDetails.ipRange()).isEmpty
         assertThat(mismatchedErrorDetails.pluginId()).isEmpty
         assertThat(mismatchedErrorDetails.pluginVersionId()).isEmpty
+        assertThat(mismatchedErrorDetails.ipRange()).isEmpty
         assertThat(mismatchedErrorDetails.slackChannelId()).isEmpty
     }
 
@@ -5592,9 +5617,9 @@ internal class ErrorDetailsTest {
         assertThat(e).hasMessageStartingWith("Unknown ")
 
         assertThat(errorDetails.paths()).isEmpty
-        assertThat(errorDetails.ipRange()).isEmpty
         assertThat(errorDetails.pluginId()).isEmpty
         assertThat(errorDetails.pluginVersionId()).isEmpty
+        assertThat(errorDetails.ipRange()).isEmpty
         assertThat(errorDetails.slackChannelId()).isEmpty
         assertThat(errorDetails.repositories()).isEmpty
     }
@@ -5685,6 +5710,12 @@ internal class ErrorDetailsTest {
                 "organizationTypeNotSupported" to errorDetails.organizationTypeNotSupported(),
                 "parentOrganizationRequired" to errorDetails.parentOrganizationRequired(),
                 "rbacRoleNotFound" to errorDetails.rbacRoleNotFound(),
+                "unsupportedCharset" to errorDetails.unsupportedCharset(),
+                "pluginNameTaken" to errorDetails.pluginNameTaken(),
+                "skillNameTaken" to errorDetails.skillNameTaken(),
+                "registrationPending" to errorDetails.registrationPending(),
+                "scanFailed" to errorDetails.scanFailed(),
+                "scanPending" to errorDetails.scanPending(),
                 "mcpServerNameInvalid" to errorDetails.mcpServerNameInvalid(),
                 "environmentCreateDisabled" to errorDetails.environmentCreateDisabled(),
                 "environmentArchived" to errorDetails.environmentArchived(),
@@ -5748,12 +5779,6 @@ internal class ErrorDetailsTest {
                 "tooManyReportGroups" to errorDetails.tooManyReportGroups(),
                 "spendLimitsAdminApiWritesNotEnabled" to
                     errorDetails.spendLimitsAdminApiWritesNotEnabled(),
-                "unsupportedCharset" to errorDetails.unsupportedCharset(),
-                "pluginNameTaken" to errorDetails.pluginNameTaken(),
-                "skillNameTaken" to errorDetails.skillNameTaken(),
-                "registrationPending" to errorDetails.registrationPending(),
-                "scanFailed" to errorDetails.scanFailed(),
-                "scanPending" to errorDetails.scanPending(),
                 "tooManyConnectors" to errorDetails.tooManyConnectors(),
                 "tooManyConnectorRequests" to errorDetails.tooManyConnectorRequests(),
                 "connectorPreviouslyRemoved" to errorDetails.connectorPreviouslyRemoved(),
@@ -5804,6 +5829,7 @@ internal class ErrorDetailsTest {
                 "repositoryNotAvailable" to errorDetails.repositoryNotAvailable(),
                 "repositoryReadOnly" to errorDetails.repositoryReadOnly(),
                 "repositoryRenamed" to errorDetails.repositoryRenamed(),
+                "repositoryWritable" to errorDetails.repositoryWritable(),
             )
             .filterValues { it.isPresent }
 }

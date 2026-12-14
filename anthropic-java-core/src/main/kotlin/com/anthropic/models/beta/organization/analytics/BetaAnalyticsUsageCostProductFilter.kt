@@ -11,6 +11,11 @@ import kotlin.jvm.optionals.getOrNull
  * `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat
  * and Cowork usage by a member who has it turned on is reported under this value instead of `chat`
  * or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available.
+ * `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user
+ * account. Some of that work is reported under `claude_code` instead, including work from before
+ * the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as
+ * Claude using a member's connectors in a meeting, is reported as a member's own usage and not
+ * under `claude_meetings`.
  */
 class BetaAnalyticsUsageCostProductFilter
 private constructor(private val value: JsonField<String>) : Enum {
@@ -43,6 +48,9 @@ private constructor(private val value: JsonField<String>) : Enum {
         @JvmField
         val CLAUDE_IN_CHROME = BetaAnalyticsUsageCostProductFilter(JsonField.of("claude_in_chrome"))
 
+        @JvmField
+        val CLAUDE_MEETINGS = BetaAnalyticsUsageCostProductFilter(JsonField.of("claude_meetings"))
+
         @JvmField val CLAUDE_TAG = BetaAnalyticsUsageCostProductFilter(JsonField.of("claude_tag"))
 
         @JvmField val COWORK = BetaAnalyticsUsageCostProductFilter(JsonField.of("cowork"))
@@ -71,6 +79,7 @@ private constructor(private val value: JsonField<String>) : Enum {
                 "claude_console" -> CLAUDE_CONSOLE
                 "claude_design" -> CLAUDE_DESIGN
                 "claude_in_chrome" -> CLAUDE_IN_CHROME
+                "claude_meetings" -> CLAUDE_MEETINGS
                 "claude_tag" -> CLAUDE_TAG
                 "cowork" -> COWORK
                 "managed_agents_api" -> MANAGED_AGENTS_API
@@ -95,6 +104,7 @@ private constructor(private val value: JsonField<String>) : Enum {
         CLAUDE_CONSOLE,
         CLAUDE_DESIGN,
         CLAUDE_IN_CHROME,
+        CLAUDE_MEETINGS,
         CLAUDE_TAG,
         COWORK,
         MANAGED_AGENTS_API,
@@ -121,6 +131,7 @@ private constructor(private val value: JsonField<String>) : Enum {
         CLAUDE_CONSOLE,
         CLAUDE_DESIGN,
         CLAUDE_IN_CHROME,
+        CLAUDE_MEETINGS,
         CLAUDE_TAG,
         COWORK,
         MANAGED_AGENTS_API,
@@ -149,6 +160,7 @@ private constructor(private val value: JsonField<String>) : Enum {
             CLAUDE_CONSOLE -> Value.CLAUDE_CONSOLE
             CLAUDE_DESIGN -> Value.CLAUDE_DESIGN
             CLAUDE_IN_CHROME -> Value.CLAUDE_IN_CHROME
+            CLAUDE_MEETINGS -> Value.CLAUDE_MEETINGS
             CLAUDE_TAG -> Value.CLAUDE_TAG
             COWORK -> Value.COWORK
             MANAGED_AGENTS_API -> Value.MANAGED_AGENTS_API
@@ -174,6 +186,7 @@ private constructor(private val value: JsonField<String>) : Enum {
             CLAUDE_CONSOLE -> Known.CLAUDE_CONSOLE
             CLAUDE_DESIGN -> Known.CLAUDE_DESIGN
             CLAUDE_IN_CHROME -> Known.CLAUDE_IN_CHROME
+            CLAUDE_MEETINGS -> Known.CLAUDE_MEETINGS
             CLAUDE_TAG -> Known.CLAUDE_TAG
             COWORK -> Known.COWORK
             MANAGED_AGENTS_API -> Known.MANAGED_AGENTS_API

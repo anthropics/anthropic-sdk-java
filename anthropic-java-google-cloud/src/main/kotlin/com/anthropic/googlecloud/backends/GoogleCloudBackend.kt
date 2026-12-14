@@ -112,9 +112,6 @@ private constructor(
             .replaceAllPathSegments("v1", "projects", project, "locations", location, *pathSegments)
             .build()
             .url()
-            .replace("%3A", ":")
-            .replace("%3B", ";")
-            .replace("+", "%20")
     }
 
     private fun isOrganizationRoute(request: HttpRequest): Boolean {

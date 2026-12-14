@@ -9,15 +9,24 @@ internal class DeletedSkillTest {
 
     @Test
     fun create() {
-        val deletedSkill = DeletedSkill.of("skill_01JAbcdefghijklmnopqrstuvw")
+        val deletedSkill =
+            DeletedSkill.builder()
+                .id("skill_01JAbcdefghijklmnopqrstuvw")
+                .skillId("skill_01JAbcdefghijklmnopqrstuvw")
+                .build()
 
         assertThat(deletedSkill.id()).isEqualTo("skill_01JAbcdefghijklmnopqrstuvw")
+        assertThat(deletedSkill.skillId()).isEqualTo("skill_01JAbcdefghijklmnopqrstuvw")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val deletedSkill = DeletedSkill.of("skill_01JAbcdefghijklmnopqrstuvw")
+        val deletedSkill =
+            DeletedSkill.builder()
+                .id("skill_01JAbcdefghijklmnopqrstuvw")
+                .skillId("skill_01JAbcdefghijklmnopqrstuvw")
+                .build()
 
         val roundtrippedDeletedSkill =
             jsonMapper.readValue(

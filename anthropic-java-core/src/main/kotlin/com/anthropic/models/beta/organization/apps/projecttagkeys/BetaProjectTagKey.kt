@@ -22,6 +22,7 @@ class BetaProjectTagKey
 private constructor(
     private val id: JsonField<String>,
     private val allowAnyValue: JsonField<Boolean>,
+    private val allowOnChatsAndSessions: JsonField<Boolean>,
     private val archivedAt: JsonField<OffsetDateTime>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val key: JsonField<String>,
@@ -35,6 +36,9 @@ private constructor(
         @JsonProperty("allow_any_value")
         @ExcludeMissing
         allowAnyValue: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("allow_on_chats_and_sessions")
+        @ExcludeMissing
+        allowOnChatsAndSessions: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("archived_at")
         @ExcludeMissing
         archivedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -43,7 +47,16 @@ private constructor(
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("key") @ExcludeMissing key: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, allowAnyValue, archivedAt, createdAt, key, type, mutableMapOf())
+    ) : this(
+        id,
+        allowAnyValue,
+        allowOnChatsAndSessions,
+        archivedAt,
+        createdAt,
+        key,
+        type,
+        mutableMapOf(),
+    )
 
     /**
      * ID of the tag key (prefixed `tkey_`).
@@ -62,6 +75,16 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun allowAnyValue(): Boolean = allowAnyValue.getRequired("allow_any_value")
+
+    /**
+     * Whether the tag key is also allowed on chats and sessions. Always `false` while the key is
+     * archived.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun allowOnChatsAndSessions(): Boolean =
+        allowOnChatsAndSessions.getRequired("allow_on_chats_and_sessions")
 
     /**
      * RFC 3339 datetime at which the tag key was archived, or `null` while it is active.
@@ -117,6 +140,16 @@ private constructor(
     fun _allowAnyValue(): JsonField<Boolean> = allowAnyValue
 
     /**
+     * Returns the raw JSON value of [allowOnChatsAndSessions].
+     *
+     * Unlike [allowOnChatsAndSessions], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("allow_on_chats_and_sessions")
+    @ExcludeMissing
+    fun _allowOnChatsAndSessions(): JsonField<Boolean> = allowOnChatsAndSessions
+
+    /**
      * Returns the raw JSON value of [archivedAt].
      *
      * Unlike [archivedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -162,6 +195,7 @@ private constructor(
          * ```java
          * .id()
          * .allowAnyValue()
+         * .allowOnChatsAndSessions()
          * .archivedAt()
          * .createdAt()
          * .key()
@@ -175,6 +209,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var allowAnyValue: JsonField<Boolean>? = null
+        private var allowOnChatsAndSessions: JsonField<Boolean>? = null
         private var archivedAt: JsonField<OffsetDateTime>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var key: JsonField<String>? = null
@@ -185,6 +220,7 @@ private constructor(
         internal fun from(betaProjectTagKey: BetaProjectTagKey) = apply {
             id = betaProjectTagKey.id
             allowAnyValue = betaProjectTagKey.allowAnyValue
+            allowOnChatsAndSessions = betaProjectTagKey.allowOnChatsAndSessions
             archivedAt = betaProjectTagKey.archivedAt
             createdAt = betaProjectTagKey.createdAt
             key = betaProjectTagKey.key
@@ -219,6 +255,24 @@ private constructor(
          */
         fun allowAnyValue(allowAnyValue: JsonField<Boolean>) = apply {
             this.allowAnyValue = allowAnyValue
+        }
+
+        /**
+         * Whether the tag key is also allowed on chats and sessions. Always `false` while the key
+         * is archived.
+         */
+        fun allowOnChatsAndSessions(allowOnChatsAndSessions: Boolean) =
+            allowOnChatsAndSessions(JsonField.of(allowOnChatsAndSessions))
+
+        /**
+         * Sets [Builder.allowOnChatsAndSessions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.allowOnChatsAndSessions] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun allowOnChatsAndSessions(allowOnChatsAndSessions: JsonField<Boolean>) = apply {
+            this.allowOnChatsAndSessions = allowOnChatsAndSessions
         }
 
         /** RFC 3339 datetime at which the tag key was archived, or `null` while it is active. */
@@ -303,6 +357,7 @@ private constructor(
          * ```java
          * .id()
          * .allowAnyValue()
+         * .allowOnChatsAndSessions()
          * .archivedAt()
          * .createdAt()
          * .key()
@@ -314,6 +369,7 @@ private constructor(
             BetaProjectTagKey(
                 checkRequired("id", id),
                 checkRequired("allowAnyValue", allowAnyValue),
+                checkRequired("allowOnChatsAndSessions", allowOnChatsAndSessions),
                 checkRequired("archivedAt", archivedAt),
                 checkRequired("createdAt", createdAt),
                 checkRequired("key", key),
@@ -339,6 +395,7 @@ private constructor(
 
         id()
         allowAnyValue()
+        allowOnChatsAndSessions()
         archivedAt()
         createdAt()
         key()
@@ -367,6 +424,7 @@ private constructor(
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (allowAnyValue.asKnown().isPresent) 1 else 0) +
+            (if (allowOnChatsAndSessions.asKnown().isPresent) 1 else 0) +
             (if (archivedAt.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (key.asKnown().isPresent) 1 else 0) +
@@ -380,6 +438,7 @@ private constructor(
         return other is BetaProjectTagKey &&
             id == other.id &&
             allowAnyValue == other.allowAnyValue &&
+            allowOnChatsAndSessions == other.allowOnChatsAndSessions &&
             archivedAt == other.archivedAt &&
             createdAt == other.createdAt &&
             key == other.key &&
@@ -388,11 +447,20 @@ private constructor(
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, allowAnyValue, archivedAt, createdAt, key, type, additionalProperties)
+        Objects.hash(
+            id,
+            allowAnyValue,
+            allowOnChatsAndSessions,
+            archivedAt,
+            createdAt,
+            key,
+            type,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaProjectTagKey{id=$id, allowAnyValue=$allowAnyValue, archivedAt=$archivedAt, createdAt=$createdAt, key=$key, type=$type, additionalProperties=$additionalProperties}"
+        "BetaProjectTagKey{id=$id, allowAnyValue=$allowAnyValue, allowOnChatsAndSessions=$allowOnChatsAndSessions, archivedAt=$archivedAt, createdAt=$createdAt, key=$key, type=$type, additionalProperties=$additionalProperties}"
 }

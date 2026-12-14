@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
@@ -32,12 +31,6 @@ import kotlin.jvm.optionals.getOrNull
 
 class PluginMarketplaceServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     PluginMarketplaceService {
-
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
-    }
 
     private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
@@ -116,7 +109,6 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "organizations", "plugin_marketplaces")
                     .addPathParam("marketplaceId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions =
@@ -159,7 +151,6 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "organizations", "plugin_marketplaces")
                     .addPathParam("marketplaceId", params._pathParam(0))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -199,7 +190,6 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("v1", "organizations", "plugin_marketplaces")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions =
@@ -251,7 +241,6 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                         "plugin_marketplaces",
                         "validate_archive",
                     )
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(multipartFormData(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -297,7 +286,6 @@ class PluginMarketplaceServiceImpl internal constructor(private val clientOption
                         "plugin_marketplaces",
                         "validate_repository",
                     )
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)

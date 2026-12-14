@@ -10,16 +10,24 @@ internal class BetaEnvironmentDeleteResponseTest {
     @Test
     fun create() {
         val betaEnvironmentDeleteResponse =
-            BetaEnvironmentDeleteResponse.of("env_011CZkZ9X2dpNyB7HsEFoRfW")
+            BetaEnvironmentDeleteResponse.builder()
+                .id("env_011CZkZ9X2dpNyB7HsEFoRfW")
+                .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+                .build()
 
         assertThat(betaEnvironmentDeleteResponse.id()).isEqualTo("env_011CZkZ9X2dpNyB7HsEFoRfW")
+        assertThat(betaEnvironmentDeleteResponse.environmentId())
+            .isEqualTo("env_011CZkZ9X2dpNyB7HsEFoRfW")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaEnvironmentDeleteResponse =
-            BetaEnvironmentDeleteResponse.of("env_011CZkZ9X2dpNyB7HsEFoRfW")
+            BetaEnvironmentDeleteResponse.builder()
+                .id("env_011CZkZ9X2dpNyB7HsEFoRfW")
+                .environmentId("env_011CZkZ9X2dpNyB7HsEFoRfW")
+                .build()
 
         val roundtrippedBetaEnvironmentDeleteResponse =
             jsonMapper.readValue(

@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
@@ -30,12 +29,6 @@ import kotlin.jvm.optionals.getOrNull
 
 class VersionServiceImpl internal constructor(private val clientOptions: ClientOptions) :
     VersionService {
-
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
-    }
 
     private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
@@ -105,7 +98,6 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
                     .addPathSegments("v1", "organizations", "plugins")
                     .addPathParam("pluginId", params._pathParam(0))
                     .addPathSegments("versions")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .body(multipartFormData(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -157,7 +149,6 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
                     .addPathParam("pluginId", params._pathParam(0))
                     .addPathSegments("versions")
                     .addPathParam("version", params._pathParam(1))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions =
@@ -201,7 +192,6 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
                     .addPathSegments("v1", "organizations", "plugins")
                     .addPathParam("pluginId", params._pathParam(0))
                     .addPathSegments("versions")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions =
@@ -245,7 +235,6 @@ class VersionServiceImpl internal constructor(private val clientOptions: ClientO
                     .addPathSegments("versions")
                     .addPathParam("version", params._pathParam(1))
                     .addPathSegments("content")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .putHeader("Accept", "application/binary")
                     .build()
                     .prepare(clientOptions, params)

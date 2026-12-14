@@ -17,6 +17,7 @@ class BetaWebhookAgentArchivedEventData
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val agentId: JsonField<String>,
     private val organizationId: JsonField<String>,
     private val type: JsonValue,
     private val workspaceId: JsonField<String>,
@@ -26,6 +27,7 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("agent_id") @ExcludeMissing agentId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("organization_id")
         @ExcludeMissing
         organizationId: JsonField<String> = JsonMissing.of(),
@@ -33,7 +35,18 @@ private constructor(
         @JsonProperty("workspace_id")
         @ExcludeMissing
         workspaceId: JsonField<String> = JsonMissing.of(),
-    ) : this(id, organizationId, type, workspaceId, mutableMapOf())
+    ) : this(id, agentId, organizationId, type, workspaceId, mutableMapOf())
+
+    /**
+     * ID of the resource named by the prefix of `type`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    fun id(): String = id.getRequired("id")
 
     /**
      * ID of the agent that triggered the event.
@@ -41,7 +54,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun id(): String = id.getRequired("id")
+    fun agentId(): String = agentId.getRequired("agent_id")
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -71,7 +84,19 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [agentId].
+     *
+     * Unlike [agentId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("agent_id") @ExcludeMissing fun _agentId(): JsonField<String> = agentId
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -112,6 +137,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .agentId()
          * .organizationId()
          * .workspaceId()
          * ```
@@ -123,6 +149,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var agentId: JsonField<String>? = null
         private var organizationId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("agent.archived")
         private var workspaceId: JsonField<String>? = null
@@ -132,6 +159,7 @@ private constructor(
         internal fun from(betaWebhookAgentArchivedEventData: BetaWebhookAgentArchivedEventData) =
             apply {
                 id = betaWebhookAgentArchivedEventData.id
+                agentId = betaWebhookAgentArchivedEventData.agentId
                 organizationId = betaWebhookAgentArchivedEventData.organizationId
                 type = betaWebhookAgentArchivedEventData.type
                 workspaceId = betaWebhookAgentArchivedEventData.workspaceId
@@ -139,7 +167,10 @@ private constructor(
                     betaWebhookAgentArchivedEventData.additionalProperties.toMutableMap()
             }
 
-        /** ID of the agent that triggered the event. */
+        /** ID of the resource named by the prefix of `type`. */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -148,7 +179,21 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the agent that triggered the event. */
+        fun agentId(agentId: String) = agentId(JsonField.of(agentId))
+
+        /**
+         * Sets [Builder.agentId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.agentId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun agentId(agentId: JsonField<String>) = apply { this.agentId = agentId }
 
         fun organizationId(organizationId: String) = organizationId(JsonField.of(organizationId))
 
@@ -215,6 +260,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .agentId()
          * .organizationId()
          * .workspaceId()
          * ```
@@ -224,6 +270,7 @@ private constructor(
         fun build(): BetaWebhookAgentArchivedEventData =
             BetaWebhookAgentArchivedEventData(
                 checkRequired("id", id),
+                checkRequired("agentId", agentId),
                 checkRequired("organizationId", organizationId),
                 type,
                 checkRequired("workspaceId", workspaceId),
@@ -247,6 +294,7 @@ private constructor(
         }
 
         id()
+        agentId()
         organizationId()
         _type().let {
             if (it != JsonValue.from("agent.archived")) {
@@ -273,6 +321,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (agentId.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("agent.archived")) 1 else 0 } +
             (if (workspaceId.asKnown().isPresent) 1 else 0)
@@ -284,6 +333,7 @@ private constructor(
 
         return other is BetaWebhookAgentArchivedEventData &&
             id == other.id &&
+            agentId == other.agentId &&
             organizationId == other.organizationId &&
             type == other.type &&
             workspaceId == other.workspaceId &&
@@ -291,11 +341,11 @@ private constructor(
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, organizationId, type, workspaceId, additionalProperties)
+        Objects.hash(id, agentId, organizationId, type, workspaceId, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaWebhookAgentArchivedEventData{id=$id, organizationId=$organizationId, type=$type, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
+        "BetaWebhookAgentArchivedEventData{id=$id, agentId=$agentId, organizationId=$organizationId, type=$type, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
 }

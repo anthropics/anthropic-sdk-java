@@ -11,6 +11,7 @@ import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.ProxyAuthenticator
+import com.anthropic.core.http.encodePathSegment
 import com.anthropic.core.http.withRequestPath
 import com.anthropic.errors.AnthropicIoException
 import java.io.IOException
@@ -228,6 +229,8 @@ private constructor(
 
         requestOptions.followRedirects().getOrNull()?.let { clientBuilder.followRedirects(it) }
 
+        request.headers.requireValidValues()
+
         val client = clientBuilder.build()
         return client.newCall(request.toRequest(client))
     }
@@ -431,6 +434,17 @@ private fun HttpRequest.toRequest(client: okhttp3.OkHttpClient?): Request {
     return builder.build()
 }
 
+/** OkHttp refuses the same characters, but its error can quote the value, which may be a secret. */
+private fun Headers.requireValidValues() =
+    names().forEach { name ->
+        values(name).forEach { value ->
+            val index = value.indexOfFirst { it != '\t' && it !in ' '..'~' }
+            require(index == -1) {
+                "The value of the `$name` header contains a line break or another invalid character at index $index"
+            }
+        }
+    }
+
 /** `OkHttpClient` always requires a request body for some methods. */
 private fun requiresBody(method: HttpMethod): Boolean =
     when (method) {
@@ -449,30 +463,6 @@ private fun HttpRequest.toUrl(): String {
 
     return builder.toString()
 }
-
-private fun String.encodePathSegment(): String {
-    if (all { it.code < 128 && PATH_SEGMENT_CHARS_TO_KEEP[it.code] }) {
-        return this
-    }
-    return buildString {
-        for (byte in this@encodePathSegment.toByteArray()) {
-            val code = byte.toInt() and 0xFF
-            if (code < 128 && PATH_SEGMENT_CHARS_TO_KEEP[code]) {
-                append(code.toChar())
-            } else {
-                append('%')
-                    .append("0123456789ABCDEF"[code shr 4])
-                    .append("0123456789ABCDEF"[code and 0xF])
-            }
-        }
-    }
-}
-
-private val PATH_SEGMENT_CHARS_TO_KEEP =
-    BooleanArray(128) {
-        val char = it.toChar()
-        char in 'A'..'Z' || char in 'a'..'z' || char in '0'..'9' || char in "-._~!$&'()*+,;=:@"
-    }
 
 private fun HttpRequestBody.toRequestBody(): RequestBody {
     val mediaType = contentType()?.toMediaType()

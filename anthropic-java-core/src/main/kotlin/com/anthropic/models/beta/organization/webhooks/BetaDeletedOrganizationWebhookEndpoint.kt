@@ -19,6 +19,7 @@ class BetaDeletedOrganizationWebhookEndpoint
 private constructor(
     private val id: JsonField<String>,
     private val type: JsonValue,
+    private val webhookEndpointId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -26,7 +27,10 @@ private constructor(
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+        @JsonProperty("webhook_endpoint_id")
+        @ExcludeMissing
+        webhookEndpointId: JsonField<String> = JsonMissing.of(),
+    ) : this(id, type, webhookEndpointId, mutableMapOf())
 
     /**
      * ID of the deleted webhook endpoint.
@@ -34,6 +38,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `webhook_endpoint_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
 
     /**
@@ -50,11 +55,32 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * ID of the deleted webhook endpoint.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun webhookEndpointId(): String = webhookEndpointId.getRequired("webhook_endpoint_id")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `webhook_endpoint_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [webhookEndpointId].
+     *
+     * Unlike [webhookEndpointId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("webhook_endpoint_id")
+    @ExcludeMissing
+    fun _webhookEndpointId(): JsonField<String> = webhookEndpointId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -77,15 +103,10 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .webhookEndpointId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaDeletedOrganizationWebhookEndpoint] with the
-         * required [id] set to the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaDeletedOrganizationWebhookEndpoint]. */
@@ -93,6 +114,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("webhook_endpoint_deleted")
+        private var webhookEndpointId: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -101,11 +123,13 @@ private constructor(
         ) = apply {
             id = betaDeletedOrganizationWebhookEndpoint.id
             type = betaDeletedOrganizationWebhookEndpoint.type
+            webhookEndpointId = betaDeletedOrganizationWebhookEndpoint.webhookEndpointId
             additionalProperties =
                 betaDeletedOrganizationWebhookEndpoint.additionalProperties.toMutableMap()
         }
 
         /** ID of the deleted webhook endpoint. */
+        @Deprecated("Use `webhook_endpoint_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -114,6 +138,7 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `webhook_endpoint_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
@@ -129,6 +154,21 @@ private constructor(
          * value.
          */
         fun type(type: JsonValue) = apply { this.type = type }
+
+        /** ID of the deleted webhook endpoint. */
+        fun webhookEndpointId(webhookEndpointId: String) =
+            webhookEndpointId(JsonField.of(webhookEndpointId))
+
+        /**
+         * Sets [Builder.webhookEndpointId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.webhookEndpointId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun webhookEndpointId(webhookEndpointId: JsonField<String>) = apply {
+            this.webhookEndpointId = webhookEndpointId
+        }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -157,6 +197,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .webhookEndpointId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -165,6 +206,7 @@ private constructor(
             BetaDeletedOrganizationWebhookEndpoint(
                 checkRequired("id", id),
                 type,
+                checkRequired("webhookEndpointId", webhookEndpointId),
                 additionalProperties.toMutableMap(),
             )
     }
@@ -190,6 +232,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        webhookEndpointId()
         validated = true
     }
 
@@ -209,7 +252,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
-            type.let { if (it == JsonValue.from("webhook_endpoint_deleted")) 1 else 0 }
+            type.let { if (it == JsonValue.from("webhook_endpoint_deleted")) 1 else 0 } +
+            (if (webhookEndpointId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -219,13 +263,16 @@ private constructor(
         return other is BetaDeletedOrganizationWebhookEndpoint &&
             id == other.id &&
             type == other.type &&
+            webhookEndpointId == other.webhookEndpointId &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, type, webhookEndpointId, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaDeletedOrganizationWebhookEndpoint{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaDeletedOrganizationWebhookEndpoint{id=$id, type=$type, webhookEndpointId=$webhookEndpointId, additionalProperties=$additionalProperties}"
 }

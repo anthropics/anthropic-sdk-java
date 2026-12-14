@@ -13,11 +13,14 @@ internal class BetaWebhookUserProfileProgramStatusUpdatedEventDataTest {
             BetaWebhookUserProfileProgramStatusUpdatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .userProfileId("user_profile_id")
                 .build()
 
         assertThat(betaWebhookUserProfileProgramStatusUpdatedEventData.id()).isEqualTo("id")
         assertThat(betaWebhookUserProfileProgramStatusUpdatedEventData.organizationId())
             .isEqualTo("organization_id")
+        assertThat(betaWebhookUserProfileProgramStatusUpdatedEventData.userProfileId())
+            .isEqualTo("user_profile_id")
     }
 
     @Test
@@ -27,6 +30,7 @@ internal class BetaWebhookUserProfileProgramStatusUpdatedEventDataTest {
             BetaWebhookUserProfileProgramStatusUpdatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .userProfileId("user_profile_id")
                 .build()
 
         val roundtrippedBetaWebhookUserProfileProgramStatusUpdatedEventData =

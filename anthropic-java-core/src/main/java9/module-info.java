@@ -164,6 +164,11 @@ open module com.anthropic.core {
     exports com.anthropic.models.organization.federation.rules;
     exports com.anthropic.models.organization.federation.rules.workspaces;
     exports com.anthropic.models.organization.invites;
+    exports com.anthropic.models.organization.pluginmarketplaces;
+    exports com.anthropic.models.organization.plugins;
+    exports com.anthropic.models.organization.plugins.installationsettings;
+    exports com.anthropic.models.organization.plugins.shares;
+    exports com.anthropic.models.organization.plugins.versions;
     exports com.anthropic.models.organization.ratelimits;
     exports com.anthropic.models.organization.rbacgroups;
     exports com.anthropic.models.organization.rbacgroups.members;
@@ -236,6 +241,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.async.organization.analytics.apps.chat;
     exports com.anthropic.services.async.organization.federation;
     exports com.anthropic.services.async.organization.federation.rules;
+    exports com.anthropic.services.async.organization.plugins;
     exports com.anthropic.services.async.organization.rbacgroups;
     exports com.anthropic.services.async.organization.rbacroles;
     exports com.anthropic.services.async.organization.serviceaccounts;
@@ -296,6 +302,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.blocking.organization.analytics.apps.chat;
     exports com.anthropic.services.blocking.organization.federation;
     exports com.anthropic.services.blocking.organization.federation.rules;
+    exports com.anthropic.services.blocking.organization.plugins;
     exports com.anthropic.services.blocking.organization.rbacgroups;
     exports com.anthropic.services.blocking.organization.rbacroles;
     exports com.anthropic.services.blocking.organization.serviceaccounts;

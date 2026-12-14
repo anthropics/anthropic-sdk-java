@@ -1,15 +1,11 @@
 package com.anthropic.models.beta.organization.plugins
 
-import com.anthropic.core.Enum
-import com.anthropic.core.JsonField
 import com.anthropic.core.Params
 import com.anthropic.core.http.Headers
 import com.anthropic.core.http.QueryParams
 import com.anthropic.core.opentelemetry.SpanData
 import com.anthropic.core.toImmutable
-import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.AnthropicBeta
-import com.fasterxml.jackson.annotation.JsonCreator
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Objects
@@ -27,10 +23,10 @@ import kotlin.jvm.optionals.getOrNull
  * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or
  * a Compliance Access Key with the `read:compliance_org_data` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
- * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta
- * and is available to Claude Enterprise organizations only. It is not available to Claude Platform
- * (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+ * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+ * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to
+ * organizations with HIPAA readiness enabled.
  */
 class PluginListParams
 private constructor(
@@ -41,7 +37,7 @@ private constructor(
     private val limit: Long?,
     private val marketplaceId: String?,
     private val organizationId: String?,
-    private val ownerType: OwnerType?,
+    private val ownerType: BetaPluginOwnerType?,
     private val ownerUserId: String?,
     private val page: String?,
     private val betas: List<AnthropicBeta>?,
@@ -86,7 +82,7 @@ private constructor(
      * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in
      * members' personal plugin marketplaces.
      */
-    fun ownerType(): Optional<OwnerType> = Optional.ofNullable(ownerType)
+    fun ownerType(): Optional<BetaPluginOwnerType> = Optional.ofNullable(ownerType)
 
     /**
      * Only Plugins in this member's personal plugin marketplaces (prefixed `user_`); a removed
@@ -97,7 +93,7 @@ private constructor(
     /** Optionally set to the `next_page` token from the previous response. */
     fun page(): Optional<String> = Optional.ofNullable(page)
 
-    /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+    /** Optional header to specify the beta version(s) you want to use. */
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /** Additional headers to send with the request. */
@@ -126,7 +122,7 @@ private constructor(
         private var limit: Long? = null
         private var marketplaceId: String? = null
         private var organizationId: String? = null
-        private var ownerType: OwnerType? = null
+        private var ownerType: BetaPluginOwnerType? = null
         private var ownerUserId: String? = null
         private var page: String? = null
         private var betas: MutableList<AnthropicBeta>? = null
@@ -221,10 +217,10 @@ private constructor(
          * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins
          * in members' personal plugin marketplaces.
          */
-        fun ownerType(ownerType: OwnerType?) = apply { this.ownerType = ownerType }
+        fun ownerType(ownerType: BetaPluginOwnerType?) = apply { this.ownerType = ownerType }
 
         /** Alias for calling [Builder.ownerType] with `ownerType.orElse(null)`. */
-        fun ownerType(ownerType: Optional<OwnerType>) = ownerType(ownerType.getOrNull())
+        fun ownerType(ownerType: Optional<BetaPluginOwnerType>) = ownerType(ownerType.getOrNull())
 
         /**
          * Only Plugins in this member's personal plugin marketplaces (prefixed `user_`); a removed
@@ -241,7 +237,7 @@ private constructor(
         /** Alias for calling [Builder.page] with `page.orElse(null)`. */
         fun page(page: Optional<String>) = page(page.getOrNull())
 
-        /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+        /** Optional header to specify the beta version(s) you want to use. */
         fun betas(betas: List<AnthropicBeta>?) = apply { this.betas = betas?.toMutableList() }
 
         /** Alias for calling [Builder.betas] with `betas.orElse(null)`. */
@@ -391,12 +387,7 @@ private constructor(
             .apply {
                 betas?.let {
                     if (it.isNotEmpty()) {
-                        put(
-                            "anthropic-beta",
-                            it.map { it.toString() }
-                                .let { it + (listOf("ce-plugins-2026-09-01") - it) }
-                                .joinToString(","),
-                        )
+                        put("anthropic-beta", it.joinToString(","))
                     }
                 }
                 putAll(additionalHeaders)
@@ -446,160 +437,6 @@ private constructor(
                     "page",
                 ),
         )
-
-    /**
-     * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in
-     * members' personal plugin marketplaces.
-     */
-    class OwnerType private constructor(private val value: JsonField<String>) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't
-         * match any known member, and you want to know that value. For example, if the SDK is on an
-         * older version than the API, then the API may respond with new members that the SDK is
-         * unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val ORGANIZATION = OwnerType(JsonField.of("organization"))
-
-            @JvmField val USER = OwnerType(JsonField.of("user"))
-
-            @JvmStatic
-            fun of(value: String): OwnerType =
-                // Intern known values so `==` works
-                when (value) {
-                    "organization" -> ORGANIZATION
-                    "user" -> USER
-                    else -> OwnerType(JsonField.of(value))
-                }
-
-            @JsonCreator
-            @JvmStatic
-            fun of(value: JsonField<String>): OwnerType =
-                value.asString().getOrNull()?.let { of(it) } ?: OwnerType(value)
-        }
-
-        /** An enum containing [OwnerType]'s known values. */
-        enum class Known {
-            ORGANIZATION,
-            USER,
-        }
-
-        /**
-         * An enum containing [OwnerType]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [OwnerType] can contain an unknown value in a couple of cases:
-         * - It was deserialized from data that doesn't match any known member. For example, if the
-         *   SDK is on an older version than the API, then the API may respond with new members that
-         *   the SDK is unaware of.
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            ORGANIZATION,
-            USER,
-            /**
-             * An enum member indicating that [OwnerType] was instantiated with an unknown value.
-             */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
-         * if the class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want
-         * to throw for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                ORGANIZATION -> Value.ORGANIZATION
-                USER -> Value.USER
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't
-         * want to throw for the unknown case.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value is a not a known
-         *   member.
-         */
-        fun known(): Known =
-            when (this) {
-                ORGANIZATION -> Known.ORGANIZATION
-                USER -> Known.USER
-                else -> throw AnthropicInvalidDataException("Unknown OwnerType: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging
-         * and generally doesn't throw.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value does not have the
-         *   expected primitive type.
-         */
-        fun asString(): String =
-            _value().asString().orElseThrow {
-                AnthropicInvalidDataException("Value is not a String")
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): OwnerType = apply {
-            if (validated) {
-                return@apply
-            }
-
-            known()
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is OwnerType && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {

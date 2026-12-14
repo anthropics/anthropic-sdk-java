@@ -17,6 +17,7 @@ class DeletedSkill
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val skillId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -24,8 +25,9 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("skill_id") @ExcludeMissing skillId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, skillId, type, mutableMapOf())
 
     /**
      * Unique identifier for the skill.
@@ -35,7 +37,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `skill_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * ID of the deleted Skill.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun skillId(): String = skillId.getRequired("skill_id")
 
     /**
      * Deleted object type.
@@ -57,7 +68,17 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `skill_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [skillId].
+     *
+     * Unlike [skillId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("skill_id") @ExcludeMissing fun _skillId(): JsonField<String> = skillId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -79,27 +100,24 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .skillId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [DeletedSkill] with the required [id] set to the given
-         * value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [DeletedSkill]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var skillId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("skill_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(deletedSkill: DeletedSkill) = apply {
             id = deletedSkill.id
+            skillId = deletedSkill.skillId
             type = deletedSkill.type
             additionalProperties = deletedSkill.additionalProperties.toMutableMap()
         }
@@ -109,6 +127,7 @@ private constructor(
          *
          * The format and length of IDs may change over time.
          */
+        @Deprecated("Use `skill_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -117,7 +136,19 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `skill_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the deleted Skill. */
+        fun skillId(skillId: String) = skillId(JsonField.of(skillId))
+
+        /**
+         * Sets [Builder.skillId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.skillId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun skillId(skillId: JsonField<String>) = apply { this.skillId = skillId }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -160,12 +191,18 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .skillId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): DeletedSkill =
-            DeletedSkill(checkRequired("id", id), type, additionalProperties.toMutableMap())
+            DeletedSkill(
+                checkRequired("id", id),
+                checkRequired("skillId", skillId),
+                type,
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -184,6 +221,7 @@ private constructor(
         }
 
         id()
+        skillId()
         _type().let {
             if (it != JsonValue.from("skill_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -208,6 +246,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (skillId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("skill_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -217,14 +256,15 @@ private constructor(
 
         return other is DeletedSkill &&
             id == other.id &&
+            skillId == other.skillId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(id, skillId, type, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "DeletedSkill{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "DeletedSkill{id=$id, skillId=$skillId, type=$type, additionalProperties=$additionalProperties}"
 }

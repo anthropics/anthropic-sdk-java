@@ -16,12 +16,14 @@ import com.anthropic.core.http.json
 import com.anthropic.core.http.parseable
 import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
+import com.anthropic.models.beta.organization.apikeys.ApiKeyDeleteParams
 import com.anthropic.models.beta.organization.apikeys.ApiKeyListPage
 import com.anthropic.models.beta.organization.apikeys.ApiKeyListPageResponse
 import com.anthropic.models.beta.organization.apikeys.ApiKeyListParams
 import com.anthropic.models.beta.organization.apikeys.ApiKeyRetrieveParams
 import com.anthropic.models.beta.organization.apikeys.ApiKeyUpdateParams
 import com.anthropic.models.beta.organization.apikeys.BetaApiKey
+import com.anthropic.models.beta.organization.apikeys.BetaDeletedApiKey
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
@@ -49,6 +51,13 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
     override fun list(params: ApiKeyListParams, requestOptions: RequestOptions): ApiKeyListPage =
         // get /v1/organizations/api_keys
         withRawResponse.listCall(params, requestOptions).read()
+
+    override fun delete(
+        params: ApiKeyDeleteParams,
+        requestOptions: RequestOptions,
+    ): BetaDeletedApiKey =
+        // delete /v1/organizations/api_keys/{api_key_id}
+        withRawResponse.deleteCall(params, requestOptions).read()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         ApiKeyService.WithRawResponse {
@@ -188,6 +197,49 @@ class ApiKeyServiceImpl internal constructor(private val clientOptions: ClientOp
                                 .params(params)
                                 .response(it)
                                 .build()
+                        }
+                }
+            }
+        }
+
+        private val deleteHandler: Handler<BetaDeletedApiKey> =
+            jsonHandler<BetaDeletedApiKey>(clientOptions.jsonMapper)
+
+        override fun delete(
+            params: ApiKeyDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaDeletedApiKey> = deleteCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun deleteCall(
+            params: ApiKeyDeleteParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaDeletedApiKey> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("apiKeyId", params.apiKeyId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v1", "organizations", "api_keys")
+                    .addPathParam("apiKeyId", params._pathParam(0))
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions =
+                requestOptions
+                    .applyDefaults(RequestOptions.from(clientOptions))
+                    .withQualifiers(mapOf("beta" to "true"))
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { deleteHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
                         }
                 }
             }

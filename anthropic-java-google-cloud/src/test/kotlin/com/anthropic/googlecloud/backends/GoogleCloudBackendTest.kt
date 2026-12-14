@@ -503,10 +503,10 @@ internal class GoogleCloudBackendTest {
     @CsvSource(
         "a/b, a%2Fb",
         "w/../../x, w%2F..%2F..%2Fx",
-        "w?x=1, w%3Fx%3D1",
+        "w?x=1, w%3Fx=1",
         "w#x, w%23x",
         "a b, a%20b",
-        "a+b, a%2Bb",
+        "a+b, a+b",
         "a%3Ab, a%253Ab",
         "a%3Bb, a%253Bb",
         "a;b, a;b",

@@ -25,7 +25,7 @@ private constructor(
 
     /**
      * Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API
-     * key can have this scope.
+     * key or an Admin API key can have this scope.
      *
      * Expected to always return the following:
      * ```java

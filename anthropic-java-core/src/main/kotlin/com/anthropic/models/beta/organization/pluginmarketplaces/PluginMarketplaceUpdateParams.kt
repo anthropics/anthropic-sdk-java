@@ -1,6 +1,5 @@
 package com.anthropic.models.beta.organization.pluginmarketplaces
 
-import com.anthropic.core.Enum
 import com.anthropic.core.ExcludeMissing
 import com.anthropic.core.JsonField
 import com.anthropic.core.JsonMissing
@@ -13,6 +12,7 @@ import com.anthropic.core.opentelemetry.SpanData
 import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.AnthropicBeta
+import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -32,10 +32,10 @@ import kotlin.jvm.optionals.getOrNull
  *
  * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
- * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta
- * and is available to Claude Enterprise organizations only. It is not available to Claude Platform
- * (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+ * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+ * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to
+ * organizations with HIPAA readiness enabled.
  */
 class PluginMarketplaceUpdateParams
 private constructor(
@@ -49,7 +49,7 @@ private constructor(
     /** ID of the plugin marketplace (prefixed `marketplace_`). */
     fun marketplaceId(): Optional<String> = Optional.ofNullable(marketplaceId)
 
-    /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+    /** Optional header to specify the beta version(s) you want to use. */
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /**
@@ -60,7 +60,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun defaultInstallationPreference(): DefaultInstallationPreference =
+    fun defaultInstallationPreference(): BetaPluginInstallationPreference =
         body.defaultInstallationPreference()
 
     /**
@@ -69,7 +69,7 @@ private constructor(
      * Unlike [defaultInstallationPreference], this method doesn't throw if the JSON field has an
      * unexpected type.
      */
-    fun _defaultInstallationPreference(): JsonField<DefaultInstallationPreference> =
+    fun _defaultInstallationPreference(): JsonField<BetaPluginInstallationPreference> =
         body._defaultInstallationPreference()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
@@ -121,7 +121,7 @@ private constructor(
         fun marketplaceId(marketplaceId: Optional<String>) =
             marketplaceId(marketplaceId.getOrNull())
 
-        /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+        /** Optional header to specify the beta version(s) you want to use. */
         fun betas(betas: List<AnthropicBeta>?) = apply { this.betas = betas?.toMutableList() }
 
         /** Alias for calling [Builder.betas] with `betas.orElse(null)`. */
@@ -160,18 +160,18 @@ private constructor(
          * it can be changed but not removed.
          */
         fun defaultInstallationPreference(
-            defaultInstallationPreference: DefaultInstallationPreference
+            defaultInstallationPreference: BetaPluginInstallationPreference
         ) = apply { body.defaultInstallationPreference(defaultInstallationPreference) }
 
         /**
          * Sets [Builder.defaultInstallationPreference] to an arbitrary JSON value.
          *
          * You should usually call [Builder.defaultInstallationPreference] with a well-typed
-         * [DefaultInstallationPreference] value instead. This method is primarily for setting the
-         * field to an undocumented or not yet supported value.
+         * [BetaPluginInstallationPreference] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
          */
         fun defaultInstallationPreference(
-            defaultInstallationPreference: JsonField<DefaultInstallationPreference>
+            defaultInstallationPreference: JsonField<BetaPluginInstallationPreference>
         ) = apply { body.defaultInstallationPreference(defaultInstallationPreference) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
@@ -326,12 +326,7 @@ private constructor(
             .apply {
                 betas?.let {
                     if (it.isNotEmpty()) {
-                        put(
-                            "anthropic-beta",
-                            it.map { it.toString() }
-                                .let { it + (listOf("ce-plugins-2026-09-01") - it) }
-                                .joinToString(","),
-                        )
+                        put("anthropic-beta", it.joinToString(","))
                     }
                 }
                 putAll(additionalHeaders)
@@ -354,7 +349,7 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
-        private val defaultInstallationPreference: JsonField<DefaultInstallationPreference>,
+        private val defaultInstallationPreference: JsonField<BetaPluginInstallationPreference>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -362,7 +357,7 @@ private constructor(
         private constructor(
             @JsonProperty("default_installation_preference")
             @ExcludeMissing
-            defaultInstallationPreference: JsonField<DefaultInstallationPreference> =
+            defaultInstallationPreference: JsonField<BetaPluginInstallationPreference> =
                 JsonMissing.of()
         ) : this(defaultInstallationPreference, mutableMapOf())
 
@@ -374,7 +369,7 @@ private constructor(
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
-        fun defaultInstallationPreference(): DefaultInstallationPreference =
+        fun defaultInstallationPreference(): BetaPluginInstallationPreference =
             defaultInstallationPreference.getRequired("default_installation_preference")
 
         /**
@@ -385,7 +380,7 @@ private constructor(
          */
         @JsonProperty("default_installation_preference")
         @ExcludeMissing
-        fun _defaultInstallationPreference(): JsonField<DefaultInstallationPreference> =
+        fun _defaultInstallationPreference(): JsonField<BetaPluginInstallationPreference> =
             defaultInstallationPreference
 
         @JsonAnySetter
@@ -417,14 +412,15 @@ private constructor(
              * [defaultInstallationPreference] set to the given value.
              */
             @JvmStatic
-            fun of(defaultInstallationPreference: DefaultInstallationPreference) =
+            fun of(defaultInstallationPreference: BetaPluginInstallationPreference) =
                 builder().defaultInstallationPreference(defaultInstallationPreference).build()
         }
 
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
-            private var defaultInstallationPreference: JsonField<DefaultInstallationPreference>? =
+            private var defaultInstallationPreference:
+                JsonField<BetaPluginInstallationPreference>? =
                 null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -440,18 +436,18 @@ private constructor(
              * Once set it can be changed but not removed.
              */
             fun defaultInstallationPreference(
-                defaultInstallationPreference: DefaultInstallationPreference
+                defaultInstallationPreference: BetaPluginInstallationPreference
             ) = defaultInstallationPreference(JsonField.of(defaultInstallationPreference))
 
             /**
              * Sets [Builder.defaultInstallationPreference] to an arbitrary JSON value.
              *
              * You should usually call [Builder.defaultInstallationPreference] with a well-typed
-             * [DefaultInstallationPreference] value instead. This method is primarily for setting
-             * the field to an undocumented or not yet supported value.
+             * [BetaPluginInstallationPreference] value instead. This method is primarily for
+             * setting the field to an undocumented or not yet supported value.
              */
             fun defaultInstallationPreference(
-                defaultInstallationPreference: JsonField<DefaultInstallationPreference>
+                defaultInstallationPreference: JsonField<BetaPluginInstallationPreference>
             ) = apply { this.defaultInstallationPreference = defaultInstallationPreference }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -548,183 +544,6 @@ private constructor(
 
         override fun toString() =
             "Body{defaultInstallationPreference=$defaultInstallationPreference, additionalProperties=$additionalProperties}"
-    }
-
-    /**
-     * The organization-wide installation setting every Plugin in the marketplace without one of its
-     * own gets: one of `required`, `auto_install`, `available`, `not_available`. Once set it can be
-     * changed but not removed.
-     */
-    class DefaultInstallationPreference private constructor(private val value: JsonField<String>) :
-        Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't
-         * match any known member, and you want to know that value. For example, if the SDK is on an
-         * older version than the API, then the API may respond with new members that the SDK is
-         * unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val AUTO_INSTALL = DefaultInstallationPreference(JsonField.of("auto_install"))
-
-            @JvmField val AVAILABLE = DefaultInstallationPreference(JsonField.of("available"))
-
-            @JvmField
-            val NOT_AVAILABLE = DefaultInstallationPreference(JsonField.of("not_available"))
-
-            @JvmField val REQUIRED = DefaultInstallationPreference(JsonField.of("required"))
-
-            @JvmStatic
-            fun of(value: String): DefaultInstallationPreference =
-                // Intern known values so `==` works
-                when (value) {
-                    "auto_install" -> AUTO_INSTALL
-                    "available" -> AVAILABLE
-                    "not_available" -> NOT_AVAILABLE
-                    "required" -> REQUIRED
-                    else -> DefaultInstallationPreference(JsonField.of(value))
-                }
-
-            @JsonCreator
-            @JvmStatic
-            fun of(value: JsonField<String>): DefaultInstallationPreference =
-                value.asString().getOrNull()?.let { of(it) } ?: DefaultInstallationPreference(value)
-        }
-
-        /** An enum containing [DefaultInstallationPreference]'s known values. */
-        enum class Known {
-            AUTO_INSTALL,
-            AVAILABLE,
-            NOT_AVAILABLE,
-            REQUIRED,
-        }
-
-        /**
-         * An enum containing [DefaultInstallationPreference]'s known values, as well as an
-         * [_UNKNOWN] member.
-         *
-         * An instance of [DefaultInstallationPreference] can contain an unknown value in a couple
-         * of cases:
-         * - It was deserialized from data that doesn't match any known member. For example, if the
-         *   SDK is on an older version than the API, then the API may respond with new members that
-         *   the SDK is unaware of.
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            AUTO_INSTALL,
-            AVAILABLE,
-            NOT_AVAILABLE,
-            REQUIRED,
-            /**
-             * An enum member indicating that [DefaultInstallationPreference] was instantiated with
-             * an unknown value.
-             */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
-         * if the class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want
-         * to throw for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                AUTO_INSTALL -> Value.AUTO_INSTALL
-                AVAILABLE -> Value.AVAILABLE
-                NOT_AVAILABLE -> Value.NOT_AVAILABLE
-                REQUIRED -> Value.REQUIRED
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't
-         * want to throw for the unknown case.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value is a not a known
-         *   member.
-         */
-        fun known(): Known =
-            when (this) {
-                AUTO_INSTALL -> Known.AUTO_INSTALL
-                AVAILABLE -> Known.AVAILABLE
-                NOT_AVAILABLE -> Known.NOT_AVAILABLE
-                REQUIRED -> Known.REQUIRED
-                else ->
-                    throw AnthropicInvalidDataException(
-                        "Unknown DefaultInstallationPreference: $value"
-                    )
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging
-         * and generally doesn't throw.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value does not have the
-         *   expected primitive type.
-         */
-        fun asString(): String =
-            _value().asString().orElseThrow {
-                AnthropicInvalidDataException("Value is not a String")
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): DefaultInstallationPreference = apply {
-            if (validated) {
-                return@apply
-            }
-
-            known()
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is DefaultInstallationPreference && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
     }
 
     override fun equals(other: Any?): Boolean {

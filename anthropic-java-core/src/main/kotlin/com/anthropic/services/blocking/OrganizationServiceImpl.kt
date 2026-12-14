@@ -28,6 +28,10 @@ import com.anthropic.services.blocking.organization.FederationService
 import com.anthropic.services.blocking.organization.FederationServiceImpl
 import com.anthropic.services.blocking.organization.InviteService
 import com.anthropic.services.blocking.organization.InviteServiceImpl
+import com.anthropic.services.blocking.organization.PluginMarketplaceService
+import com.anthropic.services.blocking.organization.PluginMarketplaceServiceImpl
+import com.anthropic.services.blocking.organization.PluginService
+import com.anthropic.services.blocking.organization.PluginServiceImpl
 import com.anthropic.services.blocking.organization.RateLimitService
 import com.anthropic.services.blocking.organization.RateLimitServiceImpl
 import com.anthropic.services.blocking.organization.RbacGroupService
@@ -79,6 +83,12 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
     private val rbacRoles: RbacRoleService by lazy { RbacRoleServiceImpl(clientOptions) }
 
+    private val plugins: PluginService by lazy { PluginServiceImpl(clientOptions) }
+
+    private val pluginMarketplaces: PluginMarketplaceService by lazy {
+        PluginMarketplaceServiceImpl(clientOptions)
+    }
+
     override fun withRawResponse(): OrganizationService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationService =
@@ -109,6 +119,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun rbacGroups(): RbacGroupService = rbacGroups
 
     override fun rbacRoles(): RbacRoleService = rbacRoles
+
+    override fun plugins(): PluginService = plugins
+
+    override fun pluginMarketplaces(): PluginMarketplaceService = pluginMarketplaces
 
     override fun retrieve(
         params: OrganizationRetrieveParams,
@@ -175,6 +189,14 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             RbacRoleServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val plugins: PluginService.WithRawResponse by lazy {
+            PluginServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val pluginMarketplaces: PluginMarketplaceService.WithRawResponse by lazy {
+            PluginMarketplaceServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationService.WithRawResponse =
@@ -208,6 +230,11 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         override fun rbacGroups(): RbacGroupService.WithRawResponse = rbacGroups
 
         override fun rbacRoles(): RbacRoleService.WithRawResponse = rbacRoles
+
+        override fun plugins(): PluginService.WithRawResponse = plugins
+
+        override fun pluginMarketplaces(): PluginMarketplaceService.WithRawResponse =
+            pluginMarketplaces
 
         private val retrieveHandler: Handler<OrganizationInfo> =
             jsonHandler<OrganizationInfo>(clientOptions.jsonMapper)

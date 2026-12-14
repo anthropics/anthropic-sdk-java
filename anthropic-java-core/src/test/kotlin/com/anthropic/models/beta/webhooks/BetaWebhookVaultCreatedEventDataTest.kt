@@ -13,11 +13,13 @@ internal class BetaWebhookVaultCreatedEventDataTest {
             BetaWebhookVaultCreatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
 
         assertThat(betaWebhookVaultCreatedEventData.id()).isEqualTo("id")
         assertThat(betaWebhookVaultCreatedEventData.organizationId()).isEqualTo("organization_id")
+        assertThat(betaWebhookVaultCreatedEventData.vaultId()).isEqualTo("vault_id")
         assertThat(betaWebhookVaultCreatedEventData.workspaceId()).isEqualTo("workspace_id")
     }
 
@@ -28,6 +30,7 @@ internal class BetaWebhookVaultCreatedEventDataTest {
             BetaWebhookVaultCreatedEventData.builder()
                 .id("id")
                 .organizationId("organization_id")
+                .vaultId("vault_id")
                 .workspaceId("workspace_id")
                 .build()
 

@@ -9,15 +9,25 @@ internal class BetaDeletedTelemetryDestinationTest {
 
     @Test
     fun create() {
-        val betaDeletedTelemetryDestination = BetaDeletedTelemetryDestination.of("id")
+        val betaDeletedTelemetryDestination =
+            BetaDeletedTelemetryDestination.builder()
+                .id("id")
+                .telemetryDestinationId("telemetry_destination_id")
+                .build()
 
         assertThat(betaDeletedTelemetryDestination.id()).isEqualTo("id")
+        assertThat(betaDeletedTelemetryDestination.telemetryDestinationId())
+            .isEqualTo("telemetry_destination_id")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaDeletedTelemetryDestination = BetaDeletedTelemetryDestination.of("id")
+        val betaDeletedTelemetryDestination =
+            BetaDeletedTelemetryDestination.builder()
+                .id("id")
+                .telemetryDestinationId("telemetry_destination_id")
+                .build()
 
         val roundtrippedBetaDeletedTelemetryDestination =
             jsonMapper.readValue(

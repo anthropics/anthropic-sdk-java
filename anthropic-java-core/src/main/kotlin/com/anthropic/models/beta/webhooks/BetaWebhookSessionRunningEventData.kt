@@ -18,6 +18,7 @@ class BetaWebhookSessionRunningEventData
 private constructor(
     private val id: JsonField<String>,
     private val organizationId: JsonField<String>,
+    private val sessionId: JsonField<String>,
     private val type: JsonValue,
     private val workspaceId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -29,18 +30,22 @@ private constructor(
         @JsonProperty("organization_id")
         @ExcludeMissing
         organizationId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("session_id") @ExcludeMissing sessionId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("workspace_id")
         @ExcludeMissing
         workspaceId: JsonField<String> = JsonMissing.of(),
-    ) : this(id, organizationId, type, workspaceId, mutableMapOf())
+    ) : this(id, organizationId, sessionId, type, workspaceId, mutableMapOf())
 
     /**
-     * ID of the session that triggered the event.
+     * ID of the resource named by the prefix of `type`.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
     fun id(): String = id.getRequired("id")
 
     /**
@@ -48,6 +53,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun organizationId(): String = organizationId.getRequired("organization_id")
+
+    /**
+     * ID of the session that triggered the event.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun sessionId(): String = sessionId.getRequired("session_id")
 
     /**
      * Expected to always return the following:
@@ -71,7 +84,12 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -81,6 +99,13 @@ private constructor(
     @JsonProperty("organization_id")
     @ExcludeMissing
     fun _organizationId(): JsonField<String> = organizationId
+
+    /**
+     * Returns the raw JSON value of [sessionId].
+     *
+     * Unlike [sessionId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("session_id") @ExcludeMissing fun _sessionId(): JsonField<String> = sessionId
 
     /**
      * Returns the raw JSON value of [workspaceId].
@@ -113,6 +138,7 @@ private constructor(
          * ```java
          * .id()
          * .organizationId()
+         * .sessionId()
          * .workspaceId()
          * ```
          */
@@ -124,6 +150,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var organizationId: JsonField<String>? = null
+        private var sessionId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("session.running")
         private var workspaceId: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -133,13 +160,17 @@ private constructor(
             apply {
                 id = betaWebhookSessionRunningEventData.id
                 organizationId = betaWebhookSessionRunningEventData.organizationId
+                sessionId = betaWebhookSessionRunningEventData.sessionId
                 type = betaWebhookSessionRunningEventData.type
                 workspaceId = betaWebhookSessionRunningEventData.workspaceId
                 additionalProperties =
                     betaWebhookSessionRunningEventData.additionalProperties.toMutableMap()
             }
 
-        /** ID of the session that triggered the event. */
+        /** ID of the resource named by the prefix of `type`. */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -148,6 +179,9 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         fun organizationId(organizationId: String) = organizationId(JsonField.of(organizationId))
@@ -162,6 +196,18 @@ private constructor(
         fun organizationId(organizationId: JsonField<String>) = apply {
             this.organizationId = organizationId
         }
+
+        /** ID of the session that triggered the event. */
+        fun sessionId(sessionId: String) = sessionId(JsonField.of(sessionId))
+
+        /**
+         * Sets [Builder.sessionId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sessionId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun sessionId(sessionId: JsonField<String>) = apply { this.sessionId = sessionId }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -216,6 +262,7 @@ private constructor(
          * ```java
          * .id()
          * .organizationId()
+         * .sessionId()
          * .workspaceId()
          * ```
          *
@@ -225,6 +272,7 @@ private constructor(
             BetaWebhookSessionRunningEventData(
                 checkRequired("id", id),
                 checkRequired("organizationId", organizationId),
+                checkRequired("sessionId", sessionId),
                 type,
                 checkRequired("workspaceId", workspaceId),
                 additionalProperties.toMutableMap(),
@@ -248,6 +296,7 @@ private constructor(
 
         id()
         organizationId()
+        sessionId()
         _type().let {
             if (it != JsonValue.from("session.running")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -274,6 +323,7 @@ private constructor(
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
+            (if (sessionId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("session.running")) 1 else 0 } +
             (if (workspaceId.asKnown().isPresent) 1 else 0)
 
@@ -285,17 +335,18 @@ private constructor(
         return other is BetaWebhookSessionRunningEventData &&
             id == other.id &&
             organizationId == other.organizationId &&
+            sessionId == other.sessionId &&
             type == other.type &&
             workspaceId == other.workspaceId &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, organizationId, type, workspaceId, additionalProperties)
+        Objects.hash(id, organizationId, sessionId, type, workspaceId, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaWebhookSessionRunningEventData{id=$id, organizationId=$organizationId, type=$type, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
+        "BetaWebhookSessionRunningEventData{id=$id, organizationId=$organizationId, sessionId=$sessionId, type=$type, workspaceId=$workspaceId, additionalProperties=$additionalProperties}"
 }

@@ -51,4 +51,14 @@ internal class ApiKeyServiceTest {
 
         page.response().validate()
     }
+
+    @Test
+    fun delete() {
+        val apiKeyService =
+            client.beta().organization().apiKeys().withOptions { it.putQueryParam("beta", "true") }
+
+        val betaDeletedApiKey = apiKeyService.delete("api_key_id")
+
+        betaDeletedApiKey.validate()
+    }
 }

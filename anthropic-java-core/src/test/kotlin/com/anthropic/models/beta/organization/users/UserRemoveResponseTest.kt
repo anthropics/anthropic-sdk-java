@@ -9,15 +9,24 @@ internal class UserRemoveResponseTest {
 
     @Test
     fun create() {
-        val userRemoveResponse = UserRemoveResponse.of("user_01WxYzAbCdEfGhJkMnPqRsTu")
+        val userRemoveResponse =
+            UserRemoveResponse.builder()
+                .id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+                .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
+                .build()
 
         assertThat(userRemoveResponse.id()).isEqualTo("user_01WxYzAbCdEfGhJkMnPqRsTu")
+        assertThat(userRemoveResponse.userId()).isEqualTo("user_01WxYzAbCdEfGhJkMnPqRsTu")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val userRemoveResponse = UserRemoveResponse.of("user_01WxYzAbCdEfGhJkMnPqRsTu")
+        val userRemoveResponse =
+            UserRemoveResponse.builder()
+                .id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+                .userId("user_01WxYzAbCdEfGhJkMnPqRsTu")
+                .build()
 
         val roundtrippedUserRemoveResponse =
             jsonMapper.readValue(

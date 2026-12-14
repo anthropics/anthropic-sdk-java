@@ -65,18 +65,18 @@ interface PluginService {
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      *
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.CmekKeyNetworkBlockedException
-     * @throws com.anthropic.models.beta.BetaUnsupportedCharsetException
+     * @throws com.anthropic.models.UnsupportedCharsetException
      * @throws com.anthropic.models.SandboxEgressRestrictedException
-     * @throws com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenException
-     * @throws com.anthropic.models.beta.organization.plugins.BetaSkillNameTakenException
-     * @throws com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingException
+     * @throws com.anthropic.models.organization.plugins.PluginNameTakenException
+     * @throws com.anthropic.models.SkillNameTakenException
+     * @throws com.anthropic.models.organization.plugins.RegistrationPendingException
      */
     fun create(params: PluginCreateParams): BetaPlugin = create(params, RequestOptions.none())
 
@@ -92,10 +92,10 @@ interface PluginService {
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
      * or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      */
     fun retrieve(pluginId: String): BetaPlugin = retrieve(pluginId, PluginRetrieveParams.none())
 
@@ -155,17 +155,17 @@ interface PluginService {
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      *
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.CmekKeyNetworkBlockedException
-     * @throws com.anthropic.models.beta.organization.plugins.BetaScanFailedException
+     * @throws com.anthropic.models.organization.plugins.ScanFailedException
      * @throws com.anthropic.models.SandboxEgressRestrictedException
-     * @throws com.anthropic.models.beta.organization.plugins.BetaScanPendingException
-     * @throws com.anthropic.models.beta.organization.plugins.BetaSkillNameTakenException
+     * @throws com.anthropic.models.organization.plugins.ScanPendingException
+     * @throws com.anthropic.models.SkillNameTakenException
      */
     fun update(pluginId: String, params: PluginUpdateParams): BetaPlugin =
         update(pluginId, params, RequestOptions.none())
@@ -198,10 +198,10 @@ interface PluginService {
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
      * or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      */
     fun list(): PluginListPage = list(PluginListParams.none())
 
@@ -235,10 +235,10 @@ interface PluginService {
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      *
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.SandboxEgressRestrictedException

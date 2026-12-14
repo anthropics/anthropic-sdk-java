@@ -1,0 +1,256 @@
+package com.anthropic.models.organization.pluginmarketplaces
+
+import com.anthropic.core.Params
+import com.anthropic.core.http.Headers
+import com.anthropic.core.http.QueryParams
+import com.anthropic.core.opentelemetry.SpanData
+import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
+
+/**
+ * Retrieve a plugin marketplace by ID.
+ *
+ * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or
+ * a Compliance Access Key with the `read:compliance_org_data` scope.
+ *
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+ * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+ * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to
+ * organizations with HIPAA readiness enabled.
+ */
+class PluginMarketplaceRetrieveParams
+private constructor(
+    private val marketplaceId: String?,
+    private val organizationId: String?,
+    private val additionalHeaders: Headers,
+    private val additionalQueryParams: QueryParams,
+) : Params {
+
+    /** ID of the plugin marketplace (prefixed `marketplace_`). */
+    fun marketplaceId(): Optional<String> = Optional.ofNullable(marketplaceId)
+
+    /**
+     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent
+     * organization's linked organizations: a child organization of that parent to read instead of
+     * the organization the key was created in, given as the organization's UUID or its
+     * `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a
+     * child of the key's parent, or where the Plugins API is not available, returns a 404. Any
+     * other key may pass only its own organization's ID here; another organization returns a 404. A
+     * key with no organization of its own must always pass `organization_id`.
+     */
+    fun organizationId(): Optional<String> = Optional.ofNullable(organizationId)
+
+    /** Additional headers to send with the request. */
+    fun _additionalHeaders(): Headers = additionalHeaders
+
+    /** Additional query param to send with the request. */
+    fun _additionalQueryParams(): QueryParams = additionalQueryParams
+
+    fun toBuilder() = Builder().from(this)
+
+    companion object {
+
+        @JvmStatic fun none(): PluginMarketplaceRetrieveParams = builder().build()
+
+        /**
+         * Returns a mutable builder for constructing an instance of
+         * [PluginMarketplaceRetrieveParams].
+         */
+        @JvmStatic fun builder() = Builder()
+    }
+
+    /** A builder for [PluginMarketplaceRetrieveParams]. */
+    class Builder internal constructor() {
+
+        private var marketplaceId: String? = null
+        private var organizationId: String? = null
+        private var additionalHeaders: Headers.Builder = Headers.builder()
+        private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
+
+        @JvmSynthetic
+        internal fun from(pluginMarketplaceRetrieveParams: PluginMarketplaceRetrieveParams) =
+            apply {
+                marketplaceId = pluginMarketplaceRetrieveParams.marketplaceId
+                organizationId = pluginMarketplaceRetrieveParams.organizationId
+                additionalHeaders = pluginMarketplaceRetrieveParams.additionalHeaders.toBuilder()
+                additionalQueryParams =
+                    pluginMarketplaceRetrieveParams.additionalQueryParams.toBuilder()
+            }
+
+        /** ID of the plugin marketplace (prefixed `marketplace_`). */
+        fun marketplaceId(marketplaceId: String?) = apply { this.marketplaceId = marketplaceId }
+
+        /** Alias for calling [Builder.marketplaceId] with `marketplaceId.orElse(null)`. */
+        fun marketplaceId(marketplaceId: Optional<String>) =
+            marketplaceId(marketplaceId.getOrNull())
+
+        /**
+         * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent
+         * organization's linked organizations: a child organization of that parent to read instead
+         * of the organization the key was created in, given as the organization's UUID or its
+         * `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a
+         * child of the key's parent, or where the Plugins API is not available, returns a 404. Any
+         * other key may pass only its own organization's ID here; another organization returns
+         * a 404. A key with no organization of its own must always pass `organization_id`.
+         */
+        fun organizationId(organizationId: String?) = apply { this.organizationId = organizationId }
+
+        /** Alias for calling [Builder.organizationId] with `organizationId.orElse(null)`. */
+        fun organizationId(organizationId: Optional<String>) =
+            organizationId(organizationId.getOrNull())
+
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
+
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
+
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
+
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
+
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
+
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
+
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
+
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
+
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
+
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
+
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
+
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
+
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
+
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
+
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
+
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
+
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
+
+        fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalQueryParams.putAll(additionalQueryParams)
+            }
+
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
+
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
+
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
+
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalQueryParams.replaceAll(additionalQueryParams)
+            }
+
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
+
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
+
+        /**
+         * Returns an immutable instance of [PluginMarketplaceRetrieveParams].
+         *
+         * Further updates to this [Builder] will not mutate the returned instance.
+         */
+        fun build(): PluginMarketplaceRetrieveParams =
+            PluginMarketplaceRetrieveParams(
+                marketplaceId,
+                organizationId,
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
+            )
+    }
+
+    fun _pathParam(index: Int): String =
+        when (index) {
+            0 -> marketplaceId ?: ""
+            else -> ""
+        }
+
+    override fun _headers(): Headers = additionalHeaders
+
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                organizationId?.let { put("organization_id", it) }
+                putAll(additionalQueryParams)
+            }
+            .build()
+
+    override fun _spanData(): SpanData =
+        SpanData(
+            name = "anthropic.organization.plugin_marketplaces.retrieve",
+            route = "/v1/organizations/plugin_marketplaces/{marketplace_id}",
+            attributes = mapOf("anthropic.organization.plugin_marketplace.id" to _pathParam(0)),
+            queryParams = listOf("organization_id"),
+        )
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) {
+            return true
+        }
+
+        return other is PluginMarketplaceRetrieveParams &&
+            marketplaceId == other.marketplaceId &&
+            organizationId == other.organizationId &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
+    }
+
+    override fun hashCode(): Int =
+        Objects.hash(marketplaceId, organizationId, additionalHeaders, additionalQueryParams)
+
+    override fun toString() =
+        "PluginMarketplaceRetrieveParams{marketplaceId=$marketplaceId, organizationId=$organizationId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+}

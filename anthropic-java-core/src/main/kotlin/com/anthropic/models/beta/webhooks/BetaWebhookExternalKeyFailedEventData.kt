@@ -17,6 +17,7 @@ class BetaWebhookExternalKeyFailedEventData
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val externalKeyId: JsonField<String>,
     private val organizationId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -25,11 +26,25 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("external_key_id")
+        @ExcludeMissing
+        externalKeyId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("organization_id")
         @ExcludeMissing
         organizationId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, organizationId, type, mutableMapOf())
+    ) : this(id, externalKeyId, organizationId, type, mutableMapOf())
+
+    /**
+     * ID of the resource named by the prefix of `type`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    fun id(): String = id.getRequired("id")
 
     /**
      * ID (`ekey_...`) of the external key that stopped working or works again.
@@ -37,7 +52,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun id(): String = id.getRequired("id")
+    fun externalKeyId(): String = externalKeyId.getRequired("external_key_id")
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -61,7 +76,21 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated(
+        "Use the field named for the event's resource instead, such as `session_id` on a session event."
+    )
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [externalKeyId].
+     *
+     * Unlike [externalKeyId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("external_key_id")
+    @ExcludeMissing
+    fun _externalKeyId(): JsonField<String> = externalKeyId
 
     /**
      * Returns the raw JSON value of [organizationId].
@@ -93,6 +122,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .externalKeyId()
          * .organizationId()
          * ```
          */
@@ -103,6 +133,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var externalKeyId: JsonField<String>? = null
         private var organizationId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("external_key.failed")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -112,13 +143,17 @@ private constructor(
             betaWebhookExternalKeyFailedEventData: BetaWebhookExternalKeyFailedEventData
         ) = apply {
             id = betaWebhookExternalKeyFailedEventData.id
+            externalKeyId = betaWebhookExternalKeyFailedEventData.externalKeyId
             organizationId = betaWebhookExternalKeyFailedEventData.organizationId
             type = betaWebhookExternalKeyFailedEventData.type
             additionalProperties =
                 betaWebhookExternalKeyFailedEventData.additionalProperties.toMutableMap()
         }
 
-        /** ID (`ekey_...`) of the external key that stopped working or works again. */
+        /** ID of the resource named by the prefix of `type`. */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -127,7 +162,24 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated(
+            "Use the field named for the event's resource instead, such as `session_id` on a session event."
+        )
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID (`ekey_...`) of the external key that stopped working or works again. */
+        fun externalKeyId(externalKeyId: String) = externalKeyId(JsonField.of(externalKeyId))
+
+        /**
+         * Sets [Builder.externalKeyId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.externalKeyId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun externalKeyId(externalKeyId: JsonField<String>) = apply {
+            this.externalKeyId = externalKeyId
+        }
 
         fun organizationId(organizationId: String) = organizationId(JsonField.of(organizationId))
 
@@ -183,6 +235,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .externalKeyId()
          * .organizationId()
          * ```
          *
@@ -191,6 +244,7 @@ private constructor(
         fun build(): BetaWebhookExternalKeyFailedEventData =
             BetaWebhookExternalKeyFailedEventData(
                 checkRequired("id", id),
+                checkRequired("externalKeyId", externalKeyId),
                 checkRequired("organizationId", organizationId),
                 type,
                 additionalProperties.toMutableMap(),
@@ -213,6 +267,7 @@ private constructor(
         }
 
         id()
+        externalKeyId()
         organizationId()
         _type().let {
             if (it != JsonValue.from("external_key.failed")) {
@@ -238,6 +293,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (externalKeyId.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("external_key.failed")) 1 else 0 }
 
@@ -248,17 +304,18 @@ private constructor(
 
         return other is BetaWebhookExternalKeyFailedEventData &&
             id == other.id &&
+            externalKeyId == other.externalKeyId &&
             organizationId == other.organizationId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, organizationId, type, additionalProperties)
+        Objects.hash(id, externalKeyId, organizationId, type, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaWebhookExternalKeyFailedEventData{id=$id, organizationId=$organizationId, type=$type, additionalProperties=$additionalProperties}"
+        "BetaWebhookExternalKeyFailedEventData{id=$id, externalKeyId=$externalKeyId, organizationId=$organizationId, type=$type, additionalProperties=$additionalProperties}"
 }
