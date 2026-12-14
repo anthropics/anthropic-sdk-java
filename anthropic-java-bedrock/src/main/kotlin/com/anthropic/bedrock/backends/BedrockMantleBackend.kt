@@ -74,6 +74,7 @@ private constructor(
 
         private val USER_PROFILE_ID_BODY_PATHS =
             setOf(listOf("v1", "messages"), listOf("v1", "messages", "count_tokens"))
+        private val HOST_LABEL_REGEX = Regex("^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
         @JvmStatic fun builder() = Builder()
 
@@ -94,8 +95,11 @@ private constructor(
 
     override fun baseUrl(): String {
         if (baseUrlOverride != null) return baseUrlOverride
-        checkNotNull(region) { "No region configured to derive base URL." }
-        return "https://bedrock-mantle.${region.id()}.api.aws/anthropic"
+        val regionId = checkNotNull(region) { "No region configured to derive base URL." }.id()
+        require(HOST_LABEL_REGEX.matches(regionId)) {
+            "`region` must be a valid single hostname label, but was \"$regionId\"."
+        }
+        return "https://bedrock-mantle.$regionId.api.aws/anthropic"
     }
 
     override fun openTelemetryProviderName(): String = "aws.bedrock"

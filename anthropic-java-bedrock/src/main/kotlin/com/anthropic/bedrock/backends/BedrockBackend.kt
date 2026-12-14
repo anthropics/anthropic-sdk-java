@@ -156,6 +156,7 @@ private constructor(
         private const val ENV_API_KEY = "AWS_BEARER_TOKEN_BEDROCK"
 
         private const val ENV_BASE_URL = "ANTHROPIC_BEDROCK_BASE_URL"
+        private val HOST_LABEL_REGEX = Regex("^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
         @JvmStatic fun builder() = Builder()
 
@@ -178,7 +179,14 @@ private constructor(
         // Could use the AWS "BedrockEndpointProvider" in "fromEnv()", but that is a large
         // dependency that brings in all the competing AWS SDK classes for Bedrock that are not
         // desired in this SDK.
-        baseUrlOverride ?: "https://$SERVICE_NAME.$region.amazonaws.com"
+        baseUrlOverride
+            ?: run {
+                val regionId = region.id()
+                require(HOST_LABEL_REGEX.matches(regionId)) {
+                    "`region` must be a valid single hostname label, but was \"$regionId\"."
+                }
+                "https://$SERVICE_NAME.$regionId.amazonaws.com"
+            }
 
     override fun openTelemetryProviderName(): String = "aws.bedrock"
 

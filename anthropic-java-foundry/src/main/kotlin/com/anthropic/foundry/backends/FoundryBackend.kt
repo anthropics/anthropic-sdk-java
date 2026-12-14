@@ -36,6 +36,7 @@ private constructor(
         private const val ENV_BASE_URL = "ANTHROPIC_FOUNDRY_BASE_URL"
         private const val HEADER_AUTHORIZATION = "Authorization"
         private const val HEADER_API_KEY = "x-api-key"
+        private val HOST_LABEL_REGEX = Regex("^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
         @JvmStatic fun builder() = Builder()
 
@@ -47,7 +48,16 @@ private constructor(
         // `/anthropic` prefix and the client appends `/v1/messages` directly — there is no
         // request-time path rewrite. Ensure the prefix here so both the cross-SDK form and the
         // older host-only form Java callers may already use resolve to the same URL.
-        val raw = (baseUrl ?: "https://$resource.services.ai.azure.com").trimEnd('/')
+        val raw =
+            (baseUrl
+                    ?: run {
+                        val checkedResource = checkNotNull(resource)
+                        require(HOST_LABEL_REGEX.matches(checkedResource)) {
+                            "`resource` must be a valid single hostname label, but was \"$checkedResource\"."
+                        }
+                        "https://$checkedResource.services.ai.azure.com"
+                    })
+                .trimEnd('/')
         return if (raw.endsWith("/anthropic")) raw else "$raw/anthropic"
     }
 

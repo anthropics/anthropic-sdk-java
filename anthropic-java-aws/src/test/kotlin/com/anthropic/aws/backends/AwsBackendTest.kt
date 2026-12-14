@@ -22,6 +22,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledIf
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mockito
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.AwsSessionCredentials
@@ -772,4 +774,33 @@ internal class AwsBackendTest {
             .baseUrl("https://aws-external-anthropic.us-east-1.api.aws/v1/messages")
             .body(json(jsonMapper(), jsonMapper().readValue("{}", ObjectNode::class.java)))
             .build()
+
+    @ParameterizedTest
+    @ValueSource(
+        strings =
+            [
+                "-leading",
+                "trailing-",
+                "other.example.com#",
+                "other.example.com?",
+                "other.example.com/path",
+                "user@other.example.com",
+                "host:8443",
+                "us east 1",
+            ]
+    )
+    fun baseUrlRejectsInvalidRegionHostLabel(invalidRegion: String) {
+        val backend =
+            AwsBackend.builder()
+                .apiKey(API_KEY)
+                .region(Region.of(invalidRegion))
+                .workspaceId(WORKSPACE_ID)
+                .build()
+        assertThatThrownBy { backend.baseUrl() }
+            .isExactlyInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("`region` must be a valid single hostname label")
+        assertThatThrownBy { AnthropicOkHttpClient.builder().backend(backend).build() }
+            .isExactlyInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("`region` must be a valid single hostname label")
+    }
 }

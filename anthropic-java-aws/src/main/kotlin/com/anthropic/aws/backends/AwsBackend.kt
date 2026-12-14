@@ -80,6 +80,7 @@ private constructor(
 
         private const val ENV_BASE_URL = "ANTHROPIC_AWS_BASE_URL"
         private const val ENV_WORKSPACE_ID = "ANTHROPIC_AWS_WORKSPACE_ID"
+        private val HOST_LABEL_REGEX = Regex("^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
         @JvmStatic fun builder() = Builder()
 
@@ -106,8 +107,11 @@ private constructor(
 
     override fun baseUrl(): String {
         if (baseUrlOverride != null) return baseUrlOverride
-        checkNotNull(region) { "No region configured to derive base URL." }
-        return "https://aws-external-anthropic.${region.id()}.api.aws"
+        val regionId = checkNotNull(region) { "No region configured to derive base URL." }.id()
+        require(HOST_LABEL_REGEX.matches(regionId)) {
+            "`region` must be a valid single hostname label, but was \"$regionId\"."
+        }
+        return "https://aws-external-anthropic.$regionId.api.aws"
     }
 
     override fun openTelemetryPlatform(): Optional<String> = Optional.of("aws")

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mockito
 
 @ResourceLock("environment")
@@ -547,4 +548,26 @@ internal class FoundryBackendTest {
         apply {
             Mockito.doReturn(baseUrl).`when`(this).getEnv(ENV_BASE_URL)
         }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings =
+            [
+                "",
+                "-leading",
+                "trailing-",
+                "other.example.com#",
+                "other.example.com?",
+                "other.example.com/path",
+                "user@other.example.com",
+                "host:8443",
+                "my resource",
+            ]
+    )
+    fun baseUrlRejectsInvalidResourceHostLabel(invalidResource: String) {
+        val backend = FoundryBackend.builder().apiKey(API_KEY).resource(invalidResource).build()
+        assertThatThrownBy { backend.baseUrl() }
+            .isExactlyInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("`resource` must be a valid single hostname label")
+    }
 }

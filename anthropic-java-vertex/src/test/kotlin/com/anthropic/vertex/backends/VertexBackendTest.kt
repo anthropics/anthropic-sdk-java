@@ -752,4 +752,34 @@ internal class VertexBackendTest {
 
     private fun createCredentials(): GoogleCredentials =
         GoogleCredentials.create(AccessToken.newBuilder().setTokenValue(ACCESS_TOKEN).build())
+
+    @ParameterizedTest
+    @ValueSource(
+        strings =
+            [
+                "",
+                "-leading",
+                "trailing-",
+                "other.example.com#",
+                "other.example.com?",
+                "other.example.com/path",
+                "user@other.example.com",
+                "host:8443",
+                "us central1",
+            ]
+    )
+    fun baseUrlRejectsInvalidRegionHostLabel(invalidRegion: String) {
+        val backend =
+            VertexBackend.builder()
+                .googleCredentials(createCredentials())
+                .region(invalidRegion)
+                .project(GC_PROJECT)
+                .build()
+        assertThatThrownBy { backend.baseUrl() }
+            .isExactlyInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("`region` must be a valid single hostname label")
+        assertThatThrownBy { AnthropicOkHttpClient.builder().backend(backend).build() }
+            .isExactlyInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("`region` must be a valid single hostname label")
+    }
 }

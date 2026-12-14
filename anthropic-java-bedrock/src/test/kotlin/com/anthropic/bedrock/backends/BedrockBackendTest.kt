@@ -1977,4 +1977,29 @@ internal class BedrockBackendTest {
             socket.get()?.close()
         }
     }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings =
+            [
+                "-leading",
+                "trailing-",
+                "other.example.com#",
+                "other.example.com?",
+                "other.example.com/path",
+                "user@other.example.com",
+                "host:8443",
+                "us east 1",
+            ]
+    )
+    fun baseUrlRejectsInvalidRegionHostLabel(invalidRegion: String) {
+        val backend =
+            BedrockBackend.builder().apiKey(API_KEY).region(Region.of(invalidRegion)).build()
+        assertThatThrownBy { backend.baseUrl() }
+            .isExactlyInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("`region` must be a valid single hostname label")
+        assertThatThrownBy { AnthropicOkHttpClient.builder().backend(backend).build() }
+            .isExactlyInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("`region` must be a valid single hostname label")
+    }
 }

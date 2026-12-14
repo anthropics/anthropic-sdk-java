@@ -43,6 +43,7 @@ private constructor(
         private const val HEADER_ANTHROPIC_VERSION = "anthropic-version"
         private const val HEADER_AUTHORIZATION = "Authorization"
         private const val SCOPE = "https://www.googleapis.com/auth/cloud-platform"
+        private val HOST_LABEL_REGEX = Regex("^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 
         @JvmStatic fun builder() = Builder()
 
@@ -57,7 +58,12 @@ private constructor(
                 "global" -> "https://aiplatform.googleapis.com"
                 "us" -> "https://aiplatform.us.rep.googleapis.com"
                 "eu" -> "https://aiplatform.eu.rep.googleapis.com"
-                else -> "https://$region-aiplatform.googleapis.com"
+                else -> {
+                    require(HOST_LABEL_REGEX.matches(region)) {
+                        "`region` must be a valid single hostname label, but was \"$region\"."
+                    }
+                    "https://$region-aiplatform.googleapis.com"
+                }
             }
 
     override fun openTelemetryProviderName(): String = "gcp.vertex_ai"
