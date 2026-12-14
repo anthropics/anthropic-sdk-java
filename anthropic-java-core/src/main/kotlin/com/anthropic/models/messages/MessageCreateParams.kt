@@ -1643,6 +1643,17 @@ private constructor(
                             AttributeKey.stringKey("anthropic.message.stop_reason"),
                             response._stopReason().asKnown().getOrNull()?._value(),
                         )
+                        .putField(
+                            AttributeKey.stringKey("anthropic.message.stop_details.category"),
+                            response
+                                ._stopDetails()
+                                .asKnown()
+                                .getOrNull()
+                                ?._category()
+                                ?.asKnown()
+                                ?.getOrNull()
+                                ?._value(),
+                        )
                         .build()
                 } else {
                     Attributes.empty()
