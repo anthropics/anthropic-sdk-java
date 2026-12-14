@@ -229,6 +229,8 @@ private constructor(
 
         requestOptions.followRedirects().getOrNull()?.let { clientBuilder.followRedirects(it) }
 
+        request.headers.requireValidValues()
+
         val client = clientBuilder.build()
         return client.newCall(request.toRequest(client))
     }
@@ -431,6 +433,17 @@ private fun HttpRequest.toRequest(client: okhttp3.OkHttpClient?): Request {
 
     return builder.build()
 }
+
+/** OkHttp refuses the same characters, but its error can quote the value, which may be a secret. */
+private fun Headers.requireValidValues() =
+    names().forEach { name ->
+        values(name).forEach { value ->
+            val index = value.indexOfFirst { it != '\t' && it !in ' '..'~' }
+            require(index == -1) {
+                "The value of the `$name` header contains a line break or another invalid character at index $index"
+            }
+        }
+    }
 
 /** `OkHttpClient` always requires a request body for some methods. */
 private fun requiresBody(method: HttpMethod): Boolean =

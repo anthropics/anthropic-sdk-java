@@ -90,6 +90,45 @@ internal class OkHttpClientTest {
         )
     }
 
+    @TestFactory
+    fun whenAHeaderValueIsInvalid_namesTheHeaderAndNotTheValue(): List<DynamicTest> =
+        listOf("\n", "\r\n", "\nX-Other: 1", "\u007f", "é").map { suffix ->
+            dynamicTest(suffix.map(Char::code).toString()) {
+                val request =
+                    HttpRequest.builder()
+                        .method(HttpMethod.GET)
+                        .baseUrl(baseUrl)
+                        .putHeader("X-Key", "made-up-secret$suffix")
+                        .build()
+                val message =
+                    "The value of the `X-Key` header contains a line break or another invalid character at index 14"
+
+                assertThatThrownBy { httpClient.execute(request) }
+                    .isInstanceOf(IllegalArgumentException::class.java)
+                    .hasMessage(message)
+                    .hasNoCause()
+                assertThatThrownBy { httpClient.executeAsync(request) }
+                    .isInstanceOf(IllegalArgumentException::class.java)
+                    .hasMessage(message)
+                    .hasNoCause()
+            }
+        }
+
+    @Test
+    fun execute_sendsAHeaderValueWithTabsSpacesAndPunctuation() {
+        stubFor(get(anyUrl()).willReturn(ok()))
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl(baseUrl)
+                .putHeader("X-Key", "a\tb c~")
+                .build()
+
+        httpClient.execute(request).close()
+
+        verify(getRequestedFor(anyUrl()).withHeader("X-Key", equalTo("a\tb c~")))
+    }
+
     @Test
     fun whenTheConnectionIsRefused_namesTheHostAndTheInnermostCause() {
         Socket().use { neverListens ->
