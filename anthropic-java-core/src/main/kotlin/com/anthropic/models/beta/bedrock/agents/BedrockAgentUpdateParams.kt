@@ -133,7 +133,7 @@ private constructor(
 
     /**
      * Tool configurations available to the agent. Full replacement. Omit to preserve; send empty
-     * array or null to clear. Maximum 128. `web_fetch` and `web_search` are not supported on Amazon
+     * array or null to clear. Maximum 256. `web_fetch` and `web_search` are not supported on Amazon
      * Bedrock: a `configs` entry that names either fails with a 400 error.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -528,7 +528,7 @@ private constructor(
 
         /**
          * Tool configurations available to the agent. Full replacement. Omit to preserve; send
-         * empty array or null to clear. Maximum 128. `web_fetch` and `web_search` are not supported
+         * empty array or null to clear. Maximum 256. `web_fetch` and `web_search` are not supported
          * on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
          */
         fun tools(tools: List<BetaManagedAgentsBedrockAgentToolParams>?) = apply {
@@ -937,7 +937,7 @@ private constructor(
 
         /**
          * Tool configurations available to the agent. Full replacement. Omit to preserve; send
-         * empty array or null to clear. Maximum 128. `web_fetch` and `web_search` are not supported
+         * empty array or null to clear. Maximum 256. `web_fetch` and `web_search` are not supported
          * on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
@@ -1334,7 +1334,7 @@ private constructor(
 
             /**
              * Tool configurations available to the agent. Full replacement. Omit to preserve; send
-             * empty array or null to clear. Maximum 128. `web_fetch` and `web_search` are not
+             * empty array or null to clear. Maximum 256. `web_fetch` and `web_search` are not
              * supported on Amazon Bedrock: a `configs` entry that names either fails with a 400
              * error.
              */

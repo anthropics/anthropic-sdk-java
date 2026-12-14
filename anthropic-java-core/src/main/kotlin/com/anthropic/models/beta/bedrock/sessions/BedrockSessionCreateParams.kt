@@ -86,9 +86,9 @@ private constructor(
      * Enforced spend ceiling for the session. Omit to create an uncapped session. Every model the
      * session can run (the agent's model and the model of each agent in its `multiagent` roster)
      * must have a list price, or the request fails with a 400 error. If the service does not
-     * support this field, the request fails with a 400 error that says `budget` is an unknown
-     * field, and the session is not created. A retry does not help. A session created without this
-     * field has no spend ceiling, so send the request again without it only if you accept that.
+     * support this field, the request fails with a 400 error that names `budget`, and the session
+     * is not created. A retry does not help. A session created without this field has no spend
+     * ceiling, so send the request again without it only if you accept that.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -389,10 +389,9 @@ private constructor(
          * Enforced spend ceiling for the session. Omit to create an uncapped session. Every model
          * the session can run (the agent's model and the model of each agent in its `multiagent`
          * roster) must have a list price, or the request fails with a 400 error. If the service
-         * does not support this field, the request fails with a 400 error that says `budget` is an
-         * unknown field, and the session is not created. A retry does not help. A session created
-         * without this field has no spend ceiling, so send the request again without it only if you
-         * accept that.
+         * does not support this field, the request fails with a 400 error that names `budget`, and
+         * the session is not created. A retry does not help. A session created without this field
+         * has no spend ceiling, so send the request again without it only if you accept that.
          */
         fun budget(budget: BetaManagedAgentsBudgetLimit) = apply { body.budget(budget) }
 
@@ -950,10 +949,9 @@ private constructor(
          * Enforced spend ceiling for the session. Omit to create an uncapped session. Every model
          * the session can run (the agent's model and the model of each agent in its `multiagent`
          * roster) must have a list price, or the request fails with a 400 error. If the service
-         * does not support this field, the request fails with a 400 error that says `budget` is an
-         * unknown field, and the session is not created. A retry does not help. A session created
-         * without this field has no spend ceiling, so send the request again without it only if you
-         * accept that.
+         * does not support this field, the request fails with a 400 error that names `budget`, and
+         * the session is not created. A retry does not help. A session created without this field
+         * has no spend ceiling, so send the request again without it only if you accept that.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1258,9 +1256,9 @@ private constructor(
              * model the session can run (the agent's model and the model of each agent in its
              * `multiagent` roster) must have a list price, or the request fails with a 400 error.
              * If the service does not support this field, the request fails with a 400 error that
-             * says `budget` is an unknown field, and the session is not created. A retry does not
-             * help. A session created without this field has no spend ceiling, so send the request
-             * again without it only if you accept that.
+             * names `budget`, and the session is not created. A retry does not help. A session
+             * created without this field has no spend ceiling, so send the request again without it
+             * only if you accept that.
              */
             fun budget(budget: BetaManagedAgentsBudgetLimit) = budget(JsonField.of(budget))
 

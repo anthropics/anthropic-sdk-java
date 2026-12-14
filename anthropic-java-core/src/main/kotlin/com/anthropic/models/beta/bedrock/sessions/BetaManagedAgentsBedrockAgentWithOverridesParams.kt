@@ -137,7 +137,7 @@ private constructor(
 
     /**
      * Replacement tool list. Full replacement: the provided array becomes the tool configuration.
-     * Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 128.
+     * Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 256.
      * `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that
      * names either fails with a 400 error.
      *
@@ -466,7 +466,7 @@ private constructor(
         /**
          * Replacement tool list. Full replacement: the provided array becomes the tool
          * configuration. Send an empty array or null to clear; omit to preserve the agent's tools.
-         * Maximum 128. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a
+         * Maximum 256. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a
          * `configs` entry that names either fails with a 400 error.
          */
         fun tools(tools: List<BetaManagedAgentsBedrockAgentToolParams>?) =

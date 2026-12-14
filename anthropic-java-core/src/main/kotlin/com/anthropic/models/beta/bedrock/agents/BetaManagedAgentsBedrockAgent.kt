@@ -260,11 +260,10 @@ private constructor(
     /**
      * The IAM role that a session of this agent can take when its create-session request names no
      * role (see the text of `execution_identity` on create session), as an object: `{"type":
-     * "aws_role", "role_arn": "<role ARN>"}`. It is set when the agent is created and never
-     * changes, so every version returns the same value. A different role needs a new agent. This
-     * field does not limit the roles of the agent's sessions: a create-session request can name
-     * another role. It is not the execution role of the session's sandbox. This field is null only
-     * for an agent that was stored with no role, which no request can create.
+     * "aws_role", "role_arn": "<role ARN>"}`. This field does not limit the roles of the agent's
+     * sessions: a create-session request can name another role. It is not the execution role of the
+     * session's sandbox. This field is null only for an agent that was stored with no role, which
+     * no request can create.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -888,11 +887,10 @@ private constructor(
         /**
          * The IAM role that a session of this agent can take when its create-session request names
          * no role (see the text of `execution_identity` on create session), as an object: `{"type":
-         * "aws_role", "role_arn": "<role ARN>"}`. It is set when the agent is created and never
-         * changes, so every version returns the same value. A different role needs a new agent.
-         * This field does not limit the roles of the agent's sessions: a create-session request can
-         * name another role. It is not the execution role of the session's sandbox. This field is
-         * null only for an agent that was stored with no role, which no request can create.
+         * "aws_role", "role_arn": "<role ARN>"}`. This field does not limit the roles of the
+         * agent's sessions: a create-session request can name another role. It is not the execution
+         * role of the session's sandbox. This field is null only for an agent that was stored with
+         * no role, which no request can create.
          */
         fun executionIdentity(executionIdentity: BetaManagedAgentsBedrockExecutionIdentity?) =
             executionIdentity(JsonField.ofNullable(executionIdentity))
