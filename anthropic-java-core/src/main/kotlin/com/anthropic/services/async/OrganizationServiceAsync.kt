@@ -11,6 +11,8 @@ import com.anthropic.services.async.organization.ComplianceSettingServiceAsync
 import com.anthropic.services.async.organization.ExternalKeyServiceAsync
 import com.anthropic.services.async.organization.FederationServiceAsync
 import com.anthropic.services.async.organization.InviteServiceAsync
+import com.anthropic.services.async.organization.PluginMarketplaceServiceAsync
+import com.anthropic.services.async.organization.PluginServiceAsync
 import com.anthropic.services.async.organization.RateLimitServiceAsync
 import com.anthropic.services.async.organization.RbacGroupServiceAsync
 import com.anthropic.services.async.organization.RbacRoleServiceAsync
@@ -60,6 +62,10 @@ interface OrganizationServiceAsync {
     fun rbacGroups(): RbacGroupServiceAsync
 
     fun rbacRoles(): RbacRoleServiceAsync
+
+    fun plugins(): PluginServiceAsync
+
+    fun pluginMarketplaces(): PluginMarketplaceServiceAsync
 
     /** Retrieve information about the organization associated with the authenticated API key. */
     fun retrieve(): CompletableFuture<OrganizationInfo> =
@@ -120,6 +126,10 @@ interface OrganizationServiceAsync {
         fun rbacGroups(): RbacGroupServiceAsync.WithRawResponse
 
         fun rbacRoles(): RbacRoleServiceAsync.WithRawResponse
+
+        fun plugins(): PluginServiceAsync.WithRawResponse
+
+        fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `get /v1/organizations/me`, but is otherwise the same as

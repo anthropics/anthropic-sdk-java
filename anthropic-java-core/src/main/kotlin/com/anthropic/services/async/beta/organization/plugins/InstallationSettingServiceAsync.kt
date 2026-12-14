@@ -8,7 +8,7 @@ import com.anthropic.models.beta.organization.plugins.installationsettings.BetaP
 import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingListPageAsync
 import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingListParams
 import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingRemoveParams
-import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingSetParams
+import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingUpdateParams
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -27,6 +27,54 @@ interface InstallationSettingServiceAsync {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): InstallationSettingServiceAsync
 
     /**
+     * Set or change an organization-owned Plugin's installation setting for the whole organization
+     * or for one RBAC Group.
+     *
+     * Writing the value a target already holds of its own changes nothing.
+     *
+     * A member-owned Plugin has shares instead of installation settings, so this path returns 404
+     * for one.
+     *
+     * Send a Plugin's installation-setting writes one at a time. If several writes for the same
+     * Plugin arrive at the same time, the server handles them one after another and can answer some
+     * of them with `503` instead of applying them. That `503` carries `x-should-retry: true`, and
+     * the write is safe to repeat: wait a second or two, then send it again.
+     *
+     * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
+     *
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
+     *
+     * @throws com.anthropic.models.SandboxEgressRestrictedException
+     */
+    fun update(
+        target: String,
+        params: InstallationSettingUpdateParams,
+    ): CompletableFuture<BetaPluginInstallationSetting> =
+        update(target, params, RequestOptions.none())
+
+    /** @see update */
+    fun update(
+        target: String,
+        params: InstallationSettingUpdateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<BetaPluginInstallationSetting> =
+        update(params.toBuilder().target(target).build(), requestOptions)
+
+    /** @see update */
+    fun update(
+        params: InstallationSettingUpdateParams
+    ): CompletableFuture<BetaPluginInstallationSetting> = update(params, RequestOptions.none())
+
+    /** @see update */
+    fun update(
+        params: InstallationSettingUpdateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<BetaPluginInstallationSetting>
+
+    /**
      * List an organization-owned Plugin's installation settings, which say which members it is for,
      * most recently created first.
      *
@@ -37,10 +85,10 @@ interface InstallationSettingServiceAsync {
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
      * or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      */
     fun list(pluginId: String): CompletableFuture<InstallationSettingListPageAsync> =
         list(pluginId, InstallationSettingListParams.none())
@@ -98,10 +146,10 @@ interface InstallationSettingServiceAsync {
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      *
      * @throws com.anthropic.models.SandboxEgressRestrictedException
      */
@@ -132,53 +180,6 @@ interface InstallationSettingServiceAsync {
     ): CompletableFuture<BetaDeletedPluginInstallationSetting>
 
     /**
-     * Set or change an organization-owned Plugin's installation setting for the whole organization
-     * or for one RBAC Group.
-     *
-     * Writing the value a target already holds of its own changes nothing.
-     *
-     * A member-owned Plugin has shares instead of installation settings, so this path returns 404
-     * for one.
-     *
-     * Send a Plugin's installation-setting writes one at a time. If several writes for the same
-     * Plugin arrive at the same time, the server handles them one after another and can answer some
-     * of them with `503` instead of applying them. That `503` carries `x-should-retry: true`, and
-     * the write is safe to repeat: wait a second or two, then send it again.
-     *
-     * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
-     *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
-     *
-     * @throws com.anthropic.models.SandboxEgressRestrictedException
-     */
-    fun set(
-        target: String,
-        params: InstallationSettingSetParams,
-    ): CompletableFuture<BetaPluginInstallationSetting> = set(target, params, RequestOptions.none())
-
-    /** @see set */
-    fun set(
-        target: String,
-        params: InstallationSettingSetParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<BetaPluginInstallationSetting> =
-        set(params.toBuilder().target(target).build(), requestOptions)
-
-    /** @see set */
-    fun set(
-        params: InstallationSettingSetParams
-    ): CompletableFuture<BetaPluginInstallationSetting> = set(params, RequestOptions.none())
-
-    /** @see set */
-    fun set(
-        params: InstallationSettingSetParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<BetaPluginInstallationSetting>
-
-    /**
      * A view of [InstallationSettingServiceAsync] that provides access to raw HTTP responses for
      * each method.
      */
@@ -192,6 +193,37 @@ interface InstallationSettingServiceAsync {
         fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): InstallationSettingServiceAsync.WithRawResponse
+
+        /**
+         * Returns a raw HTTP response for `post
+         * /v1/organizations/plugins/{plugin_id}/installation_settings/{target}`, but is otherwise
+         * the same as [InstallationSettingServiceAsync.update].
+         */
+        fun update(
+            target: String,
+            params: InstallationSettingUpdateParams,
+        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> =
+            update(target, params, RequestOptions.none())
+
+        /** @see update */
+        fun update(
+            target: String,
+            params: InstallationSettingUpdateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> =
+            update(params.toBuilder().target(target).build(), requestOptions)
+
+        /** @see update */
+        fun update(
+            params: InstallationSettingUpdateParams
+        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> =
+            update(params, RequestOptions.none())
+
+        /** @see update */
+        fun update(
+            params: InstallationSettingUpdateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>>
 
         /**
          * Returns a raw HTTP response for `get
@@ -267,36 +299,5 @@ interface InstallationSettingServiceAsync {
             params: InstallationSettingRemoveParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<BetaDeletedPluginInstallationSetting>>
-
-        /**
-         * Returns a raw HTTP response for `post
-         * /v1/organizations/plugins/{plugin_id}/installation_settings/{target}`, but is otherwise
-         * the same as [InstallationSettingServiceAsync.set].
-         */
-        fun set(
-            target: String,
-            params: InstallationSettingSetParams,
-        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> =
-            set(target, params, RequestOptions.none())
-
-        /** @see set */
-        fun set(
-            target: String,
-            params: InstallationSettingSetParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> =
-            set(params.toBuilder().target(target).build(), requestOptions)
-
-        /** @see set */
-        fun set(
-            params: InstallationSettingSetParams
-        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>> =
-            set(params, RequestOptions.none())
-
-        /** @see set */
-        fun set(
-            params: InstallationSettingSetParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<BetaPluginInstallationSetting>>
     }
 }

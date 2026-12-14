@@ -3,6 +3,7 @@ package com.anthropic.models.beta.organization.pluginmarketplaces
 import com.anthropic.core.http.Headers
 import com.anthropic.core.http.QueryParams
 import com.anthropic.models.beta.AnthropicBeta
+import com.anthropic.models.beta.organization.plugins.BetaPluginOwnerType
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -13,9 +14,9 @@ internal class PluginMarketplaceListParamsTest {
         PluginMarketplaceListParams.builder()
             .limit(1L)
             .organizationId("organization_id")
-            .ownerType(PluginMarketplaceListParams.OwnerType.ORGANIZATION)
+            .ownerType(BetaPluginOwnerType.ORGANIZATION)
             .page("page")
-            .source(PluginMarketplaceListParams.Source.DIRECTORY)
+            .source(BetaPluginMarketplaceSource.DIRECTORY)
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
             .build()
     }
@@ -26,9 +27,9 @@ internal class PluginMarketplaceListParamsTest {
             PluginMarketplaceListParams.builder()
                 .limit(1L)
                 .organizationId("organization_id")
-                .ownerType(PluginMarketplaceListParams.OwnerType.ORGANIZATION)
+                .ownerType(BetaPluginOwnerType.ORGANIZATION)
                 .page("page")
-                .source(PluginMarketplaceListParams.Source.DIRECTORY)
+                .source(BetaPluginMarketplaceSource.DIRECTORY)
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .build()
 
@@ -37,10 +38,7 @@ internal class PluginMarketplaceListParamsTest {
         assertThat(headers)
             .isEqualTo(
                 Headers.builder()
-                    .put(
-                        "anthropic-beta",
-                        listOf("computer-use-2024-10-22", "ce-plugins-2026-09-01").joinToString(","),
-                    )
+                    .put("anthropic-beta", listOf("computer-use-2024-10-22").joinToString(","))
                     .build()
             )
     }
@@ -60,9 +58,9 @@ internal class PluginMarketplaceListParamsTest {
             PluginMarketplaceListParams.builder()
                 .limit(1L)
                 .organizationId("organization_id")
-                .ownerType(PluginMarketplaceListParams.OwnerType.ORGANIZATION)
+                .ownerType(BetaPluginOwnerType.ORGANIZATION)
                 .page("page")
-                .source(PluginMarketplaceListParams.Source.DIRECTORY)
+                .source(BetaPluginMarketplaceSource.DIRECTORY)
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
                 .build()
 

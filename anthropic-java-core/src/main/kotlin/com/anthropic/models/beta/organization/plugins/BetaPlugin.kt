@@ -1,28 +1,17 @@
 package com.anthropic.models.beta.organization.plugins
 
-import com.anthropic.core.BaseDeserializer
-import com.anthropic.core.BaseSerializer
-import com.anthropic.core.Enum
 import com.anthropic.core.ExcludeMissing
 import com.anthropic.core.JsonField
 import com.anthropic.core.JsonMissing
 import com.anthropic.core.JsonValue
 import com.anthropic.core.checkKnown
 import com.anthropic.core.checkRequired
-import com.anthropic.core.getOrThrow
 import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.ObjectCodec
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.SerializerProvider
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
 import java.util.Collections
 import java.util.Objects
@@ -36,17 +25,17 @@ private constructor(
     private val components: JsonField<List<BetaPluginComponent>>,
     private val contentScan: JsonField<BetaPluginContentScan>,
     private val createdAt: JsonField<OffsetDateTime>,
-    private val createdBy: JsonField<CreatedBy>,
+    private val createdBy: JsonField<BetaPluginActor>,
     private val description: JsonField<String>,
     private val displayName: JsonField<String>,
     private val latestVersionId: JsonField<String>,
     private val manifestVersion: JsonField<String>,
     private val marketplaceId: JsonField<String>,
     private val name: JsonField<String>,
-    private val organizationInstallationPreference: JsonField<OrganizationInstallationPreference>,
+    private val organizationInstallationPreference: JsonField<BetaPluginInstallationPreference>,
     private val organizationInstallationPreferenceInherited: JsonField<Boolean>,
-    private val owner: JsonField<Owner>,
-    private val reach: JsonField<Reach>,
+    private val owner: JsonField<BetaPluginOwner>,
+    private val reach: JsonField<BetaPluginReach>,
     private val servedVersionId: JsonField<String>,
     private val servedVersionPinned: JsonField<Boolean>,
     private val type: JsonValue,
@@ -68,7 +57,7 @@ private constructor(
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("created_by")
         @ExcludeMissing
-        createdBy: JsonField<CreatedBy> = JsonMissing.of(),
+        createdBy: JsonField<BetaPluginActor> = JsonMissing.of(),
         @JsonProperty("description")
         @ExcludeMissing
         description: JsonField<String> = JsonMissing.of(),
@@ -87,13 +76,13 @@ private constructor(
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("organization_installation_preference")
         @ExcludeMissing
-        organizationInstallationPreference: JsonField<OrganizationInstallationPreference> =
+        organizationInstallationPreference: JsonField<BetaPluginInstallationPreference> =
             JsonMissing.of(),
         @JsonProperty("organization_installation_preference_inherited")
         @ExcludeMissing
         organizationInstallationPreferenceInherited: JsonField<Boolean> = JsonMissing.of(),
-        @JsonProperty("owner") @ExcludeMissing owner: JsonField<Owner> = JsonMissing.of(),
-        @JsonProperty("reach") @ExcludeMissing reach: JsonField<Reach> = JsonMissing.of(),
+        @JsonProperty("owner") @ExcludeMissing owner: JsonField<BetaPluginOwner> = JsonMissing.of(),
+        @JsonProperty("reach") @ExcludeMissing reach: JsonField<BetaPluginReach> = JsonMissing.of(),
         @JsonProperty("served_version_id")
         @ExcludeMissing
         servedVersionId: JsonField<String> = JsonMissing.of(),
@@ -165,7 +154,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun createdBy(): Optional<CreatedBy> = createdBy.getOptional("created_by")
+    fun createdBy(): Optional<BetaPluginActor> = createdBy.getOptional("created_by")
 
     /**
      * The served version's description.
@@ -228,7 +217,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun organizationInstallationPreference(): Optional<OrganizationInstallationPreference> =
+    fun organizationInstallationPreference(): Optional<BetaPluginInstallationPreference> =
         organizationInstallationPreference.getOptional("organization_installation_preference")
 
     /**
@@ -251,7 +240,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun owner(): Owner = owner.getRequired("owner")
+    fun owner(): BetaPluginOwner = owner.getRequired("owner")
 
     /**
      * How far the served version reaches, or `null` if it is not classified.
@@ -279,7 +268,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun reach(): Optional<Reach> = reach.getOptional("reach")
+    fun reach(): Optional<BetaPluginReach> = reach.getOptional("reach")
 
     /**
      * The version claude.ai serves to members.
@@ -363,7 +352,9 @@ private constructor(
      *
      * Unlike [createdBy], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("created_by") @ExcludeMissing fun _createdBy(): JsonField<CreatedBy> = createdBy
+    @JsonProperty("created_by")
+    @ExcludeMissing
+    fun _createdBy(): JsonField<BetaPluginActor> = createdBy
 
     /**
      * Returns the raw JSON value of [description].
@@ -423,7 +414,7 @@ private constructor(
      */
     @JsonProperty("organization_installation_preference")
     @ExcludeMissing
-    fun _organizationInstallationPreference(): JsonField<OrganizationInstallationPreference> =
+    fun _organizationInstallationPreference(): JsonField<BetaPluginInstallationPreference> =
         organizationInstallationPreference
 
     /**
@@ -442,14 +433,14 @@ private constructor(
      *
      * Unlike [owner], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("owner") @ExcludeMissing fun _owner(): JsonField<Owner> = owner
+    @JsonProperty("owner") @ExcludeMissing fun _owner(): JsonField<BetaPluginOwner> = owner
 
     /**
      * Returns the raw JSON value of [reach].
      *
      * Unlike [reach], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("reach") @ExcludeMissing fun _reach(): JsonField<Reach> = reach
+    @JsonProperty("reach") @ExcludeMissing fun _reach(): JsonField<BetaPluginReach> = reach
 
     /**
      * Returns the raw JSON value of [servedVersionId].
@@ -528,7 +519,7 @@ private constructor(
         private var components: JsonField<MutableList<BetaPluginComponent>>? = null
         private var contentScan: JsonField<BetaPluginContentScan>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
-        private var createdBy: JsonField<CreatedBy>? = null
+        private var createdBy: JsonField<BetaPluginActor>? = null
         private var description: JsonField<String>? = null
         private var displayName: JsonField<String>? = null
         private var latestVersionId: JsonField<String>? = null
@@ -536,11 +527,11 @@ private constructor(
         private var marketplaceId: JsonField<String>? = null
         private var name: JsonField<String>? = null
         private var organizationInstallationPreference:
-            JsonField<OrganizationInstallationPreference>? =
+            JsonField<BetaPluginInstallationPreference>? =
             null
         private var organizationInstallationPreferenceInherited: JsonField<Boolean>? = null
-        private var owner: JsonField<Owner>? = null
-        private var reach: JsonField<Reach>? = null
+        private var owner: JsonField<BetaPluginOwner>? = null
+        private var reach: JsonField<BetaPluginReach>? = null
         private var servedVersionId: JsonField<String>? = null
         private var servedVersionPinned: JsonField<Boolean>? = null
         private var type: JsonValue = JsonValue.from("plugin")
@@ -647,25 +638,25 @@ private constructor(
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
         /** Who created the Plugin; null when no creator is recorded. */
-        fun createdBy(createdBy: CreatedBy?) = createdBy(JsonField.ofNullable(createdBy))
+        fun createdBy(createdBy: BetaPluginActor?) = createdBy(JsonField.ofNullable(createdBy))
 
         /** Alias for calling [Builder.createdBy] with `createdBy.orElse(null)`. */
-        fun createdBy(createdBy: Optional<CreatedBy>) = createdBy(createdBy.getOrNull())
+        fun createdBy(createdBy: Optional<BetaPluginActor>) = createdBy(createdBy.getOrNull())
 
         /**
          * Sets [Builder.createdBy] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.createdBy] with a well-typed [CreatedBy] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.createdBy] with a well-typed [BetaPluginActor] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun createdBy(createdBy: JsonField<CreatedBy>) = apply { this.createdBy = createdBy }
+        fun createdBy(createdBy: JsonField<BetaPluginActor>) = apply { this.createdBy = createdBy }
 
-        /** Alias for calling [createdBy] with `CreatedBy.ofUserActor(userActor)`. */
-        fun createdBy(userActor: BetaPluginUserActor) = createdBy(CreatedBy.ofUserActor(userActor))
+        /** Alias for calling [createdBy] with `BetaPluginActor.ofUser(user)`. */
+        fun createdBy(user: BetaPluginUserActor) = createdBy(BetaPluginActor.ofUser(user))
 
-        /** Alias for calling [createdBy] with `CreatedBy.ofApiActor(apiActor)`. */
-        fun createdBy(apiActor: BetaPluginApiActor) = createdBy(CreatedBy.ofApiActor(apiActor))
+        /** Alias for calling [createdBy] with `BetaPluginActor.ofApi(api)`. */
+        fun createdBy(api: BetaPluginApiActor) = createdBy(BetaPluginActor.ofApi(api))
 
         /**
          * Alias for calling [createdBy] with the following:
@@ -675,7 +666,7 @@ private constructor(
          *     .build()
          * ```
          */
-        fun apiActorCreatedBy(apiKeyId: String) =
+        fun apiCreatedBy(apiKeyId: String) =
             createdBy(BetaPluginApiActor.builder().apiKeyId(apiKeyId).build())
 
         /** The served version's description. */
@@ -782,7 +773,7 @@ private constructor(
          * not yet name is returned as stored.
          */
         fun organizationInstallationPreference(
-            organizationInstallationPreference: OrganizationInstallationPreference?
+            organizationInstallationPreference: BetaPluginInstallationPreference?
         ) =
             organizationInstallationPreference(
                 JsonField.ofNullable(organizationInstallationPreference)
@@ -793,18 +784,18 @@ private constructor(
          * `organizationInstallationPreference.orElse(null)`.
          */
         fun organizationInstallationPreference(
-            organizationInstallationPreference: Optional<OrganizationInstallationPreference>
+            organizationInstallationPreference: Optional<BetaPluginInstallationPreference>
         ) = organizationInstallationPreference(organizationInstallationPreference.getOrNull())
 
         /**
          * Sets [Builder.organizationInstallationPreference] to an arbitrary JSON value.
          *
          * You should usually call [Builder.organizationInstallationPreference] with a well-typed
-         * [OrganizationInstallationPreference] value instead. This method is primarily for setting
+         * [BetaPluginInstallationPreference] value instead. This method is primarily for setting
          * the field to an undocumented or not yet supported value.
          */
         fun organizationInstallationPreference(
-            organizationInstallationPreference: JsonField<OrganizationInstallationPreference>
+            organizationInstallationPreference: JsonField<BetaPluginInstallationPreference>
         ) = apply { this.organizationInstallationPreference = organizationInstallationPreference }
 
         /**
@@ -860,22 +851,23 @@ private constructor(
          * Who owns the Plugin: the organization, or the member whose personal plugin marketplace it
          * lives in.
          */
-        fun owner(owner: Owner) = owner(JsonField.of(owner))
+        fun owner(owner: BetaPluginOwner) = owner(JsonField.of(owner))
 
         /**
          * Sets [Builder.owner] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.owner] with a well-typed [Owner] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.owner] with a well-typed [BetaPluginOwner] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun owner(owner: JsonField<Owner>) = apply { this.owner = owner }
+        fun owner(owner: JsonField<BetaPluginOwner>) = apply { this.owner = owner }
 
-        /** Alias for calling [owner] with `Owner.ofOrganization(organization)`. */
+        /** Alias for calling [owner] with `BetaPluginOwner.ofOrganization(organization)`. */
         fun owner(organization: BetaPluginOwnerOrganization) =
-            owner(Owner.ofOrganization(organization))
+            owner(BetaPluginOwner.ofOrganization(organization))
 
-        /** Alias for calling [owner] with `Owner.ofUser(user)`. */
-        fun owner(user: BetaPluginOwnerUser) = owner(Owner.ofUser(user))
+        /** Alias for calling [owner] with `BetaPluginOwner.ofUser(user)`. */
+        fun owner(user: BetaPluginOwnerUser) = owner(BetaPluginOwner.ofUser(user))
 
         /**
          * Alias for calling [owner] with the following:
@@ -911,18 +903,19 @@ private constructor(
          * today would be `privileged`, `remote`, or `null`, or `privileged` where they would be
          * `contained` or `remote`.
          */
-        fun reach(reach: Reach?) = reach(JsonField.ofNullable(reach))
+        fun reach(reach: BetaPluginReach?) = reach(JsonField.ofNullable(reach))
 
         /** Alias for calling [Builder.reach] with `reach.orElse(null)`. */
-        fun reach(reach: Optional<Reach>) = reach(reach.getOrNull())
+        fun reach(reach: Optional<BetaPluginReach>) = reach(reach.getOrNull())
 
         /**
          * Sets [Builder.reach] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.reach] with a well-typed [Reach] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.reach] with a well-typed [BetaPluginReach] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun reach(reach: JsonField<Reach>) = apply { this.reach = reach }
+        fun reach(reach: JsonField<BetaPluginReach>) = apply { this.reach = reach }
 
         /** The version claude.ai serves to members. */
         fun servedVersionId(servedVersionId: String) =
@@ -1145,1084 +1138,6 @@ private constructor(
             (if (servedVersionPinned.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("plugin")) 1 else 0 } +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
-
-    /** Who created the Plugin; null when no creator is recorded. */
-    @JsonDeserialize(using = CreatedBy.Deserializer::class)
-    @JsonSerialize(using = CreatedBy.Serializer::class)
-    class CreatedBy
-    private constructor(
-        private val userActor: BetaPluginUserActor? = null,
-        private val apiActor: BetaPluginApiActor? = null,
-        private val _json: JsonValue? = null,
-    ) {
-
-        fun type(): Type =
-            when {
-                userActor != null -> Type.USER_ACTOR
-                apiActor != null -> Type.API_ACTOR
-                else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
-            }
-
-        fun userActor(): Optional<BetaPluginUserActor> = Optional.ofNullable(userActor)
-
-        fun apiActor(): Optional<BetaPluginApiActor> = Optional.ofNullable(apiActor)
-
-        fun isUserActor(): Boolean = userActor != null
-
-        fun isApiActor(): Boolean = apiActor != null
-
-        fun asUserActor(): BetaPluginUserActor = userActor.getOrThrow("userActor")
-
-        fun asApiActor(): BetaPluginApiActor = apiActor.getOrThrow("apiActor")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of
-         * the SDK gracefully, consider overriding [Visitor.unknown]:
-         * ```java
-         * import com.anthropic.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = createdBy.accept(new CreatedBy.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitUserActor(BetaPluginUserActor userActor) {
-         *         return Optional.of(userActor.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws AnthropicInvalidDataException if [Visitor.unknown] is not overridden in [visitor]
-         *   and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                userActor != null -> visitor.visitUserActor(userActor)
-                apiActor != null -> visitor.visitApiActor(apiActor)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): CreatedBy = apply {
-            if (validated) {
-                return@apply
-            }
-
-            when {
-                userActor != null -> userActor.validate()
-                apiActor != null -> apiActor.validate()
-                else -> throw AnthropicInvalidDataException("Unknown CreatedBy: $_json")
-            }
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            when {
-                userActor != null -> userActor.validity()
-                apiActor != null -> apiActor.validity()
-                else -> 0
-            }
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is CreatedBy && userActor == other.userActor && apiActor == other.apiActor
-        }
-
-        override fun hashCode(): Int = Objects.hash(userActor, apiActor)
-
-        override fun toString(): String =
-            when {
-                userActor != null -> "CreatedBy{userActor=$userActor}"
-                apiActor != null -> "CreatedBy{apiActor=$apiActor}"
-                _json != null -> "CreatedBy{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid CreatedBy")
-            }
-
-        companion object {
-
-            @JvmStatic
-            fun ofUserActor(userActor: BetaPluginUserActor) = CreatedBy(userActor = userActor)
-
-            @JvmStatic fun ofApiActor(apiActor: BetaPluginApiActor) = CreatedBy(apiActor = apiActor)
-
-            /**
-             * Returns an immutable instance of [CreatedBy] whose [ofApiActor] variant is built from
-             * the given required [apiKeyId].
-             */
-            @JvmStatic
-            fun ofApiActor(apiKeyId: String) = ofApiActor(BetaPluginApiActor.of(apiKeyId))
-        }
-
-        /**
-         * An interface that defines how to map each variant of [CreatedBy] to a value of type [T].
-         */
-        interface Visitor<out T> {
-
-            fun visitUserActor(userActor: BetaPluginUserActor): T
-
-            fun visitApiActor(apiActor: BetaPluginApiActor): T
-
-            /**
-             * Maps an unknown variant of [CreatedBy] to a value of type [T].
-             *
-             * An instance of [CreatedBy] can contain an unknown variant if it was deserialized from
-             * data that doesn't match any known variant. For example, if the SDK is on an older
-             * version than the API, then the API may respond with new variants that the SDK is
-             * unaware of.
-             *
-             * @throws AnthropicInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-                throw AnthropicInvalidDataException("Unknown CreatedBy: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<CreatedBy>(CreatedBy::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): CreatedBy {
-                val json = JsonValue.fromJsonNode(node)
-                val type = json.asObject().getOrNull()?.get("type")?.asString()?.getOrNull()
-
-                when (type) {
-                    "user_actor" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaPluginUserActor>())?.let {
-                            CreatedBy(userActor = it, _json = json)
-                        } ?: CreatedBy(_json = json)
-                    }
-                    "api_actor" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaPluginApiActor>())?.let {
-                            CreatedBy(apiActor = it, _json = json)
-                        } ?: CreatedBy(_json = json)
-                    }
-                }
-
-                return CreatedBy(_json = json)
-            }
-        }
-
-        internal class Serializer : BaseSerializer<CreatedBy>(CreatedBy::class) {
-
-            override fun serialize(
-                value: CreatedBy,
-                generator: JsonGenerator,
-                provider: SerializerProvider,
-            ) {
-                when {
-                    value.userActor != null -> generator.writeObject(value.userActor)
-                    value.apiActor != null -> generator.writeObject(value.apiActor)
-                    value._json != null -> generator.writeObject(value._json)
-                    else -> throw IllegalStateException("Invalid CreatedBy")
-                }
-            }
-        }
-
-        class Type private constructor(private val value: JsonField<String>) : Enum {
-
-            /**
-             * Returns this class instance's raw value.
-             *
-             * This is usually only useful if this instance was deserialized from data that doesn't
-             * match any known member, and you want to know that value. For example, if the SDK is
-             * on an older version than the API, then the API may respond with new members that the
-             * SDK is unaware of.
-             */
-            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-            companion object {
-
-                @JvmField val USER_ACTOR = Type(JsonField.of("user_actor"))
-
-                @JvmField val API_ACTOR = Type(JsonField.of("api_actor"))
-
-                @JvmStatic
-                fun of(value: String): Type =
-                    // Intern known values so `==` works
-                    when (value) {
-                        "user_actor" -> USER_ACTOR
-                        "api_actor" -> API_ACTOR
-                        else -> Type(JsonField.of(value))
-                    }
-
-                @JsonCreator
-                @JvmStatic
-                fun of(value: JsonField<String>): Type =
-                    value.asString().getOrNull()?.let { of(it) } ?: Type(value)
-            }
-
-            /** An enum containing [Type]'s known values. */
-            enum class Known {
-                USER_ACTOR,
-                API_ACTOR,
-            }
-
-            /**
-             * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
-             *
-             * An instance of [Type] can contain an unknown value in a couple of cases:
-             * - It was deserialized from data that doesn't match any known member. For example, if
-             *   the SDK is on an older version than the API, then the API may respond with new
-             *   members that the SDK is unaware of.
-             * - It was constructed with an arbitrary value using the [of] method.
-             */
-            enum class Value {
-                USER_ACTOR,
-                API_ACTOR,
-                /** An enum member indicating that [Type] was instantiated with an unknown value. */
-                _UNKNOWN,
-            }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value, or
-             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
-             *
-             * Use the [known] method instead if you're certain the value is always known or if you
-             * want to throw for the unknown case.
-             */
-            fun value(): Value =
-                when (this) {
-                    USER_ACTOR -> Value.USER_ACTOR
-                    API_ACTOR -> Value.API_ACTOR
-                    else -> Value._UNKNOWN
-                }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value.
-             *
-             * Use the [value] method instead if you're uncertain the value is always known and
-             * don't want to throw for the unknown case.
-             *
-             * @throws AnthropicInvalidDataException if this class instance's value is a not a known
-             *   member.
-             */
-            fun known(): Known =
-                when (this) {
-                    USER_ACTOR -> Known.USER_ACTOR
-                    API_ACTOR -> Known.API_ACTOR
-                    else -> throw AnthropicInvalidDataException("Unknown Type: $value")
-                }
-
-            /**
-             * Returns this class instance's primitive wire representation.
-             *
-             * This differs from the [toString] method because that method is primarily for
-             * debugging and generally doesn't throw.
-             *
-             * @throws AnthropicInvalidDataException if this class instance's value does not have
-             *   the expected primitive type.
-             */
-            fun asString(): String =
-                _value().asString().orElseThrow {
-                    AnthropicInvalidDataException("Value is not a String")
-                }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types
-             * recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
-             *
-             * @throws AnthropicInvalidDataException if any value type in this object doesn't match
-             *   its expected type.
-             */
-            fun validate(): Type = apply {
-                if (validated) {
-                    return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: AnthropicInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object
-             * recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-            override fun equals(other: Any?): Boolean {
-                if (this === other) {
-                    return true
-                }
-
-                return other is Type && value == other.value
-            }
-
-            override fun hashCode() = value.hashCode()
-
-            override fun toString() = value.toString()
-        }
-    }
-
-    /**
-     * Organization-owned Plugin: the organization-wide installation setting every member gets
-     * unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin
-     * marketplace's default. Null for a member-owned Plugin, which has shares instead. One of
-     * `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name
-     * is returned as stored.
-     */
-    class OrganizationInstallationPreference
-    private constructor(private val value: JsonField<String>) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't
-         * match any known member, and you want to know that value. For example, if the SDK is on an
-         * older version than the API, then the API may respond with new members that the SDK is
-         * unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField
-            val AUTO_INSTALL = OrganizationInstallationPreference(JsonField.of("auto_install"))
-
-            @JvmField val AVAILABLE = OrganizationInstallationPreference(JsonField.of("available"))
-
-            @JvmField
-            val NOT_AVAILABLE = OrganizationInstallationPreference(JsonField.of("not_available"))
-
-            @JvmField val REQUIRED = OrganizationInstallationPreference(JsonField.of("required"))
-
-            @JvmStatic
-            fun of(value: String): OrganizationInstallationPreference =
-                // Intern known values so `==` works
-                when (value) {
-                    "auto_install" -> AUTO_INSTALL
-                    "available" -> AVAILABLE
-                    "not_available" -> NOT_AVAILABLE
-                    "required" -> REQUIRED
-                    else -> OrganizationInstallationPreference(JsonField.of(value))
-                }
-
-            @JsonCreator
-            @JvmStatic
-            fun of(value: JsonField<String>): OrganizationInstallationPreference =
-                value.asString().getOrNull()?.let { of(it) }
-                    ?: OrganizationInstallationPreference(value)
-        }
-
-        /** An enum containing [OrganizationInstallationPreference]'s known values. */
-        enum class Known {
-            AUTO_INSTALL,
-            AVAILABLE,
-            NOT_AVAILABLE,
-            REQUIRED,
-        }
-
-        /**
-         * An enum containing [OrganizationInstallationPreference]'s known values, as well as an
-         * [_UNKNOWN] member.
-         *
-         * An instance of [OrganizationInstallationPreference] can contain an unknown value in a
-         * couple of cases:
-         * - It was deserialized from data that doesn't match any known member. For example, if the
-         *   SDK is on an older version than the API, then the API may respond with new members that
-         *   the SDK is unaware of.
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            AUTO_INSTALL,
-            AVAILABLE,
-            NOT_AVAILABLE,
-            REQUIRED,
-            /**
-             * An enum member indicating that [OrganizationInstallationPreference] was instantiated
-             * with an unknown value.
-             */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
-         * if the class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want
-         * to throw for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                AUTO_INSTALL -> Value.AUTO_INSTALL
-                AVAILABLE -> Value.AVAILABLE
-                NOT_AVAILABLE -> Value.NOT_AVAILABLE
-                REQUIRED -> Value.REQUIRED
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't
-         * want to throw for the unknown case.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value is a not a known
-         *   member.
-         */
-        fun known(): Known =
-            when (this) {
-                AUTO_INSTALL -> Known.AUTO_INSTALL
-                AVAILABLE -> Known.AVAILABLE
-                NOT_AVAILABLE -> Known.NOT_AVAILABLE
-                REQUIRED -> Known.REQUIRED
-                else ->
-                    throw AnthropicInvalidDataException(
-                        "Unknown OrganizationInstallationPreference: $value"
-                    )
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging
-         * and generally doesn't throw.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value does not have the
-         *   expected primitive type.
-         */
-        fun asString(): String =
-            _value().asString().orElseThrow {
-                AnthropicInvalidDataException("Value is not a String")
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): OrganizationInstallationPreference = apply {
-            if (validated) {
-                return@apply
-            }
-
-            known()
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is OrganizationInstallationPreference && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
-
-    /**
-     * Who owns the Plugin: the organization, or the member whose personal plugin marketplace it
-     * lives in.
-     */
-    @JsonDeserialize(using = Owner.Deserializer::class)
-    @JsonSerialize(using = Owner.Serializer::class)
-    class Owner
-    private constructor(
-        private val organization: BetaPluginOwnerOrganization? = null,
-        private val user: BetaPluginOwnerUser? = null,
-        private val _json: JsonValue? = null,
-    ) {
-
-        fun type(): Type =
-            when {
-                organization != null -> Type.ORGANIZATION
-                user != null -> Type.USER
-                else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
-            }
-
-        fun organization(): Optional<BetaPluginOwnerOrganization> =
-            Optional.ofNullable(organization)
-
-        fun user(): Optional<BetaPluginOwnerUser> = Optional.ofNullable(user)
-
-        fun isOrganization(): Boolean = organization != null
-
-        fun isUser(): Boolean = user != null
-
-        fun asOrganization(): BetaPluginOwnerOrganization = organization.getOrThrow("organization")
-
-        fun asUser(): BetaPluginOwnerUser = user.getOrThrow("user")
-
-        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-        /**
-         * Maps this instance's current variant to a value of type [T] using the given [visitor].
-         *
-         * Note that this method is _not_ forwards compatible with new variants from the API, unless
-         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of
-         * the SDK gracefully, consider overriding [Visitor.unknown]:
-         * ```java
-         * import com.anthropic.core.JsonValue;
-         * import java.util.Optional;
-         *
-         * Optional<String> result = owner.accept(new Owner.Visitor<Optional<String>>() {
-         *     @Override
-         *     public Optional<String> visitOrganization(BetaPluginOwnerOrganization organization) {
-         *         return Optional.of(organization.toString());
-         *     }
-         *
-         *     // ...
-         *
-         *     @Override
-         *     public Optional<String> unknown(JsonValue json) {
-         *         // Or inspect the `json`.
-         *         return Optional.empty();
-         *     }
-         * });
-         * ```
-         *
-         * @throws AnthropicInvalidDataException if [Visitor.unknown] is not overridden in [visitor]
-         *   and the current variant is unknown.
-         */
-        fun <T> accept(visitor: Visitor<T>): T =
-            when {
-                organization != null -> visitor.visitOrganization(organization)
-                user != null -> visitor.visitUser(user)
-                else -> visitor.unknown(_json)
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Owner = apply {
-            if (validated) {
-                return@apply
-            }
-
-            when {
-                organization != null -> organization.validate()
-                user != null -> user.validate()
-                else -> throw AnthropicInvalidDataException("Unknown Owner: $_json")
-            }
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic
-        internal fun validity(): Int =
-            when {
-                organization != null -> organization.validity()
-                user != null -> user.validity()
-                else -> 0
-            }
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is Owner && organization == other.organization && user == other.user
-        }
-
-        override fun hashCode(): Int = Objects.hash(organization, user)
-
-        override fun toString(): String =
-            when {
-                organization != null -> "Owner{organization=$organization}"
-                user != null -> "Owner{user=$user}"
-                _json != null -> "Owner{_unknown=$_json}"
-                else -> throw IllegalStateException("Invalid Owner")
-            }
-
-        companion object {
-
-            @JvmStatic
-            fun ofOrganization(organization: BetaPluginOwnerOrganization) =
-                Owner(organization = organization)
-
-            @JvmStatic fun ofUser(user: BetaPluginOwnerUser) = Owner(user = user)
-
-            /**
-             * Returns an immutable instance of [Owner] whose [ofUser] variant is built from the
-             * given required [userId].
-             */
-            @JvmStatic fun ofUser(userId: String) = ofUser(BetaPluginOwnerUser.of(userId))
-        }
-
-        /** An interface that defines how to map each variant of [Owner] to a value of type [T]. */
-        interface Visitor<out T> {
-
-            fun visitOrganization(organization: BetaPluginOwnerOrganization): T
-
-            fun visitUser(user: BetaPluginOwnerUser): T
-
-            /**
-             * Maps an unknown variant of [Owner] to a value of type [T].
-             *
-             * An instance of [Owner] can contain an unknown variant if it was deserialized from
-             * data that doesn't match any known variant. For example, if the SDK is on an older
-             * version than the API, then the API may respond with new variants that the SDK is
-             * unaware of.
-             *
-             * @throws AnthropicInvalidDataException in the default implementation.
-             */
-            fun unknown(json: JsonValue?): T {
-                throw AnthropicInvalidDataException("Unknown Owner: $json")
-            }
-        }
-
-        internal class Deserializer : BaseDeserializer<Owner>(Owner::class) {
-
-            override fun ObjectCodec.deserialize(node: JsonNode): Owner {
-                val json = JsonValue.fromJsonNode(node)
-                val type = json.asObject().getOrNull()?.get("type")?.asString()?.getOrNull()
-
-                when (type) {
-                    "organization" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaPluginOwnerOrganization>())
-                            ?.let { Owner(organization = it, _json = json) } ?: Owner(_json = json)
-                    }
-                    "user" -> {
-                        return tryDeserialize(node, jacksonTypeRef<BetaPluginOwnerUser>())?.let {
-                            Owner(user = it, _json = json)
-                        } ?: Owner(_json = json)
-                    }
-                }
-
-                return Owner(_json = json)
-            }
-        }
-
-        internal class Serializer : BaseSerializer<Owner>(Owner::class) {
-
-            override fun serialize(
-                value: Owner,
-                generator: JsonGenerator,
-                provider: SerializerProvider,
-            ) {
-                when {
-                    value.organization != null -> generator.writeObject(value.organization)
-                    value.user != null -> generator.writeObject(value.user)
-                    value._json != null -> generator.writeObject(value._json)
-                    else -> throw IllegalStateException("Invalid Owner")
-                }
-            }
-        }
-
-        class Type private constructor(private val value: JsonField<String>) : Enum {
-
-            /**
-             * Returns this class instance's raw value.
-             *
-             * This is usually only useful if this instance was deserialized from data that doesn't
-             * match any known member, and you want to know that value. For example, if the SDK is
-             * on an older version than the API, then the API may respond with new members that the
-             * SDK is unaware of.
-             */
-            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-            companion object {
-
-                @JvmField val ORGANIZATION = Type(JsonField.of("organization"))
-
-                @JvmField val USER = Type(JsonField.of("user"))
-
-                @JvmStatic
-                fun of(value: String): Type =
-                    // Intern known values so `==` works
-                    when (value) {
-                        "organization" -> ORGANIZATION
-                        "user" -> USER
-                        else -> Type(JsonField.of(value))
-                    }
-
-                @JsonCreator
-                @JvmStatic
-                fun of(value: JsonField<String>): Type =
-                    value.asString().getOrNull()?.let { of(it) } ?: Type(value)
-            }
-
-            /** An enum containing [Type]'s known values. */
-            enum class Known {
-                ORGANIZATION,
-                USER,
-            }
-
-            /**
-             * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
-             *
-             * An instance of [Type] can contain an unknown value in a couple of cases:
-             * - It was deserialized from data that doesn't match any known member. For example, if
-             *   the SDK is on an older version than the API, then the API may respond with new
-             *   members that the SDK is unaware of.
-             * - It was constructed with an arbitrary value using the [of] method.
-             */
-            enum class Value {
-                ORGANIZATION,
-                USER,
-                /** An enum member indicating that [Type] was instantiated with an unknown value. */
-                _UNKNOWN,
-            }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value, or
-             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
-             *
-             * Use the [known] method instead if you're certain the value is always known or if you
-             * want to throw for the unknown case.
-             */
-            fun value(): Value =
-                when (this) {
-                    ORGANIZATION -> Value.ORGANIZATION
-                    USER -> Value.USER
-                    else -> Value._UNKNOWN
-                }
-
-            /**
-             * Returns an enum member corresponding to this class instance's value.
-             *
-             * Use the [value] method instead if you're uncertain the value is always known and
-             * don't want to throw for the unknown case.
-             *
-             * @throws AnthropicInvalidDataException if this class instance's value is a not a known
-             *   member.
-             */
-            fun known(): Known =
-                when (this) {
-                    ORGANIZATION -> Known.ORGANIZATION
-                    USER -> Known.USER
-                    else -> throw AnthropicInvalidDataException("Unknown Type: $value")
-                }
-
-            /**
-             * Returns this class instance's primitive wire representation.
-             *
-             * This differs from the [toString] method because that method is primarily for
-             * debugging and generally doesn't throw.
-             *
-             * @throws AnthropicInvalidDataException if this class instance's value does not have
-             *   the expected primitive type.
-             */
-            fun asString(): String =
-                _value().asString().orElseThrow {
-                    AnthropicInvalidDataException("Value is not a String")
-                }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types
-             * recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
-             *
-             * @throws AnthropicInvalidDataException if any value type in this object doesn't match
-             *   its expected type.
-             */
-            fun validate(): Type = apply {
-                if (validated) {
-                    return@apply
-                }
-
-                known()
-                validated = true
-            }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: AnthropicInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object
-             * recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-            override fun equals(other: Any?): Boolean {
-                if (this === other) {
-                    return true
-                }
-
-                return other is Type && value == other.value
-            }
-
-            override fun hashCode() = value.hashCode()
-
-            override fun toString() = value.toString()
-        }
-    }
-
-    /**
-     * How far the served version reaches, or `null` if it is not classified.
-     *
-     * `remote` means it declares an MCP server or a CLI, or something that counts as one.
-     * `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts
-     * to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder
-     * at its root counts as one), or settings, or has a skill, command, or other Markdown file
-     * whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one
-     * or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also
-     * `privileged` if it is not `remote` and the text of any of its skills or commands contains a
-     * shell command marked with `!`, because Claude Code can run such a command when it loads that
-     * text. The same is true of text that could become such a command when an argument or a plugin
-     * option is filled in. Text in other Markdown files can count too, for example in any file
-     * named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code
-     * would load. Otherwise it is `contained`.
-     *
-     * If the frontmatter or text of a skill, command, or other Markdown file that could change the
-     * value could not be read, or was past a size limit, the version is `null` or `privileged` (or
-     * `remote`, if something else it declares makes it `remote`), not `contained`. The value is
-     * normally worked out when a version is stored, under the rules of that time, so an older
-     * version can be `null`, `contained` where the same files stored today would be `privileged`,
-     * `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
-     */
-    class Reach private constructor(private val value: JsonField<String>) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't
-         * match any known member, and you want to know that value. For example, if the SDK is on an
-         * older version than the API, then the API may respond with new members that the SDK is
-         * unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val CONTAINED = Reach(JsonField.of("contained"))
-
-            @JvmField val PRIVILEGED = Reach(JsonField.of("privileged"))
-
-            @JvmField val REMOTE = Reach(JsonField.of("remote"))
-
-            @JvmStatic
-            fun of(value: String): Reach =
-                // Intern known values so `==` works
-                when (value) {
-                    "contained" -> CONTAINED
-                    "privileged" -> PRIVILEGED
-                    "remote" -> REMOTE
-                    else -> Reach(JsonField.of(value))
-                }
-
-            @JsonCreator
-            @JvmStatic
-            fun of(value: JsonField<String>): Reach =
-                value.asString().getOrNull()?.let { of(it) } ?: Reach(value)
-        }
-
-        /** An enum containing [Reach]'s known values. */
-        enum class Known {
-            CONTAINED,
-            PRIVILEGED,
-            REMOTE,
-        }
-
-        /**
-         * An enum containing [Reach]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Reach] can contain an unknown value in a couple of cases:
-         * - It was deserialized from data that doesn't match any known member. For example, if the
-         *   SDK is on an older version than the API, then the API may respond with new members that
-         *   the SDK is unaware of.
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            CONTAINED,
-            PRIVILEGED,
-            REMOTE,
-            /** An enum member indicating that [Reach] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
-         * if the class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want
-         * to throw for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                CONTAINED -> Value.CONTAINED
-                PRIVILEGED -> Value.PRIVILEGED
-                REMOTE -> Value.REMOTE
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't
-         * want to throw for the unknown case.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value is a not a known
-         *   member.
-         */
-        fun known(): Known =
-            when (this) {
-                CONTAINED -> Known.CONTAINED
-                PRIVILEGED -> Known.PRIVILEGED
-                REMOTE -> Known.REMOTE
-                else -> throw AnthropicInvalidDataException("Unknown Reach: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging
-         * and generally doesn't throw.
-         *
-         * @throws AnthropicInvalidDataException if this class instance's value does not have the
-         *   expected primitive type.
-         */
-        fun asString(): String =
-            _value().asString().orElseThrow {
-                AnthropicInvalidDataException("Value is not a String")
-            }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Reach = apply {
-            if (validated) {
-                return@apply
-            }
-
-            known()
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: AnthropicInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is Reach && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
-    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {

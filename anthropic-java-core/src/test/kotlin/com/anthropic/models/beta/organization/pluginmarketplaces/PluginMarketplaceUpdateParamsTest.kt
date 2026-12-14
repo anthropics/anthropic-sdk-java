@@ -2,6 +2,7 @@ package com.anthropic.models.beta.organization.pluginmarketplaces
 
 import com.anthropic.core.http.Headers
 import com.anthropic.models.beta.AnthropicBeta
+import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -12,9 +13,7 @@ internal class PluginMarketplaceUpdateParamsTest {
         PluginMarketplaceUpdateParams.builder()
             .marketplaceId("marketplace_id")
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
-            .defaultInstallationPreference(
-                PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE
-            )
+            .defaultInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
             .build()
     }
 
@@ -23,9 +22,7 @@ internal class PluginMarketplaceUpdateParamsTest {
         val params =
             PluginMarketplaceUpdateParams.builder()
                 .marketplaceId("marketplace_id")
-                .defaultInstallationPreference(
-                    PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE
-                )
+                .defaultInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .build()
 
         assertThat(params._pathParam(0)).isEqualTo("marketplace_id")
@@ -39,9 +36,7 @@ internal class PluginMarketplaceUpdateParamsTest {
             PluginMarketplaceUpdateParams.builder()
                 .marketplaceId("marketplace_id")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
-                .defaultInstallationPreference(
-                    PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE
-                )
+                .defaultInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .build()
 
         val headers = params._headers()
@@ -49,10 +44,7 @@ internal class PluginMarketplaceUpdateParamsTest {
         assertThat(headers)
             .isEqualTo(
                 Headers.builder()
-                    .put(
-                        "anthropic-beta",
-                        listOf("computer-use-2024-10-22", "ce-plugins-2026-09-01").joinToString(","),
-                    )
+                    .put("anthropic-beta", listOf("computer-use-2024-10-22").joinToString(","))
                     .build()
             )
     }
@@ -62,9 +54,7 @@ internal class PluginMarketplaceUpdateParamsTest {
         val params =
             PluginMarketplaceUpdateParams.builder()
                 .marketplaceId("marketplace_id")
-                .defaultInstallationPreference(
-                    PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE
-                )
+                .defaultInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .build()
 
         val headers = params._headers()
@@ -78,15 +68,13 @@ internal class PluginMarketplaceUpdateParamsTest {
             PluginMarketplaceUpdateParams.builder()
                 .marketplaceId("marketplace_id")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
-                .defaultInstallationPreference(
-                    PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE
-                )
+                .defaultInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .build()
 
         val body = params._body()
 
         assertThat(body.defaultInstallationPreference())
-            .isEqualTo(PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE)
+            .isEqualTo(BetaPluginInstallationPreference.AUTO_INSTALL)
     }
 
     @Test
@@ -94,14 +82,12 @@ internal class PluginMarketplaceUpdateParamsTest {
         val params =
             PluginMarketplaceUpdateParams.builder()
                 .marketplaceId("marketplace_id")
-                .defaultInstallationPreference(
-                    PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE
-                )
+                .defaultInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .build()
 
         val body = params._body()
 
         assertThat(body.defaultInstallationPreference())
-            .isEqualTo(PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE)
+            .isEqualTo(BetaPluginInstallationPreference.AUTO_INSTALL)
     }
 }

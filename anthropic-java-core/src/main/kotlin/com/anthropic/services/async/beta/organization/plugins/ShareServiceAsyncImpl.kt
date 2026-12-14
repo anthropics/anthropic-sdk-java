@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
@@ -25,12 +24,6 @@ import kotlin.jvm.optionals.getOrNull
 
 class ShareServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     ShareServiceAsync {
-
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
-    }
 
     private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
@@ -83,7 +76,6 @@ class ShareServiceAsyncImpl internal constructor(private val clientOptions: Clie
                     .addPathSegments("v1", "organizations", "plugins")
                     .addPathParam("pluginId", params._pathParam(0))
                     .addPathSegments("shares")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions =

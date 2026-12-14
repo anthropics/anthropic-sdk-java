@@ -53,7 +53,9 @@ import com.anthropic.models.RequestBodyEncodingUnsupportedException
 import com.anthropic.models.RequestBodyTooLargeAfterDecodingException
 import com.anthropic.models.RequestJsonValuesLimitExceededException
 import com.anthropic.models.SandboxEgressRestrictedException
+import com.anthropic.models.SkillNameTakenException
 import com.anthropic.models.StorageNotReadyException
+import com.anthropic.models.UnsupportedCharsetException
 import com.anthropic.models.WorkspaceHumanReviewDisabledException
 import com.anthropic.models.beta.BetaCmekNotApprovedException
 import com.anthropic.models.beta.BetaCmekNotRuledOutException
@@ -70,7 +72,6 @@ import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
 import com.anthropic.models.beta.BetaRequestBodyTimeoutException
 import com.anthropic.models.beta.BetaStorageInUseException
 import com.anthropic.models.beta.BetaStorageNotApprovedException
-import com.anthropic.models.beta.BetaUnsupportedCharsetException
 import com.anthropic.models.beta.environments.BetaEnvironmentArchivedException
 import com.anthropic.models.beta.environments.BetaEnvironmentCreateDisabledException
 import com.anthropic.models.beta.environments.BetaEnvironmentNotFoundException
@@ -146,11 +147,6 @@ import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooMany
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesException
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchException
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutException
-import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenException
-import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingException
-import com.anthropic.models.beta.organization.plugins.BetaScanFailedException
-import com.anthropic.models.beta.organization.plugins.BetaScanPendingException
-import com.anthropic.models.beta.organization.plugins.BetaSkillNameTakenException
 import com.anthropic.models.beta.organization.rbacgroups.BetaRbacGroupNotFoundException
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimitsAdminApiWritesNotEnabledException
 import com.anthropic.models.beta.organization.users.BetaCannotSignOutManagedMemberException
@@ -204,6 +200,10 @@ import com.anthropic.models.organization.invites.AlreadyMemberException
 import com.anthropic.models.organization.invites.CannotInviteEmailsWithUnverifiedDomainsException
 import com.anthropic.models.organization.invites.EmailDomainNotAllowedException
 import com.anthropic.models.organization.invites.InviteAlreadyExistsException
+import com.anthropic.models.organization.plugins.PluginNameTakenException
+import com.anthropic.models.organization.plugins.RegistrationPendingException
+import com.anthropic.models.organization.plugins.ScanFailedException
+import com.anthropic.models.organization.plugins.ScanPendingException
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessException
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedException
 import com.anthropic.models.organization.users.CannotRemoveLastMemberException
@@ -1145,7 +1145,7 @@ private val errorCodeExceptions:
             },
         (400 to "scan_failed") to
             { headers, body, path ->
-                BetaScanFailedException.builder().headers(headers).body(body).path(path).build()
+                ScanFailedException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "settings_document_limit_exceeded") to
             { headers, body, path ->
@@ -1357,11 +1357,7 @@ private val errorCodeExceptions:
             },
         (400 to "unsupported_charset") to
             { headers, body, path ->
-                BetaUnsupportedCharsetException.builder()
-                    .headers(headers)
-                    .body(body)
-                    .path(path)
-                    .build()
+                UnsupportedCharsetException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "unsupported_region") to
             { headers, body, path ->
@@ -1689,19 +1685,15 @@ private val errorCodeExceptions:
             },
         (409 to "plugin_name_taken") to
             { headers, body, path ->
-                BetaPluginNameTakenException.builder()
-                    .headers(headers)
-                    .body(body)
-                    .path(path)
-                    .build()
+                PluginNameTakenException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "scan_pending") to
             { headers, body, path ->
-                BetaScanPendingException.builder().headers(headers).body(body).path(path).build()
+                ScanPendingException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "skill_name_taken") to
             { headers, body, path ->
-                BetaSkillNameTakenException.builder().headers(headers).body(body).path(path).build()
+                SkillNameTakenException.builder().headers(headers).body(body).path(path).build()
             },
         (409 to "skill_read_blocked_undecryptable") to
             { headers, body, path ->
@@ -1837,7 +1829,7 @@ private val errorCodeExceptions:
             },
         (503 to "registration_pending") to
             { headers, body, path ->
-                BetaRegistrationPendingException.builder()
+                RegistrationPendingException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

@@ -19,7 +19,7 @@ internal class PluginListParamsTest {
             .limit(1L)
             .marketplaceId("marketplace_id")
             .organizationId("organization_id")
-            .ownerType(PluginListParams.OwnerType.ORGANIZATION)
+            .ownerType(BetaPluginOwnerType.ORGANIZATION)
             .ownerUserId("owner_user_id")
             .page("page")
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
@@ -37,7 +37,7 @@ internal class PluginListParamsTest {
                 .limit(1L)
                 .marketplaceId("marketplace_id")
                 .organizationId("organization_id")
-                .ownerType(PluginListParams.OwnerType.ORGANIZATION)
+                .ownerType(BetaPluginOwnerType.ORGANIZATION)
                 .ownerUserId("owner_user_id")
                 .page("page")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
@@ -48,10 +48,7 @@ internal class PluginListParamsTest {
         assertThat(headers)
             .isEqualTo(
                 Headers.builder()
-                    .put(
-                        "anthropic-beta",
-                        listOf("computer-use-2024-10-22", "ce-plugins-2026-09-01").joinToString(","),
-                    )
+                    .put("anthropic-beta", listOf("computer-use-2024-10-22").joinToString(","))
                     .build()
             )
     }
@@ -76,7 +73,7 @@ internal class PluginListParamsTest {
                 .limit(1L)
                 .marketplaceId("marketplace_id")
                 .organizationId("organization_id")
-                .ownerType(PluginListParams.OwnerType.ORGANIZATION)
+                .ownerType(BetaPluginOwnerType.ORGANIZATION)
                 .ownerUserId("owner_user_id")
                 .page("page")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)

@@ -24,7 +24,6 @@ import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
 import com.anthropic.models.beta.BetaRequestBodyTimeoutErrorDetails
 import com.anthropic.models.beta.BetaStorageInUseErrorDetails
 import com.anthropic.models.beta.BetaStorageNotApprovedErrorDetails
-import com.anthropic.models.beta.BetaUnsupportedCharsetErrorDetails
 import com.anthropic.models.beta.environments.BetaEnvironmentArchivedErrorDetails
 import com.anthropic.models.beta.environments.BetaEnvironmentCreateDisabledErrorDetails
 import com.anthropic.models.beta.environments.BetaEnvironmentNotFoundErrorDetails
@@ -102,11 +101,6 @@ import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooMany
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistTooManyRangesErrorDetails
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistVersionMismatchErrorDetails
 import com.anthropic.models.beta.organization.ipallowlist.BetaIpAllowlistWouldLockOutErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaPluginNameTakenErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaRegistrationPendingErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaScanFailedErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaScanPendingErrorDetails
-import com.anthropic.models.beta.organization.plugins.BetaSkillNameTakenErrorDetails
 import com.anthropic.models.beta.organization.rbacgroups.BetaRbacGroupNotFoundErrorDetails
 import com.anthropic.models.beta.organization.spendlimits.BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.users.BetaCannotSignOutManagedMemberErrorDetails
@@ -161,6 +155,10 @@ import com.anthropic.models.organization.invites.AlreadyMemberErrorDetails
 import com.anthropic.models.organization.invites.CannotInviteEmailsWithUnverifiedDomainsErrorDetails
 import com.anthropic.models.organization.invites.EmailDomainNotAllowedErrorDetails
 import com.anthropic.models.organization.invites.InviteAlreadyExistsErrorDetails
+import com.anthropic.models.organization.plugins.PluginNameTakenErrorDetails
+import com.anthropic.models.organization.plugins.RegistrationPendingErrorDetails
+import com.anthropic.models.organization.plugins.ScanFailedErrorDetails
+import com.anthropic.models.organization.plugins.ScanPendingErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupGrantsOwnerAccessErrorDetails
 import com.anthropic.models.organization.rbacgroups.RbacGroupOwnerAccessUnconfirmedErrorDetails
 import com.anthropic.models.organization.users.CannotRemoveLastMemberErrorDetails
@@ -284,6 +282,12 @@ private constructor(
     private val organizationTypeNotSupported: OrganizationTypeNotSupportedErrorDetails? = null,
     private val parentOrganizationRequired: ParentOrganizationRequiredErrorDetails? = null,
     private val rbacRoleNotFound: RbacRoleNotFoundErrorDetails? = null,
+    private val unsupportedCharset: UnsupportedCharsetErrorDetails? = null,
+    private val pluginNameTaken: PluginNameTakenErrorDetails? = null,
+    private val skillNameTaken: SkillNameTakenErrorDetails? = null,
+    private val registrationPending: RegistrationPendingErrorDetails? = null,
+    private val scanFailed: ScanFailedErrorDetails? = null,
+    private val scanPending: ScanPendingErrorDetails? = null,
     private val mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails? = null,
     private val environmentCreateDisabled: BetaEnvironmentCreateDisabledErrorDetails? = null,
     private val environmentArchived: BetaEnvironmentArchivedErrorDetails? = null,
@@ -355,12 +359,6 @@ private constructor(
     private val spendLimitsAdminApiWritesNotEnabled:
         BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails? =
         null,
-    private val unsupportedCharset: BetaUnsupportedCharsetErrorDetails? = null,
-    private val pluginNameTaken: BetaPluginNameTakenErrorDetails? = null,
-    private val skillNameTaken: BetaSkillNameTakenErrorDetails? = null,
-    private val registrationPending: BetaRegistrationPendingErrorDetails? = null,
-    private val scanFailed: BetaScanFailedErrorDetails? = null,
-    private val scanPending: BetaScanPendingErrorDetails? = null,
     private val tooManyConnectors: BetaTooManyConnectorsErrorDetails? = null,
     private val tooManyConnectorRequests: BetaTooManyConnectorRequestsErrorDetails? = null,
     private val connectorPreviouslyRemoved: BetaConnectorPreviouslyRemovedErrorDetails? = null,
@@ -508,6 +506,12 @@ private constructor(
             organizationTypeNotSupported != null -> ErrorCode.ORGANIZATION_TYPE_NOT_SUPPORTED
             parentOrganizationRequired != null -> ErrorCode.PARENT_ORGANIZATION_REQUIRED
             rbacRoleNotFound != null -> ErrorCode.RBAC_ROLE_NOT_FOUND
+            unsupportedCharset != null -> ErrorCode.UNSUPPORTED_CHARSET
+            pluginNameTaken != null -> ErrorCode.PLUGIN_NAME_TAKEN
+            skillNameTaken != null -> ErrorCode.SKILL_NAME_TAKEN
+            registrationPending != null -> ErrorCode.REGISTRATION_PENDING
+            scanFailed != null -> ErrorCode.SCAN_FAILED
+            scanPending != null -> ErrorCode.SCAN_PENDING
             mcpServerNameInvalid != null -> ErrorCode.MCP_SERVER_NAME_INVALID
             environmentCreateDisabled != null -> ErrorCode.ENVIRONMENT_CREATE_DISABLED
             environmentArchived != null -> ErrorCode.ENVIRONMENT_ARCHIVED
@@ -571,12 +575,6 @@ private constructor(
             tooManyReportGroups != null -> ErrorCode.TOO_MANY_REPORT_GROUPS
             spendLimitsAdminApiWritesNotEnabled != null ->
                 ErrorCode.SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
-            unsupportedCharset != null -> ErrorCode.UNSUPPORTED_CHARSET
-            pluginNameTaken != null -> ErrorCode.PLUGIN_NAME_TAKEN
-            skillNameTaken != null -> ErrorCode.SKILL_NAME_TAKEN
-            registrationPending != null -> ErrorCode.REGISTRATION_PENDING
-            scanFailed != null -> ErrorCode.SCAN_FAILED
-            scanPending != null -> ErrorCode.SCAN_PENDING
             tooManyConnectors != null -> ErrorCode.TOO_MANY_CONNECTORS
             tooManyConnectorRequests != null -> ErrorCode.TOO_MANY_CONNECTOR_REQUESTS
             connectorPreviouslyRemoved != null -> ErrorCode.CONNECTOR_PREVIOUSLY_REMOVED
@@ -714,6 +712,12 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
@@ -772,12 +776,6 @@ private constructor(
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
-            unsupportedCharset != null -> Optional.empty()
-            pluginNameTaken != null -> Optional.empty()
-            skillNameTaken != null -> Optional.empty()
-            registrationPending != null -> Optional.empty()
-            scanFailed != null -> Optional.empty()
-            scanPending != null -> Optional.empty()
             tooManyConnectors != null -> Optional.empty()
             tooManyConnectorRequests != null -> Optional.empty()
             connectorPreviouslyRemoved != null -> Optional.empty()
@@ -824,200 +822,6 @@ private constructor(
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("paths").asKnown()
-        }
-
-    fun ipRange(): Optional<String> =
-        when {
-            availableToolsLimitExceeded != null -> Optional.empty()
-            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
-            claudeCodeVersionTooOld != null -> Optional.empty()
-            cmekKeyDisabled != null -> Optional.empty()
-            cmekKeyNetworkBlocked != null -> Optional.empty()
-            compactionBlockAmbiguous != null -> Optional.empty()
-            compactionBlockMisplaced != null -> Optional.empty()
-            compactionContentMismatch != null -> Optional.empty()
-            compactionIncompleteTurn != null -> Optional.empty()
-            compactionNothingToSummarize != null -> Optional.empty()
-            compactionSignatureInvalid != null -> Optional.empty()
-            compactionTooManyToolReferences != null -> Optional.empty()
-            compactionToolChangesMismatch != null -> Optional.empty()
-            imageDimensionsTooLarge != null -> Optional.empty()
-            inferenceGeoRequired != null -> Optional.empty()
-            mediaDownloadFailed != null -> Optional.empty()
-            mediaProcessingFailed != null -> Optional.empty()
-            organizationOnHold != null -> Optional.empty()
-            organizationUrlFetchDisabled != null -> Optional.empty()
-            requestBodyEncodingInvalid != null -> Optional.empty()
-            requestBodyEncodingUnsupported != null -> Optional.empty()
-            requestJsonValuesLimitExceeded != null -> Optional.empty()
-            threadAlreadyContinued != null -> Optional.empty()
-            threadContinueInFlight != null -> Optional.empty()
-            threadFingerprintMismatch != null -> Optional.empty()
-            threadUnsupportedRequest != null -> Optional.empty()
-            toolNameConflict != null -> Optional.empty()
-            toolReferenceUnresolved != null -> Optional.empty()
-            userProfileRequired != null -> Optional.empty()
-            linkedOrganizationBillingUnavailable != null -> Optional.empty()
-            linkedOrganizationSpendLimitReached != null -> Optional.empty()
-            linkedBillingRequired != null -> Optional.empty()
-            userProfileBillingNotAuthorized != null -> Optional.empty()
-            userProfileNotBillable != null -> Optional.empty()
-            threadNotFound != null -> Optional.empty()
-            skillReadBlockedUndecryptable != null -> Optional.empty()
-            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
-            contractSpendLimitReached != null -> Optional.empty()
-            enforcedSpendLimitReached != null -> Optional.empty()
-            rampLimitExceeded != null -> Optional.empty()
-            cmekKeyUnreachable != null -> Optional.empty()
-            storageNotReady != null -> Optional.empty()
-            compactionUnavailable != null -> Optional.empty()
-            documentTextLimitExceeded != null -> Optional.empty()
-            workspaceHumanReviewDisabled != null -> Optional.empty()
-            storageQuotaExceeded != null -> Optional.empty()
-            fileNotDownloadable != null -> Optional.empty()
-            fileExpired != null -> Optional.empty()
-            cmekContextUnavailable != null -> Optional.empty()
-            orgApiKeyLimitExceeded != null -> Optional.empty()
-            workspaceApiKeyLimitExceeded != null -> Optional.empty()
-            apiKeyRequesterUnconfirmed != null -> Optional.empty()
-            sandboxEgressRestricted != null -> Optional.empty()
-            userProfileNotFound != null -> Optional.empty()
-            externalKeyInWorkspacePolicy != null -> Optional.empty()
-            alreadyMember != null -> Optional.empty()
-            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
-            emailDomainNotAllowed != null -> Optional.empty()
-            inviteAlreadyExists != null -> Optional.empty()
-            orgMemberLimitExceeded != null -> Optional.empty()
-            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
-            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
-            cannotRemoveLastMember != null -> Optional.empty()
-            concurrentMembershipChange != null -> Optional.empty()
-            externalKeyValidationFailed != null -> Optional.empty()
-            externalKeyValidationTimedOut != null -> Optional.empty()
-            keyProfileMismatch != null -> Optional.empty()
-            workspacePolicyViolation != null -> Optional.empty()
-            externalKeyChanged != null -> Optional.empty()
-            workspaceCreatedIncomplete != null -> Optional.empty()
-            baaConfirmationRequired != null -> Optional.empty()
-            storageProfileMismatch != null -> Optional.empty()
-            userProfileCleared != null -> Optional.empty()
-            changeOutcomeUnknown != null -> Optional.empty()
-            storageAttachedDuringArchive != null -> Optional.empty()
-            workspaceMemberLimitExceeded != null -> Optional.empty()
-            complianceApiInUse != null -> Optional.empty()
-            organizationTypeNotSupported != null -> Optional.empty()
-            parentOrganizationRequired != null -> Optional.empty()
-            rbacRoleNotFound != null -> Optional.empty()
-            mcpServerNameInvalid != null -> Optional.empty()
-            environmentCreateDisabled != null -> Optional.empty()
-            environmentArchived != null -> Optional.empty()
-            invalidConfigTypeChange != null -> Optional.empty()
-            environmentUpdateDisabled != null -> Optional.empty()
-            heartbeatPreconditionFailed != null -> Optional.empty()
-            invalidMetadata != null -> Optional.empty()
-            authorizationCheckUnavailable != null -> Optional.empty()
-            eligibilityListNotFound != null -> Optional.empty()
-            eligibilityListFileRetired != null -> Optional.empty()
-            grantRequired != null -> Optional.empty()
-            organizationNotEligible != null -> Optional.empty()
-            providerNotAllowed != null -> Optional.empty()
-            unsupportedRegion != null -> Optional.empty()
-            storageAlreadyRegistered != null -> Optional.empty()
-            invalidStorageArn != null -> Optional.empty()
-            externalStorageInUse != null -> Optional.empty()
-            externalStorageInWorkspacePolicy != null -> Optional.empty()
-            storageVerificationFailed != null -> Optional.empty()
-            cmekNotApproved != null -> Optional.empty()
-            externalKeyNotFound != null -> Optional.empty()
-            externalKeyProviderMismatch != null -> Optional.empty()
-            gcpProjectNotVerified != null -> Optional.empty()
-            regionNotSupported != null -> Optional.empty()
-            storageNotApproved != null -> Optional.empty()
-            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
-            storageInUse != null -> Optional.empty()
-            cannotSignOutPrimaryOwner != null -> Optional.empty()
-            cannotSignOutSelf != null -> Optional.empty()
-            organizationNotEnrolledInBeta != null -> Optional.empty()
-            cannotSignOutManagedMember != null -> Optional.empty()
-            cannotSignOutMembershipAdmin != null -> Optional.empty()
-            cannotSignOutOwner != null -> Optional.empty()
-            cannotSignOutPrivilegedMember != null -> Optional.empty()
-            approvalRequired != null -> Optional.empty()
-            externalStorageNotAvailable != null -> Optional.empty()
-            humanReviewNotAvailable != null -> Optional.empty()
-            humanReviewOnWithExternalStorage != null -> Optional.empty()
-            storageCapacityReached != null -> Optional.empty()
-            storageNotAttachable != null -> Optional.empty()
-            transcriptsStorageRequired != null -> Optional.empty()
-            storageAttachLimitReached != null -> Optional.empty()
-            storageProfileStillRequired != null -> Optional.empty()
-            storageChangedConcurrently != null -> Optional.empty()
-            workspaceChangedConcurrently != null -> Optional.empty()
-            ipNotInAllowedRange != null -> Optional.empty()
-            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
-            ipAllowlistDuplicateRange != null -> Optional.of(ipAllowlistDuplicateRange.ipRange())
-            ipAllowlistRangeTooBroad != null -> Optional.of(ipAllowlistRangeTooBroad.ipRange())
-            ipAllowlistTooManyChanges != null -> Optional.empty()
-            ipAllowlistTooManyRanges != null -> Optional.empty()
-            ipAllowlistWouldLockOut != null -> Optional.empty()
-            ipAllowlistChangesDisabled != null -> Optional.empty()
-            ipAllowlistBusy != null -> Optional.empty()
-            ipAllowlistVersionMismatch != null -> Optional.empty()
-            reportPageTooLarge != null -> Optional.empty()
-            tooManyReportGroups != null -> Optional.empty()
-            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
-            unsupportedCharset != null -> Optional.empty()
-            pluginNameTaken != null -> Optional.empty()
-            skillNameTaken != null -> Optional.empty()
-            registrationPending != null -> Optional.empty()
-            scanFailed != null -> Optional.empty()
-            scanPending != null -> Optional.empty()
-            tooManyConnectors != null -> Optional.empty()
-            tooManyConnectorRequests != null -> Optional.empty()
-            connectorPreviouslyRemoved != null -> Optional.empty()
-            connectorRequestDenied != null -> Optional.empty()
-            connectorRequiresSetup != null -> Optional.empty()
-            connectorUnavailable != null -> Optional.empty()
-            legalAttestationRequired != null -> Optional.empty()
-            blockNotRemoved != null -> Optional.empty()
-            connectorRequestApproved != null -> Optional.empty()
-            blockNotRecorded != null -> Optional.empty()
-            tagKeyNotList != null -> Optional.empty()
-            invalidTagValue != null -> Optional.empty()
-            tagKeyArchived != null -> Optional.empty()
-            tooManyListedTagValues != null -> Optional.empty()
-            tagValueArchived != null -> Optional.empty()
-            tagValueNotOnList != null -> Optional.empty()
-            tooManyUnlistedTagValues != null -> Optional.empty()
-            unknownTagKey != null -> Optional.empty()
-            requestBodyTimeout != null -> Optional.empty()
-            settingsDocumentLimitExceeded != null -> Optional.empty()
-            settingsHistoryLimitExceeded != null -> Optional.empty()
-            cmekFeatureUnsupported != null -> Optional.empty()
-            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
-            rbacGroupOrderLimitExceeded != null -> Optional.empty()
-            rbacGroupNotFound != null -> Optional.empty()
-            slackChannelSetUpSettingsRefused != null -> Optional.empty()
-            apiKeyScopeMissing != null -> Optional.empty()
-            claudeTagWritesNotEnabled != null -> Optional.empty()
-            complianceConfigurationRestricted != null -> Optional.empty()
-            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
-            environmentNotFound != null -> Optional.empty()
-            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
-            slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
-            cmekNotRuledOut != null -> Optional.empty()
-            cmekOperationUnsupported != null -> Optional.empty()
-            pluginLimitExceeded != null -> Optional.empty()
-            pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
-            repositoryLimitExceeded != null -> Optional.empty()
-            repositoryNotAvailable != null -> Optional.empty()
-            repositoryReadOnly != null -> Optional.empty()
-            repositoryRenamed != null -> Optional.empty()
-            repositoryWritable != null -> Optional.empty()
-            else -> _json.getProperty<String>("ip_range").asKnown()
         }
 
     fun pluginId(): Optional<String> =
@@ -1102,6 +906,12 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> pluginNameTaken.pluginId()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.of(registrationPending.pluginId())
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
@@ -1160,12 +970,6 @@ private constructor(
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
-            unsupportedCharset != null -> Optional.empty()
-            pluginNameTaken != null -> pluginNameTaken.pluginId()
-            skillNameTaken != null -> Optional.empty()
-            registrationPending != null -> Optional.of(registrationPending.pluginId())
-            scanFailed != null -> Optional.empty()
-            scanPending != null -> Optional.empty()
             tooManyConnectors != null -> Optional.empty()
             tooManyConnectorRequests != null -> Optional.empty()
             connectorPreviouslyRemoved != null -> Optional.empty()
@@ -1296,6 +1100,12 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.of(registrationPending.pluginVersionId())
+            scanFailed != null -> Optional.of(scanFailed.pluginVersionId())
+            scanPending != null -> Optional.of(scanPending.pluginVersionId())
             mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
@@ -1354,12 +1164,6 @@ private constructor(
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
-            unsupportedCharset != null -> Optional.empty()
-            pluginNameTaken != null -> Optional.empty()
-            skillNameTaken != null -> Optional.empty()
-            registrationPending != null -> Optional.of(registrationPending.pluginVersionId())
-            scanFailed != null -> Optional.of(scanFailed.pluginVersionId())
-            scanPending != null -> Optional.of(scanPending.pluginVersionId())
             tooManyConnectors != null -> Optional.empty()
             tooManyConnectorRequests != null -> Optional.empty()
             connectorPreviouslyRemoved != null -> Optional.empty()
@@ -1406,6 +1210,200 @@ private constructor(
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_version_id").asKnown()
+        }
+
+    fun ipRange(): Optional<String> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.of(ipAllowlistDuplicateRange.ipRange())
+            ipAllowlistRangeTooBroad != null -> Optional.of(ipAllowlistRangeTooBroad.ipRange())
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
+            else -> _json.getProperty<String>("ip_range").asKnown()
         }
 
     fun slackChannelId(): Optional<String> =
@@ -1490,6 +1488,12 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
@@ -1548,12 +1552,6 @@ private constructor(
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
-            unsupportedCharset != null -> Optional.empty()
-            pluginNameTaken != null -> Optional.empty()
-            skillNameTaken != null -> Optional.empty()
-            registrationPending != null -> Optional.empty()
-            scanFailed != null -> Optional.empty()
-            scanPending != null -> Optional.empty()
             tooManyConnectors != null -> Optional.empty()
             tooManyConnectorRequests != null -> Optional.empty()
             connectorPreviouslyRemoved != null -> Optional.empty()
@@ -1687,6 +1685,12 @@ private constructor(
             organizationTypeNotSupported != null -> Optional.empty()
             parentOrganizationRequired != null -> Optional.empty()
             rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
@@ -1745,12 +1749,6 @@ private constructor(
             reportPageTooLarge != null -> Optional.empty()
             tooManyReportGroups != null -> Optional.empty()
             spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
-            unsupportedCharset != null -> Optional.empty()
-            pluginNameTaken != null -> Optional.empty()
-            skillNameTaken != null -> Optional.empty()
-            registrationPending != null -> Optional.empty()
-            scanFailed != null -> Optional.empty()
-            scanPending != null -> Optional.empty()
             tooManyConnectors != null -> Optional.empty()
             tooManyConnectorRequests != null -> Optional.empty()
             connectorPreviouslyRemoved != null -> Optional.empty()
@@ -2320,6 +2318,42 @@ private constructor(
         Optional.ofNullable(rbacRoleNotFound)
 
     /**
+     * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII.
+     * Send the request with no charset, or with one of these.
+     */
+    fun unsupportedCharset(): Optional<UnsupportedCharsetErrorDetails> =
+        Optional.ofNullable(unsupportedCharset)
+
+    /**
+     * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can be
+     * absent.
+     */
+    fun pluginNameTaken(): Optional<PluginNameTakenErrorDetails> =
+        Optional.ofNullable(pluginNameTaken)
+
+    /**
+     * One of the Plugin's skills has the name of an organization skill that this API does not list.
+     * `skill_name` is that name.
+     */
+    fun skillNameTaken(): Optional<SkillNameTakenErrorDetails> = Optional.ofNullable(skillNameTaken)
+
+    /**
+     * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
+     * `plugin_version_id` identify what was stored.
+     */
+    fun registrationPending(): Optional<RegistrationPendingErrorDetails> =
+        Optional.ofNullable(registrationPending)
+
+    /** The version in `plugin_version_id` did not pass its content scan, so it cannot be served. */
+    fun scanFailed(): Optional<ScanFailedErrorDetails> = Optional.ofNullable(scanFailed)
+
+    /**
+     * The content scan of the version in `plugin_version_id` is still running. Retry once the scan
+     * finishes.
+     */
+    fun scanPending(): Optional<ScanPendingErrorDetails> = Optional.ofNullable(scanPending)
+
+    /**
      * The model does not accept the name of an MCP server that the request names, in `mcp_servers`
      * or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
      */
@@ -2696,43 +2730,6 @@ private constructor(
     fun spendLimitsAdminApiWritesNotEnabled():
         Optional<BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails> =
         Optional.ofNullable(spendLimitsAdminApiWritesNotEnabled)
-
-    /**
-     * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII.
-     * Send the request with no charset, or with one of these.
-     */
-    fun unsupportedCharset(): Optional<BetaUnsupportedCharsetErrorDetails> =
-        Optional.ofNullable(unsupportedCharset)
-
-    /**
-     * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can be
-     * absent.
-     */
-    fun pluginNameTaken(): Optional<BetaPluginNameTakenErrorDetails> =
-        Optional.ofNullable(pluginNameTaken)
-
-    /**
-     * One of the Plugin's skills has the name of an organization skill that this API does not list.
-     * `skill_name` is that name.
-     */
-    fun skillNameTaken(): Optional<BetaSkillNameTakenErrorDetails> =
-        Optional.ofNullable(skillNameTaken)
-
-    /**
-     * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
-     * `plugin_version_id` identify what was stored.
-     */
-    fun registrationPending(): Optional<BetaRegistrationPendingErrorDetails> =
-        Optional.ofNullable(registrationPending)
-
-    /** The version in `plugin_version_id` did not pass its content scan, so it cannot be served. */
-    fun scanFailed(): Optional<BetaScanFailedErrorDetails> = Optional.ofNullable(scanFailed)
-
-    /**
-     * The content scan of the version in `plugin_version_id` is still running. Retry once the scan
-     * finishes.
-     */
-    fun scanPending(): Optional<BetaScanPendingErrorDetails> = Optional.ofNullable(scanPending)
 
     /**
      * The organization has more connectors than this endpoint can list or, with the `enabled`
@@ -3191,6 +3188,18 @@ private constructor(
 
     fun isRbacRoleNotFound(): Boolean = rbacRoleNotFound != null
 
+    fun isUnsupportedCharset(): Boolean = unsupportedCharset != null
+
+    fun isPluginNameTaken(): Boolean = pluginNameTaken != null
+
+    fun isSkillNameTaken(): Boolean = skillNameTaken != null
+
+    fun isRegistrationPending(): Boolean = registrationPending != null
+
+    fun isScanFailed(): Boolean = scanFailed != null
+
+    fun isScanPending(): Boolean = scanPending != null
+
     fun isMcpServerNameInvalid(): Boolean = mcpServerNameInvalid != null
 
     fun isEnvironmentCreateDisabled(): Boolean = environmentCreateDisabled != null
@@ -3308,18 +3317,6 @@ private constructor(
 
     fun isSpendLimitsAdminApiWritesNotEnabled(): Boolean =
         spendLimitsAdminApiWritesNotEnabled != null
-
-    fun isUnsupportedCharset(): Boolean = unsupportedCharset != null
-
-    fun isPluginNameTaken(): Boolean = pluginNameTaken != null
-
-    fun isSkillNameTaken(): Boolean = skillNameTaken != null
-
-    fun isRegistrationPending(): Boolean = registrationPending != null
-
-    fun isScanFailed(): Boolean = scanFailed != null
-
-    fun isScanPending(): Boolean = scanPending != null
 
     fun isTooManyConnectors(): Boolean = tooManyConnectors != null
 
@@ -3934,6 +3931,42 @@ private constructor(
         rbacRoleNotFound.getOrThrow("rbacRoleNotFound")
 
     /**
+     * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII.
+     * Send the request with no charset, or with one of these.
+     */
+    fun asUnsupportedCharset(): UnsupportedCharsetErrorDetails =
+        unsupportedCharset.getOrThrow("unsupportedCharset")
+
+    /**
+     * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can be
+     * absent.
+     */
+    fun asPluginNameTaken(): PluginNameTakenErrorDetails =
+        pluginNameTaken.getOrThrow("pluginNameTaken")
+
+    /**
+     * One of the Plugin's skills has the name of an organization skill that this API does not list.
+     * `skill_name` is that name.
+     */
+    fun asSkillNameTaken(): SkillNameTakenErrorDetails = skillNameTaken.getOrThrow("skillNameTaken")
+
+    /**
+     * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
+     * `plugin_version_id` identify what was stored.
+     */
+    fun asRegistrationPending(): RegistrationPendingErrorDetails =
+        registrationPending.getOrThrow("registrationPending")
+
+    /** The version in `plugin_version_id` did not pass its content scan, so it cannot be served. */
+    fun asScanFailed(): ScanFailedErrorDetails = scanFailed.getOrThrow("scanFailed")
+
+    /**
+     * The content scan of the version in `plugin_version_id` is still running. Retry once the scan
+     * finishes.
+     */
+    fun asScanPending(): ScanPendingErrorDetails = scanPending.getOrThrow("scanPending")
+
+    /**
      * The model does not accept the name of an MCP server that the request names, in `mcp_servers`
      * or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
      */
@@ -4308,43 +4341,6 @@ private constructor(
     fun asSpendLimitsAdminApiWritesNotEnabled():
         BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails =
         spendLimitsAdminApiWritesNotEnabled.getOrThrow("spendLimitsAdminApiWritesNotEnabled")
-
-    /**
-     * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII.
-     * Send the request with no charset, or with one of these.
-     */
-    fun asUnsupportedCharset(): BetaUnsupportedCharsetErrorDetails =
-        unsupportedCharset.getOrThrow("unsupportedCharset")
-
-    /**
-     * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can be
-     * absent.
-     */
-    fun asPluginNameTaken(): BetaPluginNameTakenErrorDetails =
-        pluginNameTaken.getOrThrow("pluginNameTaken")
-
-    /**
-     * One of the Plugin's skills has the name of an organization skill that this API does not list.
-     * `skill_name` is that name.
-     */
-    fun asSkillNameTaken(): BetaSkillNameTakenErrorDetails =
-        skillNameTaken.getOrThrow("skillNameTaken")
-
-    /**
-     * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
-     * `plugin_version_id` identify what was stored.
-     */
-    fun asRegistrationPending(): BetaRegistrationPendingErrorDetails =
-        registrationPending.getOrThrow("registrationPending")
-
-    /** The version in `plugin_version_id` did not pass its content scan, so it cannot be served. */
-    fun asScanFailed(): BetaScanFailedErrorDetails = scanFailed.getOrThrow("scanFailed")
-
-    /**
-     * The content scan of the version in `plugin_version_id` is still running. Retry once the scan
-     * finishes.
-     */
-    fun asScanPending(): BetaScanPendingErrorDetails = scanPending.getOrThrow("scanPending")
 
     /**
      * The organization has more connectors than this endpoint can list or, with the `enabled`
@@ -4811,6 +4807,12 @@ private constructor(
             parentOrganizationRequired != null ->
                 visitor.visitParentOrganizationRequired(parentOrganizationRequired)
             rbacRoleNotFound != null -> visitor.visitRbacRoleNotFound(rbacRoleNotFound)
+            unsupportedCharset != null -> visitor.visitUnsupportedCharset(unsupportedCharset)
+            pluginNameTaken != null -> visitor.visitPluginNameTaken(pluginNameTaken)
+            skillNameTaken != null -> visitor.visitSkillNameTaken(skillNameTaken)
+            registrationPending != null -> visitor.visitRegistrationPending(registrationPending)
+            scanFailed != null -> visitor.visitScanFailed(scanFailed)
+            scanPending != null -> visitor.visitScanPending(scanPending)
             mcpServerNameInvalid != null -> visitor.visitMcpServerNameInvalid(mcpServerNameInvalid)
             environmentCreateDisabled != null ->
                 visitor.visitEnvironmentCreateDisabled(environmentCreateDisabled)
@@ -4910,12 +4912,6 @@ private constructor(
                 visitor.visitSpendLimitsAdminApiWritesNotEnabled(
                     spendLimitsAdminApiWritesNotEnabled
                 )
-            unsupportedCharset != null -> visitor.visitUnsupportedCharset(unsupportedCharset)
-            pluginNameTaken != null -> visitor.visitPluginNameTaken(pluginNameTaken)
-            skillNameTaken != null -> visitor.visitSkillNameTaken(skillNameTaken)
-            registrationPending != null -> visitor.visitRegistrationPending(registrationPending)
-            scanFailed != null -> visitor.visitScanFailed(scanFailed)
-            scanPending != null -> visitor.visitScanPending(scanPending)
             tooManyConnectors != null -> visitor.visitTooManyConnectors(tooManyConnectors)
             tooManyConnectorRequests != null ->
                 visitor.visitTooManyConnectorRequests(tooManyConnectorRequests)
@@ -5091,6 +5087,12 @@ private constructor(
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validate()
             parentOrganizationRequired != null -> parentOrganizationRequired.validate()
             rbacRoleNotFound != null -> rbacRoleNotFound.validate()
+            unsupportedCharset != null -> unsupportedCharset.validate()
+            pluginNameTaken != null -> pluginNameTaken.validate()
+            skillNameTaken != null -> skillNameTaken.validate()
+            registrationPending != null -> registrationPending.validate()
+            scanFailed != null -> scanFailed.validate()
+            scanPending != null -> scanPending.validate()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validate()
             environmentCreateDisabled != null -> environmentCreateDisabled.validate()
             environmentArchived != null -> environmentArchived.validate()
@@ -5151,12 +5153,6 @@ private constructor(
             tooManyReportGroups != null -> tooManyReportGroups.validate()
             spendLimitsAdminApiWritesNotEnabled != null ->
                 spendLimitsAdminApiWritesNotEnabled.validate()
-            unsupportedCharset != null -> unsupportedCharset.validate()
-            pluginNameTaken != null -> pluginNameTaken.validate()
-            skillNameTaken != null -> skillNameTaken.validate()
-            registrationPending != null -> registrationPending.validate()
-            scanFailed != null -> scanFailed.validate()
-            scanPending != null -> scanPending.validate()
             tooManyConnectors != null -> tooManyConnectors.validate()
             tooManyConnectorRequests != null -> tooManyConnectorRequests.validate()
             connectorPreviouslyRemoved != null -> connectorPreviouslyRemoved.validate()
@@ -5310,6 +5306,12 @@ private constructor(
             organizationTypeNotSupported != null -> organizationTypeNotSupported.validity()
             parentOrganizationRequired != null -> parentOrganizationRequired.validity()
             rbacRoleNotFound != null -> rbacRoleNotFound.validity()
+            unsupportedCharset != null -> unsupportedCharset.validity()
+            pluginNameTaken != null -> pluginNameTaken.validity()
+            skillNameTaken != null -> skillNameTaken.validity()
+            registrationPending != null -> registrationPending.validity()
+            scanFailed != null -> scanFailed.validity()
+            scanPending != null -> scanPending.validity()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validity()
             environmentCreateDisabled != null -> environmentCreateDisabled.validity()
             environmentArchived != null -> environmentArchived.validity()
@@ -5370,12 +5372,6 @@ private constructor(
             tooManyReportGroups != null -> tooManyReportGroups.validity()
             spendLimitsAdminApiWritesNotEnabled != null ->
                 spendLimitsAdminApiWritesNotEnabled.validity()
-            unsupportedCharset != null -> unsupportedCharset.validity()
-            pluginNameTaken != null -> pluginNameTaken.validity()
-            skillNameTaken != null -> skillNameTaken.validity()
-            registrationPending != null -> registrationPending.validity()
-            scanFailed != null -> scanFailed.validity()
-            scanPending != null -> scanPending.validity()
             tooManyConnectors != null -> tooManyConnectors.validity()
             tooManyConnectorRequests != null -> tooManyConnectorRequests.validity()
             connectorPreviouslyRemoved != null -> connectorPreviouslyRemoved.validity()
@@ -5515,6 +5511,12 @@ private constructor(
             organizationTypeNotSupported == other.organizationTypeNotSupported &&
             parentOrganizationRequired == other.parentOrganizationRequired &&
             rbacRoleNotFound == other.rbacRoleNotFound &&
+            unsupportedCharset == other.unsupportedCharset &&
+            pluginNameTaken == other.pluginNameTaken &&
+            skillNameTaken == other.skillNameTaken &&
+            registrationPending == other.registrationPending &&
+            scanFailed == other.scanFailed &&
+            scanPending == other.scanPending &&
             mcpServerNameInvalid == other.mcpServerNameInvalid &&
             environmentCreateDisabled == other.environmentCreateDisabled &&
             environmentArchived == other.environmentArchived &&
@@ -5574,12 +5576,6 @@ private constructor(
             reportPageTooLarge == other.reportPageTooLarge &&
             tooManyReportGroups == other.tooManyReportGroups &&
             spendLimitsAdminApiWritesNotEnabled == other.spendLimitsAdminApiWritesNotEnabled &&
-            unsupportedCharset == other.unsupportedCharset &&
-            pluginNameTaken == other.pluginNameTaken &&
-            skillNameTaken == other.skillNameTaken &&
-            registrationPending == other.registrationPending &&
-            scanFailed == other.scanFailed &&
-            scanPending == other.scanPending &&
             tooManyConnectors == other.tooManyConnectors &&
             tooManyConnectorRequests == other.tooManyConnectorRequests &&
             connectorPreviouslyRemoved == other.connectorPreviouslyRemoved &&
@@ -5709,6 +5705,12 @@ private constructor(
             organizationTypeNotSupported,
             parentOrganizationRequired,
             rbacRoleNotFound,
+            unsupportedCharset,
+            pluginNameTaken,
+            skillNameTaken,
+            registrationPending,
+            scanFailed,
+            scanPending,
             mcpServerNameInvalid,
             environmentCreateDisabled,
             environmentArchived,
@@ -5767,12 +5769,6 @@ private constructor(
             reportPageTooLarge,
             tooManyReportGroups,
             spendLimitsAdminApiWritesNotEnabled,
-            unsupportedCharset,
-            pluginNameTaken,
-            skillNameTaken,
-            registrationPending,
-            scanFailed,
-            scanPending,
             tooManyConnectors,
             tooManyConnectorRequests,
             connectorPreviouslyRemoved,
@@ -5963,6 +5959,12 @@ private constructor(
             parentOrganizationRequired != null ->
                 "ErrorDetails{parentOrganizationRequired=$parentOrganizationRequired}"
             rbacRoleNotFound != null -> "ErrorDetails{rbacRoleNotFound=$rbacRoleNotFound}"
+            unsupportedCharset != null -> "ErrorDetails{unsupportedCharset=$unsupportedCharset}"
+            pluginNameTaken != null -> "ErrorDetails{pluginNameTaken=$pluginNameTaken}"
+            skillNameTaken != null -> "ErrorDetails{skillNameTaken=$skillNameTaken}"
+            registrationPending != null -> "ErrorDetails{registrationPending=$registrationPending}"
+            scanFailed != null -> "ErrorDetails{scanFailed=$scanFailed}"
+            scanPending != null -> "ErrorDetails{scanPending=$scanPending}"
             mcpServerNameInvalid != null ->
                 "ErrorDetails{mcpServerNameInvalid=$mcpServerNameInvalid}"
             environmentCreateDisabled != null ->
@@ -6061,12 +6063,6 @@ private constructor(
             tooManyReportGroups != null -> "ErrorDetails{tooManyReportGroups=$tooManyReportGroups}"
             spendLimitsAdminApiWritesNotEnabled != null ->
                 "ErrorDetails{spendLimitsAdminApiWritesNotEnabled=$spendLimitsAdminApiWritesNotEnabled}"
-            unsupportedCharset != null -> "ErrorDetails{unsupportedCharset=$unsupportedCharset}"
-            pluginNameTaken != null -> "ErrorDetails{pluginNameTaken=$pluginNameTaken}"
-            skillNameTaken != null -> "ErrorDetails{skillNameTaken=$skillNameTaken}"
-            registrationPending != null -> "ErrorDetails{registrationPending=$registrationPending}"
-            scanFailed != null -> "ErrorDetails{scanFailed=$scanFailed}"
-            scanPending != null -> "ErrorDetails{scanPending=$scanPending}"
             tooManyConnectors != null -> "ErrorDetails{tooManyConnectors=$tooManyConnectors}"
             tooManyConnectorRequests != null ->
                 "ErrorDetails{tooManyConnectorRequests=$tooManyConnectorRequests}"
@@ -6847,6 +6843,76 @@ private constructor(
             ErrorDetails(rbacRoleNotFound = rbacRoleNotFound)
 
         /**
+         * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or
+         * US-ASCII. Send the request with no charset, or with one of these.
+         */
+        @JvmStatic
+        fun ofUnsupportedCharset(unsupportedCharset: UnsupportedCharsetErrorDetails) =
+            ErrorDetails(unsupportedCharset = unsupportedCharset)
+
+        /**
+         * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can
+         * be absent.
+         */
+        @JvmStatic
+        fun ofPluginNameTaken(pluginNameTaken: PluginNameTakenErrorDetails) =
+            ErrorDetails(pluginNameTaken = pluginNameTaken)
+
+        /**
+         * One of the Plugin's skills has the name of an organization skill that this API does not
+         * list. `skill_name` is that name.
+         */
+        @JvmStatic
+        fun ofSkillNameTaken(skillNameTaken: SkillNameTakenErrorDetails) =
+            ErrorDetails(skillNameTaken = skillNameTaken)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofSkillNameTaken] variant is built
+         * from the given required [skillName].
+         */
+        @JvmStatic
+        fun ofSkillNameTaken(skillName: String) =
+            ofSkillNameTaken(SkillNameTakenErrorDetails.of(skillName))
+
+        /**
+         * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
+         * `plugin_version_id` identify what was stored.
+         */
+        @JvmStatic
+        fun ofRegistrationPending(registrationPending: RegistrationPendingErrorDetails) =
+            ErrorDetails(registrationPending = registrationPending)
+
+        /**
+         * The version in `plugin_version_id` did not pass its content scan, so it cannot be served.
+         */
+        @JvmStatic
+        fun ofScanFailed(scanFailed: ScanFailedErrorDetails) = ErrorDetails(scanFailed = scanFailed)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofScanFailed] variant is built
+         * from the given required [pluginVersionId].
+         */
+        @JvmStatic
+        fun ofScanFailed(pluginVersionId: String) =
+            ofScanFailed(ScanFailedErrorDetails.of(pluginVersionId))
+
+        /**
+         * The content scan of the version in `plugin_version_id` is still running. Retry once the
+         * scan finishes.
+         */
+        @JvmStatic
+        fun ofScanPending(scanPending: ScanPendingErrorDetails) =
+            ErrorDetails(scanPending = scanPending)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofScanPending] variant is built
+         * from the given required [pluginVersionId].
+         */
+        @JvmStatic
+        fun ofScanPending(pluginVersionId: String) =
+            ofScanPending(ScanPendingErrorDetails.of(pluginVersionId))
+
+        /**
          * The model does not accept the name of an MCP server that the request names, in
          * `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request
          * names it, then retry.
@@ -7415,77 +7481,6 @@ private constructor(
         fun ofSpendLimitsAdminApiWritesNotEnabled(
             spendLimitsAdminApiWritesNotEnabled: BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails
         ) = ErrorDetails(spendLimitsAdminApiWritesNotEnabled = spendLimitsAdminApiWritesNotEnabled)
-
-        /**
-         * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or
-         * US-ASCII. Send the request with no charset, or with one of these.
-         */
-        @JvmStatic
-        fun ofUnsupportedCharset(unsupportedCharset: BetaUnsupportedCharsetErrorDetails) =
-            ErrorDetails(unsupportedCharset = unsupportedCharset)
-
-        /**
-         * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can
-         * be absent.
-         */
-        @JvmStatic
-        fun ofPluginNameTaken(pluginNameTaken: BetaPluginNameTakenErrorDetails) =
-            ErrorDetails(pluginNameTaken = pluginNameTaken)
-
-        /**
-         * One of the Plugin's skills has the name of an organization skill that this API does not
-         * list. `skill_name` is that name.
-         */
-        @JvmStatic
-        fun ofSkillNameTaken(skillNameTaken: BetaSkillNameTakenErrorDetails) =
-            ErrorDetails(skillNameTaken = skillNameTaken)
-
-        /**
-         * Returns an immutable instance of [ErrorDetails] whose [ofSkillNameTaken] variant is built
-         * from the given required [skillName].
-         */
-        @JvmStatic
-        fun ofSkillNameTaken(skillName: String) =
-            ofSkillNameTaken(BetaSkillNameTakenErrorDetails.of(skillName))
-
-        /**
-         * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
-         * `plugin_version_id` identify what was stored.
-         */
-        @JvmStatic
-        fun ofRegistrationPending(registrationPending: BetaRegistrationPendingErrorDetails) =
-            ErrorDetails(registrationPending = registrationPending)
-
-        /**
-         * The version in `plugin_version_id` did not pass its content scan, so it cannot be served.
-         */
-        @JvmStatic
-        fun ofScanFailed(scanFailed: BetaScanFailedErrorDetails) =
-            ErrorDetails(scanFailed = scanFailed)
-
-        /**
-         * Returns an immutable instance of [ErrorDetails] whose [ofScanFailed] variant is built
-         * from the given required [pluginVersionId].
-         */
-        @JvmStatic
-        fun ofScanFailed(pluginVersionId: String) =
-            ofScanFailed(BetaScanFailedErrorDetails.of(pluginVersionId))
-
-        /**
-         * The content scan of the version in `plugin_version_id` is still running. Retry once the
-         * scan finishes.
-         */
-        @JvmStatic
-        fun ofScanPending(scanPending: BetaScanPendingErrorDetails) =
-            ErrorDetails(scanPending = scanPending)
-
-        /**
-         * Returns an immutable instance of [ErrorDetails] whose [ofScanPending] variant is built
-         * from the given required [pluginVersionId].
-         */
-        @JvmStatic
-        fun ofScanPending(pluginVersionId: String) =
-            ofScanPending(BetaScanPendingErrorDetails.of(pluginVersionId))
 
         /**
          * The organization has more connectors than this endpoint can list or, with the `enabled`
@@ -8510,6 +8505,41 @@ private constructor(
         fun visitRbacRoleNotFound(rbacRoleNotFound: RbacRoleNotFoundErrorDetails): T
 
         /**
+         * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or
+         * US-ASCII. Send the request with no charset, or with one of these.
+         */
+        fun visitUnsupportedCharset(unsupportedCharset: UnsupportedCharsetErrorDetails): T
+
+        /**
+         * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can
+         * be absent.
+         */
+        fun visitPluginNameTaken(pluginNameTaken: PluginNameTakenErrorDetails): T
+
+        /**
+         * One of the Plugin's skills has the name of an organization skill that this API does not
+         * list. `skill_name` is that name.
+         */
+        fun visitSkillNameTaken(skillNameTaken: SkillNameTakenErrorDetails): T
+
+        /**
+         * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
+         * `plugin_version_id` identify what was stored.
+         */
+        fun visitRegistrationPending(registrationPending: RegistrationPendingErrorDetails): T
+
+        /**
+         * The version in `plugin_version_id` did not pass its content scan, so it cannot be served.
+         */
+        fun visitScanFailed(scanFailed: ScanFailedErrorDetails): T
+
+        /**
+         * The content scan of the version in `plugin_version_id` is still running. Retry once the
+         * scan finishes.
+         */
+        fun visitScanPending(scanPending: ScanPendingErrorDetails): T
+
+        /**
          * The model does not accept the name of an MCP server that the request names, in
          * `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request
          * names it, then retry.
@@ -8914,41 +8944,6 @@ private constructor(
         fun visitSpendLimitsAdminApiWritesNotEnabled(
             spendLimitsAdminApiWritesNotEnabled: BetaSpendLimitsAdminApiWritesNotEnabledErrorDetails
         ): T
-
-        /**
-         * The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or
-         * US-ASCII. Send the request with no charset, or with one of these.
-         */
-        fun visitUnsupportedCharset(unsupportedCharset: BetaUnsupportedCharsetErrorDetails): T
-
-        /**
-         * The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can
-         * be absent.
-         */
-        fun visitPluginNameTaken(pluginNameTaken: BetaPluginNameTakenErrorDetails): T
-
-        /**
-         * One of the Plugin's skills has the name of an organization skill that this API does not
-         * list. `skill_name` is that name.
-         */
-        fun visitSkillNameTaken(skillNameTaken: BetaSkillNameTakenErrorDetails): T
-
-        /**
-         * The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and
-         * `plugin_version_id` identify what was stored.
-         */
-        fun visitRegistrationPending(registrationPending: BetaRegistrationPendingErrorDetails): T
-
-        /**
-         * The version in `plugin_version_id` did not pass its content scan, so it cannot be served.
-         */
-        fun visitScanFailed(scanFailed: BetaScanFailedErrorDetails): T
-
-        /**
-         * The content scan of the version in `plugin_version_id` is still running. Retry once the
-         * scan finishes.
-         */
-        fun visitScanPending(scanPending: BetaScanPendingErrorDetails): T
 
         /**
          * The organization has more connectors than this endpoint can list or, with the `enabled`
@@ -9516,6 +9511,24 @@ private constructor(
                 "rbac_role_not_found" -> {
                     return deserializeRbacRoleNotFound(node, json)
                 }
+                "unsupported_charset" -> {
+                    return deserializeUnsupportedCharset(node, json)
+                }
+                "plugin_name_taken" -> {
+                    return deserializePluginNameTaken(node, json)
+                }
+                "skill_name_taken" -> {
+                    return deserializeSkillNameTaken(node, json)
+                }
+                "registration_pending" -> {
+                    return deserializeRegistrationPending(node, json)
+                }
+                "scan_failed" -> {
+                    return deserializeScanFailed(node, json)
+                }
+                "scan_pending" -> {
+                    return deserializeScanPending(node, json)
+                }
                 "mcp_server_name_invalid" -> {
                     return deserializeMcpServerNameInvalid(node, json)
                 }
@@ -9689,24 +9702,6 @@ private constructor(
                 }
                 "spend_limits_admin_api_writes_not_enabled" -> {
                     return deserializeSpendLimitsAdminApiWritesNotEnabled(node, json)
-                }
-                "unsupported_charset" -> {
-                    return deserializeUnsupportedCharset(node, json)
-                }
-                "plugin_name_taken" -> {
-                    return deserializePluginNameTaken(node, json)
-                }
-                "skill_name_taken" -> {
-                    return deserializeSkillNameTaken(node, json)
-                }
-                "registration_pending" -> {
-                    return deserializeRegistrationPending(node, json)
-                }
-                "scan_failed" -> {
-                    return deserializeScanFailed(node, json)
-                }
-                "scan_pending" -> {
-                    return deserializeScanPending(node, json)
                 }
                 "too_many_connectors" -> {
                     return deserializeTooManyConnectors(node, json)
@@ -10595,6 +10590,60 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeUnsupportedCharset(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<UnsupportedCharsetErrorDetails>())?.let {
+                ErrorDetails(unsupportedCharset = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializePluginNameTaken(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<PluginNameTakenErrorDetails>())?.let {
+                ErrorDetails(pluginNameTaken = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSkillNameTaken(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<SkillNameTakenErrorDetails>())?.let {
+                ErrorDetails(skillNameTaken = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRegistrationPending(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<RegistrationPendingErrorDetails>())?.let {
+                ErrorDetails(registrationPending = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeScanFailed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ScanFailedErrorDetails>())?.let {
+                ErrorDetails(scanFailed = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeScanPending(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<ScanPendingErrorDetails>())?.let {
+                ErrorDetails(scanPending = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeMcpServerNameInvalid(
             node: JsonNode,
             json: JsonValue,
@@ -11175,60 +11224,6 @@ private constructor(
                 )
                 ?.let { ErrorDetails(spendLimitsAdminApiWritesNotEnabled = it, _json = json) }
                 ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeUnsupportedCharset(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaUnsupportedCharsetErrorDetails>())?.let {
-                ErrorDetails(unsupportedCharset = it, _json = json)
-            } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializePluginNameTaken(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaPluginNameTakenErrorDetails>())?.let {
-                ErrorDetails(pluginNameTaken = it, _json = json)
-            } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeSkillNameTaken(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaSkillNameTakenErrorDetails>())?.let {
-                ErrorDetails(skillNameTaken = it, _json = json)
-            } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeRegistrationPending(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaRegistrationPendingErrorDetails>())
-                ?.let { ErrorDetails(registrationPending = it, _json = json) }
-                ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeScanFailed(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaScanFailedErrorDetails>())?.let {
-                ErrorDetails(scanFailed = it, _json = json)
-            } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeScanPending(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaScanPendingErrorDetails>())?.let {
-                ErrorDetails(scanPending = it, _json = json)
-            } ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeTooManyConnectors(
@@ -11824,6 +11819,13 @@ private constructor(
                 value.parentOrganizationRequired != null ->
                     generator.writeObject(value.parentOrganizationRequired)
                 value.rbacRoleNotFound != null -> generator.writeObject(value.rbacRoleNotFound)
+                value.unsupportedCharset != null -> generator.writeObject(value.unsupportedCharset)
+                value.pluginNameTaken != null -> generator.writeObject(value.pluginNameTaken)
+                value.skillNameTaken != null -> generator.writeObject(value.skillNameTaken)
+                value.registrationPending != null ->
+                    generator.writeObject(value.registrationPending)
+                value.scanFailed != null -> generator.writeObject(value.scanFailed)
+                value.scanPending != null -> generator.writeObject(value.scanPending)
                 value.mcpServerNameInvalid != null ->
                     generator.writeObject(value.mcpServerNameInvalid)
                 value.environmentCreateDisabled != null ->
@@ -11926,13 +11928,6 @@ private constructor(
                     generator.writeObject(value.tooManyReportGroups)
                 value.spendLimitsAdminApiWritesNotEnabled != null ->
                     generator.writeObject(value.spendLimitsAdminApiWritesNotEnabled)
-                value.unsupportedCharset != null -> generator.writeObject(value.unsupportedCharset)
-                value.pluginNameTaken != null -> generator.writeObject(value.pluginNameTaken)
-                value.skillNameTaken != null -> generator.writeObject(value.skillNameTaken)
-                value.registrationPending != null ->
-                    generator.writeObject(value.registrationPending)
-                value.scanFailed != null -> generator.writeObject(value.scanFailed)
-                value.scanPending != null -> generator.writeObject(value.scanPending)
                 value.tooManyConnectors != null -> generator.writeObject(value.tooManyConnectors)
                 value.tooManyConnectorRequests != null ->
                     generator.writeObject(value.tooManyConnectorRequests)
@@ -12275,6 +12270,18 @@ private constructor(
 
             @JvmField val RBAC_ROLE_NOT_FOUND = ErrorCode(JsonField.of("rbac_role_not_found"))
 
+            @JvmField val UNSUPPORTED_CHARSET = ErrorCode(JsonField.of("unsupported_charset"))
+
+            @JvmField val PLUGIN_NAME_TAKEN = ErrorCode(JsonField.of("plugin_name_taken"))
+
+            @JvmField val SKILL_NAME_TAKEN = ErrorCode(JsonField.of("skill_name_taken"))
+
+            @JvmField val REGISTRATION_PENDING = ErrorCode(JsonField.of("registration_pending"))
+
+            @JvmField val SCAN_FAILED = ErrorCode(JsonField.of("scan_failed"))
+
+            @JvmField val SCAN_PENDING = ErrorCode(JsonField.of("scan_pending"))
+
             @JvmField
             val MCP_SERVER_NAME_INVALID = ErrorCode(JsonField.of("mcp_server_name_invalid"))
 
@@ -12456,18 +12463,6 @@ private constructor(
             @JvmField
             val SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED =
                 ErrorCode(JsonField.of("spend_limits_admin_api_writes_not_enabled"))
-
-            @JvmField val UNSUPPORTED_CHARSET = ErrorCode(JsonField.of("unsupported_charset"))
-
-            @JvmField val PLUGIN_NAME_TAKEN = ErrorCode(JsonField.of("plugin_name_taken"))
-
-            @JvmField val SKILL_NAME_TAKEN = ErrorCode(JsonField.of("skill_name_taken"))
-
-            @JvmField val REGISTRATION_PENDING = ErrorCode(JsonField.of("registration_pending"))
-
-            @JvmField val SCAN_FAILED = ErrorCode(JsonField.of("scan_failed"))
-
-            @JvmField val SCAN_PENDING = ErrorCode(JsonField.of("scan_pending"))
 
             @JvmField val TOO_MANY_CONNECTORS = ErrorCode(JsonField.of("too_many_connectors"))
 
@@ -12683,6 +12678,12 @@ private constructor(
                     "organization_type_not_supported" -> ORGANIZATION_TYPE_NOT_SUPPORTED
                     "parent_organization_required" -> PARENT_ORGANIZATION_REQUIRED
                     "rbac_role_not_found" -> RBAC_ROLE_NOT_FOUND
+                    "unsupported_charset" -> UNSUPPORTED_CHARSET
+                    "plugin_name_taken" -> PLUGIN_NAME_TAKEN
+                    "skill_name_taken" -> SKILL_NAME_TAKEN
+                    "registration_pending" -> REGISTRATION_PENDING
+                    "scan_failed" -> SCAN_FAILED
+                    "scan_pending" -> SCAN_PENDING
                     "mcp_server_name_invalid" -> MCP_SERVER_NAME_INVALID
                     "environment_create_disabled" -> ENVIRONMENT_CREATE_DISABLED
                     "environment_archived" -> ENVIRONMENT_ARCHIVED
@@ -12743,12 +12744,6 @@ private constructor(
                     "too_many_report_groups" -> TOO_MANY_REPORT_GROUPS
                     "spend_limits_admin_api_writes_not_enabled" ->
                         SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
-                    "unsupported_charset" -> UNSUPPORTED_CHARSET
-                    "plugin_name_taken" -> PLUGIN_NAME_TAKEN
-                    "skill_name_taken" -> SKILL_NAME_TAKEN
-                    "registration_pending" -> REGISTRATION_PENDING
-                    "scan_failed" -> SCAN_FAILED
-                    "scan_pending" -> SCAN_PENDING
                     "too_many_connectors" -> TOO_MANY_CONNECTORS
                     "too_many_connector_requests" -> TOO_MANY_CONNECTOR_REQUESTS
                     "connector_previously_removed" -> CONNECTOR_PREVIOUSLY_REMOVED
@@ -12888,6 +12883,12 @@ private constructor(
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
+            UNSUPPORTED_CHARSET,
+            PLUGIN_NAME_TAKEN,
+            SKILL_NAME_TAKEN,
+            REGISTRATION_PENDING,
+            SCAN_FAILED,
+            SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
@@ -12946,12 +12947,6 @@ private constructor(
             REPORT_PAGE_TOO_LARGE,
             TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
-            UNSUPPORTED_CHARSET,
-            PLUGIN_NAME_TAKEN,
-            SKILL_NAME_TAKEN,
-            REGISTRATION_PENDING,
-            SCAN_FAILED,
-            SCAN_PENDING,
             TOO_MANY_CONNECTORS,
             TOO_MANY_CONNECTOR_REQUESTS,
             CONNECTOR_PREVIOUSLY_REMOVED,
@@ -13089,6 +13084,12 @@ private constructor(
             ORGANIZATION_TYPE_NOT_SUPPORTED,
             PARENT_ORGANIZATION_REQUIRED,
             RBAC_ROLE_NOT_FOUND,
+            UNSUPPORTED_CHARSET,
+            PLUGIN_NAME_TAKEN,
+            SKILL_NAME_TAKEN,
+            REGISTRATION_PENDING,
+            SCAN_FAILED,
+            SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
@@ -13147,12 +13148,6 @@ private constructor(
             REPORT_PAGE_TOO_LARGE,
             TOO_MANY_REPORT_GROUPS,
             SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED,
-            UNSUPPORTED_CHARSET,
-            PLUGIN_NAME_TAKEN,
-            SKILL_NAME_TAKEN,
-            REGISTRATION_PENDING,
-            SCAN_FAILED,
-            SCAN_PENDING,
             TOO_MANY_CONNECTORS,
             TOO_MANY_CONNECTOR_REQUESTS,
             CONNECTOR_PREVIOUSLY_REMOVED,
@@ -13296,6 +13291,12 @@ private constructor(
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Value.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Value.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Value.RBAC_ROLE_NOT_FOUND
+                UNSUPPORTED_CHARSET -> Value.UNSUPPORTED_CHARSET
+                PLUGIN_NAME_TAKEN -> Value.PLUGIN_NAME_TAKEN
+                SKILL_NAME_TAKEN -> Value.SKILL_NAME_TAKEN
+                REGISTRATION_PENDING -> Value.REGISTRATION_PENDING
+                SCAN_FAILED -> Value.SCAN_FAILED
+                SCAN_PENDING -> Value.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Value.MCP_SERVER_NAME_INVALID
                 ENVIRONMENT_CREATE_DISABLED -> Value.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Value.ENVIRONMENT_ARCHIVED
@@ -13356,12 +13357,6 @@ private constructor(
                 TOO_MANY_REPORT_GROUPS -> Value.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->
                     Value.SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
-                UNSUPPORTED_CHARSET -> Value.UNSUPPORTED_CHARSET
-                PLUGIN_NAME_TAKEN -> Value.PLUGIN_NAME_TAKEN
-                SKILL_NAME_TAKEN -> Value.SKILL_NAME_TAKEN
-                REGISTRATION_PENDING -> Value.REGISTRATION_PENDING
-                SCAN_FAILED -> Value.SCAN_FAILED
-                SCAN_PENDING -> Value.SCAN_PENDING
                 TOO_MANY_CONNECTORS -> Value.TOO_MANY_CONNECTORS
                 TOO_MANY_CONNECTOR_REQUESTS -> Value.TOO_MANY_CONNECTOR_REQUESTS
                 CONNECTOR_PREVIOUSLY_REMOVED -> Value.CONNECTOR_PREVIOUSLY_REMOVED
@@ -13507,6 +13502,12 @@ private constructor(
                 ORGANIZATION_TYPE_NOT_SUPPORTED -> Known.ORGANIZATION_TYPE_NOT_SUPPORTED
                 PARENT_ORGANIZATION_REQUIRED -> Known.PARENT_ORGANIZATION_REQUIRED
                 RBAC_ROLE_NOT_FOUND -> Known.RBAC_ROLE_NOT_FOUND
+                UNSUPPORTED_CHARSET -> Known.UNSUPPORTED_CHARSET
+                PLUGIN_NAME_TAKEN -> Known.PLUGIN_NAME_TAKEN
+                SKILL_NAME_TAKEN -> Known.SKILL_NAME_TAKEN
+                REGISTRATION_PENDING -> Known.REGISTRATION_PENDING
+                SCAN_FAILED -> Known.SCAN_FAILED
+                SCAN_PENDING -> Known.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Known.MCP_SERVER_NAME_INVALID
                 ENVIRONMENT_CREATE_DISABLED -> Known.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Known.ENVIRONMENT_ARCHIVED
@@ -13567,12 +13568,6 @@ private constructor(
                 TOO_MANY_REPORT_GROUPS -> Known.TOO_MANY_REPORT_GROUPS
                 SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED ->
                     Known.SPEND_LIMITS_ADMIN_API_WRITES_NOT_ENABLED
-                UNSUPPORTED_CHARSET -> Known.UNSUPPORTED_CHARSET
-                PLUGIN_NAME_TAKEN -> Known.PLUGIN_NAME_TAKEN
-                SKILL_NAME_TAKEN -> Known.SKILL_NAME_TAKEN
-                REGISTRATION_PENDING -> Known.REGISTRATION_PENDING
-                SCAN_FAILED -> Known.SCAN_FAILED
-                SCAN_PENDING -> Known.SCAN_PENDING
                 TOO_MANY_CONNECTORS -> Known.TOO_MANY_CONNECTORS
                 TOO_MANY_CONNECTOR_REQUESTS -> Known.TOO_MANY_CONNECTOR_REQUESTS
                 CONNECTOR_PREVIOUSLY_REMOVED -> Known.CONNECTOR_PREVIOUSLY_REMOVED

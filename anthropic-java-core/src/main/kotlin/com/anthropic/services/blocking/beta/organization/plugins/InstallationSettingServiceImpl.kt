@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpCall
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
@@ -23,18 +22,12 @@ import com.anthropic.models.beta.organization.plugins.installationsettings.Insta
 import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingListPageResponse
 import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingListParams
 import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingRemoveParams
-import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingSetParams
+import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingUpdateParams
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
 class InstallationSettingServiceImpl
 internal constructor(private val clientOptions: ClientOptions) : InstallationSettingService {
-
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "ce-plugins-2026-09-01").build()
-    }
 
     private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
@@ -44,6 +37,13 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
         modifier: Consumer<ClientOptions.Builder>
     ): InstallationSettingService =
         InstallationSettingServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    override fun update(
+        params: InstallationSettingUpdateParams,
+        requestOptions: RequestOptions,
+    ): BetaPluginInstallationSetting =
+        // post /v1/organizations/plugins/{plugin_id}/installation_settings/{target}
+        withRawResponse.updateCall(params, requestOptions).read()
 
     override fun list(
         params: InstallationSettingListParams,
@@ -59,13 +59,6 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
         // delete /v1/organizations/plugins/{plugin_id}/installation_settings/{target}
         withRawResponse.removeCall(params, requestOptions).read()
 
-    override fun set(
-        params: InstallationSettingSetParams,
-        requestOptions: RequestOptions,
-    ): BetaPluginInstallationSetting =
-        // post /v1/organizations/plugins/{plugin_id}/installation_settings/{target}
-        withRawResponse.setCall(params, requestOptions).read()
-
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         InstallationSettingService.WithRawResponse {
 
@@ -78,6 +71,52 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
             InstallationSettingServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        private val updateHandler: Handler<BetaPluginInstallationSetting> =
+            jsonHandler<BetaPluginInstallationSetting>(clientOptions.jsonMapper)
+
+        override fun update(
+            params: InstallationSettingUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaPluginInstallationSetting> =
+            updateCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun updateCall(
+            params: InstallationSettingUpdateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaPluginInstallationSetting> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("target", params.target().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v1", "organizations", "plugins")
+                    .addPathParam("pluginId", params._pathParam(0))
+                    .addPathSegments("installation_settings")
+                    .addPathParam("target", params._pathParam(1))
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions =
+                requestOptions
+                    .applyDefaults(RequestOptions.from(clientOptions))
+                    .withQualifiers(mapOf("beta" to "true"))
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { updateHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
+                        }
+                }
+            }
+        }
 
         private val listHandler: Handler<InstallationSettingListPageResponse> =
             jsonHandler<InstallationSettingListPageResponse>(clientOptions.jsonMapper)
@@ -102,7 +141,6 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
                     .addPathSegments("v1", "organizations", "plugins")
                     .addPathParam("pluginId", params._pathParam(0))
                     .addPathSegments("installation_settings")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions =
@@ -155,7 +193,6 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
                     .addPathParam("pluginId", params._pathParam(0))
                     .addPathSegments("installation_settings")
                     .addPathParam("target", params._pathParam(1))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -168,52 +205,6 @@ internal constructor(private val clientOptions: ClientOptions) : InstallationSet
                 errorHandler.handle(response).parseable {
                     response
                         .use { removeHandler.handle(it) }
-                        .also {
-                            if (requestOptions.responseValidation().get()) {
-                                it.validate()
-                            }
-                        }
-                }
-            }
-        }
-
-        private val setHandler: Handler<BetaPluginInstallationSetting> =
-            jsonHandler<BetaPluginInstallationSetting>(clientOptions.jsonMapper)
-
-        override fun set(
-            params: InstallationSettingSetParams,
-            requestOptions: RequestOptions,
-        ): HttpResponseFor<BetaPluginInstallationSetting> = setCall(params, requestOptions).send()
-
-        @JvmSynthetic
-        internal fun setCall(
-            params: InstallationSettingSetParams,
-            requestOptions: RequestOptions,
-        ): HttpCall<BetaPluginInstallationSetting> {
-            // We check here instead of in the params builder because this can be specified
-            // positionally or in the params class.
-            checkRequired("target", params.target().getOrNull())
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.POST)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v1", "organizations", "plugins")
-                    .addPathParam("pluginId", params._pathParam(0))
-                    .addPathSegments("installation_settings")
-                    .addPathParam("target", params._pathParam(1))
-                    .putAllHeaders(DEFAULT_HEADERS)
-                    .body(json(clientOptions.jsonMapper, params._body()))
-                    .build()
-                    .prepare(clientOptions, params)
-            val requestOptions =
-                requestOptions
-                    .applyDefaults(RequestOptions.from(clientOptions))
-                    .withQualifiers(mapOf("beta" to "true"))
-            val client = ApiCallClient(clientOptions, params)
-            return HttpCall(client, request, requestOptions) { response ->
-                errorHandler.handle(response).parseable {
-                    response
-                        .use { setHandler.handle(it) }
                         .also {
                             if (requestOptions.responseValidation().get()) {
                                 it.validate()

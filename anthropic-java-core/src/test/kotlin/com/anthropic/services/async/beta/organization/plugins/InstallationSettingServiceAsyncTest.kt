@@ -4,8 +4,9 @@ import com.anthropic.CompletionExecutorAssertingInterceptor
 import com.anthropic.TestServerExtension
 import com.anthropic.client.okhttp.AnthropicOkHttpClientAsync
 import com.anthropic.models.beta.AnthropicBeta
+import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference
 import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingRemoveParams
-import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingSetParams
+import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingUpdateParams
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -18,6 +19,27 @@ internal class InstallationSettingServiceAsyncTest {
             .addInterceptor(CompletionExecutorAssertingInterceptor())
             .apiKey("my-anthropic-api-key")
             .build()
+
+    @Test
+    fun update() {
+        val installationSettingServiceAsync =
+            client.beta().organization().plugins().installationSettings().withOptions {
+                it.putQueryParam("beta", "true")
+            }
+
+        val betaPluginInstallationSettingFuture =
+            installationSettingServiceAsync.update(
+                InstallationSettingUpdateParams.builder()
+                    .pluginId("plugin_id")
+                    .target("target")
+                    .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                    .installationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
+                    .build()
+            )
+
+        val betaPluginInstallationSetting = betaPluginInstallationSettingFuture.get()
+        betaPluginInstallationSetting.validate()
+    }
 
     @Test
     fun list() {
@@ -50,28 +72,5 @@ internal class InstallationSettingServiceAsyncTest {
 
         val betaDeletedPluginInstallationSetting = betaDeletedPluginInstallationSettingFuture.get()
         betaDeletedPluginInstallationSetting.validate()
-    }
-
-    @Test
-    fun set() {
-        val installationSettingServiceAsync =
-            client.beta().organization().plugins().installationSettings().withOptions {
-                it.putQueryParam("beta", "true")
-            }
-
-        val betaPluginInstallationSettingFuture =
-            installationSettingServiceAsync.set(
-                InstallationSettingSetParams.builder()
-                    .pluginId("plugin_id")
-                    .target("target")
-                    .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
-                    .installationPreference(
-                        InstallationSettingSetParams.InstallationPreference.REQUIRED
-                    )
-                    .build()
-            )
-
-        val betaPluginInstallationSetting = betaPluginInstallationSettingFuture.get()
-        betaPluginInstallationSetting.validate()
     }
 }

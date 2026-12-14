@@ -1,6 +1,8 @@
 package com.anthropic.models.beta.organization.plugins.installationsettings
 
 import com.anthropic.core.jsonMapper
+import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference
+import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationTarget
 import com.anthropic.models.beta.organization.plugins.BetaPluginTargetOrganization
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
@@ -14,9 +16,7 @@ internal class BetaPluginInstallationSettingTest {
         val betaPluginInstallationSetting =
             BetaPluginInstallationSetting.builder()
                 .createdAt(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))
-                .installationPreference(
-                    BetaPluginInstallationSetting.InstallationPreference.REQUIRED
-                )
+                .installationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .pluginId("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
                 .target(BetaPluginTargetOrganization.builder().build())
                 .updatedAt(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))
@@ -25,12 +25,12 @@ internal class BetaPluginInstallationSettingTest {
         assertThat(betaPluginInstallationSetting.createdAt())
             .isEqualTo(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))
         assertThat(betaPluginInstallationSetting.installationPreference())
-            .isEqualTo(BetaPluginInstallationSetting.InstallationPreference.REQUIRED)
+            .isEqualTo(BetaPluginInstallationPreference.AUTO_INSTALL)
         assertThat(betaPluginInstallationSetting.pluginId())
             .isEqualTo("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
         assertThat(betaPluginInstallationSetting.target())
             .isEqualTo(
-                BetaPluginInstallationSetting.Target.ofOrganization(
+                BetaPluginInstallationTarget.ofOrganization(
                     BetaPluginTargetOrganization.builder().build()
                 )
             )
@@ -44,9 +44,7 @@ internal class BetaPluginInstallationSettingTest {
         val betaPluginInstallationSetting =
             BetaPluginInstallationSetting.builder()
                 .createdAt(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))
-                .installationPreference(
-                    BetaPluginInstallationSetting.InstallationPreference.REQUIRED
-                )
+                .installationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                 .pluginId("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
                 .target(BetaPluginTargetOrganization.builder().build())
                 .updatedAt(OffsetDateTime.parse("2026-03-14T09:26:53.589793Z"))

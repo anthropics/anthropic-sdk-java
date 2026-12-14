@@ -34,10 +34,10 @@ interface PluginMarketplaceServiceAsync {
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
      * or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      */
     fun retrieve(marketplaceId: String): CompletableFuture<BetaPluginMarketplace> =
         retrieve(marketplaceId, PluginMarketplaceRetrieveParams.none())
@@ -85,10 +85,10 @@ interface PluginMarketplaceServiceAsync {
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      *
      * @throws com.anthropic.models.SandboxEgressRestrictedException
      */
@@ -128,10 +128,10 @@ interface PluginMarketplaceServiceAsync {
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
      * or a Compliance Access Key with the `read:compliance_org_data` scope.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      */
     fun list(): CompletableFuture<PluginMarketplaceListPageAsync> =
         list(PluginMarketplaceListParams.none())
@@ -174,12 +174,12 @@ interface PluginMarketplaceServiceAsync {
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope;
      * `read:org_audit` and `read:compliance_org_data` do not grant it.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      *
-     * @throws com.anthropic.models.beta.BetaUnsupportedCharsetException
+     * @throws com.anthropic.models.UnsupportedCharsetException
      * @throws com.anthropic.models.SandboxEgressRestrictedException
      */
     fun validateArchive(
@@ -217,10 +217,10 @@ interface PluginMarketplaceServiceAsync {
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope;
      * `read:org_audit` and `read:compliance_org_data` do not grant it.
      *
-     * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
-     * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in
-     * beta and is available to Claude Enterprise organizations only. It is not available to Claude
-     * Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+     * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+     * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+     * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
+     * to organizations with HIPAA readiness enabled.
      *
      * @throws com.anthropic.models.SandboxEgressRestrictedException
      */

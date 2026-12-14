@@ -1,0 +1,436 @@
+package com.anthropic.models.organization.plugins
+
+import com.anthropic.core.Params
+import com.anthropic.core.http.Headers
+import com.anthropic.core.http.QueryParams
+import com.anthropic.core.opentelemetry.SpanData
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
+
+/**
+ * List the Plugins created under the organization, newest first: those in the organization's own
+ * plugin marketplaces and those in members' personal plugin marketplaces.
+ *
+ * Plugins in members' personal marketplaces are listed with the same detail as the organization's
+ * own, and their files can be downloaded through the version archive endpoint. Those downloads can
+ * be recorded on the Compliance API activity feed; the version archive endpoint says when.
+ *
+ * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or
+ * a Compliance Access Key with the `read:compliance_org_data` scope.
+ *
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+ * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+ * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to
+ * organizations with HIPAA readiness enabled.
+ */
+class PluginListParams
+private constructor(
+    private val createdAtGt: OffsetDateTime?,
+    private val createdAtGte: OffsetDateTime?,
+    private val createdAtLt: OffsetDateTime?,
+    private val createdAtLte: OffsetDateTime?,
+    private val limit: Long?,
+    private val marketplaceId: String?,
+    private val organizationId: String?,
+    private val ownerType: PluginOwnerType?,
+    private val ownerUserId: String?,
+    private val page: String?,
+    private val additionalHeaders: Headers,
+    private val additionalQueryParams: QueryParams,
+) : Params {
+
+    /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+    fun createdAtGt(): Optional<OffsetDateTime> = Optional.ofNullable(createdAtGt)
+
+    /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+    fun createdAtGte(): Optional<OffsetDateTime> = Optional.ofNullable(createdAtGte)
+
+    /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+    fun createdAtLt(): Optional<OffsetDateTime> = Optional.ofNullable(createdAtLt)
+
+    /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+    fun createdAtLte(): Optional<OffsetDateTime> = Optional.ofNullable(createdAtLte)
+
+    /**
+     * Number of items to return per page.
+     *
+     * Defaults to `20`. Ranges from `1` to `100`.
+     */
+    fun limit(): Optional<Long> = Optional.ofNullable(limit)
+
+    /** Only Plugins in this plugin marketplace (prefixed `marketplace_`). */
+    fun marketplaceId(): Optional<String> = Optional.ofNullable(marketplaceId)
+
+    /**
+     * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent
+     * organization's linked organizations: a child organization of that parent to read instead of
+     * the organization the key was created in, given as the organization's UUID or its
+     * `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a
+     * child of the key's parent, or where the Plugins API is not available, returns a 404. Any
+     * other key may pass only its own organization's ID here; another organization returns a 404. A
+     * key with no organization of its own must always pass `organization_id`.
+     */
+    fun organizationId(): Optional<String> = Optional.ofNullable(organizationId)
+
+    /**
+     * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in
+     * members' personal plugin marketplaces.
+     */
+    fun ownerType(): Optional<PluginOwnerType> = Optional.ofNullable(ownerType)
+
+    /**
+     * Only Plugins in this member's personal plugin marketplaces (prefixed `user_`); a removed
+     * member's ID is accepted.
+     */
+    fun ownerUserId(): Optional<String> = Optional.ofNullable(ownerUserId)
+
+    /** Optionally set to the `next_page` token from the previous response. */
+    fun page(): Optional<String> = Optional.ofNullable(page)
+
+    /** Additional headers to send with the request. */
+    fun _additionalHeaders(): Headers = additionalHeaders
+
+    /** Additional query param to send with the request. */
+    fun _additionalQueryParams(): QueryParams = additionalQueryParams
+
+    fun toBuilder() = Builder().from(this)
+
+    companion object {
+
+        @JvmStatic fun none(): PluginListParams = builder().build()
+
+        /** Returns a mutable builder for constructing an instance of [PluginListParams]. */
+        @JvmStatic fun builder() = Builder()
+    }
+
+    /** A builder for [PluginListParams]. */
+    class Builder internal constructor() {
+
+        private var createdAtGt: OffsetDateTime? = null
+        private var createdAtGte: OffsetDateTime? = null
+        private var createdAtLt: OffsetDateTime? = null
+        private var createdAtLte: OffsetDateTime? = null
+        private var limit: Long? = null
+        private var marketplaceId: String? = null
+        private var organizationId: String? = null
+        private var ownerType: PluginOwnerType? = null
+        private var ownerUserId: String? = null
+        private var page: String? = null
+        private var additionalHeaders: Headers.Builder = Headers.builder()
+        private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
+
+        @JvmSynthetic
+        internal fun from(pluginListParams: PluginListParams) = apply {
+            createdAtGt = pluginListParams.createdAtGt
+            createdAtGte = pluginListParams.createdAtGte
+            createdAtLt = pluginListParams.createdAtLt
+            createdAtLte = pluginListParams.createdAtLte
+            limit = pluginListParams.limit
+            marketplaceId = pluginListParams.marketplaceId
+            organizationId = pluginListParams.organizationId
+            ownerType = pluginListParams.ownerType
+            ownerUserId = pluginListParams.ownerUserId
+            page = pluginListParams.page
+            additionalHeaders = pluginListParams.additionalHeaders.toBuilder()
+            additionalQueryParams = pluginListParams.additionalQueryParams.toBuilder()
+        }
+
+        /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+        fun createdAtGt(createdAtGt: OffsetDateTime?) = apply { this.createdAtGt = createdAtGt }
+
+        /** Alias for calling [Builder.createdAtGt] with `createdAtGt.orElse(null)`. */
+        fun createdAtGt(createdAtGt: Optional<OffsetDateTime>) =
+            createdAtGt(createdAtGt.getOrNull())
+
+        /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+        fun createdAtGte(createdAtGte: OffsetDateTime?) = apply { this.createdAtGte = createdAtGte }
+
+        /** Alias for calling [Builder.createdAtGte] with `createdAtGte.orElse(null)`. */
+        fun createdAtGte(createdAtGte: Optional<OffsetDateTime>) =
+            createdAtGte(createdAtGte.getOrNull())
+
+        /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+        fun createdAtLt(createdAtLt: OffsetDateTime?) = apply { this.createdAtLt = createdAtLt }
+
+        /** Alias for calling [Builder.createdAtLt] with `createdAtLt.orElse(null)`. */
+        fun createdAtLt(createdAtLt: Optional<OffsetDateTime>) =
+            createdAtLt(createdAtLt.getOrNull())
+
+        /** RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt]. */
+        fun createdAtLte(createdAtLte: OffsetDateTime?) = apply { this.createdAtLte = createdAtLte }
+
+        /** Alias for calling [Builder.createdAtLte] with `createdAtLte.orElse(null)`. */
+        fun createdAtLte(createdAtLte: Optional<OffsetDateTime>) =
+            createdAtLte(createdAtLte.getOrNull())
+
+        /**
+         * Number of items to return per page.
+         *
+         * Defaults to `20`. Ranges from `1` to `100`.
+         */
+        fun limit(limit: Long?) = apply { this.limit = limit }
+
+        /**
+         * Alias for [Builder.limit].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun limit(limit: Long) = limit(limit as Long?)
+
+        /** Alias for calling [Builder.limit] with `limit.orElse(null)`. */
+        fun limit(limit: Optional<Long>) = limit(limit.getOrNull())
+
+        /** Only Plugins in this plugin marketplace (prefixed `marketplace_`). */
+        fun marketplaceId(marketplaceId: String?) = apply { this.marketplaceId = marketplaceId }
+
+        /** Alias for calling [Builder.marketplaceId] with `marketplaceId.orElse(null)`. */
+        fun marketplaceId(marketplaceId: Optional<String>) =
+            marketplaceId(marketplaceId.getOrNull())
+
+        /**
+         * For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent
+         * organization's linked organizations: a child organization of that parent to read instead
+         * of the organization the key was created in, given as the organization's UUID or its
+         * `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a
+         * child of the key's parent, or where the Plugins API is not available, returns a 404. Any
+         * other key may pass only its own organization's ID here; another organization returns
+         * a 404. A key with no organization of its own must always pass `organization_id`.
+         */
+        fun organizationId(organizationId: String?) = apply { this.organizationId = organizationId }
+
+        /** Alias for calling [Builder.organizationId] with `organizationId.orElse(null)`. */
+        fun organizationId(organizationId: Optional<String>) =
+            organizationId(organizationId.getOrNull())
+
+        /**
+         * `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins
+         * in members' personal plugin marketplaces.
+         */
+        fun ownerType(ownerType: PluginOwnerType?) = apply { this.ownerType = ownerType }
+
+        /** Alias for calling [Builder.ownerType] with `ownerType.orElse(null)`. */
+        fun ownerType(ownerType: Optional<PluginOwnerType>) = ownerType(ownerType.getOrNull())
+
+        /**
+         * Only Plugins in this member's personal plugin marketplaces (prefixed `user_`); a removed
+         * member's ID is accepted.
+         */
+        fun ownerUserId(ownerUserId: String?) = apply { this.ownerUserId = ownerUserId }
+
+        /** Alias for calling [Builder.ownerUserId] with `ownerUserId.orElse(null)`. */
+        fun ownerUserId(ownerUserId: Optional<String>) = ownerUserId(ownerUserId.getOrNull())
+
+        /** Optionally set to the `next_page` token from the previous response. */
+        fun page(page: String?) = apply { this.page = page }
+
+        /** Alias for calling [Builder.page] with `page.orElse(null)`. */
+        fun page(page: Optional<String>) = page(page.getOrNull())
+
+        fun additionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
+
+        fun additionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.clear()
+            putAllAdditionalHeaders(additionalHeaders)
+        }
+
+        fun putAdditionalHeader(name: String, value: String) = apply {
+            additionalHeaders.put(name, value)
+        }
+
+        fun putAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.put(name, values)
+        }
+
+        fun putAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
+
+        fun putAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.putAll(additionalHeaders)
+        }
+
+        fun replaceAdditionalHeaders(name: String, value: String) = apply {
+            additionalHeaders.replace(name, value)
+        }
+
+        fun replaceAdditionalHeaders(name: String, values: Iterable<String>) = apply {
+            additionalHeaders.replace(name, values)
+        }
+
+        fun replaceAllAdditionalHeaders(additionalHeaders: Headers) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
+
+        fun replaceAllAdditionalHeaders(additionalHeaders: Map<String, Iterable<String>>) = apply {
+            this.additionalHeaders.replaceAll(additionalHeaders)
+        }
+
+        fun removeAdditionalHeaders(name: String) = apply { additionalHeaders.remove(name) }
+
+        fun removeAllAdditionalHeaders(names: Set<String>) = apply {
+            additionalHeaders.removeAll(names)
+        }
+
+        fun additionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
+
+        fun additionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) = apply {
+            this.additionalQueryParams.clear()
+            putAllAdditionalQueryParams(additionalQueryParams)
+        }
+
+        fun putAdditionalQueryParam(key: String, value: String) = apply {
+            additionalQueryParams.put(key, value)
+        }
+
+        fun putAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.put(key, values)
+        }
+
+        fun putAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.putAll(additionalQueryParams)
+        }
+
+        fun putAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalQueryParams.putAll(additionalQueryParams)
+            }
+
+        fun replaceAdditionalQueryParams(key: String, value: String) = apply {
+            additionalQueryParams.replace(key, value)
+        }
+
+        fun replaceAdditionalQueryParams(key: String, values: Iterable<String>) = apply {
+            additionalQueryParams.replace(key, values)
+        }
+
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: QueryParams) = apply {
+            this.additionalQueryParams.replaceAll(additionalQueryParams)
+        }
+
+        fun replaceAllAdditionalQueryParams(additionalQueryParams: Map<String, Iterable<String>>) =
+            apply {
+                this.additionalQueryParams.replaceAll(additionalQueryParams)
+            }
+
+        fun removeAdditionalQueryParams(key: String) = apply { additionalQueryParams.remove(key) }
+
+        fun removeAllAdditionalQueryParams(keys: Set<String>) = apply {
+            additionalQueryParams.removeAll(keys)
+        }
+
+        /**
+         * Returns an immutable instance of [PluginListParams].
+         *
+         * Further updates to this [Builder] will not mutate the returned instance.
+         */
+        fun build(): PluginListParams =
+            PluginListParams(
+                createdAtGt,
+                createdAtGte,
+                createdAtLt,
+                createdAtLte,
+                limit,
+                marketplaceId,
+                organizationId,
+                ownerType,
+                ownerUserId,
+                page,
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
+            )
+    }
+
+    override fun _headers(): Headers = additionalHeaders
+
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                createdAtGt?.let {
+                    put("created_at[gt]", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
+                }
+                createdAtGte?.let {
+                    put("created_at[gte]", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
+                }
+                createdAtLt?.let {
+                    put("created_at[lt]", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
+                }
+                createdAtLte?.let {
+                    put("created_at[lte]", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(it))
+                }
+                limit?.let { put("limit", it.toString()) }
+                marketplaceId?.let { put("marketplace_id", it) }
+                organizationId?.let { put("organization_id", it) }
+                ownerType?.let { put("owner_type", it.toString()) }
+                ownerUserId?.let { put("owner_user_id", it) }
+                page?.let { put("page", it) }
+                putAll(additionalQueryParams)
+            }
+            .build()
+
+    override fun _spanData(): SpanData =
+        SpanData(
+            name = "anthropic.organization.plugins.list",
+            route = "/v1/organizations/plugins",
+            queryParams =
+                listOf(
+                    "created_at[gt]",
+                    "created_at[gte]",
+                    "created_at[lt]",
+                    "created_at[lte]",
+                    "limit",
+                    "marketplace_id",
+                    "organization_id",
+                    "owner_type",
+                    "owner_user_id",
+                    "page",
+                ),
+        )
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) {
+            return true
+        }
+
+        return other is PluginListParams &&
+            createdAtGt == other.createdAtGt &&
+            createdAtGte == other.createdAtGte &&
+            createdAtLt == other.createdAtLt &&
+            createdAtLte == other.createdAtLte &&
+            limit == other.limit &&
+            marketplaceId == other.marketplaceId &&
+            organizationId == other.organizationId &&
+            ownerType == other.ownerType &&
+            ownerUserId == other.ownerUserId &&
+            page == other.page &&
+            additionalHeaders == other.additionalHeaders &&
+            additionalQueryParams == other.additionalQueryParams
+    }
+
+    override fun hashCode(): Int =
+        Objects.hash(
+            createdAtGt,
+            createdAtGte,
+            createdAtLt,
+            createdAtLte,
+            limit,
+            marketplaceId,
+            organizationId,
+            ownerType,
+            ownerUserId,
+            page,
+            additionalHeaders,
+            additionalQueryParams,
+        )
+
+    override fun toString() =
+        "PluginListParams{createdAtGt=$createdAtGt, createdAtGte=$createdAtGte, createdAtLt=$createdAtLt, createdAtLte=$createdAtLte, limit=$limit, marketplaceId=$marketplaceId, organizationId=$organizationId, ownerType=$ownerType, ownerUserId=$ownerUserId, page=$page, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+}

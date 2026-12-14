@@ -1,6 +1,7 @@
 package com.anthropic.models.beta.organization.plugins.shares
 
 import com.anthropic.core.jsonMapper
+import com.anthropic.models.beta.organization.plugins.BetaPluginShareTarget
 import com.anthropic.models.beta.organization.plugins.BetaPluginTargetOrganization
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.time.OffsetDateTime
@@ -23,9 +24,7 @@ internal class BetaPluginShareTest {
         assertThat(betaPluginShare.pluginId()).isEqualTo("plugin_01JyHfbRkZvD1gW7oTqXc3Ne")
         assertThat(betaPluginShare.target())
             .isEqualTo(
-                BetaPluginShare.Target.ofOrganization(
-                    BetaPluginTargetOrganization.builder().build()
-                )
+                BetaPluginShareTarget.ofOrganization(BetaPluginTargetOrganization.builder().build())
             )
     }
 

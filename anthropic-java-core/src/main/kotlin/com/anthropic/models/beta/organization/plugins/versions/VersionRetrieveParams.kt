@@ -17,10 +17,10 @@ import kotlin.jvm.optionals.getOrNull
  * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or
  * a Compliance Access Key with the `read:compliance_org_data` scope.
  *
- * Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request
- * without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta
- * and is available to Claude Enterprise organizations only. It is not available to Claude Platform
- * (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+ * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
+ * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
+ * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to
+ * organizations with HIPAA readiness enabled.
  */
 class VersionRetrieveParams
 private constructor(
@@ -49,7 +49,7 @@ private constructor(
      */
     fun organizationId(): Optional<String> = Optional.ofNullable(organizationId)
 
-    /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+    /** Optional header to specify the beta version(s) you want to use. */
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /** Additional headers to send with the request. */
@@ -117,7 +117,7 @@ private constructor(
         fun organizationId(organizationId: Optional<String>) =
             organizationId(organizationId.getOrNull())
 
-        /** This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header. */
+        /** Optional header to specify the beta version(s) you want to use. */
         fun betas(betas: List<AnthropicBeta>?) = apply { this.betas = betas?.toMutableList() }
 
         /** Alias for calling [Builder.betas] with `betas.orElse(null)`. */
@@ -274,12 +274,7 @@ private constructor(
             .apply {
                 betas?.let {
                     if (it.isNotEmpty()) {
-                        put(
-                            "anthropic-beta",
-                            it.map { it.toString() }
-                                .let { it + (listOf("ce-plugins-2026-09-01") - it) }
-                                .joinToString(","),
-                        )
+                        put("anthropic-beta", it.joinToString(","))
                     }
                 }
                 putAll(additionalHeaders)

@@ -12,13 +12,14 @@ internal class BetaPluginContentScanTest {
         val betaPluginContentScan =
             BetaPluginContentScan.builder()
                 .assessment(BetaPluginContentScan.Assessment.WARN)
-                .reason("credential-exposure")
+                .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                 .status(BetaPluginContentScan.Status.COMPLETED)
                 .build()
 
         assertThat(betaPluginContentScan.assessment())
             .contains(BetaPluginContentScan.Assessment.WARN)
-        assertThat(betaPluginContentScan.reason()).contains("credential-exposure")
+        assertThat(betaPluginContentScan.reason())
+            .contains(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
         assertThat(betaPluginContentScan.status()).isEqualTo(BetaPluginContentScan.Status.COMPLETED)
     }
 
@@ -28,7 +29,7 @@ internal class BetaPluginContentScanTest {
         val betaPluginContentScan =
             BetaPluginContentScan.builder()
                 .assessment(BetaPluginContentScan.Assessment.WARN)
-                .reason("credential-exposure")
+                .reason(BetaPluginContentScan.Reason.CREDENTIAL_EXPOSURE)
                 .status(BetaPluginContentScan.Status.COMPLETED)
                 .build()
 

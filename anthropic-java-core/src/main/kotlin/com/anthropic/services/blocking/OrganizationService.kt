@@ -11,6 +11,8 @@ import com.anthropic.services.blocking.organization.ComplianceSettingService
 import com.anthropic.services.blocking.organization.ExternalKeyService
 import com.anthropic.services.blocking.organization.FederationService
 import com.anthropic.services.blocking.organization.InviteService
+import com.anthropic.services.blocking.organization.PluginMarketplaceService
+import com.anthropic.services.blocking.organization.PluginService
 import com.anthropic.services.blocking.organization.RateLimitService
 import com.anthropic.services.blocking.organization.RbacGroupService
 import com.anthropic.services.blocking.organization.RbacRoleService
@@ -60,6 +62,10 @@ interface OrganizationService {
     fun rbacGroups(): RbacGroupService
 
     fun rbacRoles(): RbacRoleService
+
+    fun plugins(): PluginService
+
+    fun pluginMarketplaces(): PluginMarketplaceService
 
     /** Retrieve information about the organization associated with the authenticated API key. */
     fun retrieve(): OrganizationInfo = retrieve(OrganizationRetrieveParams.none())
@@ -118,6 +124,10 @@ interface OrganizationService {
         fun rbacGroups(): RbacGroupService.WithRawResponse
 
         fun rbacRoles(): RbacRoleService.WithRawResponse
+
+        fun plugins(): PluginService.WithRawResponse
+
+        fun pluginMarketplaces(): PluginMarketplaceService.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `get /v1/organizations/me`, but is otherwise the same as

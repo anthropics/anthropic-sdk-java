@@ -8,6 +8,7 @@ import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketpla
 import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceUpdateParams
 import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceValidateArchiveParams
 import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceValidateRepositoryParams
+import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 
@@ -53,9 +54,7 @@ internal class PluginMarketplaceServiceAsyncTest {
                 PluginMarketplaceUpdateParams.builder()
                     .marketplaceId("marketplace_id")
                     .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
-                    .defaultInstallationPreference(
-                        PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE
-                    )
+                    .defaultInstallationPreference(BetaPluginInstallationPreference.AUTO_INSTALL)
                     .build()
             )
 
