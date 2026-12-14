@@ -332,6 +332,84 @@ internal class ClientOptionsTest {
             .containsExactly("Bearer test-token")
     }
 
+    @Test
+    fun fromEnv_customHeadersSkipsEmptyHeaderNames() {
+        val env =
+            mapOf(
+                "ANTHROPIC_CUSTOM_HEADERS" to
+                    ": empty-name\n   : whitespace-name\nno-colon\nX-Custom-One: first\r\nX-Custom-Two: second"
+            )
+        val clientOptions = ClientOptions.builder().httpClient(httpClient).fromEnv(env::get).build()
+
+        assertThat(clientOptions.headers.names()).doesNotContain("")
+        assertThat(clientOptions.headers.values("X-Custom-One")).containsExactly("first")
+        assertThat(clientOptions.headers.values("X-Custom-Two")).containsExactly("second")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun explicitBackendCredentialIgnoresEnvCustomAuthHeaders(fromEnvFirst: Boolean) {
+        val rawHttpClient = FakeHttpClient()
+        val env =
+            mapOf(
+                "ANTHROPIC_CUSTOM_HEADERS" to
+                    "Authorization: Bearer env-custom-token\nx-api-key: env-custom-key\nX-Trace-Id: trace-123"
+            )
+        val backendBuilder = com.anthropic.backends.AnthropicBackend.builder()
+        val optionsBuilder = ClientOptions.builder().httpClient(rawHttpClient)
+
+        if (fromEnvFirst) {
+            optionsBuilder.fromEnv(env::get)
+            backendBuilder.apiKey("explicit-api-key")
+        } else {
+            backendBuilder.apiKey("explicit-api-key")
+            optionsBuilder.fromEnv(env::get)
+        }
+
+        val backend = backendBuilder.build()
+        backend.applyCredentials(rawHttpClient, optionsBuilder)
+        val clientOptions = optionsBuilder.build()
+
+        val request = simpleGetRequest().toBuilder().putAllHeaders(clientOptions.headers).build()
+        clientOptions.httpClient.execute(request, RequestOptions.none()).close()
+
+        assertThat(rawHttpClient.requests).hasSize(1)
+        val sentHeaders = rawHttpClient.requests[0].headers
+        assertThat(sentHeaders.values("Authorization")).containsExactly("Bearer explicit-api-key")
+        assertThat(sentHeaders.names()).doesNotContain("x-api-key", "X-Api-Key")
+        assertThat(sentHeaders.values("X-Trace-Id")).containsExactly("trace-123")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun explicitBuilderPutHeaderStillWinsOverExplicitCredentialAndFromEnv(
+        putHeaderBeforeFromEnv: Boolean
+    ) {
+        val rawHttpClient = FakeHttpClient()
+        val env = mapOf("ANTHROPIC_CUSTOM_HEADERS" to "Authorization: Bearer env-custom-token")
+        val optionsBuilder = ClientOptions.builder().httpClient(rawHttpClient)
+
+        if (putHeaderBeforeFromEnv) {
+            optionsBuilder.putHeader("Authorization", "Bearer caller-header-token")
+            optionsBuilder.fromEnv(env::get)
+        } else {
+            optionsBuilder.fromEnv(env::get)
+            optionsBuilder.putHeader("Authorization", "Bearer caller-header-token")
+        }
+
+        val backend =
+            com.anthropic.backends.AnthropicBackend.builder().apiKey("explicit-key").build()
+        backend.applyCredentials(rawHttpClient, optionsBuilder)
+        val clientOptions = optionsBuilder.build()
+
+        val request = simpleGetRequest().toBuilder().putAllHeaders(clientOptions.headers).build()
+        clientOptions.httpClient.execute(request, RequestOptions.none()).close()
+
+        assertThat(rawHttpClient.requests).hasSize(1)
+        assertThat(rawHttpClient.requests[0].headers.values("Authorization"))
+            .containsExactly("Bearer caller-header-token")
+    }
+
     private fun recordingInterceptor(requests: MutableList<HttpRequest>): Interceptor =
         requestMappingInterceptor {
             requests.add(it)

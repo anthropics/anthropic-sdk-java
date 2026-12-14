@@ -38,6 +38,7 @@ private constructor(
      * profile's `base_url` applies only when it was not: explicit > environment > profile.
      */
     private val baseUrlOverridden: Boolean,
+    private val hasExplicitCredential: Boolean,
 ) : Backend {
 
     fun apiKey(): Optional<String> = Optional.ofNullable((credential as? Credential.ApiKey)?.value)
@@ -75,6 +76,9 @@ private constructor(
     }
 
     fun applyCredentials(httpClient: HttpClient, clientOptionsBuilder: ClientOptions.Builder) {
+        if (hasExplicitCredential) {
+            clientOptionsBuilder.clearEnvAuthHeaders()
+        }
         if (credential is Credential.Static) {
             // Static credentials are applied by a client-level auth layer that wraps the user's
             // interceptors, so interceptors observe the logical 1p credentials.
@@ -275,11 +279,13 @@ private constructor(
                     "Received ${passed.joinToString { (name, _) -> "`$name`" }}."
             }
 
+            val explicitCredential = passed.singleOrNull()?.second
             return AnthropicBackend(
-                passed.singleOrNull()?.second ?: env?.toCredential() ?: Credential.None,
+                explicitCredential ?: env?.toCredential() ?: Credential.None,
                 baseUrl ?: PRODUCTION_URL,
                 jsonMapper ?: jsonMapper(),
                 baseUrl != null,
+                explicitCredential != null,
             )
         }
 

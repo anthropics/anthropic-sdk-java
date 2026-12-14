@@ -250,6 +250,8 @@ private constructor(
         private var openTelemetryPlatform: String? = null
         private var credentialResult: CredentialResult? = null
         private var webhookKey: String? = null
+        private val envOnlyHeaderNames = mutableSetOf<String>()
+        private val explicitHeaderNames = mutableSetOf<String>()
 
         @JvmSynthetic
         internal fun from(clientOptions: ClientOptions) = apply {
@@ -264,6 +266,8 @@ private constructor(
             clock = clientOptions.clock
             baseUrl = clientOptions.baseUrl
             headers = clientOptions.headers.toBuilder()
+            envOnlyHeaderNames.clear()
+            explicitHeaderNames.clear()
             queryParams = clientOptions.queryParams.toBuilder()
             responseValidation = clientOptions.responseValidation
             timeout = clientOptions.timeout
@@ -517,39 +521,96 @@ private constructor(
 
         fun headers(headers: Headers) = apply {
             this.headers.clear()
+            envOnlyHeaderNames.clear()
+            explicitHeaderNames.clear()
             putAllHeaders(headers)
         }
 
         fun headers(headers: Map<String, Iterable<String>>) = apply {
             this.headers.clear()
+            envOnlyHeaderNames.clear()
+            explicitHeaderNames.clear()
             putAllHeaders(headers)
         }
 
-        fun putHeader(name: String, value: String) = apply { headers.put(name, value) }
+        fun putHeader(name: String, value: String) = apply {
+            onExplicitHeaderPut(name)
+            headers.put(name, value)
+        }
 
-        fun putHeaders(name: String, values: Iterable<String>) = apply { headers.put(name, values) }
+        fun putHeaders(name: String, values: Iterable<String>) = apply {
+            onExplicitHeaderPut(name)
+            headers.put(name, values)
+        }
 
-        fun putAllHeaders(headers: Headers) = apply { this.headers.putAll(headers) }
-
-        fun putAllHeaders(headers: Map<String, Iterable<String>>) = apply {
+        fun putAllHeaders(headers: Headers) = apply {
+            headers.names().forEach(::onExplicitHeaderPut)
             this.headers.putAll(headers)
         }
 
-        fun replaceHeaders(name: String, value: String) = apply { headers.replace(name, value) }
+        fun putAllHeaders(headers: Map<String, Iterable<String>>) = apply {
+            headers.keys.forEach(::onExplicitHeaderPut)
+            this.headers.putAll(headers)
+        }
+
+        fun replaceHeaders(name: String, value: String) = apply {
+            onExplicitHeaderReplace(name)
+            headers.replace(name, value)
+        }
 
         fun replaceHeaders(name: String, values: Iterable<String>) = apply {
+            onExplicitHeaderReplace(name)
             headers.replace(name, values)
         }
 
-        fun replaceAllHeaders(headers: Headers) = apply { this.headers.replaceAll(headers) }
-
-        fun replaceAllHeaders(headers: Map<String, Iterable<String>>) = apply {
+        fun replaceAllHeaders(headers: Headers) = apply {
+            headers.names().forEach(::onExplicitHeaderReplace)
             this.headers.replaceAll(headers)
         }
 
-        fun removeHeaders(name: String) = apply { headers.remove(name) }
+        fun replaceAllHeaders(headers: Map<String, Iterable<String>>) = apply {
+            headers.keys.forEach(::onExplicitHeaderReplace)
+            this.headers.replaceAll(headers)
+        }
 
-        fun removeAllHeaders(names: Set<String>) = apply { headers.removeAll(names) }
+        fun removeHeaders(name: String) = apply {
+            val lower = name.lowercase()
+            envOnlyHeaderNames.remove(lower)
+            explicitHeaderNames.remove(lower)
+            headers.remove(name)
+        }
+
+        fun removeAllHeaders(names: Set<String>) = apply {
+            for (name in names) {
+                val lower = name.lowercase()
+                envOnlyHeaderNames.remove(lower)
+                explicitHeaderNames.remove(lower)
+            }
+            headers.removeAll(names)
+        }
+
+        @JvmSynthetic
+        internal fun clearEnvAuthHeaders() = apply {
+            for (authHeader in ENV_AUTH_HEADER_NAMES) {
+                if (envOnlyHeaderNames.remove(authHeader)) {
+                    headers.remove(authHeader)
+                }
+            }
+        }
+
+        private fun onExplicitHeaderPut(name: String) {
+            val lower = name.lowercase()
+            if (envOnlyHeaderNames.remove(lower)) {
+                headers.remove(name)
+            }
+            explicitHeaderNames.add(lower)
+        }
+
+        private fun onExplicitHeaderReplace(name: String) {
+            val lower = name.lowercase()
+            envOnlyHeaderNames.remove(lower)
+            explicitHeaderNames.add(lower)
+        }
 
         fun queryParams(queryParams: QueryParams) = apply {
             this.queryParams.clear()
@@ -612,17 +673,24 @@ private constructor(
          * variable sets, and leaves its other options as they are. See
          * [OpenTelemetryOptions.fromEnv].
          */
-        fun fromEnv() = apply {
+        fun fromEnv() = fromEnv { System.getenv(it) }
+
+        @JvmSynthetic
+        internal fun fromEnv(getEnv: (String) -> String?) = apply {
             logLevel(LogLevel.fromEnv())
             openTelemetry(openTelemetry.withEnv())
             (System.getProperty("anthropic.webhookSigningKey")
-                    ?: System.getenv("ANTHROPIC_WEBHOOK_SIGNING_KEY"))
+                    ?: getEnv("ANTHROPIC_WEBHOOK_SIGNING_KEY"))
                 ?.let { webhookKey(it) }
-            System.getenv("ANTHROPIC_CUSTOM_HEADERS")?.let { customHeadersEnv ->
+            getEnv("ANTHROPIC_CUSTOM_HEADERS")?.let { customHeadersEnv ->
                 for (line in customHeadersEnv.split("\n")) {
                     val colon = line.indexOf(':')
                     if (colon >= 0) {
-                        putHeader(line.substring(0, colon).trim(), line.substring(colon + 1).trim())
+                        val name = line.substring(0, colon).trim()
+                        if (name.isNotEmpty() && name.lowercase() !in explicitHeaderNames) {
+                            headers.put(name, line.substring(colon + 1).trim())
+                            envOnlyHeaderNames.add(name.lowercase())
+                        }
                     }
                 }
             }
@@ -796,6 +864,10 @@ private constructor(
                 webhookKey,
                 credentialResult,
             )
+        }
+
+        private companion object {
+            val ENV_AUTH_HEADER_NAMES = listOf("authorization", "x-api-key")
         }
     }
 
