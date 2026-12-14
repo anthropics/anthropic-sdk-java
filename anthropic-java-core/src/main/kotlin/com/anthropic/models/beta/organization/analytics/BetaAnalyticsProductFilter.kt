@@ -11,6 +11,11 @@ import kotlin.jvm.optionals.getOrNull
  * `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat
  * and Cowork usage by a member who has it turned on is reported under this value instead of `chat`
  * or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available.
+ * `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user
+ * account. Some of that work is reported under `claude_code` instead, including work from before
+ * the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as
+ * Claude using a member's connectors in a meeting, is reported as a member's own usage and not
+ * under `claude_meetings`.
  */
 class BetaAnalyticsProductFilter private constructor(private val value: JsonField<String>) : Enum {
 
@@ -39,6 +44,8 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
         @JvmField
         val CLAUDE_IN_CHROME = BetaAnalyticsProductFilter(JsonField.of("claude_in_chrome"))
 
+        @JvmField val CLAUDE_MEETINGS = BetaAnalyticsProductFilter(JsonField.of("claude_meetings"))
+
         @JvmField val COWORK = BetaAnalyticsProductFilter(JsonField.of("cowork"))
 
         @JvmField val OFFICE_AGENT = BetaAnalyticsProductFilter(JsonField.of("office_agent"))
@@ -53,6 +60,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
                 "claude_code" -> CLAUDE_CODE
                 "claude_design" -> CLAUDE_DESIGN
                 "claude_in_chrome" -> CLAUDE_IN_CHROME
+                "claude_meetings" -> CLAUDE_MEETINGS
                 "cowork" -> COWORK
                 "office_agent" -> OFFICE_AGENT
                 else -> BetaAnalyticsProductFilter(JsonField.of(value))
@@ -72,6 +80,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
         CLAUDE_CODE,
         CLAUDE_DESIGN,
         CLAUDE_IN_CHROME,
+        CLAUDE_MEETINGS,
         COWORK,
         OFFICE_AGENT,
     }
@@ -94,6 +103,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
         CLAUDE_CODE,
         CLAUDE_DESIGN,
         CLAUDE_IN_CHROME,
+        CLAUDE_MEETINGS,
         COWORK,
         OFFICE_AGENT,
         /**
@@ -118,6 +128,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
             CLAUDE_CODE -> Value.CLAUDE_CODE
             CLAUDE_DESIGN -> Value.CLAUDE_DESIGN
             CLAUDE_IN_CHROME -> Value.CLAUDE_IN_CHROME
+            CLAUDE_MEETINGS -> Value.CLAUDE_MEETINGS
             COWORK -> Value.COWORK
             OFFICE_AGENT -> Value.OFFICE_AGENT
             else -> Value._UNKNOWN
@@ -139,6 +150,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
             CLAUDE_CODE -> Known.CLAUDE_CODE
             CLAUDE_DESIGN -> Known.CLAUDE_DESIGN
             CLAUDE_IN_CHROME -> Known.CLAUDE_IN_CHROME
+            CLAUDE_MEETINGS -> Known.CLAUDE_MEETINGS
             COWORK -> Known.COWORK
             OFFICE_AGENT -> Known.OFFICE_AGENT
             else ->
