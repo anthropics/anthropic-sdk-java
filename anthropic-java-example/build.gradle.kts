@@ -15,6 +15,10 @@ dependencies {
     implementation(libs.azure.identity)
     // MCP module for BetaMcpToolRunnerExample (requires JDK 17+ at runtime).
     implementation(project(":anthropic-java-mcp"))
+
+    testImplementation(libs.assertj)
+    testImplementation(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
 }
 
 tasks.withType<JavaCompile>().configureEach {

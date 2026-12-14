@@ -703,6 +703,131 @@ internal class BetaToolRunnerTest {
     }
 
     @Test
+    fun removeTool_whenGivenMemoryToolName_refusesThatMessagesCallAndSendsRemoval() {
+        val memoryCalls = ConcurrentHashMap.newKeySet<String>()
+        val memoryHandler =
+            object : BetaMemoryToolHandler {
+                override fun create(path: String, fileText: String): String {
+                    memoryCalls.add("create:$path")
+                    return "created $path"
+                }
+
+                override fun view(path: String, viewRange: java.util.Optional<List<Long>>): String {
+                    memoryCalls.add("view:$path")
+                    return "viewed $path"
+                }
+
+                override fun strReplace(path: String, oldStr: String, newStr: String): String = ""
+
+                override fun insert(path: String, insertLine: Long, insertText: String): String = ""
+
+                override fun delete(path: String): String = ""
+
+                override fun rename(oldPath: String, newPath: String): String = ""
+            }
+        val memoryToolDef = BetaMemoryTool20250818.builder().build()
+        val memoryParams = initialMessageParams.toBuilder().addTool(memoryToolDef).build()
+        val memoryRunner =
+            BetaToolRunner(
+                messageService,
+                clientOptions,
+                ToolRunnerCreateParams.builder()
+                    .thread(false)
+                    .initialMessageParams(memoryParams)
+                    .betaMemoryToolHandler(memoryHandler)
+                    .maxIterations(3)
+                    .build(),
+                requestOptions,
+            )
+        val memoryToolUse1 =
+            BetaToolUseBlock.builder()
+                .id("toolUseId")
+                .name("memory")
+                .input(JsonValue.from(mapOf("command" to "view", "path" to "/memories/notes.txt")))
+                .build()
+        val memoryToolUse2 =
+            BetaToolUseBlock.builder()
+                .id("toolUseId")
+                .name("memory")
+                .input(
+                    JsonValue.from(mapOf("command" to "view", "path" to "/memories/restored.txt"))
+                )
+                .build()
+        val assistantMessage1 =
+            betaMessageBuilder().addContent(memoryToolUse1).contextManagement(null).build()
+        val assistantMessage2 =
+            betaMessageBuilder().addContent(memoryToolUse2).contextManagement(null).build()
+        whenever(messageService.create(any<MessageCreateParams>(), any()))
+            .thenReturn(assistantMessage1, assistantMessage2, finalAssistantMessage())
+
+        memoryRunner.runHandlingEachMessage { index ->
+            when (index) {
+                0 -> memoryRunner.removeTool("memory")
+                1 -> memoryRunner.addTool(BetaToolUnion.ofMemoryTool20250818(memoryToolDef))
+            }
+        }
+
+        assertThat(memoryCalls).containsExactly("view:/memories/restored.txt")
+        val requests = sentRequests(3)
+        assertThat(requests[1])
+            .isEqualTo(
+                memoryParams
+                    .toBuilder()
+                    .addMessage(assistantMessage1)
+                    .addMessage(toolNotFoundResponse("memory"))
+                    .addSystemMessageOfBlocks(listOf(toolRemoval("memory")))
+                    .build()
+            )
+        assertThat(requests[2])
+            .isEqualTo(
+                requests[1]
+                    .toBuilder()
+                    .addMessage(assistantMessage2)
+                    .addMessage(toolResponse("viewed /memories/restored.txt"))
+                    .addSystemMessageOfBlocks(
+                        listOf(toolAddition(BetaToolUnion.ofMemoryTool20250818(memoryToolDef)))
+                    )
+                    .build()
+            )
+    }
+
+    @Test
+    fun addTool_whenMcpToolNamedMemory_dispatchesToMcpToolWithoutMemoryHandler() {
+        val mcpMemory =
+            McpBetaTool.builder()
+                .name("memory")
+                .definition(
+                    BetaTool.builder()
+                        .name("memory")
+                        .inputSchema(BetaTool.InputSchema.builder().build())
+                        .build()
+                )
+                .runner { BetaToolResultBlockParam.Content.ofString("mcp-memory: $it") }
+                .build()
+        val assistantMessage1 =
+            betaMessageBuilder()
+                .addContent(toolUse("memory", "MCP Memory Query"))
+                .contextManagement(null)
+                .build()
+        whenever(messageService.create(any<MessageCreateParams>(), any()))
+            .thenReturn(assistantMessage1, finalAssistantMessage())
+        val toolRunner = newToolRunner(maxIterations = 2)
+
+        toolRunner.addTool(mcpMemory)
+        toolRunner.toList()
+
+        val requests = sentRequests(2)
+        assertThat(requests[1])
+            .isEqualTo(
+                requests[0]
+                    .toBuilder()
+                    .addMessage(assistantMessage1)
+                    .addMessage(toolResponse("""mcp-memory: {"location":"MCP Memory Query"}"""))
+                    .build()
+            )
+    }
+
+    @Test
     fun removeTool_whenGivenClassOfToolAddedEarlier_removesThatTool() {
         val toolRunner = newToolRunner(maxIterations = 3)
         val assistantMessage1 = toolUseMessage("Added Then Removed City")
