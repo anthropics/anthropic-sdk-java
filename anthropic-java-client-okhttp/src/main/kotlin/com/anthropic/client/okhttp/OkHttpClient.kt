@@ -74,6 +74,23 @@ private constructor(
             .writeTimeout(timeout.write())
             .callTimeout(timeout.request())
             .proxy(proxy)
+            .addNetworkInterceptor { chain ->
+                val networkRequest = chain.request()
+                val origin = networkRequest.tag(RequestOrigin::class.java)
+                val outboundRequest =
+                    if (origin != null && !origin.matches(networkRequest.url)) {
+                        networkRequest
+                            .newBuilder()
+                            .removeHeader("Authorization")
+                            .removeHeader("X-Api-Key")
+                            .removeHeader("api-key")
+                            .removeHeader("X-Amz-Security-Token")
+                            .build()
+                    } else {
+                        networkRequest
+                    }
+                chain.proceed(outboundRequest)
+            }
             .apply {
                 proxyAuthenticator?.let { auth ->
                     proxyAuthenticator { route, response ->
@@ -239,7 +256,15 @@ private constructor(
         if (body == null && requiresBody(method)) {
             body = "".toRequestBody()
         }
-        val builder = Request.Builder().url(baseUrl).method(method.name, body)
+        val httpUrl = baseUrl.toHttpUrl()
+        val builder =
+            Request.Builder()
+                .url(httpUrl)
+                .tag(
+                    RequestOrigin::class.java,
+                    RequestOrigin(httpUrl.scheme, httpUrl.host, httpUrl.port),
+                )
+                .method(method.name, body)
         headers.names().forEach { name ->
             headers.values(name).forEach { builder.addHeader(name, it) }
         }
@@ -692,4 +717,11 @@ private fun okhttp3.Headers.toHeaders(): Headers {
     val headersBuilder = Headers.builder()
     forEach { (name, value) -> headersBuilder.put(name, value) }
     return headersBuilder.build()
+}
+
+private data class RequestOrigin(val scheme: String, val host: String, val port: Int) {
+    fun matches(url: HttpUrl): Boolean =
+        scheme.equals(url.scheme, ignoreCase = true) &&
+            host.equals(url.host, ignoreCase = true) &&
+            port == url.port
 }

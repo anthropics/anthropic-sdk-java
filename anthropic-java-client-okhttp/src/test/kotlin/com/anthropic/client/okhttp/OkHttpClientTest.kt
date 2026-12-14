@@ -683,6 +683,114 @@ internal class OkHttpClientTest {
         }
     }
 
+    @Test
+    fun execute_onCrossOriginRedirect_stripsCredentialHeadersAndKeepsCustomHeaders() {
+        ServerSocket(0, 50, InetAddress.getLoopbackAddress()).use { redirectTarget ->
+            val targetHost = redirectTarget.inetAddress.hostAddress
+            val targetUrl = "http://$targetHost:${redirectTarget.localPort}/landed"
+            val capturedHeaders = ConcurrentLinkedQueue<Map<String, String>>()
+            val acceptThread =
+                thread(isDaemon = true) {
+                    repeat(2) {
+                        redirectTarget.accept().use { socket ->
+                            val reader =
+                                BufferedReader(
+                                    InputStreamReader(socket.getInputStream(), Charsets.ISO_8859_1)
+                                )
+                            reader.readLine() ?: return@use
+                            val headers = mutableMapOf<String, String>()
+                            while (true) {
+                                val line = reader.readLine()
+                                if (line.isNullOrEmpty()) break
+                                val colon = line.indexOf(':')
+                                if (colon > 0) {
+                                    headers[line.substring(0, colon).trim().lowercase()] =
+                                        line.substring(colon + 1).trim()
+                                }
+                            }
+                            capturedHeaders.add(headers)
+                            socket
+                                .getOutputStream()
+                                .write(
+                                    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+                                        .toByteArray(Charsets.ISO_8859_1)
+                                )
+                        }
+                    }
+                }
+
+            stubFor(
+                get(urlEqualTo("/redirect"))
+                    .willReturn(status(302).withHeader("Location", targetUrl))
+            )
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("redirect")
+                    .putHeader("Authorization", "Bearer secret-bearer")
+                    .putHeader("x-api-key", "secret-x-api-key")
+                    .putHeader("api-key", "secret-api-key")
+                    .putHeader("x-amz-security-token", "secret-sts-token")
+                    .putHeader("X-Custom-Trace", "trace-value")
+                    .build()
+
+            httpClient.execute(request).use { response ->
+                assertThat(response.statusCode()).isEqualTo(200)
+            }
+            httpClient.executeAsync(request).get(10, TimeUnit.SECONDS).use { response ->
+                assertThat(response.statusCode()).isEqualTo(200)
+            }
+            acceptThread.join(10_000)
+
+            verify(
+                2,
+                getRequestedFor(urlEqualTo("/redirect"))
+                    .withHeader("Authorization", equalTo("Bearer secret-bearer"))
+                    .withHeader("x-api-key", equalTo("secret-x-api-key"))
+                    .withHeader("api-key", equalTo("secret-api-key"))
+                    .withHeader("x-amz-security-token", equalTo("secret-sts-token")),
+            )
+            assertThat(capturedHeaders).hasSize(2)
+            for (targetHeaders in capturedHeaders) {
+                assertThat(targetHeaders.keys)
+                    .doesNotContain("authorization", "x-api-key", "api-key", "x-amz-security-token")
+                assertThat(targetHeaders["x-custom-trace"]).isEqualTo("trace-value")
+            }
+        }
+    }
+
+    @Test
+    fun execute_onSameOriginRedirect_preservesCredentialHeaders() {
+        stubFor(
+            get(urlEqualTo("/same-origin-start"))
+                .willReturn(status(302).withHeader("Location", "$baseUrl/same-origin-end"))
+        )
+        stubFor(get(urlEqualTo("/same-origin-end")).willReturn(ok("done")))
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl(baseUrl)
+                .addPathSegment("same-origin-start")
+                .putHeader("Authorization", "Bearer secret-bearer")
+                .putHeader("x-api-key", "secret-x-api-key")
+                .putHeader("api-key", "secret-api-key")
+                .putHeader("x-amz-security-token", "secret-sts-token")
+                .build()
+
+        httpClient.execute(request).close()
+        httpClient.executeAsync(request).get(10, TimeUnit.SECONDS).close()
+
+        verify(
+            2,
+            getRequestedFor(urlEqualTo("/same-origin-end"))
+                .withHeader("Authorization", equalTo("Bearer secret-bearer"))
+                .withHeader("x-api-key", equalTo("secret-x-api-key"))
+                .withHeader("api-key", equalTo("secret-api-key"))
+                .withHeader("x-amz-security-token", equalTo("secret-sts-token")),
+        )
+    }
+
     /**
      * Runs [block] with a fresh [LocalHttpServer] and a client of it, whose backend prepares
      * responses with [onPrepareResponse]. Responses come over real HTTP/1.1 connections, where
