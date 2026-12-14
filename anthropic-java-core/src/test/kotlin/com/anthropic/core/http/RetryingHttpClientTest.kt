@@ -819,6 +819,68 @@ internal class RetryingHttpClientTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [false, true])
+    fun execute_withNumericRetryAfterOverflowAndPrecision(async: Boolean) {
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("numeric-overflow")
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(status(429).withHeader("Retry-After", "99999999999"))
+                .willSetStateTo("RETRY_AFTER_OVERFLOW_SECONDS")
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("numeric-overflow")
+                .whenScenarioStateIs("RETRY_AFTER_OVERFLOW_SECONDS")
+                .willReturn(serviceUnavailable().withHeader("Retry-After", "1e20"))
+                .willSetStateTo("RETRY_AFTER_OVERFLOW_SCIENTIFIC")
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("numeric-overflow")
+                .whenScenarioStateIs("RETRY_AFTER_OVERFLOW_SCIENTIFIC")
+                .willReturn(serviceUnavailable().withHeader("Retry-After-Ms", "999999999999999"))
+                .willSetStateTo("RETRY_AFTER_OVERFLOW_MS")
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("numeric-overflow")
+                .whenScenarioStateIs("RETRY_AFTER_OVERFLOW_MS")
+                .willReturn(serviceUnavailable().withHeader("Retry-After-Ms", "36000123"))
+                .willSetStateTo("RETRY_AFTER_PRECISE_MS")
+        )
+        stubFor(
+            post(urlPathEqualTo("/something"))
+                .inScenario("numeric-overflow")
+                .whenScenarioStateIs("RETRY_AFTER_PRECISE_MS")
+                .willReturn(ok())
+                .willSetStateTo("COMPLETED")
+        )
+
+        val sleeper = RecordingSleeper()
+        val retryingClient = retryingHttpClientBuilder(sleeper).maxRetries(4).build()
+
+        val response =
+            retryingClient.execute(
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(baseUrl)
+                    .addPathSegment("something")
+                    .build(),
+                async,
+            )
+
+        assertThat(response.statusCode()).isEqualTo(200)
+        verify(5, postRequestedFor(urlPathEqualTo("/something")))
+        assertThat(sleeper.durations).hasSize(4)
+        assertThat(sleeper.durations[0]).isBetween(Duration.ofMillis(375), Duration.ofMillis(500))
+        assertThat(sleeper.durations[1]).isBetween(Duration.ofMillis(750), Duration.ofMillis(1000))
+        assertThat(sleeper.durations[2]).isBetween(Duration.ofMillis(1500), Duration.ofMillis(2000))
+        assertThat(sleeper.durations[3]).isEqualTo(Duration.ofMillis(36_000_123))
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
     fun execute_whenBodyDrops_retries(async: Boolean) {
         stubFor(post(urlPathEqualTo("/something")).willReturn(ok("[42]")))
         bodiesToDrop = 1

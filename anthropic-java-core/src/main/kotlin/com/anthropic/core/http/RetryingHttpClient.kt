@@ -221,10 +221,10 @@ private constructor(
                 headers
                     .values("Retry-After-Ms")
                     .getOrNull(0)
-                    ?.toFloatOrNull()
+                    ?.toDoubleOrNull()
                     ?.times(TimeUnit.MILLISECONDS.toNanos(1))
                     ?: headers.values("Retry-After").getOrNull(0)?.let { retryAfter ->
-                        retryAfter.toFloatOrNull()?.times(TimeUnit.SECONDS.toNanos(1))
+                        retryAfter.toDoubleOrNull()?.times(TimeUnit.SECONDS.toNanos(1))
                             ?: try {
                                 ChronoUnit.NANOS.between(
                                     OffsetDateTime.now(clock),
@@ -242,10 +242,10 @@ private constructor(
             }
             ?.let { retryAfterNanos ->
                 // If the API asks us to wait some amount of time, do what it says, however long. A
-                // value that isn't a positive delay (e.g. a date in the past) is ignored in favor
-                // of the exponential backoff below.
+                // value that isn't a positive delay (e.g. a date in the past) or overflows `Long`
+                // nanoseconds is ignored in favor of the exponential backoff below.
                 val nanos = retryAfterNanos.toDouble()
-                if (nanos > 0 && nanos.isFinite()) {
+                if (nanos > 0 && nanos < Long.MAX_VALUE.toDouble()) {
                     return Duration.ofNanos(retryAfterNanos.toLong())
                 }
             }
