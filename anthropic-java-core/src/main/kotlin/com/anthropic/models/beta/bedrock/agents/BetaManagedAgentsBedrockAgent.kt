@@ -587,6 +587,31 @@ private constructor(
         fun createdBy(roleActor: BetaManagedAgentsRoleActor) =
             createdBy(BetaManagedAgentsCallerIdentity.ofRoleActor(roleActor))
 
+        /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor)`.
+         */
+        fun createdBy(iamUserActor: BetaManagedAgentsIamUserActor) =
+            createdBy(BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor))
+
+        /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor)`.
+         */
+        fun createdBy(rootUserActor: BetaManagedAgentsRootUserActor) =
+            createdBy(BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor))
+
+        /**
+         * Alias for calling [createdBy] with the following:
+         * ```java
+         * BetaManagedAgentsRootUserActor.builder()
+         *     .arn(arn)
+         *     .build()
+         * ```
+         */
+        fun rootUserActorCreatedBy(arn: String) =
+            createdBy(BetaManagedAgentsRootUserActor.builder().arn(arn).build())
+
         /** Description of what the agent does. Null until set. */
         fun description(description: String?) = description(JsonField.ofNullable(description))
 

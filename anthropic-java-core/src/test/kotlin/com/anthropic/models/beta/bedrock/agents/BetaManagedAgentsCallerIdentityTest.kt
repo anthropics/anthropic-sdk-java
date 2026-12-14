@@ -71,6 +71,92 @@ internal class BetaManagedAgentsCallerIdentityTest {
             .isEqualTo(betaManagedAgentsCallerIdentity)
     }
 
+    @Test
+    fun ofIamUserActor() {
+        val iamUserActor =
+            BetaManagedAgentsIamUserActor.builder().arn("arn").iamUserId("iam_user_id").build()
+
+        val betaManagedAgentsCallerIdentity =
+            BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor)
+
+        assertThat(presentVariants(betaManagedAgentsCallerIdentity))
+            .isEqualTo(mapOf("iamUserActor" to Optional.of(iamUserActor)))
+    }
+
+    @Test
+    fun ofIamUserActorRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaManagedAgentsCallerIdentity =
+            BetaManagedAgentsCallerIdentity.ofIamUserActor(
+                BetaManagedAgentsIamUserActor.builder().arn("arn").iamUserId("iam_user_id").build()
+            )
+
+        val roundtrippedBetaManagedAgentsCallerIdentity =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaManagedAgentsCallerIdentity),
+                jacksonTypeRef<BetaManagedAgentsCallerIdentity>(),
+            )
+
+        assertThat(roundtrippedBetaManagedAgentsCallerIdentity)
+            .isEqualTo(betaManagedAgentsCallerIdentity)
+    }
+
+    @Test
+    fun ofRootUserActor() {
+        val rootUserActor = BetaManagedAgentsRootUserActor.of("arn")
+
+        val betaManagedAgentsCallerIdentity =
+            BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor)
+
+        assertThat(presentVariants(betaManagedAgentsCallerIdentity))
+            .isEqualTo(mapOf("rootUserActor" to Optional.of(rootUserActor)))
+    }
+
+    @Test
+    fun ofRootUserActorRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaManagedAgentsCallerIdentity =
+            BetaManagedAgentsCallerIdentity.ofRootUserActor(
+                BetaManagedAgentsRootUserActor.of("arn")
+            )
+
+        val roundtrippedBetaManagedAgentsCallerIdentity =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaManagedAgentsCallerIdentity),
+                jacksonTypeRef<BetaManagedAgentsCallerIdentity>(),
+            )
+
+        assertThat(roundtrippedBetaManagedAgentsCallerIdentity)
+            .isEqualTo(betaManagedAgentsCallerIdentity)
+    }
+
+    @Test
+    fun unknownVariantCommonProperties() {
+        val betaManagedAgentsCallerIdentity =
+            jsonMapper()
+                .convertValue(
+                    JsonValue.from(mapOf("type" to "unknown_variant", "arn" to "arn")),
+                    jacksonTypeRef<BetaManagedAgentsCallerIdentity>(),
+                )
+
+        val e =
+            assertThrows<AnthropicInvalidDataException> {
+                betaManagedAgentsCallerIdentity.validate()
+            }
+        assertThat(e).hasMessageStartingWith("Unknown ")
+
+        assertThat(betaManagedAgentsCallerIdentity.arn()).contains("arn")
+
+        val mismatchedBetaManagedAgentsCallerIdentity =
+            jsonMapper()
+                .convertValue(
+                    JsonValue.from(mapOf("type" to "unknown_variant", "arn" to listOf("invalid"))),
+                    jacksonTypeRef<BetaManagedAgentsCallerIdentity>(),
+                )
+
+        assertThat(mismatchedBetaManagedAgentsCallerIdentity.arn()).isEmpty
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -91,6 +177,8 @@ internal class BetaManagedAgentsCallerIdentityTest {
                 betaManagedAgentsCallerIdentity.validate()
             }
         assertThat(e).hasMessageStartingWith("Unknown ")
+
+        assertThat(betaManagedAgentsCallerIdentity.arn()).isEmpty
     }
 
     private fun presentVariants(
@@ -99,6 +187,8 @@ internal class BetaManagedAgentsCallerIdentityTest {
         mapOf<String, Optional<*>>(
                 "personActor" to betaManagedAgentsCallerIdentity.personActor(),
                 "roleActor" to betaManagedAgentsCallerIdentity.roleActor(),
+                "iamUserActor" to betaManagedAgentsCallerIdentity.iamUserActor(),
+                "rootUserActor" to betaManagedAgentsCallerIdentity.rootUserActor(),
             )
             .filterValues { it.isPresent }
 }

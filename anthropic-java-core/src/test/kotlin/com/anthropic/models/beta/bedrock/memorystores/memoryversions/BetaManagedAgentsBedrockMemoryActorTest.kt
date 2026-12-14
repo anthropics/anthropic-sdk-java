@@ -3,8 +3,10 @@ package com.anthropic.models.beta.bedrock.memorystores.memoryversions
 import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsIamUserActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsPersonActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRoleActor
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRootUserActor
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat
@@ -111,6 +113,90 @@ internal class BetaManagedAgentsBedrockMemoryActorTest {
             .isEqualTo(betaManagedAgentsBedrockMemoryActor)
     }
 
+    @Test
+    fun ofIamUser() {
+        val iamUser =
+            BetaManagedAgentsIamUserActor.builder().arn("arn").iamUserId("iam_user_id").build()
+
+        val betaManagedAgentsBedrockMemoryActor =
+            BetaManagedAgentsBedrockMemoryActor.ofIamUser(iamUser)
+
+        assertThat(presentVariants(betaManagedAgentsBedrockMemoryActor))
+            .isEqualTo(mapOf("iamUser" to Optional.of(iamUser)))
+    }
+
+    @Test
+    fun ofIamUserRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaManagedAgentsBedrockMemoryActor =
+            BetaManagedAgentsBedrockMemoryActor.ofIamUser(
+                BetaManagedAgentsIamUserActor.builder().arn("arn").iamUserId("iam_user_id").build()
+            )
+
+        val roundtrippedBetaManagedAgentsBedrockMemoryActor =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaManagedAgentsBedrockMemoryActor),
+                jacksonTypeRef<BetaManagedAgentsBedrockMemoryActor>(),
+            )
+
+        assertThat(roundtrippedBetaManagedAgentsBedrockMemoryActor)
+            .isEqualTo(betaManagedAgentsBedrockMemoryActor)
+    }
+
+    @Test
+    fun ofRootUser() {
+        val rootUser = BetaManagedAgentsRootUserActor.of("arn")
+
+        val betaManagedAgentsBedrockMemoryActor =
+            BetaManagedAgentsBedrockMemoryActor.ofRootUser(rootUser)
+
+        assertThat(presentVariants(betaManagedAgentsBedrockMemoryActor))
+            .isEqualTo(mapOf("rootUser" to Optional.of(rootUser)))
+    }
+
+    @Test
+    fun ofRootUserRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaManagedAgentsBedrockMemoryActor =
+            BetaManagedAgentsBedrockMemoryActor.ofRootUser(BetaManagedAgentsRootUserActor.of("arn"))
+
+        val roundtrippedBetaManagedAgentsBedrockMemoryActor =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaManagedAgentsBedrockMemoryActor),
+                jacksonTypeRef<BetaManagedAgentsBedrockMemoryActor>(),
+            )
+
+        assertThat(roundtrippedBetaManagedAgentsBedrockMemoryActor)
+            .isEqualTo(betaManagedAgentsBedrockMemoryActor)
+    }
+
+    @Test
+    fun unknownVariantCommonProperties() {
+        val betaManagedAgentsBedrockMemoryActor =
+            jsonMapper()
+                .convertValue(
+                    JsonValue.from(mapOf("type" to "unknown_variant", "arn" to "arn")),
+                    jacksonTypeRef<BetaManagedAgentsBedrockMemoryActor>(),
+                )
+
+        val e =
+            assertThrows<AnthropicInvalidDataException> {
+                betaManagedAgentsBedrockMemoryActor.validate()
+            }
+        assertThat(e).hasMessageStartingWith("Unknown ")
+
+        assertThat(betaManagedAgentsBedrockMemoryActor.arn()).contains("arn")
+
+        val mismatchedBetaManagedAgentsBedrockMemoryActor =
+            jsonMapper()
+                .convertValue(
+                    JsonValue.from(mapOf("type" to "unknown_variant", "arn" to listOf("invalid"))),
+                    jacksonTypeRef<BetaManagedAgentsBedrockMemoryActor>(),
+                )
+
+        assertThat(mismatchedBetaManagedAgentsBedrockMemoryActor.arn()).isEmpty
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -131,6 +217,8 @@ internal class BetaManagedAgentsBedrockMemoryActorTest {
                 betaManagedAgentsBedrockMemoryActor.validate()
             }
         assertThat(e).hasMessageStartingWith("Unknown ")
+
+        assertThat(betaManagedAgentsBedrockMemoryActor.arn()).isEmpty
     }
 
     private fun presentVariants(
@@ -140,6 +228,8 @@ internal class BetaManagedAgentsBedrockMemoryActorTest {
                 "session" to betaManagedAgentsBedrockMemoryActor.session(),
                 "person" to betaManagedAgentsBedrockMemoryActor.person(),
                 "role" to betaManagedAgentsBedrockMemoryActor.role(),
+                "iamUser" to betaManagedAgentsBedrockMemoryActor.iamUser(),
+                "rootUser" to betaManagedAgentsBedrockMemoryActor.rootUser(),
             )
             .filterValues { it.isPresent }
 }

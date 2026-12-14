@@ -8,8 +8,10 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsCallerIdentity
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsIamUserActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsPersonActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRoleActor
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRootUserActor
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
@@ -423,6 +425,31 @@ private constructor(
          */
         fun createdBy(roleActor: BetaManagedAgentsRoleActor) =
             createdBy(BetaManagedAgentsCallerIdentity.ofRoleActor(roleActor))
+
+        /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor)`.
+         */
+        fun createdBy(iamUserActor: BetaManagedAgentsIamUserActor) =
+            createdBy(BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor))
+
+        /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor)`.
+         */
+        fun createdBy(rootUserActor: BetaManagedAgentsRootUserActor) =
+            createdBy(BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor))
+
+        /**
+         * Alias for calling [createdBy] with the following:
+         * ```java
+         * BetaManagedAgentsRootUserActor.builder()
+         *     .arn(arn)
+         *     .build()
+         * ```
+         */
+        fun rootUserActorCreatedBy(arn: String) =
+            createdBy(BetaManagedAgentsRootUserActor.builder().arn(arn).build())
 
         /** Free-text description of what the store contains. Empty string when unset. */
         fun description(description: String) = description(JsonField.of(description))

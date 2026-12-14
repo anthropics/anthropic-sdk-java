@@ -7,6 +7,7 @@ import com.anthropic.core.JsonField
 import com.anthropic.core.JsonMissing
 import com.anthropic.core.JsonValue
 import com.anthropic.core.getOrThrow
+import com.anthropic.core.getProperty
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.core.JsonGenerator
@@ -20,13 +21,18 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** The caller that made a request: a person or an IAM role. */
+/**
+ * The caller that made a request: a person, an IAM role, an IAM user or an AWS account's root user.
+ * Treat a `type` you don't know as an unknown caller.
+ */
 @JsonDeserialize(using = BetaManagedAgentsCallerIdentity.Deserializer::class)
 @JsonSerialize(using = BetaManagedAgentsCallerIdentity.Serializer::class)
 class BetaManagedAgentsCallerIdentity
 private constructor(
     private val personActor: BetaManagedAgentsPersonActor? = null,
     private val roleActor: BetaManagedAgentsRoleActor? = null,
+    private val iamUserActor: BetaManagedAgentsIamUserActor? = null,
+    private val rootUserActor: BetaManagedAgentsRootUserActor? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -34,7 +40,18 @@ private constructor(
         when {
             personActor != null -> Type.PERSON_ACTOR
             roleActor != null -> Type.ROLE_ACTOR
+            iamUserActor != null -> Type.IAM_USER_ACTOR
+            rootUserActor != null -> Type.ROOT_USER_ACTOR
             else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
+        }
+
+    fun arn(): Optional<String> =
+        when {
+            personActor != null -> Optional.empty()
+            roleActor != null -> Optional.of(roleActor.arn())
+            iamUserActor != null -> Optional.of(iamUserActor.arn())
+            rootUserActor != null -> Optional.of(rootUserActor.arn())
+            else -> _json.getProperty<String>("arn").asKnown()
         }
 
     /** A person who signed in through an identity provider. */
@@ -43,15 +60,33 @@ private constructor(
     /** An IAM role. */
     fun roleActor(): Optional<BetaManagedAgentsRoleActor> = Optional.ofNullable(roleActor)
 
+    /** An IAM user. */
+    fun iamUserActor(): Optional<BetaManagedAgentsIamUserActor> = Optional.ofNullable(iamUserActor)
+
+    /** The root user of an AWS account. */
+    fun rootUserActor(): Optional<BetaManagedAgentsRootUserActor> =
+        Optional.ofNullable(rootUserActor)
+
     fun isPersonActor(): Boolean = personActor != null
 
     fun isRoleActor(): Boolean = roleActor != null
+
+    fun isIamUserActor(): Boolean = iamUserActor != null
+
+    fun isRootUserActor(): Boolean = rootUserActor != null
 
     /** A person who signed in through an identity provider. */
     fun asPersonActor(): BetaManagedAgentsPersonActor = personActor.getOrThrow("personActor")
 
     /** An IAM role. */
     fun asRoleActor(): BetaManagedAgentsRoleActor = roleActor.getOrThrow("roleActor")
+
+    /** An IAM user. */
+    fun asIamUserActor(): BetaManagedAgentsIamUserActor = iamUserActor.getOrThrow("iamUserActor")
+
+    /** The root user of an AWS account. */
+    fun asRootUserActor(): BetaManagedAgentsRootUserActor =
+        rootUserActor.getOrThrow("rootUserActor")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -88,6 +123,8 @@ private constructor(
         when {
             personActor != null -> visitor.visitPersonActor(personActor)
             roleActor != null -> visitor.visitRoleActor(roleActor)
+            iamUserActor != null -> visitor.visitIamUserActor(iamUserActor)
+            rootUserActor != null -> visitor.visitRootUserActor(rootUserActor)
             else -> visitor.unknown(_json)
         }
 
@@ -109,6 +146,8 @@ private constructor(
         when {
             personActor != null -> personActor.validate()
             roleActor != null -> roleActor.validate()
+            iamUserActor != null -> iamUserActor.validate()
+            rootUserActor != null -> rootUserActor.validate()
             else ->
                 throw AnthropicInvalidDataException(
                     "Unknown BetaManagedAgentsCallerIdentity: $_json"
@@ -135,6 +174,8 @@ private constructor(
         when {
             personActor != null -> personActor.validity()
             roleActor != null -> roleActor.validity()
+            iamUserActor != null -> iamUserActor.validity()
+            rootUserActor != null -> rootUserActor.validity()
             else -> 0
         }
 
@@ -145,15 +186,19 @@ private constructor(
 
         return other is BetaManagedAgentsCallerIdentity &&
             personActor == other.personActor &&
-            roleActor == other.roleActor
+            roleActor == other.roleActor &&
+            iamUserActor == other.iamUserActor &&
+            rootUserActor == other.rootUserActor
     }
 
-    override fun hashCode(): Int = Objects.hash(personActor, roleActor)
+    override fun hashCode(): Int = Objects.hash(personActor, roleActor, iamUserActor, rootUserActor)
 
     override fun toString(): String =
         when {
             personActor != null -> "BetaManagedAgentsCallerIdentity{personActor=$personActor}"
             roleActor != null -> "BetaManagedAgentsCallerIdentity{roleActor=$roleActor}"
+            iamUserActor != null -> "BetaManagedAgentsCallerIdentity{iamUserActor=$iamUserActor}"
+            rootUserActor != null -> "BetaManagedAgentsCallerIdentity{rootUserActor=$rootUserActor}"
             _json != null -> "BetaManagedAgentsCallerIdentity{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaManagedAgentsCallerIdentity")
         }
@@ -169,6 +214,23 @@ private constructor(
         @JvmStatic
         fun ofRoleActor(roleActor: BetaManagedAgentsRoleActor) =
             BetaManagedAgentsCallerIdentity(roleActor = roleActor)
+
+        /** An IAM user. */
+        @JvmStatic
+        fun ofIamUserActor(iamUserActor: BetaManagedAgentsIamUserActor) =
+            BetaManagedAgentsCallerIdentity(iamUserActor = iamUserActor)
+
+        /** The root user of an AWS account. */
+        @JvmStatic
+        fun ofRootUserActor(rootUserActor: BetaManagedAgentsRootUserActor) =
+            BetaManagedAgentsCallerIdentity(rootUserActor = rootUserActor)
+
+        /**
+         * Returns an immutable instance of [BetaManagedAgentsCallerIdentity] whose
+         * [ofRootUserActor] variant is built from the given required [arn].
+         */
+        @JvmStatic
+        fun ofRootUserActor(arn: String) = ofRootUserActor(BetaManagedAgentsRootUserActor.of(arn))
     }
 
     /**
@@ -182,6 +244,12 @@ private constructor(
 
         /** An IAM role. */
         fun visitRoleActor(roleActor: BetaManagedAgentsRoleActor): T
+
+        /** An IAM user. */
+        fun visitIamUserActor(iamUserActor: BetaManagedAgentsIamUserActor): T
+
+        /** The root user of an AWS account. */
+        fun visitRootUserActor(rootUserActor: BetaManagedAgentsRootUserActor): T
 
         /**
          * Maps an unknown variant of [BetaManagedAgentsCallerIdentity] to a value of type [T].
@@ -216,6 +284,16 @@ private constructor(
                         BetaManagedAgentsCallerIdentity(roleActor = it, _json = json)
                     } ?: BetaManagedAgentsCallerIdentity(_json = json)
                 }
+                "iam_user_actor" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsIamUserActor>())
+                        ?.let { BetaManagedAgentsCallerIdentity(iamUserActor = it, _json = json) }
+                        ?: BetaManagedAgentsCallerIdentity(_json = json)
+                }
+                "root_user_actor" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsRootUserActor>())
+                        ?.let { BetaManagedAgentsCallerIdentity(rootUserActor = it, _json = json) }
+                        ?: BetaManagedAgentsCallerIdentity(_json = json)
+                }
             }
 
             return BetaManagedAgentsCallerIdentity(_json = json)
@@ -233,6 +311,8 @@ private constructor(
             when {
                 value.personActor != null -> generator.writeObject(value.personActor)
                 value.roleActor != null -> generator.writeObject(value.roleActor)
+                value.iamUserActor != null -> generator.writeObject(value.iamUserActor)
+                value.rootUserActor != null -> generator.writeObject(value.rootUserActor)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaManagedAgentsCallerIdentity")
             }
@@ -257,12 +337,18 @@ private constructor(
 
             @JvmField val ROLE_ACTOR = Type(JsonField.of("role_actor"))
 
+            @JvmField val IAM_USER_ACTOR = Type(JsonField.of("iam_user_actor"))
+
+            @JvmField val ROOT_USER_ACTOR = Type(JsonField.of("root_user_actor"))
+
             @JvmStatic
             fun of(value: String): Type =
                 // Intern known values so `==` works
                 when (value) {
                     "person_actor" -> PERSON_ACTOR
                     "role_actor" -> ROLE_ACTOR
+                    "iam_user_actor" -> IAM_USER_ACTOR
+                    "root_user_actor" -> ROOT_USER_ACTOR
                     else -> Type(JsonField.of(value))
                 }
 
@@ -276,6 +362,8 @@ private constructor(
         enum class Known {
             PERSON_ACTOR,
             ROLE_ACTOR,
+            IAM_USER_ACTOR,
+            ROOT_USER_ACTOR,
         }
 
         /**
@@ -290,6 +378,8 @@ private constructor(
         enum class Value {
             PERSON_ACTOR,
             ROLE_ACTOR,
+            IAM_USER_ACTOR,
+            ROOT_USER_ACTOR,
             /** An enum member indicating that [Type] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -305,6 +395,8 @@ private constructor(
             when (this) {
                 PERSON_ACTOR -> Value.PERSON_ACTOR
                 ROLE_ACTOR -> Value.ROLE_ACTOR
+                IAM_USER_ACTOR -> Value.IAM_USER_ACTOR
+                ROOT_USER_ACTOR -> Value.ROOT_USER_ACTOR
                 else -> Value._UNKNOWN
             }
 
@@ -321,6 +413,8 @@ private constructor(
             when (this) {
                 PERSON_ACTOR -> Known.PERSON_ACTOR
                 ROLE_ACTOR -> Known.ROLE_ACTOR
+                IAM_USER_ACTOR -> Known.IAM_USER_ACTOR
+                ROOT_USER_ACTOR -> Known.ROOT_USER_ACTOR
                 else -> throw AnthropicInvalidDataException("Unknown Type: $value")
             }
 

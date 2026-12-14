@@ -7,9 +7,12 @@ import com.anthropic.core.JsonField
 import com.anthropic.core.JsonMissing
 import com.anthropic.core.JsonValue
 import com.anthropic.core.getOrThrow
+import com.anthropic.core.getProperty
 import com.anthropic.errors.AnthropicInvalidDataException
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsIamUserActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsPersonActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRoleActor
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRootUserActor
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.core.JsonGenerator
 import com.fasterxml.jackson.core.ObjectCodec
@@ -34,6 +37,8 @@ private constructor(
     private val session: BetaManagedAgentsBedrockSessionActor? = null,
     private val person: BetaManagedAgentsPersonActor? = null,
     private val role: BetaManagedAgentsRoleActor? = null,
+    private val iamUser: BetaManagedAgentsIamUserActor? = null,
+    private val rootUser: BetaManagedAgentsRootUserActor? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -42,7 +47,19 @@ private constructor(
             session != null -> Type.SESSION_ACTOR
             person != null -> Type.PERSON_ACTOR
             role != null -> Type.ROLE_ACTOR
+            iamUser != null -> Type.IAM_USER_ACTOR
+            rootUser != null -> Type.ROOT_USER_ACTOR
             else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
+        }
+
+    fun arn(): Optional<String> =
+        when {
+            session != null -> Optional.empty()
+            person != null -> Optional.empty()
+            role != null -> Optional.of(role.arn())
+            iamUser != null -> Optional.of(iamUser.arn())
+            rootUser != null -> Optional.of(rootUser.arn())
+            else -> _json.getProperty<String>("arn").asKnown()
         }
 
     /** A write that an agent made through a memory tool. */
@@ -54,11 +71,21 @@ private constructor(
     /** An IAM role. */
     fun role(): Optional<BetaManagedAgentsRoleActor> = Optional.ofNullable(role)
 
+    /** An IAM user. */
+    fun iamUser(): Optional<BetaManagedAgentsIamUserActor> = Optional.ofNullable(iamUser)
+
+    /** The root user of an AWS account. */
+    fun rootUser(): Optional<BetaManagedAgentsRootUserActor> = Optional.ofNullable(rootUser)
+
     fun isSession(): Boolean = session != null
 
     fun isPerson(): Boolean = person != null
 
     fun isRole(): Boolean = role != null
+
+    fun isIamUser(): Boolean = iamUser != null
+
+    fun isRootUser(): Boolean = rootUser != null
 
     /** A write that an agent made through a memory tool. */
     fun asSession(): BetaManagedAgentsBedrockSessionActor = session.getOrThrow("session")
@@ -68,6 +95,12 @@ private constructor(
 
     /** An IAM role. */
     fun asRole(): BetaManagedAgentsRoleActor = role.getOrThrow("role")
+
+    /** An IAM user. */
+    fun asIamUser(): BetaManagedAgentsIamUserActor = iamUser.getOrThrow("iamUser")
+
+    /** The root user of an AWS account. */
+    fun asRootUser(): BetaManagedAgentsRootUserActor = rootUser.getOrThrow("rootUser")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -105,6 +138,8 @@ private constructor(
             session != null -> visitor.visitSession(session)
             person != null -> visitor.visitPerson(person)
             role != null -> visitor.visitRole(role)
+            iamUser != null -> visitor.visitIamUser(iamUser)
+            rootUser != null -> visitor.visitRootUser(rootUser)
             else -> visitor.unknown(_json)
         }
 
@@ -127,6 +162,8 @@ private constructor(
             session != null -> session.validate()
             person != null -> person.validate()
             role != null -> role.validate()
+            iamUser != null -> iamUser.validate()
+            rootUser != null -> rootUser.validate()
             else ->
                 throw AnthropicInvalidDataException(
                     "Unknown BetaManagedAgentsBedrockMemoryActor: $_json"
@@ -154,6 +191,8 @@ private constructor(
             session != null -> session.validity()
             person != null -> person.validity()
             role != null -> role.validity()
+            iamUser != null -> iamUser.validity()
+            rootUser != null -> rootUser.validity()
             else -> 0
         }
 
@@ -165,16 +204,20 @@ private constructor(
         return other is BetaManagedAgentsBedrockMemoryActor &&
             session == other.session &&
             person == other.person &&
-            role == other.role
+            role == other.role &&
+            iamUser == other.iamUser &&
+            rootUser == other.rootUser
     }
 
-    override fun hashCode(): Int = Objects.hash(session, person, role)
+    override fun hashCode(): Int = Objects.hash(session, person, role, iamUser, rootUser)
 
     override fun toString(): String =
         when {
             session != null -> "BetaManagedAgentsBedrockMemoryActor{session=$session}"
             person != null -> "BetaManagedAgentsBedrockMemoryActor{person=$person}"
             role != null -> "BetaManagedAgentsBedrockMemoryActor{role=$role}"
+            iamUser != null -> "BetaManagedAgentsBedrockMemoryActor{iamUser=$iamUser}"
+            rootUser != null -> "BetaManagedAgentsBedrockMemoryActor{rootUser=$rootUser}"
             _json != null -> "BetaManagedAgentsBedrockMemoryActor{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaManagedAgentsBedrockMemoryActor")
         }
@@ -195,6 +238,22 @@ private constructor(
         @JvmStatic
         fun ofRole(role: BetaManagedAgentsRoleActor) =
             BetaManagedAgentsBedrockMemoryActor(role = role)
+
+        /** An IAM user. */
+        @JvmStatic
+        fun ofIamUser(iamUser: BetaManagedAgentsIamUserActor) =
+            BetaManagedAgentsBedrockMemoryActor(iamUser = iamUser)
+
+        /** The root user of an AWS account. */
+        @JvmStatic
+        fun ofRootUser(rootUser: BetaManagedAgentsRootUserActor) =
+            BetaManagedAgentsBedrockMemoryActor(rootUser = rootUser)
+
+        /**
+         * Returns an immutable instance of [BetaManagedAgentsBedrockMemoryActor] whose [ofRootUser]
+         * variant is built from the given required [arn].
+         */
+        @JvmStatic fun ofRootUser(arn: String) = ofRootUser(BetaManagedAgentsRootUserActor.of(arn))
     }
 
     /**
@@ -211,6 +270,12 @@ private constructor(
 
         /** An IAM role. */
         fun visitRole(role: BetaManagedAgentsRoleActor): T
+
+        /** An IAM user. */
+        fun visitIamUser(iamUser: BetaManagedAgentsIamUserActor): T
+
+        /** The root user of an AWS account. */
+        fun visitRootUser(rootUser: BetaManagedAgentsRootUserActor): T
 
         /**
          * Maps an unknown variant of [BetaManagedAgentsBedrockMemoryActor] to a value of type [T].
@@ -257,6 +322,16 @@ private constructor(
                         BetaManagedAgentsBedrockMemoryActor(role = it, _json = json)
                     } ?: BetaManagedAgentsBedrockMemoryActor(_json = json)
                 }
+                "iam_user_actor" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsIamUserActor>())
+                        ?.let { BetaManagedAgentsBedrockMemoryActor(iamUser = it, _json = json) }
+                        ?: BetaManagedAgentsBedrockMemoryActor(_json = json)
+                }
+                "root_user_actor" -> {
+                    return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsRootUserActor>())
+                        ?.let { BetaManagedAgentsBedrockMemoryActor(rootUser = it, _json = json) }
+                        ?: BetaManagedAgentsBedrockMemoryActor(_json = json)
+                }
             }
 
             return BetaManagedAgentsBedrockMemoryActor(_json = json)
@@ -277,6 +352,8 @@ private constructor(
                 value.session != null -> generator.writeObject(value.session)
                 value.person != null -> generator.writeObject(value.person)
                 value.role != null -> generator.writeObject(value.role)
+                value.iamUser != null -> generator.writeObject(value.iamUser)
+                value.rootUser != null -> generator.writeObject(value.rootUser)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaManagedAgentsBedrockMemoryActor")
             }
@@ -303,6 +380,10 @@ private constructor(
 
             @JvmField val ROLE_ACTOR = Type(JsonField.of("role_actor"))
 
+            @JvmField val IAM_USER_ACTOR = Type(JsonField.of("iam_user_actor"))
+
+            @JvmField val ROOT_USER_ACTOR = Type(JsonField.of("root_user_actor"))
+
             @JvmStatic
             fun of(value: String): Type =
                 // Intern known values so `==` works
@@ -310,6 +391,8 @@ private constructor(
                     "session_actor" -> SESSION_ACTOR
                     "person_actor" -> PERSON_ACTOR
                     "role_actor" -> ROLE_ACTOR
+                    "iam_user_actor" -> IAM_USER_ACTOR
+                    "root_user_actor" -> ROOT_USER_ACTOR
                     else -> Type(JsonField.of(value))
                 }
 
@@ -324,6 +407,8 @@ private constructor(
             SESSION_ACTOR,
             PERSON_ACTOR,
             ROLE_ACTOR,
+            IAM_USER_ACTOR,
+            ROOT_USER_ACTOR,
         }
 
         /**
@@ -339,6 +424,8 @@ private constructor(
             SESSION_ACTOR,
             PERSON_ACTOR,
             ROLE_ACTOR,
+            IAM_USER_ACTOR,
+            ROOT_USER_ACTOR,
             /** An enum member indicating that [Type] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -355,6 +442,8 @@ private constructor(
                 SESSION_ACTOR -> Value.SESSION_ACTOR
                 PERSON_ACTOR -> Value.PERSON_ACTOR
                 ROLE_ACTOR -> Value.ROLE_ACTOR
+                IAM_USER_ACTOR -> Value.IAM_USER_ACTOR
+                ROOT_USER_ACTOR -> Value.ROOT_USER_ACTOR
                 else -> Value._UNKNOWN
             }
 
@@ -372,6 +461,8 @@ private constructor(
                 SESSION_ACTOR -> Known.SESSION_ACTOR
                 PERSON_ACTOR -> Known.PERSON_ACTOR
                 ROLE_ACTOR -> Known.ROLE_ACTOR
+                IAM_USER_ACTOR -> Known.IAM_USER_ACTOR
+                ROOT_USER_ACTOR -> Known.ROOT_USER_ACTOR
                 else -> throw AnthropicInvalidDataException("Unknown Type: $value")
             }
 
