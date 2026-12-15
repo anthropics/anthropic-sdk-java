@@ -118,9 +118,10 @@ jobs:
     name: detect-breaking-changes
     runs-on: ${{ github.repository == 'anthropics/anthropic-sdk-java' && 'ubuntu-latest-16core' || 'sdk-ubuntu-latest-16-core' }}
     if: |-
-      (github.event_name == 'push' &&
+      github.repository == 'anthropics/anthropic-sdk-java' &&
+      ((github.event_name == 'push' &&
        !startsWith(github.ref, 'refs/heads/release-please--')) ||
-      github.event.pull_request.head.repo.fork
+      github.event.pull_request.head.repo.fork)
     steps:
       - uses: $/.github/actions/setup-tls
 
