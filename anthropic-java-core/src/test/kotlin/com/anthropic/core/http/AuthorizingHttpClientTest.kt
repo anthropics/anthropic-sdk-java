@@ -3,11 +3,18 @@ package com.anthropic.core.http
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.auth.AccessToken
 import com.anthropic.core.auth.AccessTokenProvider
+import com.anthropic.core.auth.CachingAccessTokenProvider
+import com.anthropic.core.jsonMapper
+import com.anthropic.internal.config.CachedTokenData
+import com.anthropic.internal.config.CredentialsCache
 import com.anthropic.internal.core.http.AuthorizingHttpClient
+import com.anthropic.internal.credentials.UserOAuthCredentials
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.file.Path
+import java.time.Instant
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
@@ -18,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
@@ -229,6 +237,75 @@ internal class AuthorizingHttpClientTest {
             .containsExactly("Bearer fresh-token")
         assertThat(requestedForceRefresh).containsExactly(false, true)
         response.close()
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun on401UsesTokenAnotherProcessStored(async: Boolean, @TempDir tempDir: Path) {
+        val login = SharedLogin(tempDir)
+        val client = login.authorizingClient()
+        client.execute(login.request, async).close()
+
+        login.renew()
+        client.execute(login.request, async).close()
+
+        assertThat(login.calls).containsExactly("200 token-0", "401 token-0", "200 token-1")
+
+        login.revoke()
+        client.execute(login.request, async).close()
+
+        assertThat(login.calls.drop(3)).containsExactly("401 token-1", "refresh", "200 token-2")
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun on401ForStoredTokenTooReturns401AndNextCallRefreshes(
+        async: Boolean,
+        @TempDir tempDir: Path,
+    ) {
+        val login = SharedLogin(tempDir)
+        val client = login.authorizingClient()
+        client.execute(login.request, async).close()
+        login.renew()
+        login.revoke()
+
+        val statusCodes = List(2) { client.execute(login.request, async).use { it.statusCode() } }
+
+        assertThat(statusCodes).containsExactly(401, 200)
+        assertThat(login.calls.drop(1))
+            .containsExactly("401 token-0", "401 token-1", "401 token-1", "refresh", "200 token-2")
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun late401ForReplacedTokenDoesNotRefreshAgain(async: Boolean, @TempDir tempDir: Path) {
+        val login = SharedLogin(tempDir)
+        val client = login.authorizingClient()
+        login.revoke()
+        login.beforeNextResponse = { client.execute(login.request, async).close() }
+
+        client.execute(login.request, async).close()
+
+        assertThat(login.calls)
+            .containsExactly("401 token-0", "refresh", "200 token-1", "401 token-0", "200 token-1")
+        assertNoResponseLeaks()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun clientsSharingProviderRefreshOnce(async: Boolean, @TempDir tempDir: Path) {
+        val login = SharedLogin(tempDir)
+        val clients = List(2) { login.authorizingClient() }
+        clients.forEach { it.execute(login.request, async).close() }
+
+        login.revoke()
+        clients.forEach { it.execute(login.request, async).close() }
+
+        assertThat(login.calls.drop(2))
+            .containsExactly("401 token-0", "refresh", "200 token-1", "401 token-0", "200 token-1")
         assertNoResponseLeaks()
     }
 
@@ -519,12 +596,12 @@ internal class AuthorizingHttpClientTest {
         val stepThreadNames = CopyOnWriteArrayList<Pair<String, String>>()
         val tokenProvider =
             object : AccessTokenProvider {
-                override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken =
+                override fun get(baseUrl: String, rejected: AccessToken?): AccessToken =
                     throw UnsupportedOperationException()
 
                 override fun getAsync(
                     baseUrl: String,
-                    forceRefresh: Boolean,
+                    rejected: AccessToken?,
                     executor: Executor,
                 ): CompletableFuture<AccessToken> {
                     val future = CompletableFuture<AccessToken>()
@@ -579,22 +656,91 @@ internal class AuthorizingHttpClientTest {
         return stepThreadNames
     }
 
+    /** A credentials file and a server that accepts only the newest access token. */
+    private inner class SharedLogin(tempDir: Path) : HttpClient {
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl("https://api.anthropic.com")
+                .addPathSegment("models")
+                .build()
+        val calls = mutableListOf<String>()
+        var beforeNextResponse: (() -> Unit)? = null
+
+        private val credentialsCache = CredentialsCache(tempDir.resolve("creds.json"), jsonMapper())
+        private val tokenProvider =
+            CachingAccessTokenProvider(
+                UserOAuthCredentials(credentialsCache, "default", "client_abc", this, jsonMapper())
+            )
+        private var tokensIssued = 0
+        private var acceptedToken: String? = null
+
+        init {
+            renew()
+        }
+
+        fun authorizingClient(): HttpClient =
+            AuthorizingHttpClient.builder()
+                .httpClient(this)
+                .tokenProvider(tokenProvider)
+                .completionExecutor(sameThreadExecutor)
+                .build()
+
+        fun renew() =
+            credentialsCache.writeRecord(
+                CachedTokenData(
+                    type = "oauth_token",
+                    accessToken = issueToken(),
+                    expiresAt = Instant.now().plusSeconds(3600).epochSecond,
+                    refreshToken = "refresh-token",
+                )
+            )
+
+        fun revoke() {
+            acceptedToken = null
+        }
+
+        private fun issueToken(): String = "token-${tokensIssued++}".also { acceptedToken = it }
+
+        override fun execute(request: HttpRequest, requestOptions: RequestOptions): HttpResponse {
+            if (request.pathSegments.last() == "token") {
+                calls += "refresh"
+                return trackClose(
+                    createMockResponse(200, """{"access_token": "${issueToken()}"}""")
+                )
+            }
+            beforeNextResponse.also { beforeNextResponse = null }?.invoke()
+            val token = request.headers.values("Authorization").single().removePrefix("Bearer ")
+            val statusCode = if (token == acceptedToken) 200 else 401
+            calls += "$statusCode $token"
+            return trackClose(createMockResponse(statusCode))
+        }
+
+        override fun executeAsync(
+            request: HttpRequest,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponse> =
+            CompletableFuture.completedFuture(execute(request, requestOptions))
+
+        override fun close() {}
+    }
+
     private fun createTokenProvider(
         token: String,
         onGetToken: (Boolean) -> Unit = {},
     ): AccessTokenProvider =
         object : AccessTokenProvider {
-            override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken {
-                onGetToken(forceRefresh)
+            override fun get(baseUrl: String, rejected: AccessToken?): AccessToken {
+                onGetToken(rejected != null)
                 return AccessToken(token)
             }
 
             override fun getAsync(
                 baseUrl: String,
-                forceRefresh: Boolean,
+                rejected: AccessToken?,
                 executor: Executor,
             ): CompletableFuture<AccessToken> =
-                CompletableFuture.completedFuture(get(baseUrl, forceRefresh))
+                CompletableFuture.completedFuture(get(baseUrl, rejected))
         }
 
     private fun createCountingTokenProvider(
@@ -603,18 +749,18 @@ internal class AuthorizingHttpClientTest {
     ): AccessTokenProvider {
         val callCount = AtomicInteger(0)
         return object : AccessTokenProvider {
-            override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken {
-                onGetToken(forceRefresh)
+            override fun get(baseUrl: String, rejected: AccessToken?): AccessToken {
+                onGetToken(rejected != null)
                 val index = callCount.getAndIncrement().coerceAtMost(tokens.size - 1)
                 return AccessToken(tokens[index])
             }
 
             override fun getAsync(
                 baseUrl: String,
-                forceRefresh: Boolean,
+                rejected: AccessToken?,
                 executor: Executor,
             ): CompletableFuture<AccessToken> =
-                CompletableFuture.completedFuture(get(baseUrl, forceRefresh))
+                CompletableFuture.completedFuture(get(baseUrl, rejected))
         }
     }
 
@@ -663,13 +809,13 @@ internal class AuthorizingHttpClientTest {
         }
     }
 
-    private fun createMockResponse(statusCode: Int): HttpResponse =
+    private fun createMockResponse(statusCode: Int, body: String = ""): HttpResponse =
         object : HttpResponse {
             override fun statusCode(): Int = statusCode
 
             override fun headers(): Headers = Headers.builder().build()
 
-            override fun body(): InputStream = ByteArrayInputStream(ByteArray(0))
+            override fun body(): InputStream = ByteArrayInputStream(body.toByteArray())
 
             override fun close() {}
         }

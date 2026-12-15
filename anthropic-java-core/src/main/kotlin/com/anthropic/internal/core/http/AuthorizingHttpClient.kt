@@ -1,6 +1,7 @@
 package com.anthropic.internal.core.http
 
 import com.anthropic.core.RequestOptions
+import com.anthropic.core.auth.AccessToken
 import com.anthropic.core.auth.AccessTokenProvider
 import com.anthropic.core.auth.CachingAccessTokenProvider
 import com.anthropic.core.checkRequired
@@ -16,7 +17,7 @@ import kotlin.jvm.optionals.getOrNull
  * [AccessTokenProvider] (via [CachingAccessTokenProvider]) to every outgoing request.
  *
  * If the server responds with 401, the cached token is invalidated and the request is retried once
- * with a freshly-fetched token.
+ * with the token that the provider gives in place of the rejected one.
  */
 internal class AuthorizingHttpClient
 private constructor(
@@ -31,14 +32,14 @@ private constructor(
             return httpClient.execute(request, requestOptions)
         }
 
-        val authorizedRequest = addAuthorizationHeaders(request, forceRefresh = false)
-        val response = httpClient.execute(authorizedRequest, requestOptions)
+        val token = tokenCache.get(request.baseUrl)
+        val response = httpClient.execute(buildAuthorizedRequest(request, token), requestOptions)
 
         if (response.statusCode() == 401 && isRetryable(request)) {
             response.close()
             tokenCache.invalidate()
-            val refreshedRequest = addAuthorizationHeaders(request, forceRefresh = true)
-            return httpClient.execute(refreshedRequest, requestOptions)
+            val newToken = tokenCache.get(request.baseUrl, rejected = token)
+            return httpClient.execute(buildAuthorizedRequest(request, newToken), requestOptions)
         }
 
         return response
@@ -52,22 +53,26 @@ private constructor(
             return httpClient.executeAsync(request, requestOptions)
         }
 
-        return addAuthorizationHeadersAsync(request, forceRefresh = false)
-            .thenCompose { authorizedRequest ->
-                httpClient.executeAsync(authorizedRequest, requestOptions)
-            }
-            .thenCompose { response ->
-                if (response.statusCode() == 401 && isRetryable(request)) {
-                    response.close()
-                    tokenCache.invalidate()
-                    addAuthorizationHeadersAsync(request, forceRefresh = true).thenCompose {
-                        refreshedRequest ->
-                        httpClient.executeAsync(refreshedRequest, requestOptions)
+        return tokenCache.getAsync(request.baseUrl, null, completionExecutor).thenCompose { token ->
+            httpClient
+                .executeAsync(buildAuthorizedRequest(request, token), requestOptions)
+                .thenCompose { response ->
+                    if (response.statusCode() == 401 && isRetryable(request)) {
+                        response.close()
+                        tokenCache.invalidate()
+                        tokenCache
+                            .getAsync(request.baseUrl, token, completionExecutor)
+                            .thenCompose { newToken ->
+                                httpClient.executeAsync(
+                                    buildAuthorizedRequest(request, newToken),
+                                    requestOptions,
+                                )
+                            }
+                    } else {
+                        CompletableFuture.completedFuture(response)
                     }
-                } else {
-                    CompletableFuture.completedFuture(response)
                 }
-            }
+        }
     }
 
     override fun close() {
@@ -81,24 +86,9 @@ private constructor(
     private fun isRetryable(request: HttpRequest): Boolean =
         request.body().getOrNull()?.repeatable() ?: true
 
-    private fun addAuthorizationHeaders(request: HttpRequest, forceRefresh: Boolean): HttpRequest {
-        val token = tokenCache.get(request.baseUrl, forceRefresh)
-        return buildAuthorizedRequest(request, token.token)
-    }
-
-    private fun addAuthorizationHeadersAsync(
-        request: HttpRequest,
-        forceRefresh: Boolean,
-    ): CompletableFuture<HttpRequest> {
-        return tokenCache.getAsync(request.baseUrl, forceRefresh, completionExecutor).thenApply {
-            token ->
-            buildAuthorizedRequest(request, token.token)
-        }
-    }
-
-    private fun buildAuthorizedRequest(request: HttpRequest, token: String): HttpRequest {
+    private fun buildAuthorizedRequest(request: HttpRequest, token: AccessToken): HttpRequest {
         val existingBeta = request.headers.values(HEADER_BETA)
-        val builder = request.toBuilder().putHeader(HEADER_AUTHORIZATION, "Bearer $token")
+        val builder = request.toBuilder().putHeader(HEADER_AUTHORIZATION, "Bearer ${token.token}")
         if (existingBeta.isEmpty()) {
             builder.putHeader(HEADER_BETA, OAUTH_BETA)
         } else {

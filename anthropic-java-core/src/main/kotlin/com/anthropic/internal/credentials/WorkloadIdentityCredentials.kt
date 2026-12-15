@@ -56,14 +56,14 @@ internal class WorkloadIdentityCredentials(
     private val jsonMapper: JsonMapper,
 ) : AccessTokenProvider {
 
-    override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken {
+    override fun get(baseUrl: String, rejected: AccessToken?): AccessToken {
         val identityToken = identityTokenProvider.get()
         return exchangeToken(baseUrl, identityToken)
     }
 
     override fun getAsync(
         baseUrl: String,
-        forceRefresh: Boolean,
+        rejected: AccessToken?,
         executor: Executor,
     ): CompletableFuture<AccessToken> {
         return identityTokenProvider

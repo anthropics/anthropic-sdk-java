@@ -222,12 +222,12 @@ internal class ClientOptionsTest {
                 .credentials(
                     CredentialResult.Token(
                         object : AccessTokenProvider {
-                            override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken =
+                            override fun get(baseUrl: String, rejected: AccessToken?): AccessToken =
                                 throw UnsupportedOperationException()
 
                             override fun getAsync(
                                 baseUrl: String,
-                                forceRefresh: Boolean,
+                                rejected: AccessToken?,
                                 executor: Executor,
                             ): CompletableFuture<AccessToken> {
                                 executors += executor

@@ -71,7 +71,7 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = credentials.get("https://api.anthropic.com", false)
+        val token = credentials.get("https://api.anthropic.com", null)
 
         assertThat(token.token).isEqualTo("exchanged-token")
         assertThat(token.expiresAt).isNotNull
@@ -98,7 +98,7 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        credentials.get("https://api.anthropic.com", false)
+        credentials.get("https://api.anthropic.com", null)
 
         assertThat(capturedParams).isNotNull
         assertThat(capturedParams!!["service_account_id"]).isEqualTo("svac_456")
@@ -125,7 +125,7 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        credentials.get("https://api.anthropic.com", false)
+        credentials.get("https://api.anthropic.com", null)
 
         assertThat(capturedParams).isNotNull
         assertThat(capturedParams!!["workspace_id"]).isEqualTo("wrkspc_01abc")
@@ -151,7 +151,7 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        credentials.get("https://api.anthropic.com", false)
+        credentials.get("https://api.anthropic.com", null)
 
         assertThat(capturedParams).isNotNull
         assertThat(capturedParams!!["workspace_id"]).isEqualTo("default")
@@ -177,7 +177,7 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        assertThatThrownBy { credentials.get("https://api.anthropic.com", false) }
+        assertThatThrownBy { credentials.get("https://api.anthropic.com", null) }
             .isInstanceOfSatisfying(AnthropicServiceException::class.java) { e ->
                 assertThat(e.statusCode()).isEqualTo(401)
                 assertThat(e.body()).isEqualTo(parsedJson(serverBody))
@@ -240,7 +240,7 @@ internal class WorkloadIdentityCredentialsTest {
             )
 
         val stderr = captureStderr {
-            assertThatThrownBy { credentials.get("https://api.anthropic.com", false) }
+            assertThatThrownBy { credentials.get("https://api.anthropic.com", null) }
                 .isInstanceOfSatisfying(UnexpectedStatusCodeException::class.java) { e ->
                     assertThat(e.statusCode()).isEqualTo(401)
                     // The hint must not leak into the error body or message.
@@ -275,7 +275,7 @@ internal class WorkloadIdentityCredentialsTest {
             )
 
         val stderr = captureStderr {
-            assertThatThrownBy { credentials.get("https://api.anthropic.com", false) }
+            assertThatThrownBy { credentials.get("https://api.anthropic.com", null) }
                 .isInstanceOfSatisfying(UnexpectedStatusCodeException::class.java) { e ->
                     assertThat(e.statusCode()).isEqualTo(401)
                     assertThat(e.body()).isEqualTo(parsedJson(serverBody))
@@ -307,7 +307,7 @@ internal class WorkloadIdentityCredentialsTest {
             )
 
         val stderr = captureStderr {
-            assertThatThrownBy { credentials.get("https://api.anthropic.com", false) }
+            assertThatThrownBy { credentials.get("https://api.anthropic.com", null) }
                 .isInstanceOfSatisfying(UnexpectedStatusCodeException::class.java) { e ->
                     assertThat(e.statusCode()).isEqualTo(500)
                     assertThat(e.body()).isEqualTo(parsedJson(serverBody))
@@ -339,7 +339,7 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        credentials.get("https://api.anthropic.com", false)
+        credentials.get("https://api.anthropic.com", null)
 
         assertThat(capturedRequest).isNotNull
         val betaHeader = capturedRequest!!.headers.values("anthropic-beta").joinToString(",")
@@ -392,7 +392,7 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = credentials.getAsync("https://api.anthropic.com", false, executor)
+        val token = credentials.getAsync("https://api.anthropic.com", null, executor)
         continuationChained.complete(null)
 
         assertThat(token.get(1, TimeUnit.MINUTES).token).isEqualTo("token")
@@ -415,7 +415,7 @@ internal class WorkloadIdentityCredentialsTest {
             )
 
         val token =
-            credentials.getAsync("https://api.anthropic.com", false) {
+            credentials.getAsync("https://api.anthropic.com", null) {
                 throw RejectedExecutionException()
             }
 
@@ -485,10 +485,10 @@ internal class WorkloadIdentityCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
         if (!async) {
-            return credentials.get("https://api.anthropic.com", false)
+            return credentials.get("https://api.anthropic.com", null)
         }
         try {
-            return credentials.getAsync("https://api.anthropic.com", false, Runnable::run).get()
+            return credentials.getAsync("https://api.anthropic.com", null, Runnable::run).get()
         } catch (e: ExecutionException) {
             throw checkNotNull(e.cause)
         }

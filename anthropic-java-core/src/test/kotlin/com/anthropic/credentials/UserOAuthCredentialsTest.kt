@@ -63,7 +63,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = creds.get("https://api.anthropic.com", false, async)
+        val token = creds.get("https://api.anthropic.com", null, async)
 
         assertThat(token.token).isEqualTo("sidecar-token")
         assertThat(token.expiresAt).isEqualTo(Instant.ofEpochSecond(expiresAt))
@@ -93,7 +93,7 @@ internal class UserOAuthCredentialsTest {
             )
 
         // Sidecar owns rotation; the SDK must not second-guess an expired value.
-        val token = creds.get("https://api.anthropic.com", false)
+        val token = creds.get("https://api.anthropic.com", null)
 
         assertThat(token.token).isEqualTo("expired-sidecar-token")
     }
@@ -125,7 +125,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        creds.get("https://api.anthropic.com", false)
+        creds.get("https://api.anthropic.com", null)
 
         assertThat(called).isFalse()
     }
@@ -144,7 +144,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        assertThatThrownBy { creds.get("https://api.anthropic.com", false) }
+        assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
             .isInstanceOf(AnthropicException::class.java)
             .hasMessageContaining("missing or unreadable")
     }
@@ -164,7 +164,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        assertThatThrownBy { creds.get("https://api.anthropic.com", false) }
+        assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
             .isInstanceOf(AnthropicException::class.java)
             .hasMessageContaining("missing 'access_token'")
     }
@@ -218,7 +218,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = creds.get("https://api.anthropic.com", false, async)
+        val token = creds.get("https://api.anthropic.com", null, async)
 
         assertThat(token.token).isEqualTo("fresh")
         assertThat(called).isFalse()
@@ -253,7 +253,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = creds.get("https://api.anthropic.com", false, async)
+        val token = creds.get("https://api.anthropic.com", null, async)
 
         assertThat(token.token).isEqualTo("refreshed")
         assertThat(token.expiresAt).isNotNull
@@ -263,8 +263,9 @@ internal class UserOAuthCredentialsTest {
         assertThat(roundTrip.type).isEqualTo("oauth_token")
     }
 
-    @Test
-    fun refreshMode_forceRefreshAlwaysRefreshes(@TempDir tempDir: Path) {
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun refreshMode_rejectedTokenTriggersRefresh(async: Boolean, @TempDir tempDir: Path) {
         val credFile = tempDir.resolve("creds.json")
         val cache = CredentialsCache(credFile, jsonMapper())
         cache.writeRecord(
@@ -288,9 +289,70 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = creds.get("https://api.anthropic.com", true)
+        val token = creds.get("https://api.anthropic.com", AccessToken("still-fresh"), async)
 
         assertThat(token.token).isEqualTo("force-refreshed")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun refreshMode_rejectedTokenReplacedInFile_noHttp(async: Boolean, @TempDir tempDir: Path) {
+        val cache = CredentialsCache(tempDir.resolve("creds.json"), jsonMapper())
+        cache.writeRecord(
+            CachedTokenData(
+                type = "oauth_token",
+                accessToken = "newer",
+                expiresAt = Instant.now().plusSeconds(3600).epochSecond,
+                refreshToken = "rt-newer",
+            )
+        )
+        val creds =
+            UserOAuthCredentials(
+                credentialsCache = cache,
+                profileName = "default",
+                clientId = "client_abc",
+                httpClient = MockHttpClient { _ -> error("must not refresh") },
+                jsonMapper = jsonMapper(),
+            )
+
+        val token = creds.get("https://api.anthropic.com", AccessToken("rejected"), async)
+
+        assertThat(token.token).isEqualTo("newer")
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun refreshMode_rejectedTokenReplacedByExpiredTokenTriggersRefresh(
+        async: Boolean,
+        @TempDir tempDir: Path,
+    ) {
+        val cache = CredentialsCache(tempDir.resolve("creds.json"), jsonMapper())
+        cache.writeRecord(
+            CachedTokenData(
+                type = "oauth_token",
+                accessToken = "newer-but-expired",
+                expiresAt = Instant.now().minusSeconds(60).epochSecond,
+                refreshToken = "rt-newer",
+            )
+        )
+        val requestBodies = mutableListOf<String>()
+        val client = MockHttpClient { request ->
+            requestBodies.add(extractBody(request))
+            createResponse(200, """{"access_token": "refreshed", "expires_in": 3600}""")
+        }
+        val creds =
+            UserOAuthCredentials(
+                credentialsCache = cache,
+                profileName = "default",
+                clientId = "client_abc",
+                httpClient = client,
+                jsonMapper = jsonMapper(),
+            )
+
+        val token = creds.get("https://api.anthropic.com", AccessToken("rejected"), async)
+
+        assertThat(token.token).isEqualTo("refreshed")
+        assertThat(requestBodies.single()).contains(""""refresh_token":"rt-newer"""")
     }
 
     @Test
@@ -320,7 +382,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        assertThatThrownBy { creds.get("https://api.anthropic.com", false) }
+        assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
             .isInstanceOf(AnthropicException::class.java)
             .hasMessageContaining("missing 'refresh_token'")
         assertThat(called).isFalse()
@@ -351,7 +413,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        creds.get("https://api.anthropic.com", false)
+        creds.get("https://api.anthropic.com", null)
 
         val roundTrip = cache.readRecord()
         assertThat(roundTrip!!.refreshToken).isEqualTo("rt-kept")
@@ -392,7 +454,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = creds.get("https://api.anthropic.com", false, async)
+        val token = creds.get("https://api.anthropic.com", null, async)
 
         assertThat(jsonMapper().readValue(credFile.toFile(), Map::class.java))
             .isEqualTo(
@@ -431,7 +493,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = creds.get("https://api.anthropic.com", false)
+        val token = creds.get("https://api.anthropic.com", null)
 
         assertThat(token.expiresAt).isNotNull
         assertThat(token.expiresAt!!.epochSecond)
@@ -470,11 +532,11 @@ internal class UserOAuthCredentialsTest {
 
         if (async) {
             assertThatThrownBy {
-                    creds.getAsync("https://api.anthropic.com", false) { it.run() }.get()
+                    creds.getAsync("https://api.anthropic.com", null) { it.run() }.get()
                 }
                 .hasCauseInstanceOf(com.anthropic.errors.UnexpectedStatusCodeException::class.java)
         } else {
-            assertThatThrownBy { creds.get("https://api.anthropic.com", false) }
+            assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
                 .isInstanceOf(com.anthropic.errors.UnexpectedStatusCodeException::class.java)
         }
     }
@@ -537,7 +599,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        assertThatThrownBy { creds.get("https://api.anthropic.com", false) }
+        assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
             .isInstanceOf(com.anthropic.errors.UnexpectedStatusCodeException::class.java)
     }
 
@@ -566,7 +628,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        assertThatThrownBy { creds.get("https://api.anthropic.com", false) }
+        assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
             .isInstanceOf(com.anthropic.errors.UnexpectedStatusCodeException::class.java)
     }
 
@@ -597,7 +659,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        creds.get("https://api.anthropic.com", false)
+        creds.get("https://api.anthropic.com", null)
 
         assertThat(captured).isNotNull
         assertThat(captured!!.method).isEqualTo(com.anthropic.core.http.HttpMethod.POST)
@@ -645,7 +707,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        assertThatThrownBy { creds.get("https://api.anthropic.com", false) }
+        assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
             .isInstanceOf(java.io.IOException::class.java)
             .hasMessageContaining("simulated disk failure")
     }
@@ -709,7 +771,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
 
-        val token = creds.getAsync("https://api.anthropic.com", false, executor)
+        val token = creds.getAsync("https://api.anthropic.com", null, executor)
         continuationChained.complete(null)
 
         assertThat(token.get(1, TimeUnit.MINUTES).token).isEqualTo("x")
@@ -740,9 +802,7 @@ internal class UserOAuthCredentialsTest {
             )
 
         val token =
-            creds.getAsync("https://api.anthropic.com", false) {
-                throw RejectedExecutionException()
-            }
+            creds.getAsync("https://api.anthropic.com", null) { throw RejectedExecutionException() }
 
         assertThatThrownBy { token.get() }
             .hasCauseInstanceOf(RejectedExecutionException::class.java)
@@ -751,9 +811,8 @@ internal class UserOAuthCredentialsTest {
 
     // ------- Test helpers -------
 
-    private fun UserOAuthCredentials.get(baseUrl: String, forceRefresh: Boolean, async: Boolean) =
-        if (async) getAsync(baseUrl, forceRefresh) { it.run() }.get()
-        else get(baseUrl, forceRefresh)
+    private fun UserOAuthCredentials.get(baseUrl: String, rejected: AccessToken?, async: Boolean) =
+        if (async) getAsync(baseUrl, rejected) { it.run() }.get() else get(baseUrl, rejected)
 
     private fun extractBody(request: HttpRequest): String {
         val body = request.body().getOrNull() ?: return ""
@@ -800,7 +859,7 @@ internal class UserOAuthCredentialsTest {
                 jsonMapper = jsonMapper(),
             )
         try {
-            return creds.get("https://api.anthropic.com", false, async)
+            return creds.get("https://api.anthropic.com", null, async)
         } catch (e: ExecutionException) {
             throw checkNotNull(e.cause)
         }
