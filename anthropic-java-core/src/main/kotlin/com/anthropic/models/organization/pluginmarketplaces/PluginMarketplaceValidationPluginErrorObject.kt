@@ -38,7 +38,11 @@ private constructor(
     fun error(): String = error.getRequired("error")
 
     /**
-     * A stable identifier for the reason — the value to branch on.
+     * A stable identifier for the reason — the value to branch on. For these codes, try the same
+     * request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`,
+     * `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`,
+     * `marketplace_sync_transient_fetch_budget_exhausted`. Any other code usually means something
+     * to fix, which `error` describes. More codes may be added.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -133,7 +137,14 @@ private constructor(
          */
         fun error(error: JsonField<String>) = apply { this.error = error }
 
-        /** A stable identifier for the reason — the value to branch on. */
+        /**
+         * A stable identifier for the reason — the value to branch on. For these codes, try the
+         * same request again later: `marketplace_host_rate_limited`,
+         * `marketplace_host_server_error`, `marketplace_host_timeout`,
+         * `marketplace_host_unreachable`, `marketplace_repo_access_denied`,
+         * `marketplace_sync_transient_fetch_budget_exhausted`. Any other code usually means
+         * something to fix, which `error` describes. More codes may be added.
+         */
         fun errorCode(errorCode: String) = errorCode(JsonField.of(errorCode))
 
         /**
