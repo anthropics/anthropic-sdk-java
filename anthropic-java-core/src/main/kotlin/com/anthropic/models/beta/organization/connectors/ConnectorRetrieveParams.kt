@@ -16,7 +16,8 @@ import kotlin.jvm.optionals.getOrNull
  * A connector the organization has removed returns `404`.
  *
  * **Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope,
- * or a Compliance Access Key with the `read:compliance_org_data` scope.
+ * or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only
+ * while the Compliance API is enabled.
  *
  * Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request
  * without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta

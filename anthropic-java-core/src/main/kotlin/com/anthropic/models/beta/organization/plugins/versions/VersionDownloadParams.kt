@@ -20,7 +20,8 @@ import kotlin.jvm.optionals.getOrNull
  * since that filename is not unique.
  *
  * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or
- * a Compliance Access Key with the `read:compliance_org_data` scope.
+ * a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only
+ * while the Compliance API is enabled.
  *
  * Every read scope above (`read:plugins`, `read:org_audit`, and `read:compliance_org_data`) can
  * download the files of plugins in members' personal marketplaces, including files that claude.ai's

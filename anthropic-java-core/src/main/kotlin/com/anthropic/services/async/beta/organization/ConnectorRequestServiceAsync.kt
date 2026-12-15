@@ -35,7 +35,8 @@ interface ConnectorRequestServiceAsync {
      * Returns `404` when no current member of the organization has asked for the connector.
      *
      * **Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit`
-     * scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is
+     * accepted only while the Compliance API is enabled.
      *
      * Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A
      * request without it returns `404`, exactly as if the endpoint did not exist. The Connectors
@@ -102,7 +103,8 @@ interface ConnectorRequestServiceAsync {
      * in claude.ai, may not show in reads right away.
      *
      * **Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit`
-     * scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is
+     * accepted only while the Compliance API is enabled.
      *
      * Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A
      * request without it returns `404`, exactly as if the endpoint did not exist. The Connectors
