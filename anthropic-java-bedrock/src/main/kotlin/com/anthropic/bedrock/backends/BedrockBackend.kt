@@ -121,7 +121,6 @@ private constructor(
                 ?: throw IllegalStateException("AWS credentials provider was not set.")
 
     companion object {
-        private const val SERVICE_NAME = "bedrock-runtime"
         private const val HEADER_ANTHROPIC_BETA = "anthropic-beta"
         private const val HEADER_ANTHROPIC_VERSION = "anthropic-version"
         private const val HEADER_USER_PROFILE_ID = "anthropic-user-profile-id"
@@ -178,7 +177,7 @@ private constructor(
         // Could use the AWS "BedrockEndpointProvider" in "fromEnv()", but that is a large
         // dependency that brings in all the competing AWS SDK classes for Bedrock that are not
         // desired in this SDK.
-        baseUrlOverride ?: "https://$SERVICE_NAME.$region.amazonaws.com"
+        baseUrlOverride ?: "https://bedrock-runtime.$region.amazonaws.com"
 
     override fun openTelemetryProviderName(): String = "aws.bedrock"
 
