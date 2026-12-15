@@ -19,6 +19,8 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.math.BigDecimal
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.SocketTimeoutException
 import java.time.Duration
@@ -37,10 +39,14 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.ConnectionPool
 import okhttp3.Dispatcher
+import okhttp3.Dns
+import okhttp3.EventListener
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.Interceptor
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttp
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -62,6 +68,7 @@ private constructor(
     private val sslSocketFactory: SSLSocketFactory?,
     private val trustManager: X509TrustManager?,
     private val hostnameVerifier: HostnameVerifier?,
+    private val dns: Dns,
 ) : HttpClient {
 
     @get:JvmSynthetic
@@ -75,6 +82,7 @@ private constructor(
             .writeTimeout(timeout.write())
             .callTimeout(timeout.request())
             .proxy(proxy)
+            .dns(if (isOkHttp4) IpVersionFallback(dns) else dns)
             .apply {
                 proxyAuthenticator?.let { auth ->
                     proxyAuthenticator { route, response ->
@@ -214,6 +222,10 @@ private constructor(
 
     private fun newCall(request: HttpRequest, requestOptions: RequestOptions): Call {
         val clientBuilder = okHttpClient.newBuilder()
+        if (isOkHttp4) {
+            val fallback = IpVersionFallback(dns)
+            clientBuilder.dns(fallback).eventListener(fallback).addInterceptor(fallback)
+        }
 
         requestOptions.timeout().getOrNull()?.let {
             clientBuilder
@@ -286,6 +298,7 @@ private constructor(
         private var sslSocketFactory: SSLSocketFactory? = null
         private var trustManager: X509TrustManager? = null
         private var hostnameVerifier: HostnameVerifier? = null
+        private var dns: Dns = Dns.SYSTEM
 
         @JvmSynthetic
         internal fun from(okHttpClient: OkHttpClient) = apply {
@@ -299,6 +312,7 @@ private constructor(
             sslSocketFactory = okHttpClient.sslSocketFactory
             trustManager = okHttpClient.trustManager
             hostnameVerifier = okHttpClient.hostnameVerifier
+            dns = okHttpClient.dns
         }
 
         fun timeout(timeout: Timeout) = apply { this.timeout = timeout }
@@ -389,6 +403,8 @@ private constructor(
         fun hostnameVerifier(hostnameVerifier: Optional<HostnameVerifier>) =
             hostnameVerifier(hostnameVerifier.getOrNull())
 
+        @JvmSynthetic internal fun dns(dns: Dns) = apply { this.dns = dns }
+
         fun build(): OkHttpClient =
             OkHttpClient(
                 timeout,
@@ -401,6 +417,7 @@ private constructor(
                 sslSocketFactory,
                 trustManager,
                 hostnameVerifier,
+                dns,
             )
     }
 }
@@ -645,6 +662,62 @@ internal fun okhttp3.OkHttpClient.Builder.streamIdleTimeout(timeout: Duration) =
             body?.source()?.timeout()?.timeout(timeout.toNanos(), TimeUnit.NANOSECONDS)
         }
     }
+
+// `OkHttp.VERSION` itself would be the version that this was compiled against.
+private val isOkHttp4 =
+    runCatching { OkHttp::class.java.getField("VERSION").get(null).toString().startsWith("4.") }
+        .getOrDefault(false)
+
+/**
+ * Makes OkHttp 4 connect over the host's other IP version if the first one fails, as OkHttp 5 does.
+ * OkHttp reuses connections, and avoids bad addresses, only across calls with an equal [Dns].
+ */
+private data class IpVersionFallback(private val dns: Dns) : EventListener(), Dns, Interceptor {
+
+    private var addresses = emptyList<InetAddress>()
+    private var triedVersion: Class<InetAddress>? = null
+    private var skippedVersion: Class<InetAddress>? = null
+    @Volatile private var requestStarted = false
+
+    override fun lookup(hostname: String): List<InetAddress> {
+        addresses = dns.lookup(hostname)
+        return addresses.filter { it.javaClass != skippedVersion }
+    }
+
+    override fun connectStart(call: Call, inetSocketAddress: InetSocketAddress, proxy: Proxy) {
+        if (proxy == Proxy.NO_PROXY) {
+            triedVersion = inetSocketAddress.address.javaClass
+        }
+    }
+
+    override fun requestHeadersStart(call: Call) {
+        requestStarted = true
+    }
+
+    override fun intercept(chain: Interceptor.Chain): Response =
+        try {
+            chain.proceed(chain.request())
+        } catch (e: IOException) {
+            if (
+                requestStarted ||
+                    triedVersion == null ||
+                    addresses.all { it.javaClass == triedVersion } ||
+                    Thread.currentThread().isInterrupted
+            ) {
+                throw e
+            }
+            skippedVersion = triedVersion
+            val connectTimeout = chain.connectTimeoutMillis().takeIf { it in 1..10_000 } ?: 10_000
+            try {
+                chain
+                    .withConnectTimeout(connectTimeout, TimeUnit.MILLISECONDS)
+                    .proceed(chain.request())
+            } catch (fallbackFailure: IOException) {
+                throw if (requestStarted) fallbackFailure
+                else e.apply { addSuppressed(fallbackFailure) }
+            }
+        }
+}
 
 private fun Call.toIoException(e: IOException): AnthropicIoException {
     if (e is RequestBodyException) {

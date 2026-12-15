@@ -9,6 +9,7 @@ import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.errors.AnthropicIoException
 import com.github.tomakehurst.wiremock.client.WireMock.*
+import com.github.tomakehurst.wiremock.http.Fault
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo
 import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import java.io.BufferedReader
@@ -42,6 +43,8 @@ import org.junit.jupiter.api.RepeatedTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.assertTimeoutPreemptively
+import org.junit.jupiter.api.condition.EnabledOnOs
+import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.parallel.ResourceLock
 
 @WireMockTest
@@ -148,6 +151,152 @@ internal class OkHttpClientTest {
                 .isInstanceOf(AnthropicIoException::class.java)
                 .hasMessageStartingWith(message)
                 .hasCauseInstanceOf(ConnectException::class.java)
+        }
+    }
+
+    @Test
+    fun execute_whenOneIpVersionCannotConnect_usesTheOtherAndReusesTheConnection(
+        wmRuntimeInfo: WireMockRuntimeInfo
+    ) {
+        stubFor(post(anyUrl()).willReturn(ok()))
+        val httpClient = httpClient.toBuilder().dns(FakeDns(UNREACHABLE_IPV6, "127.0.0.1")).build()
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.POST)
+                .baseUrl("http://localhost:${wmRuntimeInfo.httpPort}")
+                .build()
+
+        repeat(2) { httpClient.execute(request).close() }
+
+        verify(2, postRequestedFor(anyUrl()))
+        assertThat(httpClient.okHttpClient.connectionPool.connectionCount()).isEqualTo(1)
+    }
+
+    @Test
+    fun execute_whenOneIpVersionCannotConnectAndTheOtherDropsTheRequest_doesNotResendIt(
+        wmRuntimeInfo: WireMockRuntimeInfo
+    ) {
+        stubFor(
+            post(anyUrl())
+                .inScenario("drop")
+                .willReturn(aResponse().withFault(Fault.EMPTY_RESPONSE))
+                .willSetStateTo("dropped")
+        )
+        stubFor(post(anyUrl()).inScenario("drop").whenScenarioStateIs("dropped").willReturn(ok()))
+        val httpClient = httpClient.toBuilder().dns(FakeDns(UNREACHABLE_IPV6, "127.0.0.1")).build()
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.POST)
+                .baseUrl("http://localhost:${wmRuntimeInfo.httpPort}")
+                .build()
+
+        assertThatThrownBy { httpClient.execute(request) }
+            .isInstanceOf(AnthropicIoException::class.java)
+        verify(1, postRequestedFor(anyUrl()))
+
+        // OkHttp now tries that address last.
+        assertThat(httpClient.execute(request).statusCode()).isEqualTo(200)
+    }
+
+    @Test
+    fun execute_whenARedirectCannotConnect_doesNotResendTheRequest(
+        wmRuntimeInfo: WireMockRuntimeInfo
+    ) {
+        Socket().use { neverListens ->
+            neverListens.bind(InetSocketAddress("127.0.0.1", 0))
+            stubFor(
+                post(anyUrl())
+                    .willReturn(temporaryRedirect("http://localhost:${neverListens.localPort}"))
+            )
+            val httpClient =
+                httpClient.toBuilder().dns(FakeDns("127.0.0.1", UNREACHABLE_IPV6)).build()
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl("http://localhost:${wmRuntimeInfo.httpPort}")
+                    .build()
+
+            assertThatThrownBy { httpClient.execute(request) }
+                .isInstanceOf(AnthropicIoException::class.java)
+
+            verify(1, postRequestedFor(anyUrl()))
+        }
+    }
+
+    @TestFactory
+    fun execute_whenTheHostHasOneIpVersionOrAProxy_connectsOnce(): List<DynamicTest> =
+        listOf(
+                FakeDns("127.0.0.1") to null,
+                FakeDns("127.0.0.1", UNREACHABLE_IPV6) to "proxy.example.com",
+            )
+            .map { (dns, proxyHost) ->
+                dynamicTest(proxyHost ?: "one IP version") {
+                    Socket().use { neverListens ->
+                        neverListens.bind(InetSocketAddress("127.0.0.1", 0))
+                        val port = neverListens.localPort
+                        val proxy =
+                            proxyHost?.let {
+                                Proxy(Proxy.Type.HTTP, InetSocketAddress.createUnresolved(it, port))
+                            }
+                        val httpClient = httpClient.toBuilder().dns(dns).proxy(proxy).build()
+                        val request =
+                            HttpRequest.builder()
+                                .method(HttpMethod.GET)
+                                .baseUrl("http://localhost:$port")
+                                .build()
+
+                        assertThatThrownBy { httpClient.execute(request) }
+                            .isInstanceOf(AnthropicIoException::class.java)
+
+                        assertThat(dns.lookups).isEqualTo(1)
+                    }
+                }
+            }
+
+    @Test
+    fun execute_whenTheThreadIsInterrupted_doesNotTryTheOtherIpVersion(
+        wmRuntimeInfo: WireMockRuntimeInfo
+    ) {
+        val dns = FakeDns(UNREACHABLE_IPV6, "127.0.0.1")
+        val httpClient = httpClient.toBuilder().dns(dns).build()
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.GET)
+                .baseUrl("http://localhost:${wmRuntimeInfo.httpPort}")
+                .build()
+
+        Thread.currentThread().interrupt()
+        val failure = runCatching { httpClient.execute(request) }.exceptionOrNull()
+        Thread.interrupted()
+
+        assertThat(failure).isNotNull()
+        assertThat(dns.lookups).isEqualTo(1)
+    }
+
+    @Test
+    @EnabledOnOs(OS.LINUX) // Elsewhere, 127.0.0.2 isn't a local address.
+    fun execute_afterAnAddressDropsARequest_triesTheNextAddress() {
+        ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { dropsRequests ->
+            ServerSocket(dropsRequests.localPort, 1, InetAddress.getByName("127.0.0.2")).use {
+                server ->
+                dropsRequests.soTimeout = 10_000
+                server.soTimeout = 10_000
+                val httpClient =
+                    httpClient.toBuilder().dns(FakeDns("127.0.0.1", "127.0.0.2")).build()
+                val request =
+                    HttpRequest.builder()
+                        .method(HttpMethod.GET)
+                        .baseUrl("http://localhost:${server.localPort}")
+                        .build()
+                val droppedResponse = httpClient.executeAsync(request)
+                dropsRequests.accept().use { it.getInputStream().read() }
+                assertThatThrownBy { droppedResponse.get(10, TimeUnit.SECONDS) }
+                    .hasCauseInstanceOf(AnthropicIoException::class.java)
+
+                val response = httpClient.executeAsync(request)
+
+                server.accept().use { response.cancel(true) }
+            }
         }
     }
 
@@ -858,6 +1007,19 @@ internal class OkHttpClientTest {
             serverSocket.close()
             sockets.forEach { it.close() }
         }
+    }
+}
+
+private const val UNREACHABLE_IPV6 = "ff02::1"
+
+private class FakeDns(private vararg val addresses: String) : okhttp3.Dns {
+
+    var lookups = 0
+        private set
+
+    override fun lookup(hostname: String): List<InetAddress> {
+        lookups++
+        return addresses.map(InetAddress::getByName)
     }
 }
 
