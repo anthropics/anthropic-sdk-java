@@ -536,11 +536,11 @@ private constructor(
             Optional.ofNullable(containerUpload)
 
         /**
-         * A compaction block returned when autocompact is triggered.
+         * A summary that stands in for the messages it summarizes.
          *
-         * When content is None, it indicates the compaction failed to produce a valid summary
-         * (e.g., malformed output from the model). Clients may round-trip compaction blocks with
-         * null content; the server treats them as no-ops.
+         * A block that carries a `signature` (the compact-2026-09-04 beta) never has null content.
+         * A block without a `signature` has null content when no summary was produced. A block with
+         * null content can be sent back as returned, and the server ignores it.
          */
         fun compaction(): Optional<BetaCompactionBlock> = Optional.ofNullable(compaction)
 
@@ -643,11 +643,11 @@ private constructor(
             containerUpload.getOrThrow("containerUpload")
 
         /**
-         * A compaction block returned when autocompact is triggered.
+         * A summary that stands in for the messages it summarizes.
          *
-         * When content is None, it indicates the compaction failed to produce a valid summary
-         * (e.g., malformed output from the model). Clients may round-trip compaction blocks with
-         * null content; the server treats them as no-ops.
+         * A block that carries a `signature` (the compact-2026-09-04 beta) never has null content.
+         * A block without a `signature` has null content when no summary was produced. A block with
+         * null content can be sent back as returned, and the server ignores it.
          */
         fun asCompaction(): BetaCompactionBlock = compaction.getOrThrow("compaction")
 
@@ -967,11 +967,11 @@ private constructor(
                 ofContainerUpload(BetaContainerUploadBlock.of(fileId))
 
             /**
-             * A compaction block returned when autocompact is triggered.
+             * A summary that stands in for the messages it summarizes.
              *
-             * When content is None, it indicates the compaction failed to produce a valid summary
-             * (e.g., malformed output from the model). Clients may round-trip compaction blocks
-             * with null content; the server treats them as no-ops.
+             * A block that carries a `signature` (the compact-2026-09-04 beta) never has null
+             * content. A block without a `signature` has null content when no summary was produced.
+             * A block with null content can be sent back as returned, and the server ignores it.
              */
             @JvmStatic
             fun ofCompaction(compaction: BetaCompactionBlock) =
@@ -1045,11 +1045,11 @@ private constructor(
             fun visitContainerUpload(containerUpload: BetaContainerUploadBlock): T
 
             /**
-             * A compaction block returned when autocompact is triggered.
+             * A summary that stands in for the messages it summarizes.
              *
-             * When content is None, it indicates the compaction failed to produce a valid summary
-             * (e.g., malformed output from the model). Clients may round-trip compaction blocks
-             * with null content; the server treats them as no-ops.
+             * A block that carries a `signature` (the compact-2026-09-04 beta) never has null
+             * content. A block without a `signature` has null content when no summary was produced.
+             * A block with null content can be sent back as returned, and the server ignores it.
              */
             fun visitCompaction(compaction: BetaCompactionBlock): T
 
