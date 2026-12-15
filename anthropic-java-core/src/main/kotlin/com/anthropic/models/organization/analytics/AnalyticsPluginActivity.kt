@@ -31,8 +31,10 @@ private constructor(
     private val distinctUserCount: JsonField<Long>,
     private val installCount: JsonField<Long>,
     private val invocationCount: JsonField<Long>,
+    private val organizationPluginId: JsonField<String>,
     private val pluginId: JsonField<String>,
     private val pluginName: JsonField<String>,
+    private val qualifiedPluginName: JsonField<String>,
     private val chatCoworkUnifiedMetrics: JsonField<AnalyticsPluginChatCoworkUnifiedMetrics>,
     private val product: JsonField<String>,
     private val rbacGroupId: JsonField<String>,
@@ -58,10 +60,16 @@ private constructor(
         @JsonProperty("invocation_count")
         @ExcludeMissing
         invocationCount: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("organization_plugin_id")
+        @ExcludeMissing
+        organizationPluginId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("plugin_id") @ExcludeMissing pluginId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("plugin_name")
         @ExcludeMissing
         pluginName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("qualified_plugin_name")
+        @ExcludeMissing
+        qualifiedPluginName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("chat_cowork_unified_metrics")
         @ExcludeMissing
         chatCoworkUnifiedMetrics: JsonField<AnalyticsPluginChatCoworkUnifiedMetrics> =
@@ -80,8 +88,10 @@ private constructor(
         distinctUserCount,
         installCount,
         invocationCount,
+        organizationPluginId,
         pluginId,
         pluginName,
+        qualifiedPluginName,
         chatCoworkUnifiedMetrics,
         product,
         rbacGroupId,
@@ -136,9 +146,18 @@ private constructor(
     fun invocationCount(): Long = invocationCount.getRequired("invocation_count")
 
     /**
-     * Stable plugin identifier when available (e.g. `serena@claude-plugins-official`). Null for
-     * third-party Claude Code plugins (redacted at the source) and Cowork slash commands that carry
-     * only a hashed id.
+     * ID of the organization's own plugin, as the Plugins API returns it. Null for other plugins,
+     * and if the ID isn't known. A future API version will return it as `plugin_id` instead.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun organizationPluginId(): Optional<String> =
+        organizationPluginId.getOptional("organization_plugin_id")
+
+    /**
+     * Same as `qualified_plugin_name`. A future API version will return the plugin's ID here
+     * instead.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -152,6 +171,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun pluginName(): String = pluginName.getRequired("plugin_name")
+
+    /**
+     * Plugin and marketplace name (e.g. `serena@claude-plugins-official`). Null if it isn't known.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun qualifiedPluginName(): Optional<String> =
+        qualifiedPluginName.getOptional("qualified_plugin_name")
 
     /**
      * Plugin use recorded while members had Chat and Cowork unified (Cowork's features inside
@@ -255,6 +283,16 @@ private constructor(
     fun _invocationCount(): JsonField<Long> = invocationCount
 
     /**
+     * Returns the raw JSON value of [organizationPluginId].
+     *
+     * Unlike [organizationPluginId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("organization_plugin_id")
+    @ExcludeMissing
+    fun _organizationPluginId(): JsonField<String> = organizationPluginId
+
+    /**
      * Returns the raw JSON value of [pluginId].
      *
      * Unlike [pluginId], this method doesn't throw if the JSON field has an unexpected type.
@@ -267,6 +305,16 @@ private constructor(
      * Unlike [pluginName], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("plugin_name") @ExcludeMissing fun _pluginName(): JsonField<String> = pluginName
+
+    /**
+     * Returns the raw JSON value of [qualifiedPluginName].
+     *
+     * Unlike [qualifiedPluginName], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("qualified_plugin_name")
+    @ExcludeMissing
+    fun _qualifiedPluginName(): JsonField<String> = qualifiedPluginName
 
     /**
      * Returns the raw JSON value of [chatCoworkUnifiedMetrics].
@@ -335,8 +383,10 @@ private constructor(
          * .distinctUserCount()
          * .installCount()
          * .invocationCount()
+         * .organizationPluginId()
          * .pluginId()
          * .pluginName()
+         * .qualifiedPluginName()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -350,8 +400,10 @@ private constructor(
         private var distinctUserCount: JsonField<Long>? = null
         private var installCount: JsonField<Long>? = null
         private var invocationCount: JsonField<Long>? = null
+        private var organizationPluginId: JsonField<String>? = null
         private var pluginId: JsonField<String>? = null
         private var pluginName: JsonField<String>? = null
+        private var qualifiedPluginName: JsonField<String>? = null
         private var chatCoworkUnifiedMetrics: JsonField<AnalyticsPluginChatCoworkUnifiedMetrics> =
             JsonMissing.of()
         private var product: JsonField<String> = JsonMissing.of()
@@ -367,8 +419,10 @@ private constructor(
             distinctUserCount = analyticsPluginActivity.distinctUserCount
             installCount = analyticsPluginActivity.installCount
             invocationCount = analyticsPluginActivity.invocationCount
+            organizationPluginId = analyticsPluginActivity.organizationPluginId
             pluginId = analyticsPluginActivity.pluginId
             pluginName = analyticsPluginActivity.pluginName
+            qualifiedPluginName = analyticsPluginActivity.qualifiedPluginName
             chatCoworkUnifiedMetrics = analyticsPluginActivity.chatCoworkUnifiedMetrics
             product = analyticsPluginActivity.product
             rbacGroupId = analyticsPluginActivity.rbacGroupId
@@ -469,9 +523,34 @@ private constructor(
         }
 
         /**
-         * Stable plugin identifier when available (e.g. `serena@claude-plugins-official`). Null for
-         * third-party Claude Code plugins (redacted at the source) and Cowork slash commands that
-         * carry only a hashed id.
+         * ID of the organization's own plugin, as the Plugins API returns it. Null for other
+         * plugins, and if the ID isn't known. A future API version will return it as `plugin_id`
+         * instead.
+         */
+        fun organizationPluginId(organizationPluginId: String?) =
+            organizationPluginId(JsonField.ofNullable(organizationPluginId))
+
+        /**
+         * Alias for calling [Builder.organizationPluginId] with
+         * `organizationPluginId.orElse(null)`.
+         */
+        fun organizationPluginId(organizationPluginId: Optional<String>) =
+            organizationPluginId(organizationPluginId.getOrNull())
+
+        /**
+         * Sets [Builder.organizationPluginId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.organizationPluginId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun organizationPluginId(organizationPluginId: JsonField<String>) = apply {
+            this.organizationPluginId = organizationPluginId
+        }
+
+        /**
+         * Same as `qualified_plugin_name`. A future API version will return the plugin's ID here
+         * instead.
          */
         fun pluginId(pluginId: String?) = pluginId(JsonField.ofNullable(pluginId))
 
@@ -497,6 +576,30 @@ private constructor(
          * value.
          */
         fun pluginName(pluginName: JsonField<String>) = apply { this.pluginName = pluginName }
+
+        /**
+         * Plugin and marketplace name (e.g. `serena@claude-plugins-official`). Null if it isn't
+         * known.
+         */
+        fun qualifiedPluginName(qualifiedPluginName: String?) =
+            qualifiedPluginName(JsonField.ofNullable(qualifiedPluginName))
+
+        /**
+         * Alias for calling [Builder.qualifiedPluginName] with `qualifiedPluginName.orElse(null)`.
+         */
+        fun qualifiedPluginName(qualifiedPluginName: Optional<String>) =
+            qualifiedPluginName(qualifiedPluginName.getOrNull())
+
+        /**
+         * Sets [Builder.qualifiedPluginName] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.qualifiedPluginName] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun qualifiedPluginName(qualifiedPluginName: JsonField<String>) = apply {
+            this.qualifiedPluginName = qualifiedPluginName
+        }
 
         /**
          * Plugin use recorded while members had Chat and Cowork unified (Cowork's features inside
@@ -639,8 +742,10 @@ private constructor(
          * .distinctUserCount()
          * .installCount()
          * .invocationCount()
+         * .organizationPluginId()
          * .pluginId()
          * .pluginName()
+         * .qualifiedPluginName()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -652,8 +757,10 @@ private constructor(
                 checkRequired("distinctUserCount", distinctUserCount),
                 checkRequired("installCount", installCount),
                 checkRequired("invocationCount", invocationCount),
+                checkRequired("organizationPluginId", organizationPluginId),
                 checkRequired("pluginId", pluginId),
                 checkRequired("pluginName", pluginName),
+                checkRequired("qualifiedPluginName", qualifiedPluginName),
                 chatCoworkUnifiedMetrics,
                 product,
                 rbacGroupId,
@@ -683,8 +790,10 @@ private constructor(
         distinctUserCount()
         installCount()
         invocationCount()
+        organizationPluginId()
         pluginId()
         pluginName()
+        qualifiedPluginName()
         chatCoworkUnifiedMetrics().ifPresent { it.validate() }
         product()
         rbacGroupId()
@@ -713,8 +822,10 @@ private constructor(
             (if (distinctUserCount.asKnown().isPresent) 1 else 0) +
             (if (installCount.asKnown().isPresent) 1 else 0) +
             (if (invocationCount.asKnown().isPresent) 1 else 0) +
+            (if (organizationPluginId.asKnown().isPresent) 1 else 0) +
             (if (pluginId.asKnown().isPresent) 1 else 0) +
             (if (pluginName.asKnown().isPresent) 1 else 0) +
+            (if (qualifiedPluginName.asKnown().isPresent) 1 else 0) +
             (chatCoworkUnifiedMetrics.asKnown().getOrNull()?.validity() ?: 0) +
             (if (product.asKnown().isPresent) 1 else 0) +
             (if (rbacGroupId.asKnown().isPresent) 1 else 0) +
@@ -732,8 +843,10 @@ private constructor(
             distinctUserCount == other.distinctUserCount &&
             installCount == other.installCount &&
             invocationCount == other.invocationCount &&
+            organizationPluginId == other.organizationPluginId &&
             pluginId == other.pluginId &&
             pluginName == other.pluginName &&
+            qualifiedPluginName == other.qualifiedPluginName &&
             chatCoworkUnifiedMetrics == other.chatCoworkUnifiedMetrics &&
             product == other.product &&
             rbacGroupId == other.rbacGroupId &&
@@ -749,8 +862,10 @@ private constructor(
             distinctUserCount,
             installCount,
             invocationCount,
+            organizationPluginId,
             pluginId,
             pluginName,
+            qualifiedPluginName,
             chatCoworkUnifiedMetrics,
             product,
             rbacGroupId,
@@ -763,5 +878,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AnalyticsPluginActivity{claudeCodeMetrics=$claudeCodeMetrics, coworkMetrics=$coworkMetrics, distinctUserCount=$distinctUserCount, installCount=$installCount, invocationCount=$invocationCount, pluginId=$pluginId, pluginName=$pluginName, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, product=$product, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, userId=$userId, additionalProperties=$additionalProperties}"
+        "AnalyticsPluginActivity{claudeCodeMetrics=$claudeCodeMetrics, coworkMetrics=$coworkMetrics, distinctUserCount=$distinctUserCount, installCount=$installCount, invocationCount=$invocationCount, organizationPluginId=$organizationPluginId, pluginId=$pluginId, pluginName=$pluginName, qualifiedPluginName=$qualifiedPluginName, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, product=$product, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, userId=$userId, additionalProperties=$additionalProperties}"
 }
