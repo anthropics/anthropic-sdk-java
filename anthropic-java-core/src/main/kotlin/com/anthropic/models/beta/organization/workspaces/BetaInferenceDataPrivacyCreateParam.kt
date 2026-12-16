@@ -54,7 +54,10 @@ private constructor(
      * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends
      * it, once the attach takes effect, to the External Storage that `external_storage_id` names.
      * `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud
-     * provider's platform, to that provider's storage. When omitted, `internal`. Cannot be null.
+     * provider's platform, to that provider's storage. In an organization with zero data retention,
+     * `none` keeps the Workspace on it, a change to `external` turns retention on, and a change to
+     * `internal` is made in the Console. When omitted, `internal`, or `none` with zero data
+     * retention. Cannot be null.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -165,8 +168,10 @@ private constructor(
          * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external`
          * sends it, once the attach takes effect, to the External Storage that
          * `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's
-         * storage or, on a cloud provider's platform, to that provider's storage. When omitted,
-         * `internal`. Cannot be null.
+         * storage or, on a cloud provider's platform, to that provider's storage. In an
+         * organization with zero data retention, `none` keeps the Workspace on it, a change to
+         * `external` turns retention on, and a change to `internal` is made in the Console. When
+         * omitted, `internal`, or `none` with zero data retention. Cannot be null.
          */
         fun safeguardsStorage(safeguardsStorage: BetaStorageMemberParam) =
             safeguardsStorage(JsonField.of(safeguardsStorage))
@@ -209,6 +214,10 @@ private constructor(
                     .externalStorageId(externalStorageId)
                     .build()
             )
+
+        /** Alias for calling [safeguardsStorage] with `BetaStorageMemberParam.ofNone(none)`. */
+        fun safeguardsStorage(none: BetaNoStorageParam) =
+            safeguardsStorage(BetaStorageMemberParam.ofNone(none))
 
         /**
          * Where copies of the Workspace's transcripts and its cases (Anthropic's safety findings
@@ -258,6 +267,10 @@ private constructor(
                     .externalStorageId(externalStorageId)
                     .build()
             )
+
+        /** Alias for calling [transcriptsStorage] with `BetaStorageMemberParam.ofNone(none)`. */
+        fun transcriptsStorage(none: BetaNoStorageParam) =
+            transcriptsStorage(BetaStorageMemberParam.ofNone(none))
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
