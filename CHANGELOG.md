@@ -1,5 +1,49 @@
 # Changelog
 
+## [3.23.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.22.0...v3.23.0) (2026-12-16)
+
+### Features
+
+* **api:** add IAM user and root user caller types for Amazon Bedrock
+* **api:** add plugin IDs to organization plugin analytics
+* **api:** add support for telemetry destinations outside beta
+* **api:** remove deprecated fields from beta telemetry destinations
+
+  The beta telemetry destinations resource no longer sends a beta value by default and has the same fields as the generally available API.
+
+  Read `last_error`, `last_error_at` and `last_success_at` under `delivery_health.traces` instead of directly under `delivery_health`. The API's response to a delete has `telemetry_destination_id` instead of `id`.
+
+
+### Bug Fixes
+
+* **api:** hide a webhook's new URL in debug output
+* **client:** correct the token usage reported for server-side and streamed fallbacks, including on OpenTelemetry spans
+* **client:** make equal JSON numbers of different types compare equal
+* **client:** reach hosts over IPv6 when connecting over IPv4 fails
+* **client:** stop processes sharing one login from refreshing each other's tokens in a loop
+* **deps:** depend on Jackson 2.18.12 for its security fixes
+
+  Jackson 2.19 no longer gets security fixes. If your app needs a newer Jackson, depend on it directly.
+
+* **deps:** depend on Jackson 2.18.13 for its security fixes
+
+
+### Chores
+
+* **docs:** clarify when Compliance Access Keys are accepted
+* **docs:** describe plugin retry codes, scan findings and rate limits
+* **docs:** name flat fees as a case where the Analytics API model field is null
+* **docs:** update field descriptions for Amazon Bedrock
+* **docs:** use us-east-1 in the External Storage region examples
+* **internal:** generate the platform clients
+* **internal:** move comments to their own lines
+* **internal:** update code owners
+
+
+### Documentation
+
+* **api:** clarify compaction block descriptions
+
 ## [3.22.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.21.0...v3.22.0) (2026-12-14)
 
 ### Features
