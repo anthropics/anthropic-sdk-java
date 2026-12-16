@@ -4,8 +4,8 @@
 com.ethlo.time:itu:1.14.0=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.facebook:ktfmt:0.61=ktfmt
 com.fasterxml.jackson.core:jackson-annotations:2.15.3=dokkaHtmlGeneratorRuntimeResolver~internal,dokkaJavadocGeneratorRuntimeResolver~internal
-com.fasterxml.jackson.core:jackson-annotations:2.20=compileClasspath,testCompileClasspath
-com.fasterxml.jackson.core:jackson-annotations:2.21=palantir,runtimeClasspath,testRuntimeClasspath
+com.fasterxml.jackson.core:jackson-annotations:2.20=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+com.fasterxml.jackson.core:jackson-annotations:2.21=palantir
 com.fasterxml.jackson.core:jackson-core:2.15.3=dokkaHtmlGeneratorRuntimeResolver~internal,dokkaJavadocGeneratorRuntimeResolver~internal
 com.fasterxml.jackson.core:jackson-core:2.18.13=compileClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson.core:jackson-core:2.21.0=palantir

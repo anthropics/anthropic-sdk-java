@@ -26,9 +26,6 @@ shadow = "8.3.8"
 # `jackson-module-kotlin` declares a Kotlin 2.x stdlib, which would drag consumers above our
 # published 1.9 stdlib floor.
 jackson = "2.18.13"
-# Newer than `jackson`, because Jackson 3 uses this package too, and Maven apps get the version we
-# publish. It doesn't depend on `jackson-bom`, so it doesn't raise the other Jackson packages.
-jackson-annotations = "2.21"
 # The oldest Jackson we support. We compile and test against it to stay compatible (see the
 # resolution strategy in `anthropic-java-core`), but publish with the newer version above so users
 # depend on a secure version by default.
@@ -66,7 +63,7 @@ errorprone-annotations = { module = "com.google.errorprone:error_prone_annotatio
 eventstream = { module = "software.amazon.eventstream:eventstream", version = "1.0.1" }
 google-auth-bom = { module = "com.google.auth:google-auth-library-bom", version = "1.48.0" }
 google-auth-oauth2-http = { module = "com.google.auth:google-auth-library-oauth2-http" }
-jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jackson-annotations" }
+jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jackson" }
 jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "jackson" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 jackson-datatype-jdk8 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jdk8", version.ref = "jackson" }
