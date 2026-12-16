@@ -3,19 +3,19 @@
 # This file is expected to be part of source control.
 com.android.tools:r8:9.1.31=r8
 com.facebook:ktfmt:0.61=ktfmt
-com.fasterxml.jackson.core:jackson-annotations:2.18.12=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
+com.fasterxml.jackson.core:jackson-annotations:2.18.13=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson.core:jackson-annotations:2.21=palantir
-com.fasterxml.jackson.core:jackson-core:2.18.12=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
+com.fasterxml.jackson.core:jackson-core:2.18.13=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson.core:jackson-core:2.21.0=palantir
-com.fasterxml.jackson.core:jackson-databind:2.18.12=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
+com.fasterxml.jackson.core:jackson-databind:2.18.13=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson.core:jackson-databind:2.21.0=palantir
 com.fasterxml.jackson.datatype:jackson-datatype-guava:2.21.0=palantir
-com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.18.12=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testRuntimeClasspath
+com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.18.13=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testRuntimeClasspath
 com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.21.0=palantir
-com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.12=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testRuntimeClasspath
-com.fasterxml.jackson.module:jackson-module-kotlin:2.18.12=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
+com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.13=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testRuntimeClasspath
+com.fasterxml.jackson.module:jackson-module-kotlin:2.18.13=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson.module:jackson-module-parameter-names:2.21.0=palantir
-com.fasterxml.jackson:jackson-bom:2.18.12=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
+com.fasterxml.jackson:jackson-bom:2.18.13=jpmsCompileClasspath,jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson:jackson-bom:2.21.0=palantir
 com.fasterxml:classmate:1.7.0=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testRuntimeClasspath
 com.github.victools:jsonschema-generator:4.38.0=jpmsModulePath,jpmsRuntimeClasspath,kotlinCompatClasspath,testRuntimeClasspath
