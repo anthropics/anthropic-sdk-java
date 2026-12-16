@@ -49,8 +49,7 @@ private constructor(
      * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends
      * it to the External Storage that `external_storage_id` names. `internal` means no External
      * Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that
-     * provider's storage. `none` means that the organization's zero data retention applies. A
-     * recent change may not have taken effect yet.
+     * provider's storage. A recent change may not have taken effect yet.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -155,8 +154,7 @@ private constructor(
          * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external`
          * sends it to the External Storage that `external_storage_id` names. `internal` means no
          * External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to
-         * that provider's storage. `none` means that the organization's zero data retention
-         * applies. A recent change may not have taken effect yet.
+         * that provider's storage. A recent change may not have taken effect yet.
          */
         fun safeguardsStorage(safeguardsStorage: BetaStorageMember) =
             safeguardsStorage(JsonField.of(safeguardsStorage))
@@ -192,10 +190,6 @@ private constructor(
             safeguardsStorage(
                 BetaExternalStorageMember.builder().externalStorageId(externalStorageId).build()
             )
-
-        /** Alias for calling [safeguardsStorage] with `BetaStorageMember.ofNone(none)`. */
-        fun safeguardsStorage(none: BetaNoStorage) =
-            safeguardsStorage(BetaStorageMember.ofNone(none))
 
         /**
          * Where copies of the Workspace's transcripts and its cases (Anthropic's safety findings
@@ -239,10 +233,6 @@ private constructor(
             transcriptsStorage(
                 BetaExternalStorageMember.builder().externalStorageId(externalStorageId).build()
             )
-
-        /** Alias for calling [transcriptsStorage] with `BetaStorageMember.ofNone(none)`. */
-        fun transcriptsStorage(none: BetaNoStorage) =
-            transcriptsStorage(BetaStorageMember.ofNone(none))
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()

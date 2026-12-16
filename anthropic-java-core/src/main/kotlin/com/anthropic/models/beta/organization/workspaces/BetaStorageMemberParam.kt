@@ -26,7 +26,6 @@ class BetaStorageMemberParam
 private constructor(
     private val internal_: BetaInternalStorageParam? = null,
     private val external: BetaExternalStorageMemberParam? = null,
-    private val none: BetaNoStorageParam? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -34,7 +33,6 @@ private constructor(
         when {
             internal_ != null -> Type.INTERNAL
             external != null -> Type.EXTERNAL
-            none != null -> Type.NONE
             else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
         }
 
@@ -44,23 +42,15 @@ private constructor(
     /** The organization's External Storage that `external_storage_id` names. */
     fun external(): Optional<BetaExternalStorageMemberParam> = Optional.ofNullable(external)
 
-    /** The organization's zero data retention applies. For `safeguards_storage` only. */
-    fun none(): Optional<BetaNoStorageParam> = Optional.ofNullable(none)
-
     fun isInternal(): Boolean = internal_ != null
 
     fun isExternal(): Boolean = external != null
-
-    fun isNone(): Boolean = none != null
 
     /** No External Storage for this purpose. */
     fun asInternal(): BetaInternalStorageParam = internal_.getOrThrow("internal_")
 
     /** The organization's External Storage that `external_storage_id` names. */
     fun asExternal(): BetaExternalStorageMemberParam = external.getOrThrow("external")
-
-    /** The organization's zero data retention applies. For `safeguards_storage` only. */
-    fun asNone(): BetaNoStorageParam = none.getOrThrow("none")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -97,7 +87,6 @@ private constructor(
         when {
             internal_ != null -> visitor.visitInternal(internal_)
             external != null -> visitor.visitExternal(external)
-            none != null -> visitor.visitNone(none)
             else -> visitor.unknown(_json)
         }
 
@@ -119,7 +108,6 @@ private constructor(
         when {
             internal_ != null -> internal_.validate()
             external != null -> external.validate()
-            none != null -> none.validate()
             else -> throw AnthropicInvalidDataException("Unknown BetaStorageMemberParam: $_json")
         }
         validated = true
@@ -143,7 +131,6 @@ private constructor(
         when {
             internal_ != null -> internal_.validity()
             external != null -> external.validity()
-            none != null -> none.validity()
             else -> 0
         }
 
@@ -154,17 +141,15 @@ private constructor(
 
         return other is BetaStorageMemberParam &&
             internal_ == other.internal_ &&
-            external == other.external &&
-            none == other.none
+            external == other.external
     }
 
-    override fun hashCode(): Int = Objects.hash(internal_, external, none)
+    override fun hashCode(): Int = Objects.hash(internal_, external)
 
     override fun toString(): String =
         when {
             internal_ != null -> "BetaStorageMemberParam{internal_=$internal_}"
             external != null -> "BetaStorageMemberParam{external=$external}"
-            none != null -> "BetaStorageMemberParam{none=$none}"
             _json != null -> "BetaStorageMemberParam{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaStorageMemberParam")
         }
@@ -188,9 +173,6 @@ private constructor(
         @JvmStatic
         fun ofExternal(externalStorageId: String) =
             ofExternal(BetaExternalStorageMemberParam.of(externalStorageId))
-
-        /** The organization's zero data retention applies. For `safeguards_storage` only. */
-        @JvmStatic fun ofNone(none: BetaNoStorageParam) = BetaStorageMemberParam(none = none)
     }
 
     /**
@@ -204,9 +186,6 @@ private constructor(
 
         /** The organization's External Storage that `external_storage_id` names. */
         fun visitExternal(external: BetaExternalStorageMemberParam): T
-
-        /** The organization's zero data retention applies. For `safeguards_storage` only. */
-        fun visitNone(none: BetaNoStorageParam): T
 
         /**
          * Maps an unknown variant of [BetaStorageMemberParam] to a value of type [T].
@@ -241,11 +220,6 @@ private constructor(
                         ?.let { BetaStorageMemberParam(external = it, _json = json) }
                         ?: BetaStorageMemberParam(_json = json)
                 }
-                "none" -> {
-                    return tryDeserialize(node, jacksonTypeRef<BetaNoStorageParam>())?.let {
-                        BetaStorageMemberParam(none = it, _json = json)
-                    } ?: BetaStorageMemberParam(_json = json)
-                }
             }
 
             return BetaStorageMemberParam(_json = json)
@@ -263,7 +237,6 @@ private constructor(
             when {
                 value.internal_ != null -> generator.writeObject(value.internal_)
                 value.external != null -> generator.writeObject(value.external)
-                value.none != null -> generator.writeObject(value.none)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaStorageMemberParam")
             }
@@ -288,15 +261,12 @@ private constructor(
 
             @JvmField val EXTERNAL = Type(JsonField.of("external"))
 
-            @JvmField val NONE = Type(JsonField.of("none"))
-
             @JvmStatic
             fun of(value: String): Type =
                 // Intern known values so `==` works
                 when (value) {
                     "internal" -> INTERNAL
                     "external" -> EXTERNAL
-                    "none" -> NONE
                     else -> Type(JsonField.of(value))
                 }
 
@@ -310,7 +280,6 @@ private constructor(
         enum class Known {
             INTERNAL,
             EXTERNAL,
-            NONE,
         }
 
         /**
@@ -325,7 +294,6 @@ private constructor(
         enum class Value {
             INTERNAL,
             EXTERNAL,
-            NONE,
             /** An enum member indicating that [Type] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -341,7 +309,6 @@ private constructor(
             when (this) {
                 INTERNAL -> Value.INTERNAL
                 EXTERNAL -> Value.EXTERNAL
-                NONE -> Value.NONE
                 else -> Value._UNKNOWN
             }
 
@@ -358,7 +325,6 @@ private constructor(
             when (this) {
                 INTERNAL -> Known.INTERNAL
                 EXTERNAL -> Known.EXTERNAL
-                NONE -> Known.NONE
                 else -> throw AnthropicInvalidDataException("Unknown Type: $value")
             }
 
