@@ -1,6 +1,8 @@
 package com.anthropic.auth
 
 import com.anthropic.core.auth.FileIdentityTokenProvider
+import com.anthropic.errors.AnthropicIoException
+import com.anthropic.internal.securefs.SecureFsException
 import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
@@ -66,6 +68,17 @@ internal class IdentityTokenProviderTest {
     fun identityTokenFileThrowsWhenFileMissing() {
         val provider = FileIdentityTokenProvider("/nonexistent/path/to/token")
 
-        assertThatThrownBy { provider.get() }.isInstanceOf(java.io.IOException::class.java)
+        assertThatThrownBy { provider.get() }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .hasMessage("Identity token file not found at /nonexistent/path/to/token")
+    }
+
+    @Test
+    fun identityTokenFileThrowsWhenFileUnreadable(@TempDir tempDir: Path) {
+        val provider = FileIdentityTokenProvider(tempDir.toString())
+
+        assertThatThrownBy { provider.get() }
+            .isInstanceOf(AnthropicIoException::class.java)
+            .hasCauseInstanceOf(SecureFsException::class.java)
     }
 }

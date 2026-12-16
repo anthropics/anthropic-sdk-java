@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.json.JsonMapper
-import java.nio.file.Files
-import java.nio.file.Path
 import java.util.Optional
 
 enum class AuthenticationType {
@@ -172,12 +170,6 @@ private constructor(
         @JvmSynthetic
         internal fun parse(json: String, mapper: JsonMapper): ProfileConfig {
             return mapper.readValue(json, ProfileConfig::class.java)
-        }
-
-        @JvmSynthetic
-        internal fun load(path: Path, mapper: JsonMapper): ProfileConfig {
-            val json = String(Files.readAllBytes(path))
-            return parse(json, mapper)
         }
     }
 

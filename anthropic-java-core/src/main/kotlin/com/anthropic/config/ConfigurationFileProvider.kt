@@ -1,8 +1,10 @@
 package com.anthropic.config
 
 import com.anthropic.errors.CredentialResolutionException
+import com.anthropic.internal.securefs.SecureFsException
+import com.anthropic.internal.securefs.TrustedPath
+import com.anthropic.internal.securefs.readConfigFile
 import com.fasterxml.jackson.databind.json.JsonMapper
-import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 
 internal class ConfigurationFileProvider
@@ -18,12 +20,6 @@ private constructor(
     private val envWorkspaceId: String? = null,
 ) : ProfileConfigProvider {
 
-    init {
-        require(!profile.contains('/') && !profile.contains('\\') && !profile.contains("..")) {
-            "Profile name must not contain path separators or parent directory references: $profile"
-        }
-    }
-
     private var cachedConfig: ProfileConfig? = null
 
     @Synchronized
@@ -32,20 +28,29 @@ private constructor(
             return it
         }
 
-        val configPath = configDir.resolve("configs").resolve("$profile.json")
-
         val rawConfig =
             try {
-                ProfileConfig.load(configPath, jsonMapper)
-            } catch (e: NoSuchFileException) {
+                readConfigFile(
+                        TrustedPath.trust(configDir.toString())
+                            .child("configs")
+                            .child("$profile.json")
+                    )
+                    ?.let { ProfileConfig.parse(String(it), jsonMapper) }
+            } catch (e: SecureFsException) {
                 throw CredentialResolutionException(
                     profile,
-                    "Config file not found at $configPath",
+                    "Failed to read the config of the profile from ANTHROPIC_PROFILE or active_config: " +
+                        e.message.orEmpty(),
                     e,
                 )
             } catch (e: Exception) {
                 throw CredentialResolutionException(profile, "Failed to parse profile config", e)
             }
+                ?: throw CredentialResolutionException(
+                    profile,
+                    "Config file not found at ${configDir.resolve("configs/$profile.json")} " +
+                        "for the profile from ANTHROPIC_PROFILE or active_config",
+                )
 
         val config =
             rawConfig.fillMissingFromEnv(

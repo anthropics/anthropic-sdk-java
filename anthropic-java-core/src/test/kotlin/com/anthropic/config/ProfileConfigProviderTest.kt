@@ -2,7 +2,7 @@ package com.anthropic.config
 
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.CredentialResolutionException
-import java.nio.file.Files
+import com.anthropic.internal.securefs.SecureFsException
 import java.nio.file.Path
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -65,12 +65,8 @@ internal class ProfileConfigProviderTest {
 
     @Test
     fun configurationFileProviderLoadsFromDisk(@TempDir tempDir: Path) {
-        val configsDir = tempDir.resolve("configs")
-        Files.createDirectories(configsDir)
-
-        val configFile = configsDir.resolve("test-profile.json")
-        Files.write(
-            configFile,
+        val configFile = tempDir.resolve("configs/a..b.json")
+        configFile.writeSecret(
             """
             {
                 "base_url": "https://custom.api.com",
@@ -86,12 +82,11 @@ internal class ProfileConfigProviderTest {
             }
             """
                 .trimIndent()
-                .toByteArray(),
         )
 
         val provider =
             ConfigurationFileProvider.builder()
-                .profile("test-profile")
+                .profile("a..b")
                 .configDir(tempDir)
                 .jsonMapper(jsonMapper())
                 .build()
@@ -106,12 +101,8 @@ internal class ProfileConfigProviderTest {
 
     @Test
     fun configurationFileProviderFillsMissingFromEnv(@TempDir tempDir: Path) {
-        val configsDir = tempDir.resolve("configs")
-        Files.createDirectories(configsDir)
-
-        val configFile = configsDir.resolve("test-profile.json")
-        Files.write(
-            configFile,
+        val configFile = tempDir.resolve("configs/test-profile.json")
+        configFile.writeSecret(
             """
             {
                 "organization_id": "org_123",
@@ -121,7 +112,6 @@ internal class ProfileConfigProviderTest {
             }
             """
                 .trimIndent()
-                .toByteArray(),
         )
 
         val provider =
@@ -156,43 +146,16 @@ internal class ProfileConfigProviderTest {
     }
 
     @Test
-    fun configurationFileProviderRejectsPathTraversalWithForwardSlash(@TempDir tempDir: Path) {
-        assertThatThrownBy {
-                ConfigurationFileProvider.builder()
-                    .profile("../../../etc/passwd")
-                    .configDir(tempDir)
-                    .jsonMapper(jsonMapper())
-                    .build()
-            }
-            .isInstanceOf(IllegalArgumentException::class.java)
-            .hasMessageContaining("Profile name must not contain path separators")
-    }
+    fun configurationFileProviderRejectsPathTraversal(@TempDir tempDir: Path) {
+        val provider =
+            ConfigurationFileProvider.builder()
+                .profile("../../../etc/passwd")
+                .configDir(tempDir)
+                .jsonMapper(jsonMapper())
+                .build()
 
-    @Test
-    fun configurationFileProviderRejectsPathTraversalWithBackslash(@TempDir tempDir: Path) {
-        assertThatThrownBy {
-                ConfigurationFileProvider.builder()
-                    .profile("..\\..\\windows\\system32")
-                    .configDir(tempDir)
-                    .jsonMapper(jsonMapper())
-                    .build()
-            }
-            .isInstanceOf(IllegalArgumentException::class.java)
-            .hasMessageContaining("Profile name must not contain path separators")
-    }
-
-    @Test
-    fun configurationFileProviderRejectsParentDirectoryReference(@TempDir tempDir: Path) {
-        assertThatThrownBy {
-                ConfigurationFileProvider.builder()
-                    .profile("profile..name")
-                    .configDir(tempDir)
-                    .jsonMapper(jsonMapper())
-                    .build()
-            }
-            .isInstanceOf(IllegalArgumentException::class.java)
-            .hasMessageContaining(
-                "Profile name must not contain path separators or parent directory references"
-            )
+        assertThatThrownBy { provider.get() }
+            .isInstanceOf(CredentialResolutionException::class.java)
+            .hasCauseInstanceOf(SecureFsException::class.java)
     }
 }

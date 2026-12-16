@@ -5,6 +5,7 @@ import com.anthropic.config.AuthenticationType
 import com.anthropic.config.IdentityTokenConfig
 import com.anthropic.config.ProfileConfig
 import com.anthropic.config.ProfileConfigProvider
+import com.anthropic.config.writeSecret
 import com.anthropic.core.ClientOptions
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.auth.AccessToken
@@ -15,7 +16,10 @@ import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.jsonMapper
+import com.anthropic.errors.AnthropicException
+import com.anthropic.errors.CredentialResolutionException
 import com.anthropic.errors.NoCredentialsException
+import com.anthropic.internal.securefs.SecureFsException
 import com.fasterxml.jackson.databind.ObjectWriter
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.readValue
@@ -23,6 +27,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
@@ -31,9 +36,13 @@ import java.util.concurrent.TimeUnit
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.DisabledOnOs
+import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
 internal class CredentialResolverTest {
@@ -170,16 +179,13 @@ internal class CredentialResolverTest {
     fun step2ExplicitProfileWins(@TempDir tempDir: Path) {
         val configDir = tempDir
         val configsDir = configDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val tokenFile = tempDir.resolve("identity-token")
         tokenFile.toFile().writeText("test-identity-token")
 
         val profileConfig = configsDir.resolve("explicit-profile.json")
-        profileConfig
-            .toFile()
-            .writeText(
-                """
+        profileConfig.writeSecret(
+            """
         {
             "authentication": {
                 "type": "oidc_federation",
@@ -193,8 +199,8 @@ internal class CredentialResolverTest {
             "workspace_id": "wrkspc_explicit"
         }
         """
-                    .trimIndent()
-            )
+                .trimIndent()
+        )
 
         var exchangeBody: Map<String, String>? = null
         val mockClient = MockHttpClient { request ->
@@ -341,16 +347,13 @@ internal class CredentialResolverTest {
     fun step4FallbackProfileWins(@TempDir tempDir: Path) {
         val configDir = tempDir
         val configsDir = configDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val tokenFile = tempDir.resolve("identity-token")
         tokenFile.toFile().writeText("test-identity-token")
 
         val profileConfig = configsDir.resolve("default.json")
-        profileConfig
-            .toFile()
-            .writeText(
-                """
+        profileConfig.writeSecret(
+            """
         {
             "authentication": {
                 "type": "oidc_federation",
@@ -363,8 +366,8 @@ internal class CredentialResolverTest {
             "organization_id": "org_default"
         }
         """
-                    .trimIndent()
-            )
+                .trimIndent()
+        )
 
         val mockClient = MockHttpClient { _ ->
             createResponse(200, """{"access_token": "default-profile-token", "expires_in": 3600}""")
@@ -388,19 +391,16 @@ internal class CredentialResolverTest {
     fun step4FallbackProfileUsesActiveConfig(@TempDir tempDir: Path) {
         val configDir = tempDir
         val configsDir = configDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val activeConfigFile = configDir.resolve("active_config")
-        activeConfigFile.toFile().writeText("my-active-profile")
+        activeConfigFile.writeSecret("my-active-profile")
 
         val tokenFile = tempDir.resolve("identity-token")
         tokenFile.toFile().writeText("test-identity-token")
 
         val profileConfig = configsDir.resolve("my-active-profile.json")
-        profileConfig
-            .toFile()
-            .writeText(
-                """
+        profileConfig.writeSecret(
+            """
         {
             "authentication": {
                 "type": "oidc_federation",
@@ -413,8 +413,8 @@ internal class CredentialResolverTest {
             "organization_id": "org_active"
         }
         """
-                    .trimIndent()
-            )
+                .trimIndent()
+        )
 
         val mockClient = MockHttpClient { _ ->
             createResponse(200, """{"access_token": "active-profile-token", "expires_in": 3600}""")
@@ -440,31 +440,28 @@ internal class CredentialResolverTest {
 
         assertThatThrownBy { resolver.resolve() }
             .isInstanceOf(NoCredentialsException::class.java)
-            .hasMessageContaining("No credentials found")
+            .hasMessageContaining("default profile (default): NOT_FOUND")
     }
 
     @Test
     fun envVarsFillMissingInProfile(@TempDir tempDir: Path) {
         val configDir = tempDir
         val configsDir = configDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val tokenFile = tempDir.resolve("identity-token")
         tokenFile.toFile().writeText("test-identity-token")
 
         val profileConfig = configsDir.resolve("partial-profile.json")
-        profileConfig
-            .toFile()
-            .writeText(
-                """
-                {
-                    "authentication": {
-                        "type": "oidc_federation"
-                    }
+        profileConfig.writeSecret(
+            """
+            {
+                "authentication": {
+                    "type": "oidc_federation"
                 }
-                """
-                    .trimIndent()
-            )
+            }
+            """
+                .trimIndent()
+        )
 
         val mockClient = MockHttpClient { _ ->
             createResponse(200, """{"access_token": "filled-profile-token", "expires_in": 3600}""")
@@ -492,16 +489,13 @@ internal class CredentialResolverTest {
     fun envWorkspaceIdFillsMissingInProfile(@TempDir tempDir: Path) {
         val configDir = tempDir
         val configsDir = configDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val tokenFile = tempDir.resolve("identity-token")
         tokenFile.toFile().writeText("test-identity-token")
 
         val profileConfig = configsDir.resolve("no-workspace-profile.json")
-        profileConfig
-            .toFile()
-            .writeText(
-                """
+        profileConfig.writeSecret(
+            """
                 {
                     "authentication": {
                         "type": "oidc_federation",
@@ -514,8 +508,8 @@ internal class CredentialResolverTest {
                     "organization_id": "org_file"
                 }
                 """
-                    .trimIndent()
-            )
+                .trimIndent()
+        )
 
         var exchangeBody: Map<String, String>? = null
         val mockClient = MockHttpClient { request ->
@@ -552,16 +546,13 @@ internal class CredentialResolverTest {
         // organization_id and the rest of the env-fillable fields.
         val configDir = tempDir
         val configsDir = configDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val tokenFile = tempDir.resolve("identity-token")
         tokenFile.toFile().writeText("test-identity-token")
 
         val profileConfig = configsDir.resolve("with-workspace-profile.json")
-        profileConfig
-            .toFile()
-            .writeText(
-                """
+        profileConfig.writeSecret(
+            """
                 {
                     "authentication": {
                         "type": "oidc_federation",
@@ -575,8 +566,8 @@ internal class CredentialResolverTest {
                     "workspace_id": "wrkspc_file"
                 }
                 """
-                    .trimIndent()
-            )
+                .trimIndent()
+        )
 
         var exchangeBody: Map<String, String>? = null
         val mockClient = MockHttpClient { request ->
@@ -604,14 +595,12 @@ internal class CredentialResolverTest {
     @Test
     fun step2ExplicitProfileUsesConfigurationFileProvider(@TempDir tempDir: Path) {
         val configsDir = tempDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val tokenFile = tempDir.resolve("token.jwt")
         Files.write(tokenFile, "test-jwt-token".toByteArray())
 
         val configFile = configsDir.resolve("my-profile.json")
-        Files.write(
-            configFile,
+        configFile.writeSecret(
             """
             {
                 "organization_id": "org_profile",
@@ -626,7 +615,6 @@ internal class CredentialResolverTest {
             }
         """
                 .trimIndent()
-                .toByteArray(),
         )
 
         val mockHttpClient = MockHttpClient { request ->
@@ -656,17 +644,14 @@ internal class CredentialResolverTest {
     @Test
     fun profileResolutionUsesFileCache(@TempDir tempDir: Path) {
         val configsDir = tempDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val credentialsDir = tempDir.resolve("credentials")
-        Files.createDirectories(credentialsDir)
 
         val tokenFile = tempDir.resolve("token.jwt")
         Files.write(tokenFile, "test-jwt-token".toByteArray())
 
         val configFile = configsDir.resolve("test-profile.json")
-        Files.write(
-            configFile,
+        configFile.writeSecret(
             """
             {
                 "organization_id": "org_test",
@@ -681,13 +666,11 @@ internal class CredentialResolverTest {
             }
         """
                 .trimIndent()
-                .toByteArray(),
         )
 
         val cacheFile = credentialsDir.resolve("test-profile.json")
         val futureExpiry = java.time.Instant.now().plusSeconds(3600).epochSecond
-        Files.write(
-            cacheFile,
+        cacheFile.writeSecret(
             """
             {
                 "type": "access_token",
@@ -696,7 +679,6 @@ internal class CredentialResolverTest {
             }
         """
                 .trimIndent()
-                .toByteArray(),
         )
 
         val mockHttpClient = MockHttpClient { request ->
@@ -721,14 +703,12 @@ internal class CredentialResolverTest {
     @ValueSource(booleans = [false, true])
     fun profileResolutionWritesToFileCache(async: Boolean, @TempDir tempDir: Path) {
         val configsDir = tempDir.resolve("configs")
-        Files.createDirectories(configsDir)
 
         val tokenFile = tempDir.resolve("token.jwt")
         Files.write(tokenFile, "test-jwt-token".toByteArray())
 
         val configFile = configsDir.resolve("write-cache-profile.json")
-        Files.write(
-            configFile,
+        configFile.writeSecret(
             """
             {
                 "organization_id": "org_write",
@@ -743,7 +723,6 @@ internal class CredentialResolverTest {
             }
         """
                 .trimIndent()
-                .toByteArray(),
         )
 
         val mockHttpClient = MockHttpClient { request ->
@@ -773,10 +752,8 @@ internal class CredentialResolverTest {
 
     @Test
     fun profileResolutionWritesToFileCacheInExecutorAsync(@TempDir tempDir: Path) {
-        val configsDir = tempDir.resolve("configs")
-        Files.createDirectories(configsDir)
-        Files.write(
-            configsDir.resolve("write-cache-profile.json"),
+        val configFile = tempDir.resolve("configs/write-cache-profile.json")
+        configFile.writeSecret(
             """
             {
                 "organization_id": "org_write",
@@ -791,7 +768,6 @@ internal class CredentialResolverTest {
             }
             """
                 .trimIndent()
-                .toByteArray(),
         )
         val executor = Executors.newSingleThreadExecutor { Thread(it, "executor") }
         val writeThreadName = CompletableFuture<String>()
@@ -833,10 +809,8 @@ internal class CredentialResolverTest {
         async: Boolean,
         @TempDir tempDir: Path,
     ) {
-        val configsDir = tempDir.resolve("configs")
-        Files.createDirectories(configsDir)
-        Files.write(
-            configsDir.resolve("read-only-profile.json"),
+        val configFile = tempDir.resolve("configs/read-only-profile.json")
+        configFile.writeSecret(
             """
             {
                 "organization_id": "org_read_only",
@@ -851,7 +825,6 @@ internal class CredentialResolverTest {
             }
             """
                 .trimIndent()
-                .toByteArray(),
         )
         // Unlike a folder without write permission, this also fails for root.
         Files.write(tempDir.resolve("credentials"), ByteArray(0))
@@ -901,17 +874,13 @@ internal class CredentialResolverTest {
     @Test
     fun userOAuth_externallyRotated_resolvesWithoutHttpCall(@TempDir tempDir: Path) {
         val configDir = tempDir.resolve("configs")
-        java.nio.file.Files.createDirectories(configDir)
         configDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText("""{"authentication": {"type": "user_oauth"}}""")
+            .writeSecret("""{"authentication": {"type": "user_oauth"}}""")
         val credsDir = tempDir.resolve("credentials")
-        java.nio.file.Files.createDirectories(credsDir)
         credsDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText(
+            .writeSecret(
                 """{"type": "access_token", "access_token": "sidecar-at", "expires_at": ${Instant.now().plusSeconds(60).epochSecond}}"""
             )
         var httpCalled = false
@@ -941,19 +910,15 @@ internal class CredentialResolverTest {
         // only. Non-federation profiles (e.g. user_oauth) must still emit the
         // anthropic-workspace-id header, so the resolved CredentialResult must carry workspaceId.
         val configDir = tempDir.resolve("configs")
-        java.nio.file.Files.createDirectories(configDir)
         configDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText(
+            .writeSecret(
                 """{"authentication": {"type": "user_oauth"}, "workspace_id": "wrkspc_oauth"}"""
             )
         val credsDir = tempDir.resolve("credentials")
-        java.nio.file.Files.createDirectories(credsDir)
         credsDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText(
+            .writeSecret(
                 """{"type": "access_token", "access_token": "sidecar-at", "expires_at": ${Instant.now().plusSeconds(60).epochSecond}}"""
             )
         val client = MockHttpClient { _ -> error("should not be called") }
@@ -980,17 +945,13 @@ internal class CredentialResolverTest {
         // request header via CredentialResult.workspaceId (federation routes it into the exchange
         // body instead and suppresses the header).
         val configDir = tempDir.resolve("configs")
-        java.nio.file.Files.createDirectories(configDir)
         configDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText("""{"authentication": {"type": "user_oauth"}}""")
+            .writeSecret("""{"authentication": {"type": "user_oauth"}}""")
         val credsDir = tempDir.resolve("credentials")
-        java.nio.file.Files.createDirectories(credsDir)
         credsDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText(
+            .writeSecret(
                 """{"type": "access_token", "access_token": "sidecar-at", "expires_at": ${Instant.now().plusSeconds(60).epochSecond}}"""
             )
         val client = MockHttpClient { _ -> error("should not be called") }
@@ -1012,17 +973,15 @@ internal class CredentialResolverTest {
     @Test
     fun userOAuth_expiredTokenStillResolvesWhenRefreshAvailable(@TempDir tempDir: Path) {
         val configDir = tempDir.resolve("configs")
-        java.nio.file.Files.createDirectories(configDir)
         configDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText("""{"authentication": {"type": "user_oauth", "client_id": "client_abc"}}""")
+            .writeSecret(
+                """{"authentication": {"type": "user_oauth", "client_id": "client_abc"}}"""
+            )
         val credsDir = tempDir.resolve("credentials")
-        java.nio.file.Files.createDirectories(credsDir)
         credsDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText(
+            .writeSecret(
                 """
             {"type": "access_token",
              "access_token": "expired-at",
@@ -1052,17 +1011,15 @@ internal class CredentialResolverTest {
     @Test
     fun userOAuth_missingHttpClient_recordsPartialFailure(@TempDir tempDir: Path) {
         val configDir = tempDir.resolve("configs")
-        java.nio.file.Files.createDirectories(configDir)
         configDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText("""{"authentication": {"type": "user_oauth", "client_id": "client_abc"}}""")
+            .writeSecret(
+                """{"authentication": {"type": "user_oauth", "client_id": "client_abc"}}"""
+            )
         val credsDir = tempDir.resolve("credentials")
-        java.nio.file.Files.createDirectories(credsDir)
         credsDir
             .resolve("myprofile.json")
-            .toFile()
-            .writeText(
+            .writeSecret(
                 """
             {"type": "access_token",
              "access_token": "at",
@@ -1082,6 +1039,112 @@ internal class CredentialResolverTest {
         assertThatThrownBy { resolver.resolve() }
             .isInstanceOf(com.anthropic.errors.CredentialResolutionException::class.java)
             .hasMessageContaining("HTTP client required for user_oauth refresh")
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    fun configDirThatCannotBeReachedHasNoProfile(@TempDir tempDir: Path) {
+        val home = tempDir.resolve("home")
+        val configDir = home.resolve("anthropic")
+        configDir.resolve("active_config").writeSecret("myprofile")
+        configDir
+            .resolve("configs/myprofile.json")
+            .writeSecret("""{"authentication": {"type": "user_oauth"}}""")
+        configDir.resolve("credentials/myprofile.json").writeSecret("""{"access_token": "at"}""")
+        val resolver = CredentialResolver.builder().configDir(configDir)
+        resolver.build().resolve()
+        Files.setPosixFilePermissions(home, emptySet())
+        try {
+            // The root user can reach every directory.
+            assumeFalse(Files.exists(configDir))
+
+            assertThatThrownBy { resolver.build().resolve() }
+                .isInstanceOf(NoCredentialsException::class.java)
+            assertThatThrownBy { resolver.envProfile("myprofile").build().resolve() }
+                .isInstanceOf(CredentialResolutionException::class.java)
+        } finally {
+            Files.setPosixFilePermissions(home, PosixFilePermissions.fromString("rwx------"))
+        }
+    }
+
+    @ParameterizedTest
+    @DisabledOnOs(OS.WINDOWS)
+    @CsvSource(
+        "active_config, rw-rw-r--",
+        "configs/myprofile.json, rw-rw-r--",
+        "credentials/myprofile.json, rw-r--r--",
+    )
+    fun fileThatOthersCanAccessIsRefused(file: String, mode: String, @TempDir tempDir: Path) {
+        tempDir.resolve("active_config").writeSecret("myprofile")
+        tempDir
+            .resolve("configs/myprofile.json")
+            .writeSecret("""{"authentication": {"type": "user_oauth"}}""")
+        tempDir.resolve("credentials/myprofile.json").writeSecret("""{"access_token": "at"}""")
+        val resolver = CredentialResolver.builder().configDir(tempDir).build()
+        assertThat(resolver.resolve().provider.get("https://api.anthropic.com", null).token)
+            .isEqualTo("at")
+
+        Files.setPosixFilePermissions(tempDir.resolve(file), PosixFilePermissions.fromString(mode))
+
+        assertThatThrownBy { resolver.resolve() }
+            .isInstanceOf(AnthropicException::class.java)
+            .hasCauseInstanceOf(SecureFsException::class.java)
+    }
+
+    @ParameterizedTest
+    @DisabledOnOs(OS.WINDOWS)
+    @ValueSource(booleans = [false, true])
+    fun fileCacheThatOthersCanAccessIsReplaced(async: Boolean, @TempDir tempDir: Path) {
+        tempDir
+            .resolve("configs/myprofile.json")
+            .writeSecret(
+                """
+                {
+                    "organization_id": "org",
+                    "authentication": {
+                        "type": "oidc_federation",
+                        "federation_rule_id": "fdrl",
+                        "identity_token": {"source": "value", "path": "jwt"}
+                    }
+                }
+                """
+                    .trimIndent()
+            )
+        val cacheFile = tempDir.resolve("credentials/myprofile.json")
+        cacheFile.writeSecret("""{"access_token": "planted"}""")
+        Files.setPosixFilePermissions(cacheFile, PosixFilePermissions.fromString("rw-rw-rw-"))
+        val result =
+            CredentialResolver.builder()
+                .envProfile("myprofile")
+                .configDir(tempDir)
+                .httpClient(MockHttpClient { createResponse(200, """{"access_token": "new"}""") })
+                .build()
+                .resolve()
+
+        val token = result.provider.get("https://api.anthropic.com", null, async)
+
+        assertThat(token.token).isEqualTo("new")
+        assertThat(Files.getPosixFilePermissions(cacheFile))
+            .isEqualTo(PosixFilePermissions.fromString("rw-------"))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["missing", "team/prod"])
+    fun explicitProfileThatCannotBeLoadedThrows(profile: String, @TempDir tempDir: Path) {
+        val resolver = CredentialResolver.builder().envProfile(profile).configDir(tempDir).build()
+
+        assertThatThrownBy { resolver.resolve() }
+            .isInstanceOf(CredentialResolutionException::class.java)
+            .hasMessageContaining("the profile from ANTHROPIC_PROFILE")
+    }
+
+    @Test
+    fun invalidNameInActiveConfigThrows(@TempDir tempDir: Path) {
+        tempDir.resolve("active_config").writeSecret("team/prod")
+        val resolver = CredentialResolver.builder().configDir(tempDir).build()
+
+        assertThatThrownBy { resolver.resolve() }
+            .isInstanceOf(CredentialResolutionException::class.java)
     }
 
     private fun AccessTokenProvider.get(baseUrl: String, rejected: AccessToken?, async: Boolean) =

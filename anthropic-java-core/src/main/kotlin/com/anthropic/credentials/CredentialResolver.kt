@@ -13,6 +13,7 @@ import com.anthropic.core.auth.IdentityTokenProvider
 import com.anthropic.core.auth.InMemoryIdentityTokenProvider
 import com.anthropic.core.http.HttpClient
 import com.anthropic.core.jsonMapper
+import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.CredentialResolutionException
 import com.anthropic.errors.CredentialSource
 import com.anthropic.errors.CredentialSourceState
@@ -22,9 +23,11 @@ import com.anthropic.internal.config.ConfigDir
 import com.anthropic.internal.config.CredentialsCache
 import com.anthropic.internal.credentials.UserOAuthCredentials
 import com.anthropic.internal.credentials.WorkloadIdentityCredentials
+import com.anthropic.internal.securefs.SecureFsException
+import com.anthropic.internal.securefs.SecureFsException.Code
+import com.anthropic.internal.securefs.TrustedPath
+import com.anthropic.internal.securefs.readConfigFile
 import com.fasterxml.jackson.databind.json.JsonMapper
-import java.io.IOException
-import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import java.util.concurrent.CompletableFuture
@@ -126,9 +129,14 @@ private constructor(
             try {
                 provider.get()
             } catch (e: Exception) {
-                sources.add(
-                    CredentialSource(sourceName, CredentialSourceState.LOAD_FAILED, e.message)
-                )
+                // Without this the client would send its requests with no credentials.
+                val code = (e.cause as? SecureFsException)?.code
+                if (code == Code.INSECURE_PERMISSIONS || code == Code.INVALID_PATH) throw e
+                val state =
+                    if (e is CredentialResolutionException && e.cause == null)
+                        CredentialSourceState.NOT_FOUND
+                    else CredentialSourceState.LOAD_FAILED
+                sources.add(CredentialSource(sourceName, state, e.message))
                 return null
             }
         return resolveFromConfig(config, sources, sourceName, profileName, cacheDir)
@@ -352,14 +360,6 @@ private constructor(
                         "(checked ANTHROPIC_CONFIG_DIR, ~/.config/anthropic, %APPDATA%\\Anthropic)",
                 )
 
-        val configPath = dir.resolve("configs").resolve("$profile.json")
-        if (!Files.exists(configPath)) {
-            throw CredentialResolutionException(
-                profile,
-                "ANTHROPIC_PROFILE=$profile is set, but profile config file not found at $configPath",
-            )
-        }
-
         val fileProvider =
             ConfigurationFileProvider.builder()
                 .profile(profile)
@@ -375,8 +375,8 @@ private constructor(
 
         val stepSources = mutableListOf<CredentialSource>()
         val result =
-            resolveFromConfigurationProvider(
-                fileProvider,
+            resolveFromConfig(
+                fileProvider.get(),
                 stepSources,
                 "ANTHROPIC_PROFILE ($profile)",
                 profile,
@@ -475,18 +475,6 @@ private constructor(
 
         val profileName = readActiveConfig(dir) ?: "default"
 
-        val configPath = dir.resolve("configs").resolve("$profileName.json")
-        if (!Files.exists(configPath)) {
-            sources.add(
-                CredentialSource(
-                    "default profile ($profileName)",
-                    CredentialSourceState.NOT_FOUND,
-                    "profile config not found",
-                )
-            )
-            return null
-        }
-
         val fileProvider =
             ConfigurationFileProvider.builder()
                 .profile(profileName)
@@ -509,17 +497,17 @@ private constructor(
         )
     }
 
-    private fun readActiveConfig(dir: Path): String? {
-        val activeConfigFile = dir.resolve("active_config")
-        if (!Files.exists(activeConfigFile)) {
-            return null
-        }
-        return try {
-            String(Files.readAllBytes(activeConfigFile)).trim()
-        } catch (e: Exception) {
+    private fun readActiveConfig(dir: Path): String? =
+        try {
+            readConfigFile(TrustedPath.trust(dir.toString()).child("active_config"))?.let {
+                String(it).trim()
+            }
+        } catch (e: SecureFsException) {
+            if (e.code == Code.INSECURE_PERMISSIONS) {
+                throw AnthropicException("Failed to read config file: ${e.message.orEmpty()}", e)
+            }
             null
         }
-    }
 
     private fun createIdentityTokenProvider(
         config: com.anthropic.config.IdentityTokenConfig,
@@ -651,7 +639,7 @@ private constructor(
     ) : AccessTokenProvider {
         override fun get(baseUrl: String, rejected: AccessToken?): AccessToken {
             if (rejected == null) {
-                cache.read()?.let { cached -> if (!cached.isExpired()) return cached }
+                read()?.let { cached -> if (!cached.isExpired()) return cached }
             }
             val token = delegate.get(baseUrl, rejected)
             write(token)
@@ -664,7 +652,7 @@ private constructor(
             executor: Executor,
         ): CompletableFuture<AccessToken> {
             if (rejected == null) {
-                cache.read()?.let { cached ->
+                read()?.let { cached ->
                     if (!cached.isExpired()) return CompletableFuture.completedFuture(cached)
                 }
             }
@@ -679,6 +667,14 @@ private constructor(
                 )
         }
 
+        /** A file that others can access is ignored, and the next write replaces it. */
+        private fun read(): AccessToken? =
+            try {
+                cache.read()
+            } catch (_: AnthropicException) {
+                null
+            }
+
         /** The file only spares a later process an exchange, so a failed write is ignored. */
         private fun write(token: AccessToken) {
             try {
@@ -690,7 +686,7 @@ private constructor(
                         refreshToken = null,
                     )
                 )
-            } catch (_: IOException) {}
+            } catch (_: AnthropicException) {}
         }
     }
 }
