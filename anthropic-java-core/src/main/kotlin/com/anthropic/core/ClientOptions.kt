@@ -356,10 +356,7 @@ private constructor(
          * This class takes ownership of the executor and shuts it down, if possible, when closed.
          */
         fun completionExecutor(completionExecutor: Executor) = apply {
-            this.completionExecutor =
-                if (completionExecutor is ExecutorService)
-                    PhantomReachableExecutorService(completionExecutor)
-                else completionExecutor
+            this.completionExecutor = completionExecutor
         }
 
         /**
@@ -370,10 +367,7 @@ private constructor(
          * This class takes ownership of the executor and shuts it down, if possible, when closed.
          */
         fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
-            this.streamHandlerExecutor =
-                if (streamHandlerExecutor is ExecutorService)
-                    PhantomReachableExecutorService(streamHandlerExecutor)
-                else streamHandlerExecutor
+            this.streamHandlerExecutor = streamHandlerExecutor
         }
 
         /**
