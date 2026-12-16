@@ -1,5 +1,43 @@
 # Changelog
 
+## [3.24.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.23.0...v3.24.0) (2026-12-16)
+
+### Features
+
+* **api:** add each user's tagged request count to the analytics users report
+* **api:** add organization_mcp_servers_disabled and organization_media_urls_disabled error codes
+* **bedrock:** support token counting on the Bedrock client
+
+
+### Bug Fixes
+
+* **client:** shut down default executors of garbage collected clients
+* **client:** support JSON strings longer than 20 million characters
+* **mcp:** fix MCP clients failing to start in Maven apps
+
+  `anthropic-java-mcp` now depends on `jackson-annotations` 2.21. If your `pom.xml` lists `anthropic-java-core` before `anthropic-java-mcp`, add `jackson-annotations` 2.21 to it as well.
+
+
+### Chores
+
+* **api:** deprecate five webhook event types that are never sent
+* **api:** remove deprecated beta header values
+
+  Delete `message-batches-2024-09-24`, `prompt-caching-2024-07-31`, `pdfs-2024-09-25`, `token-counting-2024-11-01`, `token-efficient-tools-2025-02-19`, `extended-cache-ttl-2025-04-11`, `cache-diagnosis-2026-04-07` and `ce-user-management-2026-07-13` from your requests. `files-api-2025-04-14` and `skills-2025-10-02` select the beta response shapes, so pass them as strings until you have followed the [Files API](https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14) and [Skills](https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02) migration guides.
+
+* **deps:** keep jackson-annotations at 2.18.13 in the core module
+* **docs:** clarify sandbox, skill and S3 descriptions on Amazon Bedrock
+* **docs:** reword the transcripts_storage_required error description
+* **internal:** add file system and process modules
+* **internal:** refuse unknown message endpoints on cloud platform clients
+
+
+### Refactors
+
+* **credentials:** read credential and config files through the internal file system module
+
+  A credentials file is now refused if its group or other users can access it. A config file is refused if they can write it, and the group can by default (mode 0664) where the umask is 002. Either one is refused if it belongs to another user who is not root. A refused file throws an `AnthropicException`, except that a refused cache of federation tokens is replaced. An identity token file that cannot be read, or a credentials file that cannot be written, now throws an `AnthropicIoException` instead of an `IOException`. A profile name may now contain two dots in a row, and a name in `active_config` that cannot be a file name now throws.
+
 ## [3.23.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.22.0...v3.23.0) (2026-12-16)
 
 ### Features
