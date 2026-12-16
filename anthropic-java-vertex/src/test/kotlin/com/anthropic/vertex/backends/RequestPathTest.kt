@@ -2,7 +2,9 @@ package com.anthropic.vertex.backends
 
 import com.anthropic.backends.Backend
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
+import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
+import com.anthropic.errors.AnthropicException
 import com.anthropic.models.messages.MessageCountTokensParams
 import com.anthropic.models.messages.MessageCreateParams
 import com.google.auth.oauth2.AccessToken
@@ -96,6 +98,20 @@ internal class RequestPathTest {
         } finally {
             client.close()
         }
+    }
+
+    @Test
+    fun otherMessagesEndpoint_isNotSupported() {
+        val request =
+            HttpRequest.builder()
+                .method(HttpMethod.POST)
+                .baseUrl(BASE_URL)
+                .addPathSegments("v1", "messages", "new_endpoint")
+                .build()
+
+        assertThatThrownBy { createBackend().prepareRequest(request) }
+            .isExactlyInstanceOf(AnthropicException::class.java)
+            .hasMessageContaining("messages/new_endpoint")
     }
 
     @ParameterizedTest

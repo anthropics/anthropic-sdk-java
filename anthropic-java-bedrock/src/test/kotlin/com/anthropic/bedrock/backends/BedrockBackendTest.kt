@@ -732,12 +732,14 @@ internal class BedrockBackendTest {
     }
 
     @Test
-    fun prepareRequestMessagesOtherEndpointsIgnored() {
+    fun prepareRequestMessagesOtherEndpointsNotSupported() {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "new_endpoint")
 
-        assertThatNoException().isThrownBy { backend.prepareRequest(request, emptyMap()) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
+            .isExactlyInstanceOf(AnthropicException::class.java)
+            .hasMessageContaining("messages/new_endpoint")
     }
 
     @Test
