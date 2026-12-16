@@ -22,9 +22,10 @@ maven-publish = "0.36.0"
 proguard = "7.9.1"
 shadow = "8.3.8"
 
-# Pinned to the 2.19.x line: starting with 2.20, `jackson-module-kotlin` declares a Kotlin 2.x
-# stdlib, which would drag consumers above our published 1.9 stdlib floor.
-jackson = "2.19.4"
+# Pinned to the 2.18.x line, which still gets security fixes, unlike 2.19.x. Starting with 2.20,
+# `jackson-module-kotlin` declares a Kotlin 2.x stdlib, which would drag consumers above our
+# published 1.9 stdlib floor.
+jackson = "2.18.12"
 # The oldest Jackson we support. We compile and test against it to stay compatible (see the
 # resolution strategy in `anthropic-java-core`), but publish with the newer version above so users
 # depend on a secure version by default.
