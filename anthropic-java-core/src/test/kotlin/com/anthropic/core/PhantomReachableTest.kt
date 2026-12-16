@@ -19,8 +19,12 @@ internal class PhantomReachableTest {
 
         assertThat(closed).isFalse()
 
-        System.gc()
-        Thread.sleep(100)
+        // The JVM closes it on a thread of its own, which can take a while on a busy machine.
+        var attempts = 0
+        while (!closed && attempts++ < 50) {
+            System.gc()
+            Thread.sleep(100)
+        }
 
         assertThat(closed).isTrue()
     }
