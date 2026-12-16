@@ -75,7 +75,8 @@ private constructor(
      * trying again. This error can end a running turn with the stop reason `retries_exhausted`. To
      * retry, send a new message, which tries the mounts and copies again. Messages the session
      * already accepted are kept, so do not send them again. If the session is already idle, it
-     * keeps its stop reason, and no `session.status_idle` event follows.
+     * keeps its stop reason, and no `session.status_idle` event follows. If the sandbox stopped
+     * while a tool call was running and the retry fails too, create a new session.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -196,7 +197,8 @@ private constructor(
          * `retries_exhausted`. To retry, send a new message, which tries the mounts and copies
          * again. Messages the session already accepted are kept, so do not send them again. If the
          * session is already idle, it keeps its stop reason, and no `session.status_idle` event
-         * follows.
+         * follows. If the sandbox stopped while a tool call was running and the retry fails too,
+         * create a new session.
          */
         fun retryStatus(retryStatus: RetryStatus) = retryStatus(JsonField.of(retryStatus))
 
@@ -331,7 +333,8 @@ private constructor(
      * trying again. This error can end a running turn with the stop reason `retries_exhausted`. To
      * retry, send a new message, which tries the mounts and copies again. Messages the session
      * already accepted are kept, so do not send them again. If the session is already idle, it
-     * keeps its stop reason, and no `session.status_idle` event follows.
+     * keeps its stop reason, and no `session.status_idle` event follows. If the sandbox stopped
+     * while a tool call was running and the retry fails too, create a new session.
      */
     @JsonDeserialize(using = RetryStatus.Deserializer::class)
     @JsonSerialize(using = RetryStatus.Serializer::class)

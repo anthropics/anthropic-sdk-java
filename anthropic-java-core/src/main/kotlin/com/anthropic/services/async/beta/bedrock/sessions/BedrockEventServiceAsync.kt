@@ -29,7 +29,10 @@ interface BedrockEventServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): BedrockEventServiceAsync
 
-    /** List Events */
+    /**
+     * Lists the session's events. The result of a built-in tool call can be a `user.tool_result`
+     * event or an `agent.tool_result` event, so handle both.
+     */
     fun list(sessionId: String): CompletableFuture<BedrockEventListPageAsync> =
         list(sessionId, BedrockEventListParams.none())
 
@@ -65,14 +68,14 @@ interface BedrockEventServiceAsync {
         list(sessionId, BedrockEventListParams.none(), requestOptions)
 
     /**
-     * Sends events to the session. Unless it holds only `user.interrupt` events, the request starts
-     * the session's sandbox if none is running. In a session that has an `s3_mount` or `s3_object`
-     * resource, the request does not wait for the sandbox: if the sandbox does not start, the
-     * request still succeeds. In such a session, `session.error` events report a failed mount or
-     * copy, or a `working_directory` that cannot be created, and can report other causes. Messages
-     * the session accepted are kept if the sandbox does not start, so do not send them again. In a
-     * session with no S3 resource and no S3 skills folder, the request can wait for the sandbox and
-     * fail if it does not start.
+     * Sends events to the session. Unless it holds only `user.interrupt` events, the request tries
+     * to start the session's sandbox if none is running. In a session that has an `s3_mount` or
+     * `s3_object` resource, the request does not wait for the sandbox: if the sandbox does not
+     * start, the request still succeeds. In such a session, `session.error` events report a failed
+     * mount or copy, or a `working_directory` that cannot be created, and can report other causes.
+     * Messages the session accepted are kept if the sandbox does not start, so do not send them
+     * again. In a session with no S3 resource and no S3 skills folder, the request can wait for the
+     * sandbox and fail if it does not start.
      */
     fun send(
         sessionId: String,
@@ -100,7 +103,10 @@ interface BedrockEventServiceAsync {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<BetaManagedAgentsSendBedrockSessionEvents>
 
-    /** Stream Events */
+    /**
+     * Streams the session's events. The result of a built-in tool call can be a `user.tool_result`
+     * event or an `agent.tool_result` event, so handle both.
+     */
     fun streamStreaming(
         sessionId: String
     ): AsyncStreamResponse<BetaManagedAgentsStreamBedrockSessionEvents> =

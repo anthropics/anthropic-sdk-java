@@ -45,13 +45,13 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Creates a session. In a session that has an `s3_mount` or `s3_object` resource, `initial_events`
- * start the sandbox, and the request does not wait for it: if the sandbox does not start, the
- * session is still created. In such a session, `session.error` events report a failed mount or
- * copy, or a `working_directory` that cannot be created, and can report other causes. Messages the
- * session accepted in `initial_events` are kept if the sandbox does not start, so do not send them
- * again. In a session with no S3 resource and no S3 skills folder, a request with `initial_events`
- * can wait for the sandbox and fail if it does not start.
+ * Creates a session. In a session that has an `s3_mount` or `s3_object` resource, a request with
+ * `initial_events` tries to start the sandbox and does not wait for it: if the sandbox does not
+ * start, the session is still created. In such a session, `session.error` events report a failed
+ * mount or copy, or a `working_directory` that cannot be created, and can report other causes.
+ * Messages the session accepted in `initial_events` are kept if the sandbox does not start, so do
+ * not send them again. In a session with no S3 resource and no S3 skills folder, a request with
+ * `initial_events` can wait for the sandbox and fail if it does not start.
  */
 class BedrockSessionCreateParams
 private constructor(

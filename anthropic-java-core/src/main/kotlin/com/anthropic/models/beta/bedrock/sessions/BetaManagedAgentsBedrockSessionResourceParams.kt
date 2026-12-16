@@ -107,13 +107,12 @@ private constructor(
 
     /**
      * An S3 folder to mount into the session's sandbox. It is mounted each time the sandbox starts.
-     * S3 folders and files must be turned on for your account (ask your AWS contact), or the
-     * create-session request fails with a 400 error. The session's `environment_id` must name an
-     * AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image
-     * must be able to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows
-     * how to build one). Otherwise the create-session request fails with a 400 error, or every
-     * start of the sandbox fails with `s3_mount_error`. The session's agent must have the `read`
-     * tool enabled.
+     * If S3 folders and files are not turned on for your account, the create-session request fails
+     * with a 400 error: ask your AWS contact. The session's `environment_id` must name an AgentCore
+     * Runtime on platform version V2, or an endpoint of one, and that runtime's image must be able
+     * to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build
+     * one). Otherwise the create-session request fails with a 400 error, or every start of the
+     * sandbox fails with `s3_mount_error`. The session's agent must have the `read` tool enabled.
      */
     fun s3Mount(): Optional<BetaManagedAgentsS3MountResourceParams> = Optional.ofNullable(s3Mount)
 
@@ -121,14 +120,14 @@ private constructor(
      * One S3 object to copy into the session's sandbox. It is copied when the sandbox first starts,
      * and again at a later start only if the copy is gone. To keep a changed file, have the agent
      * save it in an `s3_mount` folder mounted `read_write`. An object can be up to 100 MB, and the
-     * objects of one session up to 250 MB in all, where 1 MB is 1,000,000 bytes. S3 folders and
-     * files must be turned on for your account (ask your AWS contact), or the create-session
-     * request fails with a 400 error. The session's `environment_id` must name an AgentCore Runtime
-     * on platform version V2, or an endpoint of one, and that runtime's image must be able to mount
-     * S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build one).
+     * objects of one session up to 250 MB in all, where 1 MB is 1,000,000 bytes. If S3 folders and
+     * files are not turned on for your account, the create-session request fails with a 400 error:
+     * ask your AWS contact. The session's `environment_id` must name an AgentCore Runtime on
+     * platform version V2, or an endpoint of one, and that runtime's image must support S3 folders
+     * and files (the Claude Managed Agents for Amazon Bedrock guide shows how to build one).
      * Otherwise the create-session request fails with a 400 error, or every start of the sandbox
      * fails with `s3_copy_error`. The session's agent must have the `read` tool enabled. The
-     * runtime's execution role must be able to read the object. That role is not the one in
+     * sandbox's execution role must be able to read the object. That role is not the one in
      * `execution_identity`.
      */
     fun s3Object(): Optional<BetaManagedAgentsS3ObjectResourceParams> =
@@ -155,13 +154,12 @@ private constructor(
 
     /**
      * An S3 folder to mount into the session's sandbox. It is mounted each time the sandbox starts.
-     * S3 folders and files must be turned on for your account (ask your AWS contact), or the
-     * create-session request fails with a 400 error. The session's `environment_id` must name an
-     * AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image
-     * must be able to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows
-     * how to build one). Otherwise the create-session request fails with a 400 error, or every
-     * start of the sandbox fails with `s3_mount_error`. The session's agent must have the `read`
-     * tool enabled.
+     * If S3 folders and files are not turned on for your account, the create-session request fails
+     * with a 400 error: ask your AWS contact. The session's `environment_id` must name an AgentCore
+     * Runtime on platform version V2, or an endpoint of one, and that runtime's image must be able
+     * to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build
+     * one). Otherwise the create-session request fails with a 400 error, or every start of the
+     * sandbox fails with `s3_mount_error`. The session's agent must have the `read` tool enabled.
      */
     fun asS3Mount(): BetaManagedAgentsS3MountResourceParams = s3Mount.getOrThrow("s3Mount")
 
@@ -169,14 +167,14 @@ private constructor(
      * One S3 object to copy into the session's sandbox. It is copied when the sandbox first starts,
      * and again at a later start only if the copy is gone. To keep a changed file, have the agent
      * save it in an `s3_mount` folder mounted `read_write`. An object can be up to 100 MB, and the
-     * objects of one session up to 250 MB in all, where 1 MB is 1,000,000 bytes. S3 folders and
-     * files must be turned on for your account (ask your AWS contact), or the create-session
-     * request fails with a 400 error. The session's `environment_id` must name an AgentCore Runtime
-     * on platform version V2, or an endpoint of one, and that runtime's image must be able to mount
-     * S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build one).
+     * objects of one session up to 250 MB in all, where 1 MB is 1,000,000 bytes. If S3 folders and
+     * files are not turned on for your account, the create-session request fails with a 400 error:
+     * ask your AWS contact. The session's `environment_id` must name an AgentCore Runtime on
+     * platform version V2, or an endpoint of one, and that runtime's image must support S3 folders
+     * and files (the Claude Managed Agents for Amazon Bedrock guide shows how to build one).
      * Otherwise the create-session request fails with a 400 error, or every start of the sandbox
      * fails with `s3_copy_error`. The session's agent must have the `read` tool enabled. The
-     * runtime's execution role must be able to read the object. That role is not the one in
+     * sandbox's execution role must be able to read the object. That role is not the one in
      * `execution_identity`.
      */
     fun asS3Object(): BetaManagedAgentsS3ObjectResourceParams = s3Object.getOrThrow("s3Object")
@@ -323,8 +321,8 @@ private constructor(
 
         /**
          * An S3 folder to mount into the session's sandbox. It is mounted each time the sandbox
-         * starts. S3 folders and files must be turned on for your account (ask your AWS contact),
-         * or the create-session request fails with a 400 error. The session's `environment_id` must
+         * starts. If S3 folders and files are not turned on for your account, the create-session
+         * request fails with a 400 error: ask your AWS contact. The session's `environment_id` must
          * name an AgentCore Runtime on platform version V2, or an endpoint of one, and that
          * runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon
          * Bedrock guide shows how to build one). Otherwise the create-session request fails with a
@@ -340,13 +338,13 @@ private constructor(
          * starts, and again at a later start only if the copy is gone. To keep a changed file, have
          * the agent save it in an `s3_mount` folder mounted `read_write`. An object can be up to
          * 100 MB, and the objects of one session up to 250 MB in all, where 1 MB is 1,000,000
-         * bytes. S3 folders and files must be turned on for your account (ask your AWS contact), or
-         * the create-session request fails with a 400 error. The session's `environment_id` must
+         * bytes. If S3 folders and files are not turned on for your account, the create-session
+         * request fails with a 400 error: ask your AWS contact. The session's `environment_id` must
          * name an AgentCore Runtime on platform version V2, or an endpoint of one, and that
-         * runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon
+         * runtime's image must support S3 folders and files (the Claude Managed Agents for Amazon
          * Bedrock guide shows how to build one). Otherwise the create-session request fails with a
          * 400 error, or every start of the sandbox fails with `s3_copy_error`. The session's agent
-         * must have the `read` tool enabled. The runtime's execution role must be able to read the
+         * must have the `read` tool enabled. The sandbox's execution role must be able to read the
          * object. That role is not the one in `execution_identity`.
          */
         @JvmStatic
@@ -381,8 +379,8 @@ private constructor(
 
         /**
          * An S3 folder to mount into the session's sandbox. It is mounted each time the sandbox
-         * starts. S3 folders and files must be turned on for your account (ask your AWS contact),
-         * or the create-session request fails with a 400 error. The session's `environment_id` must
+         * starts. If S3 folders and files are not turned on for your account, the create-session
+         * request fails with a 400 error: ask your AWS contact. The session's `environment_id` must
          * name an AgentCore Runtime on platform version V2, or an endpoint of one, and that
          * runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon
          * Bedrock guide shows how to build one). Otherwise the create-session request fails with a
@@ -396,13 +394,13 @@ private constructor(
          * starts, and again at a later start only if the copy is gone. To keep a changed file, have
          * the agent save it in an `s3_mount` folder mounted `read_write`. An object can be up to
          * 100 MB, and the objects of one session up to 250 MB in all, where 1 MB is 1,000,000
-         * bytes. S3 folders and files must be turned on for your account (ask your AWS contact), or
-         * the create-session request fails with a 400 error. The session's `environment_id` must
+         * bytes. If S3 folders and files are not turned on for your account, the create-session
+         * request fails with a 400 error: ask your AWS contact. The session's `environment_id` must
          * name an AgentCore Runtime on platform version V2, or an endpoint of one, and that
-         * runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon
+         * runtime's image must support S3 folders and files (the Claude Managed Agents for Amazon
          * Bedrock guide shows how to build one). Otherwise the create-session request fails with a
          * 400 error, or every start of the sandbox fails with `s3_copy_error`. The session's agent
-         * must have the `read` tool enabled. The runtime's execution role must be able to read the
+         * must have the `read` tool enabled. The sandbox's execution role must be able to read the
          * object. That role is not the one in `execution_identity`.
          */
         fun visitS3Object(s3Object: BetaManagedAgentsS3ObjectResourceParams): T

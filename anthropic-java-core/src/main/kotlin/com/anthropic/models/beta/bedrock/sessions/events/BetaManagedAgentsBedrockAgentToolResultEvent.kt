@@ -41,7 +41,12 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Event representing the result of an agent tool execution. */
+/**
+ * The result of a tool call that the service ran or ended itself, such as a memory tool call, or a
+ * built-in tool call that was interrupted or denied. A call that goes to the sandbox normally gets
+ * a `user.tool_result` event instead, even when the sandbox does not start or stops answering.
+ * Clients cannot send either event.
+ */
 class BetaManagedAgentsBedrockAgentToolResultEvent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

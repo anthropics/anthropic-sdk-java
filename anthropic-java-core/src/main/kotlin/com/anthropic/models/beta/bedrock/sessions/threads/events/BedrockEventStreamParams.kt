@@ -12,7 +12,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Stream Session Thread Events */
+/**
+ * Streams the thread's events. The result of a built-in tool call can be a `user.tool_result` event
+ * or an `agent.tool_result` event, so handle both.
+ */
 class BedrockEventStreamParams
 private constructor(
     private val sessionId: String,
