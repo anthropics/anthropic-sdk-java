@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
 
+@Deprecated("This event is never sent, and nothing replaces it.")
 class BetaWebhookSessionPendingEventData
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

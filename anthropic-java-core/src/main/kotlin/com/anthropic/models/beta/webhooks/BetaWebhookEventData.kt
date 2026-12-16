@@ -1060,21 +1060,26 @@ private constructor(
             else -> _json.getProperty<String>("external_storage_id").asKnown()
         }
 
+    @Deprecated("This event is never sent, and nothing replaces it.")
     fun sessionCreated(): Optional<BetaWebhookSessionCreatedEventData> =
         Optional.ofNullable(sessionCreated)
 
+    @Deprecated("This event is never sent, and nothing replaces it.")
     fun sessionPending(): Optional<BetaWebhookSessionPendingEventData> =
         Optional.ofNullable(sessionPending)
 
+    @Deprecated("This event is never sent. Use `session.status_run_started` instead.")
     fun sessionRunning(): Optional<BetaWebhookSessionRunningEventData> =
         Optional.ofNullable(sessionRunning)
 
+    @Deprecated("This event is never sent. Use `session.status_idled` instead.")
     fun sessionIdled(): Optional<BetaWebhookSessionIdledEventData> =
         Optional.ofNullable(sessionIdled)
 
     fun sessionRequiresAction(): Optional<BetaWebhookSessionRequiresActionEventData> =
         Optional.ofNullable(sessionRequiresAction)
 
+    @Deprecated("This event is never sent. Use `session.status_terminated` instead.")
     fun sessionArchived(): Optional<BetaWebhookSessionArchivedEventData> =
         Optional.ofNullable(sessionArchived)
 
@@ -1217,16 +1222,21 @@ private constructor(
     fun externalStorageRecovered(): Optional<BetaWebhookExternalStorageRecoveredEventData> =
         Optional.ofNullable(externalStorageRecovered)
 
+    @Deprecated("This event is never sent, and nothing replaces it.")
     fun isSessionCreated(): Boolean = sessionCreated != null
 
+    @Deprecated("This event is never sent, and nothing replaces it.")
     fun isSessionPending(): Boolean = sessionPending != null
 
+    @Deprecated("This event is never sent. Use `session.status_run_started` instead.")
     fun isSessionRunning(): Boolean = sessionRunning != null
 
+    @Deprecated("This event is never sent. Use `session.status_idled` instead.")
     fun isSessionIdled(): Boolean = sessionIdled != null
 
     fun isSessionRequiresAction(): Boolean = sessionRequiresAction != null
 
+    @Deprecated("This event is never sent. Use `session.status_terminated` instead.")
     fun isSessionArchived(): Boolean = sessionArchived != null
 
     fun isSessionDeleted(): Boolean = sessionDeleted != null
@@ -1320,20 +1330,25 @@ private constructor(
 
     fun isExternalStorageRecovered(): Boolean = externalStorageRecovered != null
 
+    @Deprecated("This event is never sent, and nothing replaces it.")
     fun asSessionCreated(): BetaWebhookSessionCreatedEventData =
         sessionCreated.getOrThrow("sessionCreated")
 
+    @Deprecated("This event is never sent, and nothing replaces it.")
     fun asSessionPending(): BetaWebhookSessionPendingEventData =
         sessionPending.getOrThrow("sessionPending")
 
+    @Deprecated("This event is never sent. Use `session.status_run_started` instead.")
     fun asSessionRunning(): BetaWebhookSessionRunningEventData =
         sessionRunning.getOrThrow("sessionRunning")
 
+    @Deprecated("This event is never sent. Use `session.status_idled` instead.")
     fun asSessionIdled(): BetaWebhookSessionIdledEventData = sessionIdled.getOrThrow("sessionIdled")
 
     fun asSessionRequiresAction(): BetaWebhookSessionRequiresActionEventData =
         sessionRequiresAction.getOrThrow("sessionRequiresAction")
 
+    @Deprecated("This event is never sent. Use `session.status_terminated` instead.")
     fun asSessionArchived(): BetaWebhookSessionArchivedEventData =
         sessionArchived.getOrThrow("sessionArchived")
 
@@ -1929,18 +1944,22 @@ private constructor(
 
     companion object {
 
+        @Deprecated("This event is never sent, and nothing replaces it.")
         @JvmStatic
         fun ofSessionCreated(sessionCreated: BetaWebhookSessionCreatedEventData) =
             BetaWebhookEventData(sessionCreated = sessionCreated)
 
+        @Deprecated("This event is never sent, and nothing replaces it.")
         @JvmStatic
         fun ofSessionPending(sessionPending: BetaWebhookSessionPendingEventData) =
             BetaWebhookEventData(sessionPending = sessionPending)
 
+        @Deprecated("This event is never sent. Use `session.status_run_started` instead.")
         @JvmStatic
         fun ofSessionRunning(sessionRunning: BetaWebhookSessionRunningEventData) =
             BetaWebhookEventData(sessionRunning = sessionRunning)
 
+        @Deprecated("This event is never sent. Use `session.status_idled` instead.")
         @JvmStatic
         fun ofSessionIdled(sessionIdled: BetaWebhookSessionIdledEventData) =
             BetaWebhookEventData(sessionIdled = sessionIdled)
@@ -1950,6 +1969,7 @@ private constructor(
             sessionRequiresAction: BetaWebhookSessionRequiresActionEventData
         ) = BetaWebhookEventData(sessionRequiresAction = sessionRequiresAction)
 
+        @Deprecated("This event is never sent. Use `session.status_terminated` instead.")
         @JvmStatic
         fun ofSessionArchived(sessionArchived: BetaWebhookSessionArchivedEventData) =
             BetaWebhookEventData(sessionArchived = sessionArchived)
@@ -2164,18 +2184,23 @@ private constructor(
      */
     interface Visitor<out T> {
 
+        @Deprecated("This event is never sent, and nothing replaces it.")
         fun visitSessionCreated(sessionCreated: BetaWebhookSessionCreatedEventData): T
 
+        @Deprecated("This event is never sent, and nothing replaces it.")
         fun visitSessionPending(sessionPending: BetaWebhookSessionPendingEventData): T
 
+        @Deprecated("This event is never sent. Use `session.status_run_started` instead.")
         fun visitSessionRunning(sessionRunning: BetaWebhookSessionRunningEventData): T
 
+        @Deprecated("This event is never sent. Use `session.status_idled` instead.")
         fun visitSessionIdled(sessionIdled: BetaWebhookSessionIdledEventData): T
 
         fun visitSessionRequiresAction(
             sessionRequiresAction: BetaWebhookSessionRequiresActionEventData
         ): T
 
+        @Deprecated("This event is never sent. Use `session.status_terminated` instead.")
         fun visitSessionArchived(sessionArchived: BetaWebhookSessionArchivedEventData): T
 
         fun visitSessionDeleted(sessionDeleted: BetaWebhookSessionDeletedEventData): T

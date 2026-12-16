@@ -177,22 +177,26 @@ private constructor(
         /**
          * Alias for calling [data] with `BetaWebhookEventData.ofSessionCreated(sessionCreated)`.
          */
+        @Deprecated("This event is never sent, and nothing replaces it.")
         fun data(sessionCreated: BetaWebhookSessionCreatedEventData) =
             data(BetaWebhookEventData.ofSessionCreated(sessionCreated))
 
         /**
          * Alias for calling [data] with `BetaWebhookEventData.ofSessionPending(sessionPending)`.
          */
+        @Deprecated("This event is never sent, and nothing replaces it.")
         fun data(sessionPending: BetaWebhookSessionPendingEventData) =
             data(BetaWebhookEventData.ofSessionPending(sessionPending))
 
         /**
          * Alias for calling [data] with `BetaWebhookEventData.ofSessionRunning(sessionRunning)`.
          */
+        @Deprecated("This event is never sent. Use `session.status_run_started` instead.")
         fun data(sessionRunning: BetaWebhookSessionRunningEventData) =
             data(BetaWebhookEventData.ofSessionRunning(sessionRunning))
 
         /** Alias for calling [data] with `BetaWebhookEventData.ofSessionIdled(sessionIdled)`. */
+        @Deprecated("This event is never sent. Use `session.status_idled` instead.")
         fun data(sessionIdled: BetaWebhookSessionIdledEventData) =
             data(BetaWebhookEventData.ofSessionIdled(sessionIdled))
 
@@ -206,6 +210,7 @@ private constructor(
         /**
          * Alias for calling [data] with `BetaWebhookEventData.ofSessionArchived(sessionArchived)`.
          */
+        @Deprecated("This event is never sent. Use `session.status_terminated` instead.")
         fun data(sessionArchived: BetaWebhookSessionArchivedEventData) =
             data(BetaWebhookEventData.ofSessionArchived(sessionArchived))
 

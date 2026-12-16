@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
 
+@Deprecated("This event is never sent. Use `session.status_idled` instead.")
 class BetaWebhookSessionIdledEventData
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
