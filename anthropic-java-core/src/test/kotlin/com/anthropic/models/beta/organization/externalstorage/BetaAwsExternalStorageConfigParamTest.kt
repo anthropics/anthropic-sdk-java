@@ -13,13 +13,13 @@ internal class BetaAwsExternalStorageConfigParamTest {
             BetaAwsExternalStorageConfigParam.builder()
                 .accountId("111122223333")
                 .bucketName("acme-safety-retention")
-                .region("us-east-2")
+                .region("us-east-1")
                 .build()
 
         assertThat(betaAwsExternalStorageConfigParam.accountId()).isEqualTo("111122223333")
         assertThat(betaAwsExternalStorageConfigParam.bucketName())
             .isEqualTo("acme-safety-retention")
-        assertThat(betaAwsExternalStorageConfigParam.region()).isEqualTo("us-east-2")
+        assertThat(betaAwsExternalStorageConfigParam.region()).isEqualTo("us-east-1")
     }
 
     @Test
@@ -29,7 +29,7 @@ internal class BetaAwsExternalStorageConfigParamTest {
             BetaAwsExternalStorageConfigParam.builder()
                 .accountId("111122223333")
                 .bucketName("acme-safety-retention")
-                .region("us-east-2")
+                .region("us-east-1")
                 .build()
 
         val roundtrippedBetaAwsExternalStorageConfigParam =
