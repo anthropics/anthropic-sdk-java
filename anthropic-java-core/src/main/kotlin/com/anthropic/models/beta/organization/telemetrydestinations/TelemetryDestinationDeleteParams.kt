@@ -34,10 +34,7 @@ private constructor(
     /** ID of the destination (`tdst_...`). */
     fun destinationId(): Optional<String> = Optional.ofNullable(destinationId)
 
-    /**
-     * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this
-     * header.
-     */
+    /** Optional header to specify the beta version(s) you want to use. */
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /** Additional body properties to send with the request. */
@@ -90,10 +87,7 @@ private constructor(
         fun destinationId(destinationId: Optional<String>) =
             destinationId(destinationId.getOrNull())
 
-        /**
-         * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this
-         * header.
-         */
+        /** Optional header to specify the beta version(s) you want to use. */
         fun betas(betas: List<AnthropicBeta>?) = apply { this.betas = betas?.toMutableList() }
 
         /** Alias for calling [Builder.betas] with `betas.orElse(null)`. */

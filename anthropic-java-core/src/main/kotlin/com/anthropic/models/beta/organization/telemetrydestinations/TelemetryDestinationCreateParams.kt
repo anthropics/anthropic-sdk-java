@@ -39,10 +39,7 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /**
-     * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this
-     * header.
-     */
+    /** Optional header to specify the beta version(s) you want to use. */
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /**
@@ -184,10 +181,7 @@ private constructor(
                     telemetryDestinationCreateParams.additionalQueryParams.toBuilder()
             }
 
-        /**
-         * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this
-         * header.
-         */
+        /** Optional header to specify the beta version(s) you want to use. */
         fun betas(betas: List<AnthropicBeta>?) = apply { this.betas = betas?.toMutableList() }
 
         /** Alias for calling [Builder.betas] with `betas.orElse(null)`. */
