@@ -57,7 +57,6 @@ interface MessageService {
      * @throws com.anthropic.models.InferenceGeoRequiredException
      * @throws com.anthropic.models.messages.MediaDownloadFailedException
      * @throws com.anthropic.models.messages.MediaProcessingFailedException
-     * @throws com.anthropic.models.OrganizationMediaUrlsDisabledException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
@@ -73,6 +72,7 @@ interface MessageService {
      * @throws com.anthropic.models.LinkedOrganizationBillingUnavailableException
      * @throws com.anthropic.models.LinkedOrganizationSpendLimitReachedException
      * @throws com.anthropic.models.LinkedBillingRequiredException
+     * @throws com.anthropic.models.OrganizationMediaUrlsDisabledException
      * @throws com.anthropic.models.userprofiles.UserProfileBillingNotAuthorizedException
      * @throws com.anthropic.models.userprofiles.UserProfileNotBillableException
      * @throws com.anthropic.models.messages.ThreadNotFoundException
@@ -142,7 +142,6 @@ interface MessageService {
      * @throws com.anthropic.models.InferenceGeoRequiredException
      * @throws com.anthropic.models.messages.MediaDownloadFailedException
      * @throws com.anthropic.models.messages.MediaProcessingFailedException
-     * @throws com.anthropic.models.OrganizationMediaUrlsDisabledException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
@@ -158,6 +157,7 @@ interface MessageService {
      * @throws com.anthropic.models.LinkedOrganizationBillingUnavailableException
      * @throws com.anthropic.models.LinkedOrganizationSpendLimitReachedException
      * @throws com.anthropic.models.LinkedBillingRequiredException
+     * @throws com.anthropic.models.OrganizationMediaUrlsDisabledException
      * @throws com.anthropic.models.userprofiles.UserProfileBillingNotAuthorizedException
      * @throws com.anthropic.models.userprofiles.UserProfileNotBillableException
      * @throws com.anthropic.models.messages.ThreadNotFoundException
@@ -222,7 +222,6 @@ interface MessageService {
      * @throws com.anthropic.models.messages.CompactionToolChangesMismatchException
      * @throws com.anthropic.models.messages.DocumentTextLimitExceededException
      * @throws com.anthropic.models.messages.MediaProcessingFailedException
-     * @throws com.anthropic.models.OrganizationMediaUrlsDisabledException
      * @throws com.anthropic.models.OrganizationOnHoldException
      * @throws com.anthropic.models.OrganizationUrlFetchDisabledException
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
@@ -230,6 +229,7 @@ interface MessageService {
      * @throws com.anthropic.models.RequestJsonValuesLimitExceededException
      * @throws com.anthropic.models.messages.ToolNameConflictException
      * @throws com.anthropic.models.messages.ToolReferenceUnresolvedException
+     * @throws com.anthropic.models.OrganizationMediaUrlsDisabledException
      * @throws com.anthropic.models.RequestBodyTooLargeAfterDecodingException
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.messages.CompactionUnavailableException

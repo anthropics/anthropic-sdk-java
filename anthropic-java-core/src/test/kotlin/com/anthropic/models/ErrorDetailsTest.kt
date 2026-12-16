@@ -670,37 +670,6 @@ internal class ErrorDetailsTest {
     }
 
     @Test
-    fun ofOrganizationMediaUrlsDisabled() {
-        val organizationMediaUrlsDisabled =
-            OrganizationMediaUrlsDisabledErrorDetails.builder().build()
-
-        val errorDetails =
-            ErrorDetails.ofOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(
-                mapOf("organizationMediaUrlsDisabled" to Optional.of(organizationMediaUrlsDisabled))
-            )
-    }
-
-    @Test
-    fun ofOrganizationMediaUrlsDisabledRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofOrganizationMediaUrlsDisabled(
-                OrganizationMediaUrlsDisabledErrorDetails.builder().build()
-            )
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
     fun ofOrganizationOnHold() {
         val organizationOnHold =
             OrganizationOnHoldErrorDetails.builder().appealUrl("appeal_url").build()
@@ -1129,6 +1098,37 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofLinkedBillingRequired(
                 LinkedBillingRequiredErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofOrganizationMediaUrlsDisabled() {
+        val organizationMediaUrlsDisabled =
+            OrganizationMediaUrlsDisabledErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("organizationMediaUrlsDisabled" to Optional.of(organizationMediaUrlsDisabled))
+            )
+    }
+
+    @Test
+    fun ofOrganizationMediaUrlsDisabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofOrganizationMediaUrlsDisabled(
+                OrganizationMediaUrlsDisabledErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -5708,7 +5708,6 @@ internal class ErrorDetailsTest {
                 "inferenceGeoRequired" to errorDetails.inferenceGeoRequired(),
                 "mediaDownloadFailed" to errorDetails.mediaDownloadFailed(),
                 "mediaProcessingFailed" to errorDetails.mediaProcessingFailed(),
-                "organizationMediaUrlsDisabled" to errorDetails.organizationMediaUrlsDisabled(),
                 "organizationOnHold" to errorDetails.organizationOnHold(),
                 "organizationUrlFetchDisabled" to errorDetails.organizationUrlFetchDisabled(),
                 "requestBodyEncodingInvalid" to errorDetails.requestBodyEncodingInvalid(),
@@ -5726,6 +5725,7 @@ internal class ErrorDetailsTest {
                 "linkedOrganizationSpendLimitReached" to
                     errorDetails.linkedOrganizationSpendLimitReached(),
                 "linkedBillingRequired" to errorDetails.linkedBillingRequired(),
+                "organizationMediaUrlsDisabled" to errorDetails.organizationMediaUrlsDisabled(),
                 "userProfileBillingNotAuthorized" to errorDetails.userProfileBillingNotAuthorized(),
                 "userProfileNotBillable" to errorDetails.userProfileNotBillable(),
                 "threadNotFound" to errorDetails.threadNotFound(),

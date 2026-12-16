@@ -211,7 +211,6 @@ private constructor(
     private val inferenceGeoRequired: InferenceGeoRequiredErrorDetails? = null,
     private val mediaDownloadFailed: MediaDownloadFailedErrorDetails? = null,
     private val mediaProcessingFailed: MediaProcessingFailedErrorDetails? = null,
-    private val organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails? = null,
     private val organizationOnHold: OrganizationOnHoldErrorDetails? = null,
     private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
@@ -231,6 +230,7 @@ private constructor(
         LinkedOrganizationSpendLimitReachedErrorDetails? =
         null,
     private val linkedBillingRequired: LinkedBillingRequiredErrorDetails? = null,
+    private val organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails? = null,
     private val userProfileBillingNotAuthorized: UserProfileBillingNotAuthorizedErrorDetails? =
         null,
     private val userProfileNotBillable: UserProfileNotBillableErrorDetails? = null,
@@ -443,7 +443,6 @@ private constructor(
             inferenceGeoRequired != null -> ErrorCode.INFERENCE_GEO_REQUIRED
             mediaDownloadFailed != null -> ErrorCode.MEDIA_DOWNLOAD_FAILED
             mediaProcessingFailed != null -> ErrorCode.MEDIA_PROCESSING_FAILED
-            organizationMediaUrlsDisabled != null -> ErrorCode.ORGANIZATION_MEDIA_URLS_DISABLED
             organizationOnHold != null -> ErrorCode.ORGANIZATION_ON_HOLD
             organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
@@ -461,6 +460,7 @@ private constructor(
             linkedOrganizationSpendLimitReached != null ->
                 ErrorCode.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
             linkedBillingRequired != null -> ErrorCode.LINKED_BILLING_REQUIRED
+            organizationMediaUrlsDisabled != null -> ErrorCode.ORGANIZATION_MEDIA_URLS_DISABLED
             userProfileBillingNotAuthorized != null -> ErrorCode.USER_PROFILE_BILLING_NOT_AUTHORIZED
             userProfileNotBillable != null -> ErrorCode.USER_PROFILE_NOT_BILLABLE
             threadNotFound != null -> ErrorCode.THREAD_NOT_FOUND
@@ -655,7 +655,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.of(mediaDownloadFailed.paths())
             mediaProcessingFailed != null -> Optional.of(mediaProcessingFailed.paths())
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -671,6 +670,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -851,7 +851,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -867,6 +866,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1047,7 +1047,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1063,6 +1062,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1243,7 +1243,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1259,6 +1258,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1439,7 +1439,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1455,6 +1454,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1638,7 +1638,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1654,6 +1653,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1917,13 +1917,6 @@ private constructor(
         Optional.ofNullable(mediaProcessingFailed)
 
     /**
-     * An admin of the organization has turned off URL sources in the Console, so the request cannot
-     * give an image or document by URL.
-     */
-    fun organizationMediaUrlsDisabled(): Optional<OrganizationMediaUrlsDisabledErrorDetails> =
-        Optional.ofNullable(organizationMediaUrlsDisabled)
-
-    /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
      * disabled for any other reason, such as billing, does not get this code. `appeal_url`, when
      * present, is where the organization can appeal.
@@ -2030,6 +2023,13 @@ private constructor(
      */
     fun linkedBillingRequired(): Optional<LinkedBillingRequiredErrorDetails> =
         Optional.ofNullable(linkedBillingRequired)
+
+    /**
+     * An admin of the organization has turned off URL sources in the Console, so the request cannot
+     * give an image or document by URL.
+     */
+    fun organizationMediaUrlsDisabled(): Optional<OrganizationMediaUrlsDisabledErrorDetails> =
+        Optional.ofNullable(organizationMediaUrlsDisabled)
 
     /**
      * The customer that the request's user profile represents has not authorized the caller to bill
@@ -3090,8 +3090,6 @@ private constructor(
 
     fun isMediaProcessingFailed(): Boolean = mediaProcessingFailed != null
 
-    fun isOrganizationMediaUrlsDisabled(): Boolean = organizationMediaUrlsDisabled != null
-
     fun isOrganizationOnHold(): Boolean = organizationOnHold != null
 
     fun isOrganizationUrlFetchDisabled(): Boolean = organizationUrlFetchDisabled != null
@@ -3123,6 +3121,8 @@ private constructor(
         linkedOrganizationSpendLimitReached != null
 
     fun isLinkedBillingRequired(): Boolean = linkedBillingRequired != null
+
+    fun isOrganizationMediaUrlsDisabled(): Boolean = organizationMediaUrlsDisabled != null
 
     fun isUserProfileBillingNotAuthorized(): Boolean = userProfileBillingNotAuthorized != null
 
@@ -3547,13 +3547,6 @@ private constructor(
         mediaProcessingFailed.getOrThrow("mediaProcessingFailed")
 
     /**
-     * An admin of the organization has turned off URL sources in the Console, so the request cannot
-     * give an image or document by URL.
-     */
-    fun asOrganizationMediaUrlsDisabled(): OrganizationMediaUrlsDisabledErrorDetails =
-        organizationMediaUrlsDisabled.getOrThrow("organizationMediaUrlsDisabled")
-
-    /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
      * disabled for any other reason, such as billing, does not get this code. `appeal_url`, when
      * present, is where the organization can appeal.
@@ -3658,6 +3651,13 @@ private constructor(
      */
     fun asLinkedBillingRequired(): LinkedBillingRequiredErrorDetails =
         linkedBillingRequired.getOrThrow("linkedBillingRequired")
+
+    /**
+     * An admin of the organization has turned off URL sources in the Console, so the request cannot
+     * give an image or document by URL.
+     */
+    fun asOrganizationMediaUrlsDisabled(): OrganizationMediaUrlsDisabledErrorDetails =
+        organizationMediaUrlsDisabled.getOrThrow("organizationMediaUrlsDisabled")
 
     /**
      * The customer that the request's user profile represents has not authorized the caller to bill
@@ -4742,8 +4742,6 @@ private constructor(
             mediaDownloadFailed != null -> visitor.visitMediaDownloadFailed(mediaDownloadFailed)
             mediaProcessingFailed != null ->
                 visitor.visitMediaProcessingFailed(mediaProcessingFailed)
-            organizationMediaUrlsDisabled != null ->
-                visitor.visitOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
             organizationOnHold != null -> visitor.visitOrganizationOnHold(organizationOnHold)
             organizationUrlFetchDisabled != null ->
                 visitor.visitOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
@@ -4775,6 +4773,8 @@ private constructor(
                 )
             linkedBillingRequired != null ->
                 visitor.visitLinkedBillingRequired(linkedBillingRequired)
+            organizationMediaUrlsDisabled != null ->
+                visitor.visitOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
             userProfileBillingNotAuthorized != null ->
                 visitor.visitUserProfileBillingNotAuthorized(userProfileBillingNotAuthorized)
             userProfileNotBillable != null ->
@@ -5073,7 +5073,6 @@ private constructor(
             inferenceGeoRequired != null -> inferenceGeoRequired.validate()
             mediaDownloadFailed != null -> mediaDownloadFailed.validate()
             mediaProcessingFailed != null -> mediaProcessingFailed.validate()
-            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validate()
             organizationOnHold != null -> organizationOnHold.validate()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
@@ -5091,6 +5090,7 @@ private constructor(
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validate()
             linkedBillingRequired != null -> linkedBillingRequired.validate()
+            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validate()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validate()
             userProfileNotBillable != null -> userProfileNotBillable.validate()
             threadNotFound != null -> threadNotFound.validate()
@@ -5294,7 +5294,6 @@ private constructor(
             inferenceGeoRequired != null -> inferenceGeoRequired.validity()
             mediaDownloadFailed != null -> mediaDownloadFailed.validity()
             mediaProcessingFailed != null -> mediaProcessingFailed.validity()
-            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validity()
             organizationOnHold != null -> organizationOnHold.validity()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
@@ -5312,6 +5311,7 @@ private constructor(
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validity()
             linkedBillingRequired != null -> linkedBillingRequired.validity()
+            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validity()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validity()
             userProfileNotBillable != null -> userProfileNotBillable.validity()
             threadNotFound != null -> threadNotFound.validity()
@@ -5503,7 +5503,6 @@ private constructor(
             inferenceGeoRequired == other.inferenceGeoRequired &&
             mediaDownloadFailed == other.mediaDownloadFailed &&
             mediaProcessingFailed == other.mediaProcessingFailed &&
-            organizationMediaUrlsDisabled == other.organizationMediaUrlsDisabled &&
             organizationOnHold == other.organizationOnHold &&
             organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
@@ -5519,6 +5518,7 @@ private constructor(
             linkedOrganizationBillingUnavailable == other.linkedOrganizationBillingUnavailable &&
             linkedOrganizationSpendLimitReached == other.linkedOrganizationSpendLimitReached &&
             linkedBillingRequired == other.linkedBillingRequired &&
+            organizationMediaUrlsDisabled == other.organizationMediaUrlsDisabled &&
             userProfileBillingNotAuthorized == other.userProfileBillingNotAuthorized &&
             userProfileNotBillable == other.userProfileNotBillable &&
             threadNotFound == other.threadNotFound &&
@@ -5700,7 +5700,6 @@ private constructor(
             inferenceGeoRequired,
             mediaDownloadFailed,
             mediaProcessingFailed,
-            organizationMediaUrlsDisabled,
             organizationOnHold,
             organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
@@ -5716,6 +5715,7 @@ private constructor(
             linkedOrganizationBillingUnavailable,
             linkedOrganizationSpendLimitReached,
             linkedBillingRequired,
+            organizationMediaUrlsDisabled,
             userProfileBillingNotAuthorized,
             userProfileNotBillable,
             threadNotFound,
@@ -5910,8 +5910,6 @@ private constructor(
             mediaDownloadFailed != null -> "ErrorDetails{mediaDownloadFailed=$mediaDownloadFailed}"
             mediaProcessingFailed != null ->
                 "ErrorDetails{mediaProcessingFailed=$mediaProcessingFailed}"
-            organizationMediaUrlsDisabled != null ->
-                "ErrorDetails{organizationMediaUrlsDisabled=$organizationMediaUrlsDisabled}"
             organizationOnHold != null -> "ErrorDetails{organizationOnHold=$organizationOnHold}"
             organizationUrlFetchDisabled != null ->
                 "ErrorDetails{organizationUrlFetchDisabled=$organizationUrlFetchDisabled}"
@@ -5939,6 +5937,8 @@ private constructor(
                 "ErrorDetails{linkedOrganizationSpendLimitReached=$linkedOrganizationSpendLimitReached}"
             linkedBillingRequired != null ->
                 "ErrorDetails{linkedBillingRequired=$linkedBillingRequired}"
+            organizationMediaUrlsDisabled != null ->
+                "ErrorDetails{organizationMediaUrlsDisabled=$organizationMediaUrlsDisabled}"
             userProfileBillingNotAuthorized != null ->
                 "ErrorDetails{userProfileBillingNotAuthorized=$userProfileBillingNotAuthorized}"
             userProfileNotBillable != null ->
@@ -6353,15 +6353,6 @@ private constructor(
             ofMediaProcessingFailed(MediaProcessingFailedErrorDetails.of(paths))
 
         /**
-         * An admin of the organization has turned off URL sources in the Console, so the request
-         * cannot give an image or document by URL.
-         */
-        @JvmStatic
-        fun ofOrganizationMediaUrlsDisabled(
-            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
-        ) = ErrorDetails(organizationMediaUrlsDisabled = organizationMediaUrlsDisabled)
-
-        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -6495,6 +6486,15 @@ private constructor(
         @JvmStatic
         fun ofLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails) =
             ErrorDetails(linkedBillingRequired = linkedBillingRequired)
+
+        /**
+         * An admin of the organization has turned off URL sources in the Console, so the request
+         * cannot give an image or document by URL.
+         */
+        @JvmStatic
+        fun ofOrganizationMediaUrlsDisabled(
+            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
+        ) = ErrorDetails(organizationMediaUrlsDisabled = organizationMediaUrlsDisabled)
 
         /**
          * The customer that the request's user profile represents has not authorized the caller to
@@ -8139,14 +8139,6 @@ private constructor(
         fun visitMediaProcessingFailed(mediaProcessingFailed: MediaProcessingFailedErrorDetails): T
 
         /**
-         * An admin of the organization has turned off URL sources in the Console, so the request
-         * cannot give an image or document by URL.
-         */
-        fun visitOrganizationMediaUrlsDisabled(
-            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
-        ): T
-
-        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -8260,6 +8252,14 @@ private constructor(
          * customer's user profile in the `anthropic-user-profile-id` header.
          */
         fun visitLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails): T
+
+        /**
+         * An admin of the organization has turned off URL sources in the Console, so the request
+         * cannot give an image or document by URL.
+         */
+        fun visitOrganizationMediaUrlsDisabled(
+            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
+        ): T
 
         /**
          * The customer that the request's user profile represents has not authorized the caller to
@@ -9418,9 +9418,6 @@ private constructor(
                 "media_processing_failed" -> {
                     return deserializeMediaProcessingFailed(node, json)
                 }
-                "organization_media_urls_disabled" -> {
-                    return deserializeOrganizationMediaUrlsDisabled(node, json)
-                }
                 "organization_on_hold" -> {
                     return deserializeOrganizationOnHold(node, json)
                 }
@@ -9465,6 +9462,9 @@ private constructor(
                 }
                 "linked_billing_required" -> {
                     return deserializeLinkedBillingRequired(node, json)
+                }
+                "organization_media_urls_disabled" -> {
+                    return deserializeOrganizationMediaUrlsDisabled(node, json)
                 }
                 "user_profile_billing_not_authorized" -> {
                     return deserializeUserProfileBillingNotAuthorized(node, json)
@@ -10101,15 +10101,6 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
-        private fun ObjectCodec.deserializeOrganizationMediaUrlsDisabled(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<OrganizationMediaUrlsDisabledErrorDetails>())
-                ?.let { ErrorDetails(organizationMediaUrlsDisabled = it, _json = json) }
-                ?: ErrorDetails(_json = json)
-        }
-
         private fun ObjectCodec.deserializeOrganizationOnHold(
             node: JsonNode,
             json: JsonValue,
@@ -10255,6 +10246,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<LinkedBillingRequiredErrorDetails>())?.let {
                 ErrorDetails(linkedBillingRequired = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationMediaUrlsDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrganizationMediaUrlsDisabledErrorDetails>())
+                ?.let { ErrorDetails(organizationMediaUrlsDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeUserProfileBillingNotAuthorized(
@@ -11829,8 +11829,6 @@ private constructor(
                     generator.writeObject(value.mediaDownloadFailed)
                 value.mediaProcessingFailed != null ->
                     generator.writeObject(value.mediaProcessingFailed)
-                value.organizationMediaUrlsDisabled != null ->
-                    generator.writeObject(value.organizationMediaUrlsDisabled)
                 value.organizationOnHold != null -> generator.writeObject(value.organizationOnHold)
                 value.organizationUrlFetchDisabled != null ->
                     generator.writeObject(value.organizationUrlFetchDisabled)
@@ -11859,6 +11857,8 @@ private constructor(
                     generator.writeObject(value.linkedOrganizationSpendLimitReached)
                 value.linkedBillingRequired != null ->
                     generator.writeObject(value.linkedBillingRequired)
+                value.organizationMediaUrlsDisabled != null ->
+                    generator.writeObject(value.organizationMediaUrlsDisabled)
                 value.userProfileBillingNotAuthorized != null ->
                     generator.writeObject(value.userProfileBillingNotAuthorized)
                 value.userProfileNotBillable != null ->
@@ -12201,10 +12201,6 @@ private constructor(
             @JvmField
             val MEDIA_PROCESSING_FAILED = ErrorCode(JsonField.of("media_processing_failed"))
 
-            @JvmField
-            val ORGANIZATION_MEDIA_URLS_DISABLED =
-                ErrorCode(JsonField.of("organization_media_urls_disabled"))
-
             @JvmField val ORGANIZATION_ON_HOLD = ErrorCode(JsonField.of("organization_on_hold"))
 
             @JvmField
@@ -12252,6 +12248,10 @@ private constructor(
 
             @JvmField
             val LINKED_BILLING_REQUIRED = ErrorCode(JsonField.of("linked_billing_required"))
+
+            @JvmField
+            val ORGANIZATION_MEDIA_URLS_DISABLED =
+                ErrorCode(JsonField.of("organization_media_urls_disabled"))
 
             @JvmField
             val USER_PROFILE_BILLING_NOT_AUTHORIZED =
@@ -12747,7 +12747,6 @@ private constructor(
                     "inference_geo_required" -> INFERENCE_GEO_REQUIRED
                     "media_download_failed" -> MEDIA_DOWNLOAD_FAILED
                     "media_processing_failed" -> MEDIA_PROCESSING_FAILED
-                    "organization_media_urls_disabled" -> ORGANIZATION_MEDIA_URLS_DISABLED
                     "organization_on_hold" -> ORGANIZATION_ON_HOLD
                     "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
@@ -12765,6 +12764,7 @@ private constructor(
                     "linked_organization_spend_limit_reached" ->
                         LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
                     "linked_billing_required" -> LINKED_BILLING_REQUIRED
+                    "organization_media_urls_disabled" -> ORGANIZATION_MEDIA_URLS_DISABLED
                     "user_profile_billing_not_authorized" -> USER_PROFILE_BILLING_NOT_AUTHORIZED
                     "user_profile_not_billable" -> USER_PROFILE_NOT_BILLABLE
                     "thread_not_found" -> THREAD_NOT_FOUND
@@ -12957,7 +12957,6 @@ private constructor(
             INFERENCE_GEO_REQUIRED,
             MEDIA_DOWNLOAD_FAILED,
             MEDIA_PROCESSING_FAILED,
-            ORGANIZATION_MEDIA_URLS_DISABLED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -12973,6 +12972,7 @@ private constructor(
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
             LINKED_BILLING_REQUIRED,
+            ORGANIZATION_MEDIA_URLS_DISABLED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -13160,7 +13160,6 @@ private constructor(
             INFERENCE_GEO_REQUIRED,
             MEDIA_DOWNLOAD_FAILED,
             MEDIA_PROCESSING_FAILED,
-            ORGANIZATION_MEDIA_URLS_DISABLED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -13176,6 +13175,7 @@ private constructor(
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
             LINKED_BILLING_REQUIRED,
+            ORGANIZATION_MEDIA_URLS_DISABLED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -13366,7 +13366,6 @@ private constructor(
                 INFERENCE_GEO_REQUIRED -> Value.INFERENCE_GEO_REQUIRED
                 MEDIA_DOWNLOAD_FAILED -> Value.MEDIA_DOWNLOAD_FAILED
                 MEDIA_PROCESSING_FAILED -> Value.MEDIA_PROCESSING_FAILED
-                ORGANIZATION_MEDIA_URLS_DISABLED -> Value.ORGANIZATION_MEDIA_URLS_DISABLED
                 ORGANIZATION_ON_HOLD -> Value.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
@@ -13384,6 +13383,7 @@ private constructor(
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Value.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
                 LINKED_BILLING_REQUIRED -> Value.LINKED_BILLING_REQUIRED
+                ORGANIZATION_MEDIA_URLS_DISABLED -> Value.ORGANIZATION_MEDIA_URLS_DISABLED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Value.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Value.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Value.THREAD_NOT_FOUND
@@ -13579,7 +13579,6 @@ private constructor(
                 INFERENCE_GEO_REQUIRED -> Known.INFERENCE_GEO_REQUIRED
                 MEDIA_DOWNLOAD_FAILED -> Known.MEDIA_DOWNLOAD_FAILED
                 MEDIA_PROCESSING_FAILED -> Known.MEDIA_PROCESSING_FAILED
-                ORGANIZATION_MEDIA_URLS_DISABLED -> Known.ORGANIZATION_MEDIA_URLS_DISABLED
                 ORGANIZATION_ON_HOLD -> Known.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID
@@ -13597,6 +13596,7 @@ private constructor(
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Known.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
                 LINKED_BILLING_REQUIRED -> Known.LINKED_BILLING_REQUIRED
+                ORGANIZATION_MEDIA_URLS_DISABLED -> Known.ORGANIZATION_MEDIA_URLS_DISABLED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Known.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Known.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Known.THREAD_NOT_FOUND

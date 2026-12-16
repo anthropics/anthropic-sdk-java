@@ -7,7 +7,7 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.http.Headers
 import com.anthropic.core.valueAt
 import com.anthropic.errors.AnthropicInvalidDataException
-import com.anthropic.errors.BadRequestException
+import com.anthropic.errors.PermissionDeniedException
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
@@ -17,7 +17,7 @@ import kotlin.jvm.optionals.getOrNull
  */
 class OrganizationMediaUrlsDisabledException
 private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
-    BadRequestException(headers, body, cause) {
+    PermissionDeniedException(headers, body, cause) {
 
     /**
      * `error.details` of [body].
@@ -49,7 +49,7 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
     }
 
     /** A builder for [OrganizationMediaUrlsDisabledException]. */
-    class Builder internal constructor() : BadRequestException.Builder() {
+    class Builder internal constructor() : PermissionDeniedException.Builder() {
 
         private var headers: Headers? = null
         private var body: JsonValue? = null

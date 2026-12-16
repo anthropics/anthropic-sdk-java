@@ -965,22 +965,6 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
-        (400 to "organization_mcp_servers_disabled") to
-            { headers, body, path ->
-                BetaOrganizationMcpServersDisabledException.builder()
-                    .headers(headers)
-                    .body(body)
-                    .path(path)
-                    .build()
-            },
-        (400 to "organization_media_urls_disabled") to
-            { headers, body, path ->
-                OrganizationMediaUrlsDisabledException.builder()
-                    .headers(headers)
-                    .body(body)
-                    .path(path)
-                    .build()
-            },
         (400 to "organization_not_eligible") to
             { headers, body, path ->
                 BetaOrganizationNotEligibleException.builder()
@@ -1560,6 +1544,22 @@ private val errorCodeExceptions:
         (403 to "organization_level_scoped_api_key_required") to
             { headers, body, path ->
                 BetaOrganizationLevelScopedApiKeyRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "organization_mcp_servers_disabled") to
+            { headers, body, path ->
+                BetaOrganizationMcpServersDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "organization_media_urls_disabled") to
+            { headers, body, path ->
+                OrganizationMediaUrlsDisabledException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
