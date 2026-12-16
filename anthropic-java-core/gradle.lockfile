@@ -3,7 +3,7 @@
 # This file is expected to be part of source control.
 com.facebook:ktfmt:0.61=ktfmt
 com.fasterxml.jackson.core:jackson-annotations:2.14.0=compileClasspath,dokkaHtmlGeneratorRuntimeResolver~internal,dokkaJavadocGeneratorRuntimeResolver~internal,palantir,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-com.fasterxml.jackson.core:jackson-annotations:2.18.13=jacksonPublishedRuntime
+com.fasterxml.jackson.core:jackson-annotations:2.21=jacksonPublishedRuntime
 com.fasterxml.jackson.core:jackson-core:2.14.0=compileClasspath,dokkaHtmlGeneratorRuntimeResolver~internal,dokkaJavadocGeneratorRuntimeResolver~internal,palantir,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 com.fasterxml.jackson.core:jackson-core:2.18.13=jacksonPublishedRuntime
 com.fasterxml.jackson.core:jackson-databind:2.14.0=compileClasspath,dokkaHtmlGeneratorRuntimeResolver~internal,dokkaJavadocGeneratorRuntimeResolver~internal,palantir,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
