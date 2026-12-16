@@ -88,6 +88,7 @@ kotlin-reflect-compat = { module = "org.jetbrains.kotlin:kotlin-reflect", versio
 kotlin-stdlib-compat = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin-compat-stdlib" }
 ktfmt = { module = "com.facebook:ktfmt", version = "0.61" }
 mcp = { module = "io.modelcontextprotocol.sdk:mcp", version = "1.1.1" }
+mcp-jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version = "2.21" }
 mockito-core = { module = "org.mockito:mockito-core", version = "5.23.0" }
 # The OpenTelemetry API we build against. The SDK reads the global instance with
 # `GlobalOpenTelemetry.getOrNoop` (added in 1.57.0), which never registers one as `get` does,

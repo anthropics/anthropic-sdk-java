@@ -315,6 +315,28 @@ val testModuleInfo by tasks.registering(CheckModuleInfo::class) {
     modulePath.from(jpmsModulePath)
 }
 
+// Maven usage smoke test: the MCP module with the dependency versions that Maven picks
+
+val maven: SourceSet by sourceSets.creating
+
+dependencies {
+    "mavenImplementation"(project(":anthropic-java"))
+    "mavenImplementation"(project(":anthropic-java-mcp"))
+}
+
+// `anthropic-java-mcp` requires Java 17.
+tasks.named<JavaCompile>(maven.compileJavaTaskName) { options.release.set(17) }
+
+val testMaven by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "Runs an MCP tool with the dependency versions that a Maven app gets."
+
+    mainClass.set("com.anthropic.ecosystem.maven.MavenUsageMain")
+    classpath = maven.output + mavenClasspath(listOf(":anthropic-java", ":anthropic-java-mcp"))
+
+    outputs.upToDateWhen { true }
+}
+
 // Kotlin 1.8.20 usage smoke test: compiled by kotlinc 1.8.20, then executed on JDK 8
 
 val kotlin1820Out = layout.buildDirectory.dir("kotlin-1820-classes")
@@ -391,6 +413,7 @@ tasks.test {
     dependsOn(testJava8)
     dependsOn(testJpms)
     dependsOn(testModuleInfo)
+    dependsOn(testMaven)
     dependsOn(runKotlin1820) // transitively runs compileKotlin1820
     // We defer to the tests run via the verification tasks above.
     enabled = false
