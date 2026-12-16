@@ -11,20 +11,17 @@ import io.opentelemetry.api.trace.Span
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Sets the input tokens of [usage] and, when [complete], the tokens of the compactions in its
- * iterations: a stream delivers the iterations with `message_delta`.
+ * Sets, when [complete], the tokens of the compactions in the iterations of [usage]: a stream
+ * delivers the iterations with `message_delta`.
  */
 @JvmSynthetic
 internal fun setUsageAttributes(span: Span, usage: JsonField<*>, complete: Boolean = true) {
-    // By name, so that a property that the API no longer has reads as not set. This converts the
-    // whole usage, which is small, and only for a span that records.
-    val json = usage.asKnown().getOrNull()?.let { JsonValue.from(it) }
-    if (json.at("input_tokens")?.isNull() == false) {
-        json.inputTokens()?.let { span.setAttribute(GEN_AI_USAGE_INPUT_TOKENS, it) }
-    }
     if (!complete) {
         return
     }
+    // By name, so that a property that the API no longer has reads as not set. This converts the
+    // whole usage, which is small, and only for a span that records.
+    val json = usage.asKnown().getOrNull()?.let { JsonValue.from(it) }
     val compactions =
         json.at("iterations")?.asArray()?.getOrNull().orEmpty().filter {
             it.at("type")?.asString()?.getOrNull() == "compaction"
@@ -40,10 +37,7 @@ internal fun setUsageAttributes(span: Span, usage: JsonField<*>, complete: Boole
         ?.let { span.setAttribute(ANTHROPIC_USAGE_COMPACTION_OUTPUT_TOKENS, it) }
 }
 
-/**
- * The input tokens of this usage, or of this iteration of one. The conventions define them as the
- * sum of these three.
- */
+/** The input tokens of this iteration. The conventions define them as the sum of these three. */
 private fun JsonValue?.inputTokens(): Long? =
     tokens("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 
@@ -86,6 +80,7 @@ internal val MESSAGE_START_ATTRIBUTES: Set<String> =
     setOf(
         "gen_ai.response.id",
         "gen_ai.response.model",
+        "gen_ai.usage.input_tokens",
         "gen_ai.usage.cache_write.input_tokens",
         "gen_ai.usage.cache_read.input_tokens",
         "anthropic.usage.cache_creation.ephemeral_5m_input_tokens",

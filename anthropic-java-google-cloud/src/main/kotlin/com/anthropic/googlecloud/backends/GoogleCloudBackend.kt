@@ -72,12 +72,6 @@ private constructor(
 
         private const val GATEWAY_URL = "https://claude.googleapis.com"
 
-        private const val ORGANIZATION_PATH_PREFIX = "/v1/organizations/"
-
-        private const val USER_PROFILES_PATH = "/v1/user_profiles"
-
-        private const val COMPLIANCE_PATH_PREFIX = "/v1/compliance/"
-
         @JvmStatic fun builder() = Builder()
 
         /**
@@ -116,10 +110,10 @@ private constructor(
 
     private fun isOrganizationRoute(request: HttpRequest): Boolean {
         val path = request.pathSegments.joinToString(separator = "/", prefix = "/")
-        return path.startsWith(ORGANIZATION_PATH_PREFIX) ||
-            path.startsWith(COMPLIANCE_PATH_PREFIX) ||
-            path == USER_PROFILES_PATH ||
-            path.startsWith("$USER_PROFILES_PATH/")
+        return path == "/v1/user_profiles" ||
+            path.startsWith("/v1/compliance/") ||
+            path.startsWith("/v1/organizations/") ||
+            path.startsWith("/v1/user_profiles/")
     }
 
     override fun openTelemetryPlatform(): Optional<String> = Optional.of("googlecloud")

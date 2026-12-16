@@ -100,13 +100,6 @@ internal val GEN_AI_TOOL_NAME: AttributeKey<String> = stringKey("gen_ai.tool.nam
 @get:JvmSynthetic
 internal val GEN_AI_TOOL_TYPE: AttributeKey<String> = stringKey("gen_ai.tool.type")
 
-/**
- * The `gen_ai.usage.input_tokens` attribute: all the input tokens, the cached and cache-writing
- * ones included.
- */
-@get:JvmSynthetic
-internal val GEN_AI_USAGE_INPUT_TOKENS: AttributeKey<Long> = longKey("gen_ai.usage.input_tokens")
-
 /** The values that the SDK's own code sets [GEN_AI_OPERATION_NAME] to. */
 internal object GenAiOperationNameValues {
     /** One run of a tool. */

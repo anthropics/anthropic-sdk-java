@@ -42,12 +42,12 @@ internal class CredentialResolverTest {
     fun step1ExplicitCredentialsWins(@TempDir tempDir: Path) {
         val mockProvider =
             object : AccessTokenProvider {
-                override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken =
+                override fun get(baseUrl: String, rejected: AccessToken?): AccessToken =
                     AccessToken("explicit-cred-token")
 
                 override fun getAsync(
                     baseUrl: String,
-                    forceRefresh: Boolean,
+                    rejected: AccessToken?,
                     executor: Executor,
                 ): CompletableFuture<AccessToken> =
                     CompletableFuture.completedFuture(AccessToken("explicit-cred-token"))
@@ -112,7 +112,7 @@ internal class CredentialResolverTest {
         // For oidc_federation, workspace_id goes in the jwt-bearer exchange body, not the
         // anthropic-workspace-id header, so CredentialResult.workspaceId must be null.
         assertThat(result.workspaceId).isNull()
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("config-provider-token")
         assertThat(exchangeBody).isNotNull
         assertThat(exchangeBody!!["workspace_id"]).isEqualTo("wrk_config_provider")
@@ -162,7 +162,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("config-provider-beats-env")
     }
 
@@ -216,7 +216,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("explicit-profile-token")
         assertThat(exchangeBody).isNotNull
         assertThat(exchangeBody!!["workspace_id"]).isEqualTo("wrkspc_explicit")
@@ -244,7 +244,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("env-federation-token")
     }
 
@@ -270,7 +270,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("env-federation-value-token")
     }
 
@@ -299,7 +299,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        result.provider.get("https://api.anthropic.com", false)
+        result.provider.get("https://api.anthropic.com", null)
         assertThat(exchangeBody).isNotNull
         assertThat(exchangeBody!!["workspace_id"]).isEqualTo("wrkspc_01abc")
     }
@@ -332,7 +332,7 @@ internal class CredentialResolverTest {
 
         assertThat(result).isNotNull
         assertThat(result.workspaceId).isNull()
-        result.provider.get("https://api.anthropic.com", false)
+        result.provider.get("https://api.anthropic.com", null)
         assertThat(exchangeBody).isNotNull
         assertThat(exchangeBody!!).doesNotContainKey("workspace_id")
     }
@@ -380,7 +380,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("default-profile-token")
     }
 
@@ -430,7 +430,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("active-profile-token")
     }
 
@@ -484,7 +484,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("filled-profile-token")
     }
 
@@ -541,7 +541,7 @@ internal class CredentialResolverTest {
         // For oidc_federation, workspace_id goes in the jwt-bearer exchange body, not the
         // anthropic-workspace-id header, so CredentialResult.workspaceId must be null.
         assertThat(result.workspaceId).isNull()
-        result.provider.get("https://api.anthropic.com", false)
+        result.provider.get("https://api.anthropic.com", null)
         assertThat(exchangeBody).isNotNull
         assertThat(exchangeBody!!["workspace_id"]).isEqualTo("wrkspc_from_env")
     }
@@ -596,7 +596,7 @@ internal class CredentialResolverTest {
         val result = resolver.resolve()
 
         assertThat(result).isNotNull
-        result.provider.get("https://api.anthropic.com", false)
+        result.provider.get("https://api.anthropic.com", null)
         assertThat(exchangeBody).isNotNull
         assertThat(exchangeBody!!["workspace_id"]).isEqualTo("wrkspc_file")
     }
@@ -713,7 +713,7 @@ internal class CredentialResolverTest {
 
         val result = resolver.resolve()
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
         assertThat(token.token).isEqualTo("cached-token-from-file")
     }
 
@@ -760,7 +760,7 @@ internal class CredentialResolverTest {
 
         val result = resolver.resolve()
         assertThat(result).isNotNull
-        val token = result.provider.get("https://api.anthropic.com", false, async)
+        val token = result.provider.get("https://api.anthropic.com", null, async)
         assertThat(token.token).isEqualTo("new-wif-token")
 
         val cacheFile = tempDir.resolve("credentials").resolve("write-cache-profile.json")
@@ -820,7 +820,7 @@ internal class CredentialResolverTest {
         resolver
             .resolve()
             .provider
-            .getAsync("https://api.anthropic.com", false, executor)
+            .getAsync("https://api.anthropic.com", null, executor)
             .get(1, TimeUnit.MINUTES)
 
         assertThat(writeThreadName).isCompletedWithValue("executor")
@@ -929,7 +929,7 @@ internal class CredentialResolverTest {
                 .build()
 
         val result = resolver.resolve()
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
 
         assertThat(token.token).isEqualTo("sidecar-at")
         assertThat(httpCalled).isFalse()
@@ -1044,7 +1044,7 @@ internal class CredentialResolverTest {
                 .build()
 
         val result = resolver.resolve()
-        val token = result.provider.get("https://api.anthropic.com", false)
+        val token = result.provider.get("https://api.anthropic.com", null)
 
         assertThat(token.token).isEqualTo("freshly-refreshed")
     }
@@ -1084,9 +1084,8 @@ internal class CredentialResolverTest {
             .hasMessageContaining("HTTP client required for user_oauth refresh")
     }
 
-    private fun AccessTokenProvider.get(baseUrl: String, forceRefresh: Boolean, async: Boolean) =
-        if (async) getAsync(baseUrl, forceRefresh) { it.run() }.get()
-        else get(baseUrl, forceRefresh)
+    private fun AccessTokenProvider.get(baseUrl: String, rejected: AccessToken?, async: Boolean) =
+        if (async) getAsync(baseUrl, rejected) { it.run() }.get() else get(baseUrl, rejected)
 
     private fun extractBody(request: HttpRequest): String {
         val body = request.body().getOrNull() ?: return ""

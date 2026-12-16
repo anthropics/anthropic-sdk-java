@@ -27,15 +27,8 @@ internal data class RefreshResponse(
 )
 
 /**
- * [AccessTokenProvider] backed by a user OAuth credentials cache.
- *
- * If a [clientId] is configured, this provider is capable of refreshing the access token itself:
- * when the cached token is missing, expired, or a refresh is forced, it exchanges the stored
- * refresh token for a new access token and writes the result back to the [CredentialsCache].
- *
- * If no [clientId] is configured, this provider is read-only: it returns whatever access token is
- * currently in the cache and relies on an external program (e.g. a CLI or daemon) to keep that
- * cache fresh.
+ * A refresh revokes the previous access token, so a stored token that is unexpired and not the
+ * rejected one is used as is. Without a [clientId], another program keeps the stored token fresh.
  */
 internal class UserOAuthCredentials(
     private val credentialsCache: CredentialsCache,
@@ -52,7 +45,7 @@ internal class UserOAuthCredentials(
         }
     }
 
-    override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken {
+    override fun get(baseUrl: String, rejected: AccessToken?): AccessToken {
         val record =
             credentialsCache.readRecord()
                 ?: throw AnthropicException(
@@ -78,7 +71,9 @@ internal class UserOAuthCredentials(
                         "but is missing 'refresh_token'."
                 )
 
-        if (!forceRefresh && expiresAt != null && Instant.now().isBefore(expiresAt)) {
+        if (
+            accessToken != rejected?.token && expiresAt != null && Instant.now().isBefore(expiresAt)
+        ) {
             return AccessToken(accessToken, expiresAt)
         }
 
@@ -102,7 +97,7 @@ internal class UserOAuthCredentials(
 
     override fun getAsync(
         baseUrl: String,
-        forceRefresh: Boolean,
+        rejected: AccessToken?,
         executor: Executor,
     ): CompletableFuture<AccessToken> {
         val record =
@@ -136,7 +131,9 @@ internal class UserOAuthCredentials(
                     )
                 )
 
-        if (!forceRefresh && expiresAt != null && Instant.now().isBefore(expiresAt)) {
+        if (
+            accessToken != rejected?.token && expiresAt != null && Instant.now().isBefore(expiresAt)
+        ) {
             return CompletableFuture.completedFuture(AccessToken(accessToken, expiresAt))
         }
 

@@ -7,8 +7,10 @@ import com.anthropic.core.JsonValue
 import com.anthropic.core.checkRequired
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsCallerIdentity
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsIamUserActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsPersonActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRoleActor
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRootUserActor
 import com.anthropic.models.beta.memorystores.memoryversions.BetaManagedAgentsMemoryVersionOperation
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -511,6 +513,31 @@ private constructor(
             createdBy(BetaManagedAgentsBedrockMemoryActor.ofRole(role))
 
         /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsBedrockMemoryActor.ofIamUser(iamUser)`.
+         */
+        fun createdBy(iamUser: BetaManagedAgentsIamUserActor) =
+            createdBy(BetaManagedAgentsBedrockMemoryActor.ofIamUser(iamUser))
+
+        /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsBedrockMemoryActor.ofRootUser(rootUser)`.
+         */
+        fun createdBy(rootUser: BetaManagedAgentsRootUserActor) =
+            createdBy(BetaManagedAgentsBedrockMemoryActor.ofRootUser(rootUser))
+
+        /**
+         * Alias for calling [createdBy] with the following:
+         * ```java
+         * BetaManagedAgentsRootUserActor.builder()
+         *     .arn(arn)
+         *     .build()
+         * ```
+         */
+        fun rootUserCreatedBy(arn: String) =
+            createdBy(BetaManagedAgentsRootUserActor.builder().arn(arn).build())
+
+        /**
          * The ID of the memory that this version belongs to (`mem_...`). It stays valid as a filter
          * after the memory is deleted.
          */
@@ -619,6 +646,31 @@ private constructor(
          */
         fun redactedBy(roleActor: BetaManagedAgentsRoleActor) =
             redactedBy(BetaManagedAgentsCallerIdentity.ofRoleActor(roleActor))
+
+        /**
+         * Alias for calling [redactedBy] with
+         * `BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor)`.
+         */
+        fun redactedBy(iamUserActor: BetaManagedAgentsIamUserActor) =
+            redactedBy(BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor))
+
+        /**
+         * Alias for calling [redactedBy] with
+         * `BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor)`.
+         */
+        fun redactedBy(rootUserActor: BetaManagedAgentsRootUserActor) =
+            redactedBy(BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor))
+
+        /**
+         * Alias for calling [redactedBy] with the following:
+         * ```java
+         * BetaManagedAgentsRootUserActor.builder()
+         *     .arn(arn)
+         *     .build()
+         * ```
+         */
+        fun rootUserActorRedactedBy(arn: String) =
+            redactedBy(BetaManagedAgentsRootUserActor.builder().arn(arn).build())
 
         /**
          * Sets the field to an arbitrary JSON value.

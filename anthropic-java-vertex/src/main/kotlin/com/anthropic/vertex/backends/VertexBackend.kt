@@ -85,11 +85,12 @@ private constructor(
             }
             "messages" -> {
                 if (pathSegments.size > 2) {
+                    // For now, ignore any other path segments.
                     when (pathSegments[2]) {
                         "batches" ->
                             throw AnthropicException("Batch API is not supported for Vertex.")
                         "count_tokens" -> isCountTokens = true
-                    } // For now, ignore any other path segments.
+                    }
                 }
             }
             else ->

@@ -2,6 +2,7 @@ package com.anthropic.internal.telemetry
 
 import com.anthropic.core.ClientOptions
 import com.anthropic.core.JsonField
+import com.anthropic.core.JsonValue
 import com.anthropic.core.opentelemetry.ApiCall
 import com.anthropic.helpers.BetaMessageAccumulator
 import com.anthropic.helpers.MessageAccumulator
@@ -60,9 +61,22 @@ internal class MessagesCreateRecording(
      */
     fun recordStream() {
         val accumulator = MessageAccumulator.create()
+        // A beta header adds the iterations, which the stable accumulator drops.
+        var iterations: JsonValue? = null
+        fun Message.withIterations(): Message {
+            val reported = iterations ?: return this
+            val usage = usage().toBuilder().putAdditionalProperty("iterations", reported)
+            return toBuilder().usage(usage.build()).build()
+        }
         recordStream(
             StreamedMessage<RawMessageStreamEvent>(
-                accumulate = { accumulator.accumulate(it) },
+                accumulate = {
+                    accumulator.accumulate(it)
+                    if (it.isMessageDelta()) {
+                        iterations =
+                            it.asMessageDelta().usage()._additionalProperties()["iterations"]
+                    }
+                },
                 carriesAttributes = {
                     it.isMessageStart() || it.isMessageDelta() || it.isContentBlockStart()
                 },
@@ -70,7 +84,7 @@ internal class MessagesCreateRecording(
                 isMessageStop = { it.isMessageStop() },
                 isContentBlockDelta = { it.isContentBlockDelta() },
                 setMessageAttributes = { span, ended ->
-                    accumulator.partialMessage()?.let {
+                    accumulator.partialMessage()?.withIterations()?.let {
                         span.setAllAttributes(streamedMessageAttributes(call, it, ended))
                         setUsageAttributes(span, it._usage(), ended)
                     }

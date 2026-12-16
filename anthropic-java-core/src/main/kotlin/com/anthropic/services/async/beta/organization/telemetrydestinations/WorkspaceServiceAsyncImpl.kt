@@ -6,7 +6,6 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.handlers.errorBodyHandler
 import com.anthropic.core.handlers.errorHandler
 import com.anthropic.core.handlers.jsonHandler
-import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpCallAsync
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
@@ -30,12 +29,6 @@ import kotlin.jvm.optionals.getOrNull
 
 class WorkspaceServiceAsyncImpl internal constructor(private val clientOptions: ClientOptions) :
     WorkspaceServiceAsync {
-
-    companion object {
-
-        private val DEFAULT_HEADERS =
-            Headers.builder().put("anthropic-beta", "telemetry-destinations-2026-08-11").build()
-    }
 
     private val withRawResponse by lazy { WithRawResponseImpl(clientOptions) }
 
@@ -103,7 +96,6 @@ class WorkspaceServiceAsyncImpl internal constructor(private val clientOptions: 
                     .addPathSegments("v1", "organizations", "telemetry_destinations")
                     .addPathParam("destinationId", params._pathParam(0))
                     .addPathSegments("workspaces")
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions =
@@ -157,7 +149,6 @@ class WorkspaceServiceAsyncImpl internal constructor(private val clientOptions: 
                     .addPathParam("destinationId", params._pathParam(0))
                     .addPathSegments("workspaces")
                     .addPathParam("workspaceId", params._pathParam(1))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -204,7 +195,6 @@ class WorkspaceServiceAsyncImpl internal constructor(private val clientOptions: 
                     .addPathParam("destinationId", params._pathParam(0))
                     .addPathSegments("workspaces")
                     .addPathParam("workspaceId", params._pathParam(1))
-                    .putAllHeaders(DEFAULT_HEADERS)
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)

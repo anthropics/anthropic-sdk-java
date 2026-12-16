@@ -1275,7 +1275,7 @@ internal class ApiCallSpansTest : TracingTestSupport() {
         assertThat(recorder.await(2 * OpenTelemetryContentMode.values().size)).allSatisfy {
             assertThat(it.long("anthropic.usage.compaction.input_tokens")).isEqualTo(173)
             assertThat(it.long("anthropic.usage.compaction.output_tokens")).isEqualTo(50)
-            // The usage of the Message stays what its top level says.
+            // The compactions are not part of these.
             assertThat(it.long("gen_ai.usage.input_tokens")).isEqualTo(15)
             assertThat(it.long("gen_ai.usage.output_tokens")).isEqualTo(5)
         }
@@ -1328,7 +1328,7 @@ internal class ApiCallSpansTest : TracingTestSupport() {
         val events =
             eventsWithIterations(
                 compaction(input = 100, cacheRead = 20, cacheCreation = 3, output = 40),
-                messageIteration,
+                messageIteration.replace("\"output_tokens\":5", "\"output_tokens\":7"),
             )
         stubStream(sse(*events.toTypedArray()))
 

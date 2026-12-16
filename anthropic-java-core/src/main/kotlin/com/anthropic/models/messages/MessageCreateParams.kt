@@ -18,6 +18,7 @@ import com.anthropic.core.http.QueryParams
 import com.anthropic.core.opentelemetry.SpanData
 import com.anthropic.core.opentelemetry.putField
 import com.anthropic.core.opentelemetry.putHeader
+import com.anthropic.core.opentelemetry.putSums
 import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.fasterxml.jackson.annotation.JsonAnyGetter
@@ -1580,40 +1581,6 @@ private constructor(
                             response._model().asKnown().getOrNull()?._value(),
                         )
                         .putField(
-                            AttributeKey.longKey("gen_ai.usage.cache_write.input_tokens"),
-                            response._usage().asKnown().getOrNull()?._cacheCreationInputTokens(),
-                        )
-                        .putField(
-                            AttributeKey.longKey("gen_ai.usage.cache_read.input_tokens"),
-                            response._usage().asKnown().getOrNull()?._cacheReadInputTokens(),
-                        )
-                        .putField(
-                            AttributeKey.longKey(
-                                "anthropic.usage.cache_creation.ephemeral_5m_input_tokens"
-                            ),
-                            response
-                                ._usage()
-                                .asKnown()
-                                .getOrNull()
-                                ?._cacheCreation()
-                                ?.asKnown()
-                                ?.getOrNull()
-                                ?._ephemeral5mInputTokens(),
-                        )
-                        .putField(
-                            AttributeKey.longKey(
-                                "anthropic.usage.cache_creation.ephemeral_1h_input_tokens"
-                            ),
-                            response
-                                ._usage()
-                                .asKnown()
-                                .getOrNull()
-                                ?._cacheCreation()
-                                ?.asKnown()
-                                ?.getOrNull()
-                                ?._ephemeral1hInputTokens(),
-                        )
-                        .putField(
                             AttributeKey.stringKey("anthropic.response.service_tier"),
                             response
                                 ._usage()
@@ -1623,10 +1590,6 @@ private constructor(
                                 ?.asKnown()
                                 ?.getOrNull()
                                 ?._value(),
-                        )
-                        .putField(
-                            AttributeKey.longKey("gen_ai.usage.output_tokens"),
-                            response._usage().asKnown().getOrNull()?._outputTokens(),
                         )
                         .putField(
                             AttributeKey.longKey("gen_ai.usage.reasoning.output_tokens"),
@@ -1653,6 +1616,30 @@ private constructor(
                                 ?.asKnown()
                                 ?.getOrNull()
                                 ?._value(),
+                        )
+                        .putSums(
+                            fields = mapOf("usage" to response._usage()),
+                            over = "usage.iterations",
+                            types = setOf("message", "fallback_message"),
+                            otherwise = "usage",
+                            attributes =
+                                mapOf(
+                                    "gen_ai.usage.input_tokens" to
+                                        listOf(
+                                            "input_tokens",
+                                            "cache_read_input_tokens",
+                                            "cache_creation_input_tokens",
+                                        ),
+                                    "gen_ai.usage.output_tokens" to listOf("output_tokens"),
+                                    "gen_ai.usage.cache_read.input_tokens" to
+                                        listOf("cache_read_input_tokens"),
+                                    "gen_ai.usage.cache_write.input_tokens" to
+                                        listOf("cache_creation_input_tokens"),
+                                    "anthropic.usage.cache_creation.ephemeral_5m_input_tokens" to
+                                        listOf("cache_creation.ephemeral_5m_input_tokens"),
+                                    "anthropic.usage.cache_creation.ephemeral_1h_input_tokens" to
+                                        listOf("cache_creation.ephemeral_1h_input_tokens"),
+                                ),
                         )
                         .build()
                 } else {

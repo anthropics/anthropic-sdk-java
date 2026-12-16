@@ -43,6 +43,9 @@ import java.util.Optional
  *
  * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
  *
+ * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that
+ * create, change, or delete something.
+ *
  * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
  * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
  * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to

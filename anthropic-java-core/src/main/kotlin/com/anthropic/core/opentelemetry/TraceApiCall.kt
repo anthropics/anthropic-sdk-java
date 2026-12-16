@@ -1200,6 +1200,44 @@ internal fun AttributesBuilder.putField(
 }
 
 /**
+ * Puts each of [attributes] as the sum of the integers at its paths, if there are any, in the
+ * entries of the list at [over] that have one of [types], or else in the object at [otherwise].
+ */
+@JvmSynthetic
+internal fun AttributesBuilder.putSums(
+    fields: Map<String, JsonField<*>?>,
+    over: String,
+    types: Set<String>,
+    otherwise: String,
+    attributes: Map<String, List<String>>,
+): AttributesBuilder {
+    val json = JsonValue.from(fields.mapValues { it.value?.asKnown()?.getOrNull() })
+    val entries =
+        json
+            .at(over)
+            ?.asArray()
+            ?.getOrNull()
+            .orEmpty()
+            .filter { it.at("type")?.asString()?.getOrNull() in types }
+            .ifEmpty { listOfNotNull(json.at(otherwise)) }
+    for ((attribute, paths) in attributes) {
+        val counts =
+            entries
+                .flatMap { entry -> paths.map { entry.at(it) } }
+                .mapNotNull { it?.asNumber()?.getOrNull()?.let(::integerOrNull) }
+        if (counts.isNotEmpty()) {
+            put(attribute, counts.sum())
+        }
+    }
+    return this
+}
+
+private fun JsonValue.at(path: String): JsonValue? =
+    path.split('.').fold(this) { value, name ->
+        value.asObject().getOrNull()?.get(name) ?: return null
+    }
+
+/**
  * [number] when it is a `Byte`, a `Short`, an `Int` or a `Long`, or `null`: converting a number of
  * any other class can change it.
  */

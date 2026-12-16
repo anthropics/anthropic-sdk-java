@@ -9,8 +9,10 @@ import com.anthropic.core.checkRequired
 import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsCallerIdentity
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsIamUserActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsPersonActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRoleActor
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRootUserActor
 import com.anthropic.models.beta.sessions.BetaManagedAgentsSystemContentBlock
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -261,6 +263,31 @@ private constructor(
          */
         fun sentBy(roleActor: BetaManagedAgentsRoleActor) =
             sentBy(BetaManagedAgentsCallerIdentity.ofRoleActor(roleActor))
+
+        /**
+         * Alias for calling [sentBy] with
+         * `BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor)`.
+         */
+        fun sentBy(iamUserActor: BetaManagedAgentsIamUserActor) =
+            sentBy(BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor))
+
+        /**
+         * Alias for calling [sentBy] with
+         * `BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor)`.
+         */
+        fun sentBy(rootUserActor: BetaManagedAgentsRootUserActor) =
+            sentBy(BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor))
+
+        /**
+         * Alias for calling [sentBy] with the following:
+         * ```java
+         * BetaManagedAgentsRootUserActor.builder()
+         *     .arn(arn)
+         *     .build()
+         * ```
+         */
+        fun rootUserActorSentBy(arn: String) =
+            sentBy(BetaManagedAgentsRootUserActor.builder().arn(arn).build())
 
         /**
          * Sets the field to an arbitrary JSON value.

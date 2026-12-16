@@ -203,8 +203,9 @@ internal class ComputedAttributesTest : TracingTestSupport() {
                 """"cache_creation_input_tokens": "3"""",
             ]
     )
-    fun messagesCreate_withInputTokensThatAreNoCount_recordsNoSumOfThem(property: String) {
+    fun messagesCreate_withInputTokensThatAreNoCount_sumsTheOthers(property: String) {
         val name = property.substringBefore(':')
+        val replaced = jsonMapper().readTree(MESSAGE_JSON)["usage"][name.trim('"')].asLong()
         stubMessage(MESSAGE_JSON.replace(Regex("""$name: \d+"""), property))
 
         client.messages().create(messageParams())
@@ -213,7 +214,7 @@ internal class ComputedAttributesTest : TracingTestSupport() {
         assertThat(recorder.spans).hasSize(2).allSatisfy { span ->
             assertThat(span.string("gen_ai.response.id")).isEqualTo("msg_1")
             assertThat(span.long("gen_ai.usage.output_tokens")).isEqualTo(5)
-            assertThat(attributesOf(span)).doesNotContainKey("gen_ai.usage.input_tokens")
+            assertThat(span.long("gen_ai.usage.input_tokens")).isEqualTo(15 - replaced)
         }
     }
 
@@ -273,8 +274,8 @@ internal class ComputedAttributesTest : TracingTestSupport() {
 
         assertThat(recorder.spans).hasSize(2).allSatisfy { span ->
             assertThat(span.string("gen_ai.response.id")).isEqualTo("msg_1")
-            assertThat(attributesOf(span))
-                .doesNotContainKeys("gen_ai.usage.input_tokens", "gen_ai.usage.output_tokens")
+            assertThat(span.long("gen_ai.usage.input_tokens")).isEqualTo(2 + 3)
+            assertThat(attributesOf(span)).doesNotContainKey("gen_ai.usage.output_tokens")
         }
     }
 

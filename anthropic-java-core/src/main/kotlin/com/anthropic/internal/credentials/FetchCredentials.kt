@@ -21,11 +21,12 @@ fun <T> fetchCredentials(fetch: Callable<T>): T =
         fetch.call()
     } catch (e: Exception) {
         // Not every `IOException`: the libraries also throw it for refusals and missing files.
+        // A timeout is an `InterruptedIOException`.
         val connectionFailed =
             generateSequence<Throwable>(e) { it.cause }
                 .any {
                     it is SocketException ||
-                        it is InterruptedIOException || // Timeouts.
+                        it is InterruptedIOException ||
                         it is UnknownHostException ||
                         it is SSLException
                 }

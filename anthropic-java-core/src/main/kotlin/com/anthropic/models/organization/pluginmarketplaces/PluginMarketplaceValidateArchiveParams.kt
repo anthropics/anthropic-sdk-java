@@ -42,6 +42,9 @@ import kotlin.io.path.name
  * **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope;
  * `read:org_audit` and `read:compliance_org_data` do not grant it.
  *
+ * **Rate limit:** 10 requests per minute per organization, shared by both validation endpoints.
+ * Each request also counts toward the 300 per minute that Plugins API `GET` requests share.
+ *
  * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
  * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
  * organizations only. It is not available to Claude Platform (Claude Console) organizations, or to

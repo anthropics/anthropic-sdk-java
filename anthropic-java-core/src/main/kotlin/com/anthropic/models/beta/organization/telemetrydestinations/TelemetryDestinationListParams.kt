@@ -45,10 +45,7 @@ private constructor(
      */
     fun workspaceIds(): Optional<List<String>> = Optional.ofNullable(workspaceIds)
 
-    /**
-     * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this
-     * header.
-     */
+    /** Optional header to specify the beta version(s) you want to use. */
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /** Additional headers to send with the request. */
@@ -137,10 +134,7 @@ private constructor(
             workspaceIds = (workspaceIds ?: mutableListOf()).apply { add(workspaceId) }
         }
 
-        /**
-         * This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this
-         * header.
-         */
+        /** Optional header to specify the beta version(s) you want to use. */
         fun betas(betas: List<AnthropicBeta>?) = apply { this.betas = betas?.toMutableList() }
 
         /** Alias for calling [Builder.betas] with `betas.orElse(null)`. */
@@ -283,12 +277,7 @@ private constructor(
             .apply {
                 betas?.let {
                     if (it.isNotEmpty()) {
-                        put(
-                            "anthropic-beta",
-                            it.map { it.toString() }
-                                .let { it + (listOf("telemetry-destinations-2026-08-11") - it) }
-                                .joinToString(","),
-                        )
+                        put("anthropic-beta", it.joinToString(","))
                     }
                 }
                 putAll(additionalHeaders)

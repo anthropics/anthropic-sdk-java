@@ -15,8 +15,8 @@ import kotlin.concurrent.withLock
  *
  * The sync path ([get]) blocks the first caller on refresh; others wait. The async path
  * ([getAsync]) refreshes in the background when the token is near expiry but still usable, and only
- * forces callers to wait once it crosses [mandatoryRefreshThreshold]. `forceRefresh` bypasses the
- * cache on both paths.
+ * forces callers to wait once it crosses [mandatoryRefreshThreshold]. Passing a `rejected` token
+ * bypasses the cache on both paths.
  */
 internal class CachingAccessTokenProvider(
     private val provider: AccessTokenProvider,
@@ -38,10 +38,10 @@ internal class CachingAccessTokenProvider(
     private var syncRefreshing: Boolean = false
     private var syncRefreshForce: Boolean = false
 
-    // Async refresh state: a future other async callers can join, plus whether
-    // it's a force refresh (so force callers don't accept non-force results).
+    // Async refresh state: a future other async callers can join, plus the rejected
+    // token it replaces, or null for a non-force refresh.
     private var asyncInFlight: CompletableFuture<AccessToken>? = null
-    private var asyncInFlightForce: Boolean = false
+    private var asyncInFlightRejected: AccessToken? = null
 
     private var lastAdvisoryError: Instant = Instant.EPOCH
 
@@ -54,7 +54,8 @@ internal class CachingAccessTokenProvider(
         MANDATORY,
     }
 
-    override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken {
+    override fun get(baseUrl: String, rejected: AccessToken?): AccessToken {
+        val forceRefresh = rejected != null
         lock.withLock {
             while (true) {
                 // Wait out any in-flight sync refresh that we can't bypass.
@@ -86,7 +87,7 @@ internal class CachingAccessTokenProvider(
         }
 
         try {
-            val token = provider.get(baseUrl, forceRefresh)
+            val token = provider.get(baseUrl, rejected)
             lock.withLock { storeUnsafe(token, baseUrl) }
             return token
         } finally {
@@ -108,31 +109,24 @@ internal class CachingAccessTokenProvider(
             val fallback: AccessToken,
         ) : AsyncAction()
 
-        data class Foreground(val future: CompletableFuture<AccessToken>, val force: Boolean) :
-            AsyncAction()
+        data class Foreground(val future: CompletableFuture<AccessToken>) : AsyncAction()
     }
 
     override fun getAsync(
         baseUrl: String,
-        forceRefresh: Boolean,
+        rejected: AccessToken?,
         executor: Executor,
     ): CompletableFuture<AccessToken> {
-        val action = lock.withLock { planAsyncUnsafe(baseUrl, forceRefresh, executor) }
+        val action = lock.withLock { planAsyncUnsafe(baseUrl, rejected, executor) }
         return when (action) {
             is AsyncAction.ReturnCached -> CompletableFuture.completedFuture(action.token)
             is AsyncAction.Join -> action.future
             is AsyncAction.Background -> {
-                launchAsyncRefresh(baseUrl, action.future, force = false, advisory = true, executor)
+                launchAsyncRefresh(baseUrl, action.future, null, advisory = true, executor)
                 CompletableFuture.completedFuture(action.fallback)
             }
             is AsyncAction.Foreground -> {
-                launchAsyncRefresh(
-                    baseUrl,
-                    action.future,
-                    force = action.force,
-                    advisory = false,
-                    executor,
-                )
+                launchAsyncRefresh(baseUrl, action.future, rejected, advisory = false, executor)
                 action.future
             }
         }
@@ -140,23 +134,34 @@ internal class CachingAccessTokenProvider(
 
     private fun planAsyncUnsafe(
         baseUrl: String,
-        forceRefresh: Boolean,
+        rejected: AccessToken?,
         executor: Executor,
     ): AsyncAction {
-        // Force callers: can only join another force refresh; otherwise start own.
-        if (forceRefresh) {
+        // Force callers (those with a rejected token): can only join another force refresh.
+        if (rejected != null) {
             asyncInFlight?.let { existing ->
-                if (asyncInFlightForce) return AsyncAction.Join(existing)
+                if (asyncInFlightRejected?.token == rejected.token) {
+                    return AsyncAction.Join(existing)
+                }
+                if (asyncInFlightRejected != null) {
+                    // It replaces another token, so it may return the one rejected here.
+                    return AsyncAction.Join(
+                        existing.thenCompose {
+                            if (it.token != rejected.token) CompletableFuture.completedFuture(it)
+                            else getAsync(baseUrl, rejected, executor)
+                        }
+                    )
+                }
                 // Non-force refresh in flight — we can't trust its result.
                 // chainAfter installs the new in-flight slot AND schedules the
                 // upstream call once `existing` finishes, so we Join here rather
                 // than Foreground (which would launch a second upstream call).
-                return AsyncAction.Join(chainAfter(existing, baseUrl, executor))
+                return AsyncAction.Join(chainAfter(existing, baseUrl, rejected, executor))
             }
             val future = CompletableFuture<AccessToken>()
             asyncInFlight = future
-            asyncInFlightForce = true
-            return AsyncAction.Foreground(future, force = true)
+            asyncInFlightRejected = rejected
+            return AsyncAction.Foreground(future)
         }
 
         // Non-force: consult cache.
@@ -176,7 +181,7 @@ internal class CachingAccessTokenProvider(
             if (asyncInFlight == null && canAttemptAdvisoryUnsafe()) {
                 val future = CompletableFuture<AccessToken>()
                 asyncInFlight = future
-                asyncInFlightForce = false
+                asyncInFlightRejected = null
                 return AsyncAction.Background(future, token)
             }
             return AsyncAction.ReturnCached(token)
@@ -189,8 +194,8 @@ internal class CachingAccessTokenProvider(
 
         val future = CompletableFuture<AccessToken>()
         asyncInFlight = future
-        asyncInFlightForce = false
-        return AsyncAction.Foreground(future, force = false)
+        asyncInFlightRejected = null
+        return AsyncAction.Foreground(future)
     }
 
     /**
@@ -200,16 +205,17 @@ internal class CachingAccessTokenProvider(
     private fun chainAfter(
         prior: CompletableFuture<AccessToken>,
         baseUrl: String,
+        rejected: AccessToken,
         executor: Executor,
     ): CompletableFuture<AccessToken> {
         val future = CompletableFuture<AccessToken>()
         // We set ourselves as the in-flight slot now so other force callers
         // arriving during `prior` will join us.
         asyncInFlight = future
-        asyncInFlightForce = true
+        asyncInFlightRejected = rejected
         prior
             .handle { _, _ -> }
-            .thenCompose { provider.getAsync(baseUrl, true, executor) }
+            .thenCompose { provider.getAsync(baseUrl, rejected, executor) }
             .whenCompleteAsync({ _, _ -> }, executor)
             .whenComplete { token, err ->
                 completeAsync(future, baseUrl, token, err, advisory = false)
@@ -220,13 +226,13 @@ internal class CachingAccessTokenProvider(
     private fun launchAsyncRefresh(
         baseUrl: String,
         future: CompletableFuture<AccessToken>,
-        force: Boolean,
+        rejected: AccessToken?,
         advisory: Boolean,
         executor: Executor,
     ) {
         val refresh =
             try {
-                provider.getAsync(baseUrl, force, executor)
+                provider.getAsync(baseUrl, rejected, executor)
             } catch (e: Throwable) {
                 CompletableFuture<AccessToken>().apply { completeExceptionally(e) }
             }
@@ -250,7 +256,7 @@ internal class CachingAccessTokenProvider(
             }
             if (asyncInFlight === future) {
                 asyncInFlight = null
-                asyncInFlightForce = false
+                asyncInFlightRejected = null
             }
         }
         // Complete outside the lock.

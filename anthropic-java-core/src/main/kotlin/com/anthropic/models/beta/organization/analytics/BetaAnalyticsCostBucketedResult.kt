@@ -174,7 +174,7 @@ private constructor(
      * Model that produced the usage or cost, as a model name in the form the `models[]` filter
      * accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also
      * be null on grouped rows whose usage or cost is not attributed to a specific model, such as
-     * code execution.
+     * code execution or some flat fees.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -615,7 +615,7 @@ private constructor(
          * Model that produced the usage or cost, as a model name in the form the `models[]` filter
          * accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can
          * also be null on grouped rows whose usage or cost is not attributed to a specific model,
-         * such as code execution.
+         * such as code execution or some flat fees.
          */
         fun model(model: String?) = model(JsonField.ofNullable(model))
 

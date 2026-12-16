@@ -59,10 +59,10 @@ private constructor(
      * restarting the work also starts the sandbox if none is running. If the sandbox does not
      * start, the update still succeeds. In such a session, `session.error` events report a failed
      * mount or copy, or a `working_directory` that cannot be created, and can report other causes.
-     * If the service does not support this field, the request fails, even with `null`, with a 400
-     * error that says `budget` is an unknown field, and nothing is saved. A retry does not help. To
-     * make the other changes, send the request again without this field. The session's budget then
-     * stays as it was.
+     * If the service does not support this field, the request fails with a 400 error that names
+     * `budget`, even with `null`, and nothing is saved. A retry does not help. To make the other
+     * changes, send the request again without this field. The session's budget then stays as it
+     * was.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -81,7 +81,7 @@ private constructor(
     fun metadata(): Optional<Metadata> = body.metadata()
 
     /**
-     * Human-readable session title.
+     * Human-readable session title. Null leaves the title unchanged.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -232,9 +232,9 @@ private constructor(
          * the sandbox does not start, the update still succeeds. In such a session, `session.error`
          * events report a failed mount or copy, or a `working_directory` that cannot be created,
          * and can report other causes. If the service does not support this field, the request
-         * fails, even with `null`, with a 400 error that says `budget` is an unknown field, and
-         * nothing is saved. A retry does not help. To make the other changes, send the request
-         * again without this field. The session's budget then stays as it was.
+         * fails with a 400 error that names `budget`, even with `null`, and nothing is saved. A
+         * retry does not help. To make the other changes, send the request again without this
+         * field. The session's budget then stays as it was.
          */
         fun budget(budget: BetaManagedAgentsBudgetLimit?) = apply { body.budget(budget) }
 
@@ -280,7 +280,7 @@ private constructor(
          */
         fun metadata(metadata: JsonField<Metadata>) = apply { body.metadata(metadata) }
 
-        /** Human-readable session title. */
+        /** Human-readable session title. Null leaves the title unchanged. */
         fun title(title: String?) = apply { body.title(title) }
 
         /** Alias for calling [Builder.title] with `title.orElse(null)`. */
@@ -511,9 +511,9 @@ private constructor(
          * the sandbox does not start, the update still succeeds. In such a session, `session.error`
          * events report a failed mount or copy, or a `working_directory` that cannot be created,
          * and can report other causes. If the service does not support this field, the request
-         * fails, even with `null`, with a 400 error that says `budget` is an unknown field, and
-         * nothing is saved. A retry does not help. To make the other changes, send the request
-         * again without this field. The session's budget then stays as it was.
+         * fails with a 400 error that names `budget`, even with `null`, and nothing is saved. A
+         * retry does not help. To make the other changes, send the request again without this
+         * field. The session's budget then stays as it was.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -532,7 +532,7 @@ private constructor(
         fun metadata(): Optional<Metadata> = metadata.getOptional("metadata")
 
         /**
-         * Human-readable session title.
+         * Human-readable session title. Null leaves the title unchanged.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -643,10 +643,10 @@ private constructor(
              * starts the sandbox if none is running. If the sandbox does not start, the update
              * still succeeds. In such a session, `session.error` events report a failed mount or
              * copy, or a `working_directory` that cannot be created, and can report other causes.
-             * If the service does not support this field, the request fails, even with `null`, with
-             * a 400 error that says `budget` is an unknown field, and nothing is saved. A retry
-             * does not help. To make the other changes, send the request again without this field.
-             * The session's budget then stays as it was.
+             * If the service does not support this field, the request fails with a 400 error that
+             * names `budget`, even with `null`, and nothing is saved. A retry does not help. To
+             * make the other changes, send the request again without this field. The session's
+             * budget then stays as it was.
              */
             fun budget(budget: BetaManagedAgentsBudgetLimit?) = budget(JsonField.ofNullable(budget))
 
@@ -696,7 +696,7 @@ private constructor(
              */
             fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
-            /** Human-readable session title. */
+            /** Human-readable session title. Null leaves the title unchanged. */
             fun title(title: String?) = title(JsonField.ofNullable(title))
 
             /** Alias for calling [Builder.title] with `title.orElse(null)`. */

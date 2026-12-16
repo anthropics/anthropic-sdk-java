@@ -13,8 +13,10 @@ import com.anthropic.models.beta.BetaMonetaryAmount
 import com.anthropic.models.beta.agents.BetaManagedAgentsAwsRoleExecutionIdentity
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsBedrockExecutionIdentity
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsCallerIdentity
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsIamUserActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsPersonActor
 import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRoleActor
+import com.anthropic.models.beta.bedrock.agents.BetaManagedAgentsRootUserActor
 import com.anthropic.models.beta.sessions.BetaManagedAgentsBudgetLimit
 import com.anthropic.models.beta.sessions.BetaManagedAgentsOutcomeEvaluationResource
 import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionStats
@@ -668,6 +670,31 @@ private constructor(
          */
         fun createdBy(roleActor: BetaManagedAgentsRoleActor) =
             createdBy(BetaManagedAgentsCallerIdentity.ofRoleActor(roleActor))
+
+        /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor)`.
+         */
+        fun createdBy(iamUserActor: BetaManagedAgentsIamUserActor) =
+            createdBy(BetaManagedAgentsCallerIdentity.ofIamUserActor(iamUserActor))
+
+        /**
+         * Alias for calling [createdBy] with
+         * `BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor)`.
+         */
+        fun createdBy(rootUserActor: BetaManagedAgentsRootUserActor) =
+            createdBy(BetaManagedAgentsCallerIdentity.ofRootUserActor(rootUserActor))
+
+        /**
+         * Alias for calling [createdBy] with the following:
+         * ```java
+         * BetaManagedAgentsRootUserActor.builder()
+         *     .arn(arn)
+         *     .build()
+         * ```
+         */
+        fun rootUserActorCreatedBy(arn: String) =
+            createdBy(BetaManagedAgentsRootUserActor.builder().arn(arn).build())
 
         /** ARN of the sandbox where the session's built-in tools run. */
         fun environmentId(environmentId: String) = environmentId(JsonField.of(environmentId))

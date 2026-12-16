@@ -49,6 +49,9 @@ interface VersionServiceAsync {
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
+     * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests
+     * that create, change, or delete something.
+     *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
      * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
      * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
@@ -88,7 +91,12 @@ interface VersionServiceAsync {
      * Retrieve one version of a Plugin by its ID, or the Plugin's newest version.
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
-     * or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted
+     * only while the Compliance API is enabled.
+     *
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the
+     * parent organization, if the key has no organization of its own), shared by all Plugins API
+     * `GET` and validation requests.
      *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
      * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
@@ -124,7 +132,12 @@ interface VersionServiceAsync {
      * The first item of the first page is the version the Plugin's `latest_version_id` refers to.
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
-     * or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted
+     * only while the Compliance API is enabled.
+     *
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the
+     * parent organization, if the key has no organization of its own), shared by all Plugins API
+     * `GET` and validation requests.
      *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
      * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
@@ -174,7 +187,8 @@ interface VersionServiceAsync {
      * request path, since that filename is not unique.
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
-     * or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted
+     * only while the Compliance API is enabled.
      *
      * Every read scope above (`read:plugins`, `read:org_audit`, and `read:compliance_org_data`) can
      * download the files of plugins in members' personal marketplaces, including files that
@@ -186,6 +200,10 @@ interface VersionServiceAsync {
      * while activity events are captured for the plugin's organization, and a record is not
      * guaranteed even then. The files are served whether or not the download is recorded. Downloads
      * of organization-owned plugins are not recorded.
+     *
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the
+     * parent organization, if the key has no organization of its own), shared by all Plugins API
+     * `GET` and validation requests.
      *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
      * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise

@@ -120,6 +120,30 @@ internal class BetaRefusalFallbackInterceptorStreamingTest {
     }
 
     @ParameterizedTest
+    @CsvSource(
+        "message, message message, message message fallback_message",
+        "message, compaction, message compaction fallback_message",
+        "compaction message, message, compaction message fallback_message",
+        "advisor_message message, message, advisor_message message fallback_message",
+    )
+    fun keepsEveryIterationThatAHopReports(refused: String, serving: String, expected: String) {
+        fun String.reporting(types: String): String {
+            val entries = types.split(' ').joinToString { """{"type":"$it"}""" }
+            return replace("""{"output_tokens"""", """{"iterations":[$entries],"output_tokens"""")
+        }
+        val httpClient =
+            FakeHttpClient(
+                sse(messageStart() + refusalDelta("tok_a").reporting(refused)),
+                sse(hopServing().reporting(serving)),
+            )
+
+        val events = consume(httpClient.intercepted(FALLBACK_MODEL), async = false)
+
+        val messageDelta = events.first { it.path("type").asText() == "message_delta" }
+        assertThat(iterations(messageDelta).map { it.first }).isEqualTo(expected.split(' '))
+    }
+
+    @ParameterizedTest
     @ValueSource(booleans = [false, true])
     fun buildsTheHopRequestAsAContinuation(async: Boolean) {
         val httpClient = FakeHttpClient(sse(STREAM_A), sse(STREAM_B))

@@ -28,7 +28,8 @@ private constructor(
     ) : this(errorCode, message, mutableMapOf())
 
     /**
-     * A stable identifier for the kind of warning.
+     * A stable identifier for the kind of warning. `message` says what to do, if anything. More
+     * codes may be added.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -102,7 +103,10 @@ private constructor(
                 betaPluginMarketplaceValidationPluginWarning.additionalProperties.toMutableMap()
         }
 
-        /** A stable identifier for the kind of warning. */
+        /**
+         * A stable identifier for the kind of warning. `message` says what to do, if anything. More
+         * codes may be added.
+         */
         fun errorCode(errorCode: String) = errorCode(JsonField.of(errorCode))
 
         /**

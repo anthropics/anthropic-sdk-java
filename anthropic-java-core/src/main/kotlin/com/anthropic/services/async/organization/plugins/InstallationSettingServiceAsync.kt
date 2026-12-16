@@ -42,6 +42,9 @@ interface InstallationSettingServiceAsync {
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
      *
+     * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests
+     * that create, change, or delete something.
+     *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
      * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
      * organizations only. It is not available to Claude Platform (Claude Console) organizations, or
@@ -82,7 +85,12 @@ interface InstallationSettingServiceAsync {
      * shares instead, so this path returns 404 for one.
      *
      * **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope,
-     * or a Compliance Access Key with the `read:compliance_org_data` scope.
+     * or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted
+     * only while the Compliance API is enabled.
+     *
+     * **Rate limit:** 300 requests per minute for the organization the key was created in (the
+     * parent organization, if the key has no organization of its own), shared by all Plugins API
+     * `GET` and validation requests.
      *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
      * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise
@@ -144,6 +152,9 @@ interface InstallationSettingServiceAsync {
      * repeat means the setting is already gone.
      *
      * **Accepted credentials:** an Admin API key with the `write:plugins` scope.
+     *
+     * **Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests
+     * that create, change, or delete something.
      *
      * The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request
      * without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise

@@ -38,7 +38,7 @@ internal class ExternalStorageServiceAsyncTest {
                         BetaAwsExternalStorageConfigParam.builder()
                             .accountId("111122223333")
                             .bucketName("acme-safety-retention")
-                            .region("us-east-2")
+                            .region("us-east-1")
                             .build()
                     )
                     .displayName("x")

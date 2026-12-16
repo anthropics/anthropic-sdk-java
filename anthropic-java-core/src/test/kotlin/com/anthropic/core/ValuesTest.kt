@@ -1,7 +1,9 @@
 package com.anthropic.core
 
+import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import java.util.Optional
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 
@@ -141,5 +143,53 @@ internal class ValuesTest {
         val obj = testCase.value.asObject()
 
         assertThat(obj).isEqualTo(testCase.expectedAsObject)
+    }
+
+    enum class EqualNumbersTestCase(val first: Number, val second: Number) {
+        INT_AND_LONG(10, 10L),
+        INT_AND_DOUBLE(10, 10.0),
+        FLOAT_AND_DOUBLE(1.1f, 1.1),
+        ZERO_AND_NEGATIVE_ZERO(0, -0.0),
+        LARGE_LONG_AND_DOUBLE(1L shl 60, 1152921504606846976.0),
+        NAN_AND_NAN(Double.NaN, Double.NaN),
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    fun numbersWithTheSameValueAreEqual(testCase: EqualNumbersTestCase) {
+        val first = JsonNumber.of(testCase.first)
+        val second = JsonNumber.of(testCase.second)
+
+        assertThat(first).isEqualTo(second)
+        assertThat(second).isEqualTo(first)
+        assertThat(first).hasSameHashCodeAs(second)
+    }
+
+    enum class UnequalNumbersTestCase(val first: Number, val second: Number) {
+        INT_AND_DOUBLE(10, 10.5),
+        LONGS_THAT_ROUND_TO_THE_SAME_DOUBLE(Long.MAX_VALUE, Long.MAX_VALUE - 1),
+        LONG_AND_LARGER_DOUBLE(Long.MAX_VALUE, 9223372036854775808.0),
+        NAN_AND_INFINITY(Double.NaN, Double.POSITIVE_INFINITY),
+        NAN_AND_ZERO(Double.NaN, 0),
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    fun numbersWithDifferentValuesAreNotEqual(testCase: UnequalNumbersTestCase) {
+        val first = JsonNumber.of(testCase.first)
+        val second = JsonNumber.of(testCase.second)
+
+        assertThat(first).isNotEqualTo(second)
+        assertThat(second).isNotEqualTo(first)
+    }
+
+    @Test
+    fun valueBuiltFromLongEqualsItsParsedJson() {
+        val built = JsonValue.from(mapOf("count" to 10L))
+        val json = jsonMapper().writeValueAsString(built)
+
+        val parsed = jsonMapper().readValue(json, jacksonTypeRef<JsonValue>())
+
+        assertThat(parsed).isEqualTo(built)
     }
 }

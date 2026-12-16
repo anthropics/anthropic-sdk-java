@@ -649,27 +649,27 @@ private constructor(
         private val delegate: AccessTokenProvider,
         private val cache: CredentialsCache,
     ) : AccessTokenProvider {
-        override fun get(baseUrl: String, forceRefresh: Boolean): AccessToken {
-            if (!forceRefresh) {
+        override fun get(baseUrl: String, rejected: AccessToken?): AccessToken {
+            if (rejected == null) {
                 cache.read()?.let { cached -> if (!cached.isExpired()) return cached }
             }
-            val token = delegate.get(baseUrl, forceRefresh)
+            val token = delegate.get(baseUrl, rejected)
             write(token)
             return token
         }
 
         override fun getAsync(
             baseUrl: String,
-            forceRefresh: Boolean,
+            rejected: AccessToken?,
             executor: Executor,
         ): CompletableFuture<AccessToken> {
-            if (!forceRefresh) {
+            if (rejected == null) {
                 cache.read()?.let { cached ->
                     if (!cached.isExpired()) return CompletableFuture.completedFuture(cached)
                 }
             }
             return delegate
-                .getAsync(baseUrl, forceRefresh, executor)
+                .getAsync(baseUrl, rejected, executor)
                 .thenApplyAsync(
                     { token ->
                         write(token)

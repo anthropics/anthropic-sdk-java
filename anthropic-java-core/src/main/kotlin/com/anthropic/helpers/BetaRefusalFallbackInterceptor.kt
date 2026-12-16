@@ -1071,11 +1071,10 @@ private class FallbackStreamSplicer(
             if (initialRefusal.hasPrefillClaim) toPrefillBlocks(initial.blocks) else emptyList()
         var fromModel = initial.model ?: ""
 
-        // One `message` entry per refused hop, in order — the initial stream's first. Failed hops
-        // are skipped (no usage came back); the serving hop is appended as `fallback_message` when
-        // its message_delta arrives.
+        // The entries of each refused hop, in order — the initial stream's first. Failed hops are
+        // skipped (no usage came back); the serving hop's follow when its message_delta arrives.
         val iterations =
-            mutableListOf(toMessageIterationUsage(initial.model ?: "", initialRefusal.usage))
+            hopIterations(fromModel, initialRefusal.usage, serving = false).toMutableList()
 
         for (hop in firstHop until fallbacks.size) {
             val entry = fallbacks[hop]
@@ -1153,6 +1152,7 @@ private class FallbackStreamSplicer(
                 if (hasNext) {
                     continue
                 }
+                refusal.usage.putArray("iterations").addAll(iterations)
                 // Surface the held refusal verbatim — its category/explanation and the still
                 // unredeemed credit token — and point recommended_model at the hop we last tried.
                 yield(heldRefusalDelta(refusal, model))
@@ -1184,7 +1184,7 @@ private class FallbackStreamSplicer(
             base = continuation
             partial =
                 if (hopRefusal.hasPrefillClaim) toPrefillBlocks(outcome.blocks) else emptyList()
-            iterations.add(toMessageIterationUsage(model, hopRefusal.usage))
+            iterations.addAll(hopIterations(model, hopRefusal.usage, serving = false))
             fromModel = model
             nextIndex = outcome.nextIndex
         }
@@ -1323,17 +1323,13 @@ private class FallbackStreamSplicer(
                             }
                         }
                         if (splice != null) {
-                            // Terminal hop. Replace iterations, don't append: this hop's own
-                            // message_delta self-reports a single `{type: "message"}` iteration (a
-                            // fresh non-fallback request counts itself as one message hop).
-                            // Server-side `fallbacks` relabels the whole chain instead — refused
-                            // hops as `message`, the serving hop as `fallback_message` — so
-                            // keeping the self-report would add a spurious entry.
+                            // Terminal hop. Its request doesn't know it served a chain, so its
+                            // self-report has neither the refused hops nor the `fallback_message`
+                            // label that server-side `fallbacks` gives.
                             val usage = backfill(event.path("usage") as? ObjectNode, startUsage)
-                            val entry = toFallbackIterationUsage(splice.model, usage)
                             val chain = jsonMapper.createArrayNode()
                             splice.iterations.forEach { chain.add(it.deepCopy()) }
-                            chain.add(entry)
+                            chain.addAll(hopIterations(splice.model, usage, serving = true))
                             usage.set<JsonNode>("iterations", chain)
                             event.set<JsonNode>("usage", usage)
                             val inputTransformations = startInputTransformations
@@ -1529,6 +1525,38 @@ private class FallbackStreamSplicer(
             }
         }
         return merged
+    }
+
+    /**
+     * The `usage.iterations` entries that a hop reported, plus one built from its usage when none
+     * is a model call. Only the [serving] hop's last model call is a `fallback_message`.
+     */
+    private fun hopIterations(
+        model: String,
+        usage: ObjectNode,
+        serving: Boolean,
+    ): List<ObjectNode> {
+        val entries = usage.deepCopy().path("iterations").filterIsInstance<ObjectNode>()
+        val calls =
+            entries.filter { it.path("type").asText() in setOf("message", "fallback_message") }
+        if (calls.isEmpty()) {
+            // If the hop only compacted, the counts from its message_start are the compaction's.
+            val own = usage.takeIf { entries.isEmpty() }
+            return entries.plusElement(
+                if (serving) toFallbackIterationUsage(model, own)
+                else toMessageIterationUsage(model, own)
+            )
+        }
+        for (call in calls) {
+            call.put(
+                "type",
+                if (serving && call === calls.last()) "fallback_message" else "message",
+            )
+            if (!call.hasNonNull("model")) {
+                call.put("model", model)
+            }
+        }
+        return entries
     }
 
     // --- block accumulation & prefill conversion ---

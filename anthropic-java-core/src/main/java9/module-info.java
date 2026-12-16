@@ -179,6 +179,8 @@ open module com.anthropic.core {
     exports com.anthropic.models.organization.spendlimits;
     exports com.anthropic.models.organization.spendlimits.effective;
     exports com.anthropic.models.organization.spendlimits.increaserequests;
+    exports com.anthropic.models.organization.telemetrydestinations;
+    exports com.anthropic.models.organization.telemetrydestinations.workspaces;
     exports com.anthropic.models.organization.users;
     exports com.anthropic.models.organization.workspaces;
     exports com.anthropic.models.organization.workspaces.members;
@@ -246,6 +248,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.async.organization.rbacroles;
     exports com.anthropic.services.async.organization.serviceaccounts;
     exports com.anthropic.services.async.organization.spendlimits;
+    exports com.anthropic.services.async.organization.telemetrydestinations;
     exports com.anthropic.services.async.organization.workspaces;
     exports com.anthropic.services.async.skills;
     exports com.anthropic.services.async.userprofiles;
@@ -307,6 +310,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.blocking.organization.rbacroles;
     exports com.anthropic.services.blocking.organization.serviceaccounts;
     exports com.anthropic.services.blocking.organization.spendlimits;
+    exports com.anthropic.services.blocking.organization.telemetrydestinations;
     exports com.anthropic.services.blocking.organization.workspaces;
     exports com.anthropic.services.blocking.skills;
     exports com.anthropic.services.blocking.userprofiles;

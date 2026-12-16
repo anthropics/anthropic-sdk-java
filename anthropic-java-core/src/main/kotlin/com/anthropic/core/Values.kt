@@ -30,6 +30,7 @@ import java.io.InputStream
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
+import kotlin.math.abs
 
 /**
  * A class representing a serializable JSON field.
@@ -497,7 +498,12 @@ private constructor(
     }
 }
 
-/** A [JsonValue] representing a JSON number value. */
+/**
+ * A [JsonValue] representing a JSON number value.
+ *
+ * Equality ignores whether the number is an int, long or double: `JsonNumber.of(10)` equals
+ * `JsonNumber.of(10L)` and `JsonNumber.of(10.0)`.
+ */
 class JsonNumber
 private constructor(
     @get:com.fasterxml.jackson.annotation.JsonValue @get:JvmName("value") val value: Number
@@ -508,10 +514,21 @@ private constructor(
             return true
         }
 
-        return other is JsonNumber && value == other.value
+        return other is JsonNumber &&
+            (value == other.value || toComparable() == other.toComparable())
     }
 
-    override fun hashCode() = value.hashCode()
+    override fun hashCode() = toComparable().hashCode()
+
+    private fun toComparable(): Number {
+        val number = if (value is Float) value.toString().toDouble() else value
+        return when {
+            number is Int -> number.toLong()
+            number is Double && number % 1.0 == 0.0 && abs(number) < Long.MAX_VALUE ->
+                number.toLong()
+            else -> number
+        }
+    }
 
     override fun toString() = value.toString()
 

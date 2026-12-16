@@ -468,7 +468,7 @@ internal class AnthropicBackendTest {
 
         val credentials = backend.resolveCredentials(mockHttpClient)
         assertThat(credentials).isNotNull()
-        credentials!!.provider.get("https://api.anthropic.com", false)
+        credentials!!.provider.get("https://api.anthropic.com", null)
         assertThat(exchangeBody).isNotNull
         assertThat(exchangeBody!!["workspace_id"]).isEqualTo("wrkspc_x")
     }

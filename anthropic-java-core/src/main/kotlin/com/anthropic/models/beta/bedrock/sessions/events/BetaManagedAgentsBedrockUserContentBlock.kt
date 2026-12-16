@@ -54,7 +54,8 @@ private constructor(
 
     /**
      * Document content, specified directly as base64 data or as text. Amazon Bedrock does not take
-     * a document by URL or by file ID. A base64 document must be a PDF.
+     * a document by URL or by file ID. A base64 document must be a PDF, with `media_type` set to
+     * `application/pdf`.
      */
     fun document(): Optional<BetaManagedAgentsBedrockDocumentBlock> = Optional.ofNullable(document)
 
@@ -75,7 +76,8 @@ private constructor(
 
     /**
      * Document content, specified directly as base64 data or as text. Amazon Bedrock does not take
-     * a document by URL or by file ID. A base64 document must be a PDF.
+     * a document by URL or by file ID. A base64 document must be a PDF, with `media_type` set to
+     * `application/pdf`.
      */
     fun asDocument(): BetaManagedAgentsBedrockDocumentBlock = document.getOrThrow("document")
 
@@ -227,7 +229,8 @@ private constructor(
 
         /**
          * Document content, specified directly as base64 data or as text. Amazon Bedrock does not
-         * take a document by URL or by file ID. A base64 document must be a PDF.
+         * take a document by URL or by file ID. A base64 document must be a PDF, with `media_type`
+         * set to `application/pdf`.
          */
         @JvmStatic
         fun ofDocument(document: BetaManagedAgentsBedrockDocumentBlock) =
@@ -275,7 +278,8 @@ private constructor(
 
         /**
          * Document content, specified directly as base64 data or as text. Amazon Bedrock does not
-         * take a document by URL or by file ID. A base64 document must be a PDF.
+         * take a document by URL or by file ID. A base64 document must be a PDF, with `media_type`
+         * set to `application/pdf`.
          */
         fun visitDocument(document: BetaManagedAgentsBedrockDocumentBlock): T
 
