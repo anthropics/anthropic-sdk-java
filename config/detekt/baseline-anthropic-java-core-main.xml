@@ -8,8 +8,6 @@
     <ID>CastNullableToNonNullableType:BetaRefusalFallbackInterceptor.kt$BetaRefusalFallbackInterceptor$as</ID>
     <ID>ExpressionBodySyntax:Backend.kt$Backend$return request</ID>
     <ID>ExpressionBodySyntax:Backend.kt$Backend$return response</ID>
-    <ID>ExpressionBodySyntax:FileIdentityTokenProvider.kt$FileIdentityTokenProvider$return CompletableFuture.supplyAsync { get() }</ID>
-    <ID>ExpressionBodySyntax:FileIdentityTokenProvider.kt$FileIdentityTokenProvider$return String(Files.readAllBytes(Paths.get(path))).trim()</ID>
     <ID>ExpressionBodySyntax:ProfileConfig.kt$ProfileConfig.Companion$return mapper.readValue(json, ProfileConfig::class.java)</ID>
     <ID>ForbiddenComment:JsonSchemaValidator.kt$JsonSchemaValidator$// TODO: How should duplicate names be handled? Will the generator use longer names?</ID>
     <ID>ForbiddenMethodCall:AuthorizingHttpClient.kt$AuthorizingHttpClient$thenApply { token -> buildAuthorizedRequest(request, token.token) }</ID>

@@ -14,7 +14,10 @@ import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.internal.credentials.fetchCredentials
 import com.anthropic.internal.telemetry.traceContextHeaderNames
+import com.fasterxml.jackson.core.JsonProcessingException
+import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.IOException
@@ -124,9 +127,12 @@ private constructor(
         private const val HEADER_ANTHROPIC_BETA = "anthropic-beta"
         private const val HEADER_ANTHROPIC_VERSION = "anthropic-version"
         private const val HEADER_USER_PROFILE_ID = "anthropic-user-profile-id"
+        private const val HEADER_CONTENT_LENGTH = "content-length"
         private const val HEADER_CONTENT_TYPE = "content-type"
         private const val HEADER_AUTHORIZATION = "authorization"
         private const val CONTENT_TYPE_JSON = "application/json"
+        private const val PATH_SEGMENT_COUNT_TOKENS = "count-tokens"
+        private const val COUNT_TOKENS_DEFAULT_MAX_TOKENS = 1024L
 
         /**
          * The name of the header that identifies the content type for the "payloads" of AWS
@@ -221,12 +227,14 @@ private constructor(
         when (pathSegments[1]) {
             "messages" -> {
                 if (pathSegments.size > 2) {
-                    // For now, ignore any other path segments.
                     when (pathSegments[2]) {
                         "batches" ->
                             throw AnthropicException("Batch API is not supported for Bedrock.")
-                        "count_tokens" ->
-                            throw AnthropicException("Token counting is not supported for Bedrock.")
+                        "count_tokens" -> {}
+                        else ->
+                            throw AnthropicException(
+                                "Service is not supported for Bedrock: messages/${pathSegments[2]}."
+                            )
                     }
                 }
             }
@@ -236,6 +244,7 @@ private constructor(
                 )
         }
 
+        val isCountTokens = isCountTokens(request)
         val jsonBody: ObjectNode =
             bodyToJson(jsonMapper, request.body().getOrNull())
                 ?: throw AnthropicInvalidDataException("Request has no body")
@@ -264,7 +273,7 @@ private constructor(
         }
 
         val userProfileIds = request.headers.values(HEADER_USER_PROFILE_ID)
-        if (userProfileIds.isNotEmpty() && !jsonBody.has("user_profile_id")) {
+        if (!isCountTokens && userProfileIds.isNotEmpty() && !jsonBody.has("user_profile_id")) {
             jsonBody.put("user_profile_id", userProfileIds.joinToString(", "))
         }
 
@@ -279,14 +288,47 @@ private constructor(
         return request
             .toBuilder()
             .replaceAllPathSegments("model", modelId)
-            .addPathSegment(if (isStream) "invoke-with-response-stream" else "invoke")
+            .addPathSegment(
+                when {
+                    isCountTokens -> PATH_SEGMENT_COUNT_TOKENS
+                    isStream -> "invoke-with-response-stream"
+                    else -> "invoke"
+                }
+            )
             // Bedrock takes betas, the API version and the user profile ID in the body, so the
             // headers must not be signed or sent.
             .removeHeaders(HEADER_ANTHROPIC_BETA)
             .removeHeaders(HEADER_ANTHROPIC_VERSION)
             .removeHeaders(HEADER_USER_PROFILE_ID)
-            .body(json(jsonMapper, jsonBody))
+            .body(json(jsonMapper, if (isCountTokens) countTokensBody(jsonBody) else jsonBody))
             .build()
+    }
+
+    /** Whether a request counts tokens, before or after [prepareRequest] has adapted it. */
+    private fun isCountTokens(request: HttpRequest): Boolean {
+        val pathSegments = request.pathSegments
+
+        return pathSegments.take(3) == listOf("v1", "messages", "count_tokens") ||
+            (pathSegments.firstOrNull() == "model" &&
+                pathSegments.last() == PATH_SEGMENT_COUNT_TOKENS)
+    }
+
+    private fun countTokensBody(invokeBody: ObjectNode): ObjectNode {
+        // Bedrock answers 400 if "max_tokens" is missing or is not above the thinking budget.
+        if (!invokeBody.hasNonNull("max_tokens")) {
+            val thinkingBudget = invokeBody.path("thinking").path("budget_tokens").asLong()
+
+            invokeBody.put("max_tokens", maxOf(COUNT_TOKENS_DEFAULT_MAX_TOKENS, thinkingBudget + 1))
+        }
+
+        return jsonMapper.createObjectNode().apply {
+            putObject("input")
+                .putObject("invokeModel")
+                .put(
+                    "body",
+                    Base64.getEncoder().encodeToString(jsonMapper.writeValueAsBytes(invokeBody)),
+                )
+        }
     }
 
     override fun authorizeRequest(request: HttpRequest): HttpRequest {
@@ -371,6 +413,42 @@ private constructor(
         jsonMapper.writeValueAsString(
             mapOf("type" to "error", "error" to mapOf("type" to type, "message" to message))
         )
+
+    override fun prepareResponse(request: HttpRequest, response: HttpResponse): HttpResponse {
+        if (!isCountTokens(request) || response.statusCode() !in 200..299) {
+            return prepareResponse(response)
+        }
+
+        val headers = response.headers().toBuilder().remove(HEADER_CONTENT_LENGTH).build()
+
+        return object : HttpResponse {
+            // Read on demand, so a failure to read reaches whoever reads the body.
+            private val body: ByteArray by lazy {
+                renameInputTokens(response.body().use { it.readBytes() })
+            }
+
+            override fun statusCode(): Int = response.statusCode()
+
+            override fun headers(): Headers = headers
+
+            override fun body(): InputStream = ByteArrayInputStream(body)
+
+            override fun close() = response.close()
+        }
+    }
+
+    private fun renameInputTokens(countTokensBody: ByteArray): ByteArray {
+        val json =
+            try {
+                jsonMapper.readValue(countTokensBody, ObjectNode::class.java)
+            } catch (e: JsonProcessingException) {
+                return countTokensBody
+            }
+        val inputTokens = json.remove("inputTokens") ?: return countTokensBody
+
+        json.set<JsonNode>("input_tokens", inputTokens)
+        return jsonMapper.writeValueAsBytes(json)
+    }
 
     override fun prepareResponse(response: HttpResponse): HttpResponse {
         if (

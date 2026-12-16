@@ -13,7 +13,10 @@ import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import com.github.tomakehurst.wiremock.verification.LoggedRequest
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFileAttributeView
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.atomic.AtomicBoolean
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -398,6 +401,9 @@ internal class CredentialResolutionE2ETest {
             .writeText(
                 """{"type": "oauth_token", "access_token": "$PROFILE_TOKEN", "expires_at": $expiresAt, "refresh_token": "rt-test"}"""
             )
+        // Null on Windows.
+        Files.getFileAttributeView(credentialsFile, PosixFileAttributeView::class.java)
+            ?.setPermissions(PosixFilePermissions.fromString("rw-------"))
         val config =
             ProfileConfig.builder()
                 .authentication(

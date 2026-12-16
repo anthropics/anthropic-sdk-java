@@ -27,7 +27,10 @@ interface BedrockEventServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): BedrockEventServiceAsync
 
-    /** List Session Thread Events */
+    /**
+     * Lists the thread's events. The result of a built-in tool call can be a `user.tool_result`
+     * event or an `agent.tool_result` event, so handle both.
+     */
     fun list(
         threadId: String,
         params: BedrockEventListParams,
@@ -51,7 +54,10 @@ interface BedrockEventServiceAsync {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<BedrockEventListPageAsync>
 
-    /** Stream Session Thread Events */
+    /**
+     * Streams the thread's events. The result of a built-in tool call can be a `user.tool_result`
+     * event or an `agent.tool_result` event, so handle both.
+     */
     fun streamStreaming(
         threadId: String,
         params: BedrockEventStreamParams,

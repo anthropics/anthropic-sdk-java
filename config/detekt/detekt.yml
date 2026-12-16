@@ -29,7 +29,7 @@ style:
   # would also reject typed defaults like `orElse(0)`.
   ForbiddenMethodCall:
     active: true
-    excludes: ['**/test/**']
+    excludes: ['**/test/**', '**/internal/secure*/**']
     methods:
       - value: 'java.util.concurrent.CompletionStage.thenApplyAsync(java.util.function.Function)'
         reason: 'Pass an executor: without one the stage runs on ForkJoinPool.commonPool().'
@@ -69,6 +69,70 @@ style:
         reason: 'Use com.anthropic.core.Sleeper so tests can substitute a fake.'
       - value: 'kotlin.Throwable.printStackTrace'
         reason: 'Throw or propagate; never write to stderr from library code paths implicitly.'
+      - value: 'java.nio.file.Path.toFile'
+        reason: 'Use com.anthropic.internal.securefs. To read or write a java.io.File takes no import, so ForbiddenImport does not see it.'
+      - value: 'java.nio.file.Path.toRealPath'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.lang.ProcessBuilder.<init>'
+        reason: 'Use com.anthropic.internal.secureprocess.'
+      - value: 'java.lang.Runtime.exec'
+        reason: 'Use com.anthropic.internal.secureprocess.'
+
+  # The file system is reached through `com.anthropic.internal.securefs`.
+  # A hand-written file that still has one of these imports is in the baseline until it moves over.
+  # A full name without an import is not seen.
+  ForbiddenImport:
+    active: true
+    excludes:
+      - '**/test/**'
+      - '**/internal/secure*/**'
+      - '**/anthropic-java-example/**'
+      # These two take any `Path` from a caller. It may be in another file system, such as a ZIP file.
+      - '**/core/http/HttpRequestBodies.kt'
+      - '**/core/http/PathInputStream.kt'
+    imports:
+      - value: 'java.io.File'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.File.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileInputStream'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileInputStream.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileOutputStream'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileOutputStream.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileReader'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileReader.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileWriter'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.FileWriter.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.RandomAccessFile'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.io.RandomAccessFile.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.channels.AsynchronousFileChannel'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.channels.AsynchronousFileChannel.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.channels.FileChannel'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.channels.FileChannel.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.file.FileSystems'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.file.FileSystems.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.file.Files'
+        reason: 'Use com.anthropic.internal.securefs.'
+      - value: 'java.nio.file.Files.*'
+        reason: 'Use com.anthropic.internal.securefs.'
+    # The name of a star import is the name of its package. `name` only reads the text of a path.
+    forbiddenPatterns: '^(java\.(io|nio\.channels|nio\.file)$|kotlin\.io\.path(?!\.name$))'
 
   # `TODO:`/`FIXME:`/`STOPSHIP` markers.
   ForbiddenComment:
@@ -313,7 +377,7 @@ anthropic:
   RuntimeExceptionSubclass:
     active: true
     excludes: *api_excludes
-    allowedClasses: ['AnthropicException']
+    allowedClasses: ['AnthropicException', 'SecureFsException', 'SecureProcessException']
 
   # Throwable subclasses end in `Exception`, never `Error`.
   ThrowableSubclassNaming:

@@ -168,53 +168,6 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         val EXPERIMENTAL_CLAUDE_TAG_2026_10_21 =
             AnthropicBeta(JsonField.of("experimental-claude-tag-2026-10-21"))
 
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val MESSAGE_BATCHES_2024_09_24 = AnthropicBeta(JsonField.of("message-batches-2024-09-24"))
-
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val PROMPT_CACHING_2024_07_31 = AnthropicBeta(JsonField.of("prompt-caching-2024-07-31"))
-
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val PDFS_2024_09_25 = AnthropicBeta(JsonField.of("pdfs-2024-09-25"))
-
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val TOKEN_COUNTING_2024_11_01 = AnthropicBeta(JsonField.of("token-counting-2024-11-01"))
-
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val TOKEN_EFFICIENT_TOOLS_2025_02_19 =
-            AnthropicBeta(JsonField.of("token-efficient-tools-2025-02-19"))
-
-        @Deprecated(
-            "Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14"
-        )
-        @JvmField
-        val FILES_API_2025_04_14 = AnthropicBeta(JsonField.of("files-api-2025-04-14"))
-
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val EXTENDED_CACHE_TTL_2025_04_11 =
-            AnthropicBeta(JsonField.of("extended-cache-ttl-2025-04-11"))
-
-        @Deprecated(
-            "Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02"
-        )
-        @JvmField
-        val SKILLS_2025_10_02 = AnthropicBeta(JsonField.of("skills-2025-10-02"))
-
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val CACHE_DIAGNOSIS_2026_04_07 = AnthropicBeta(JsonField.of("cache-diagnosis-2026-04-07"))
-
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        @JvmField
-        val CE_USER_MANAGEMENT_2026_07_13 =
-            AnthropicBeta(JsonField.of("ce-user-management-2026-07-13"))
-
         @JvmField
         val ADMIN_IP_ALLOWLIST_2026_10_22 =
             AnthropicBeta(JsonField.of("admin-ip-allowlist-2026-10-22"))
@@ -297,16 +250,6 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                 "message-threads-2026-08-12" -> MESSAGE_THREADS_2026_08_12
                 "analytics-usage-cost-2026-08-24" -> ANALYTICS_USAGE_COST_2026_08_24
                 "experimental-claude-tag-2026-10-21" -> EXPERIMENTAL_CLAUDE_TAG_2026_10_21
-                "message-batches-2024-09-24" -> MESSAGE_BATCHES_2024_09_24
-                "prompt-caching-2024-07-31" -> PROMPT_CACHING_2024_07_31
-                "pdfs-2024-09-25" -> PDFS_2024_09_25
-                "token-counting-2024-11-01" -> TOKEN_COUNTING_2024_11_01
-                "token-efficient-tools-2025-02-19" -> TOKEN_EFFICIENT_TOOLS_2025_02_19
-                "files-api-2025-04-14" -> FILES_API_2025_04_14
-                "extended-cache-ttl-2025-04-11" -> EXTENDED_CACHE_TTL_2025_04_11
-                "skills-2025-10-02" -> SKILLS_2025_10_02
-                "cache-diagnosis-2026-04-07" -> CACHE_DIAGNOSIS_2026_04_07
-                "ce-user-management-2026-07-13" -> CE_USER_MANAGEMENT_2026_07_13
                 "admin-ip-allowlist-2026-10-22" -> ADMIN_IP_ALLOWLIST_2026_10_22
                 "ce-claude-code-managed-settings-2026-10-06" ->
                     CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
@@ -373,30 +316,6 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         MESSAGE_THREADS_2026_08_12,
         ANALYTICS_USAGE_COST_2026_08_24,
         EXPERIMENTAL_CLAUDE_TAG_2026_10_21,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        MESSAGE_BATCHES_2024_09_24,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        PROMPT_CACHING_2024_07_31,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        PDFS_2024_09_25,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        TOKEN_COUNTING_2024_11_01,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        TOKEN_EFFICIENT_TOOLS_2025_02_19,
-        @Deprecated(
-            "Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14"
-        )
-        FILES_API_2025_04_14,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        EXTENDED_CACHE_TTL_2025_04_11,
-        @Deprecated(
-            "Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02"
-        )
-        SKILLS_2025_10_02,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        CACHE_DIAGNOSIS_2026_04_07,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        CE_USER_MANAGEMENT_2026_07_13,
         ADMIN_IP_ALLOWLIST_2026_10_22,
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         CE_CONNECTORS_2026_09_16,
@@ -463,30 +382,6 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         MESSAGE_THREADS_2026_08_12,
         ANALYTICS_USAGE_COST_2026_08_24,
         EXPERIMENTAL_CLAUDE_TAG_2026_10_21,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        MESSAGE_BATCHES_2024_09_24,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        PROMPT_CACHING_2024_07_31,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        PDFS_2024_09_25,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        TOKEN_COUNTING_2024_11_01,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        TOKEN_EFFICIENT_TOOLS_2025_02_19,
-        @Deprecated(
-            "Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14"
-        )
-        FILES_API_2025_04_14,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        EXTENDED_CACHE_TTL_2025_04_11,
-        @Deprecated(
-            "Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02"
-        )
-        SKILLS_2025_10_02,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        CACHE_DIAGNOSIS_2026_04_07,
-        @Deprecated("This value is no longer needed. Remove it from your requests.")
-        CE_USER_MANAGEMENT_2026_07_13,
         ADMIN_IP_ALLOWLIST_2026_10_22,
         CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06,
         CE_CONNECTORS_2026_09_16,
@@ -560,16 +455,6 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             MESSAGE_THREADS_2026_08_12 -> Value.MESSAGE_THREADS_2026_08_12
             ANALYTICS_USAGE_COST_2026_08_24 -> Value.ANALYTICS_USAGE_COST_2026_08_24
             EXPERIMENTAL_CLAUDE_TAG_2026_10_21 -> Value.EXPERIMENTAL_CLAUDE_TAG_2026_10_21
-            MESSAGE_BATCHES_2024_09_24 -> Value.MESSAGE_BATCHES_2024_09_24
-            PROMPT_CACHING_2024_07_31 -> Value.PROMPT_CACHING_2024_07_31
-            PDFS_2024_09_25 -> Value.PDFS_2024_09_25
-            TOKEN_COUNTING_2024_11_01 -> Value.TOKEN_COUNTING_2024_11_01
-            TOKEN_EFFICIENT_TOOLS_2025_02_19 -> Value.TOKEN_EFFICIENT_TOOLS_2025_02_19
-            FILES_API_2025_04_14 -> Value.FILES_API_2025_04_14
-            EXTENDED_CACHE_TTL_2025_04_11 -> Value.EXTENDED_CACHE_TTL_2025_04_11
-            SKILLS_2025_10_02 -> Value.SKILLS_2025_10_02
-            CACHE_DIAGNOSIS_2026_04_07 -> Value.CACHE_DIAGNOSIS_2026_04_07
-            CE_USER_MANAGEMENT_2026_07_13 -> Value.CE_USER_MANAGEMENT_2026_07_13
             ADMIN_IP_ALLOWLIST_2026_10_22 -> Value.ADMIN_IP_ALLOWLIST_2026_10_22
             CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 ->
                 Value.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06
@@ -642,16 +527,6 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             MESSAGE_THREADS_2026_08_12 -> Known.MESSAGE_THREADS_2026_08_12
             ANALYTICS_USAGE_COST_2026_08_24 -> Known.ANALYTICS_USAGE_COST_2026_08_24
             EXPERIMENTAL_CLAUDE_TAG_2026_10_21 -> Known.EXPERIMENTAL_CLAUDE_TAG_2026_10_21
-            MESSAGE_BATCHES_2024_09_24 -> Known.MESSAGE_BATCHES_2024_09_24
-            PROMPT_CACHING_2024_07_31 -> Known.PROMPT_CACHING_2024_07_31
-            PDFS_2024_09_25 -> Known.PDFS_2024_09_25
-            TOKEN_COUNTING_2024_11_01 -> Known.TOKEN_COUNTING_2024_11_01
-            TOKEN_EFFICIENT_TOOLS_2025_02_19 -> Known.TOKEN_EFFICIENT_TOOLS_2025_02_19
-            FILES_API_2025_04_14 -> Known.FILES_API_2025_04_14
-            EXTENDED_CACHE_TTL_2025_04_11 -> Known.EXTENDED_CACHE_TTL_2025_04_11
-            SKILLS_2025_10_02 -> Known.SKILLS_2025_10_02
-            CACHE_DIAGNOSIS_2026_04_07 -> Known.CACHE_DIAGNOSIS_2026_04_07
-            CE_USER_MANAGEMENT_2026_07_13 -> Known.CE_USER_MANAGEMENT_2026_07_13
             ADMIN_IP_ALLOWLIST_2026_10_22 -> Known.ADMIN_IP_ALLOWLIST_2026_10_22
             CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06 ->
                 Known.CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06

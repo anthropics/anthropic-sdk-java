@@ -24,6 +24,10 @@
 -keep,allowshrinking,allowobfuscation class com.fasterxml.jackson.core.type.TypeReference
 -keep,allowshrinking,allowobfuscation class * extends com.fasterxml.jackson.core.type.TypeReference
 
+# We call these reflectively because older versions of Jackson don't have them.
+-keep class com.fasterxml.jackson.core.StreamReadConstraints* { public *; }
+-keepclassmembers class com.fasterxml.jackson.core.JsonFactory { *** setStreamReadConstraints(...); }
+
 # Only annotations refer to these, so to a shrinker they look unused. Jackson instantiates the classes reflectively.
 -keep,allowobfuscation @interface com.anthropic.core.ExcludeMissing
 -keep,allowobfuscation class com.anthropic.core.JsonField$IsMissing { <init>(); }

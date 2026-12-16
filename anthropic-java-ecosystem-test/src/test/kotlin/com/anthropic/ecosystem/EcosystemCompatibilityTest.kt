@@ -133,6 +133,14 @@ internal class EcosystemCompatibilityTest {
     }
 
     @Test
+    fun longString() {
+        val jsonMapper = jsonMapper()
+        val json = jsonMapper.writeValueAsString("a".repeat(21_000_000))
+
+        assertThat(jsonMapper.readTree(json).asText().length).isEqualTo(21_000_000)
+    }
+
+    @Test
     fun jsonValueRoundtrip() {
         val jsonMapper = jsonMapper()
         val jsonValue =

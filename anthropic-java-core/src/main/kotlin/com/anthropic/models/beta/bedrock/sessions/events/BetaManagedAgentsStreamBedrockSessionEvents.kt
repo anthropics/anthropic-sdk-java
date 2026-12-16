@@ -969,7 +969,12 @@ private constructor(
     fun agentToolUse(): Optional<BetaManagedAgentsAgentToolUseEvent> =
         Optional.ofNullable(agentToolUse)
 
-    /** Event representing the result of an agent tool execution. */
+    /**
+     * The result of a tool call that the service ran or ended itself, such as a memory tool call,
+     * or a built-in tool call that was interrupted or denied. A call that goes to the sandbox
+     * normally gets a `user.tool_result` event instead, even when the sandbox does not start or
+     * stops answering. Clients cannot send either event.
+     */
     fun agentToolResult(): Optional<BetaManagedAgentsBedrockAgentToolResultEvent> =
         Optional.ofNullable(agentToolResult)
 
@@ -1303,7 +1308,12 @@ private constructor(
     fun asAgentToolUse(): BetaManagedAgentsAgentToolUseEvent =
         agentToolUse.getOrThrow("agentToolUse")
 
-    /** Event representing the result of an agent tool execution. */
+    /**
+     * The result of a tool call that the service ran or ended itself, such as a memory tool call,
+     * or a built-in tool call that was interrupted or denied. A call that goes to the sandbox
+     * normally gets a `user.tool_result` event instead, even when the sandbox does not start or
+     * stops answering. Clients cannot send either event.
+     */
     fun asAgentToolResult(): BetaManagedAgentsBedrockAgentToolResultEvent =
         agentToolResult.getOrThrow("agentToolResult")
 
@@ -1959,7 +1969,12 @@ private constructor(
         fun ofAgentToolUse(agentToolUse: BetaManagedAgentsAgentToolUseEvent) =
             BetaManagedAgentsStreamBedrockSessionEvents(agentToolUse = agentToolUse)
 
-        /** Event representing the result of an agent tool execution. */
+        /**
+         * The result of a tool call that the service ran or ended itself, such as a memory tool
+         * call, or a built-in tool call that was interrupted or denied. A call that goes to the
+         * sandbox normally gets a `user.tool_result` event instead, even when the sandbox does not
+         * start or stops answering. Clients cannot send either event.
+         */
         @JvmStatic
         fun ofAgentToolResult(agentToolResult: BetaManagedAgentsBedrockAgentToolResultEvent) =
             BetaManagedAgentsStreamBedrockSessionEvents(agentToolResult = agentToolResult)
@@ -2329,7 +2344,12 @@ private constructor(
         /** Event emitted when the agent invokes a built-in agent tool. */
         fun visitAgentToolUse(agentToolUse: BetaManagedAgentsAgentToolUseEvent): T
 
-        /** Event representing the result of an agent tool execution. */
+        /**
+         * The result of a tool call that the service ran or ended itself, such as a memory tool
+         * call, or a built-in tool call that was interrupted or denied. A call that goes to the
+         * sandbox normally gets a `user.tool_result` event instead, even when the sandbox does not
+         * start or stops answering. Clients cannot send either event.
+         */
         fun visitAgentToolResult(agentToolResult: BetaManagedAgentsBedrockAgentToolResultEvent): T
 
         /**

@@ -13,6 +13,10 @@ dependencies {
     // visible to consumers.
     api(libs.mcp)
 
+    // The MCP Java SDK's Jackson 3 needs newer annotations than our Jackson 2 brings. Maven picks the
+    // version declared nearest to the application, so declare it here.
+    runtimeOnly(libs.mcp.jackson.annotations)
+
     testImplementation(project(":anthropic-java-client-okhttp"))
     testImplementation(kotlin("test"))
     testImplementation(libs.assertj)

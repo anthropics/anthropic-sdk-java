@@ -40,6 +40,7 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 detekt-gradle-plugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 detekt-api = { module = "io.gitlab.arturbosch.detekt:detekt-api", version.ref = "detekt" }
 detekt-test = { module = "io.gitlab.arturbosch.detekt:detekt-test", version.ref = "detekt" }
+detekt-rules-style = { module = "io.gitlab.arturbosch.detekt:detekt-rules-style", version.ref = "detekt" }
 detekt-rules-libraries = { module = "io.gitlab.arturbosch.detekt:detekt-rules-libraries", version.ref = "detekt" }
 maven-publish-gradle-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "maven-publish" }
 # Carries both the `org.jetbrains.dokka` and `org.jetbrains.dokka-javadoc` plugins applied by the
@@ -87,6 +88,7 @@ kotlin-reflect-compat = { module = "org.jetbrains.kotlin:kotlin-reflect", versio
 kotlin-stdlib-compat = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin-compat-stdlib" }
 ktfmt = { module = "com.facebook:ktfmt", version = "0.61" }
 mcp = { module = "io.modelcontextprotocol.sdk:mcp", version = "1.1.1" }
+mcp-jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version = "2.21" }
 mockito-core = { module = "org.mockito:mockito-core", version = "5.23.0" }
 # The OpenTelemetry API we build against. The SDK reads the global instance with
 # `GlobalOpenTelemetry.getOrNoop` (added in 1.57.0), which never registers one as `get` does,

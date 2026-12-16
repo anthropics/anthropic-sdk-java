@@ -25,7 +25,10 @@ interface BedrockEventService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): BedrockEventService
 
-    /** List Session Thread Events */
+    /**
+     * Lists the thread's events. The result of a built-in tool call can be a `user.tool_result`
+     * event or an `agent.tool_result` event, so handle both.
+     */
     fun list(threadId: String, params: BedrockEventListParams): BedrockEventListPage =
         list(threadId, params, RequestOptions.none())
 
@@ -46,7 +49,10 @@ interface BedrockEventService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): BedrockEventListPage
 
-    /** Stream Session Thread Events */
+    /**
+     * Streams the thread's events. The result of a built-in tool call can be a `user.tool_result`
+     * event or an `agent.tool_result` event, so handle both.
+     */
     @MustBeClosed
     fun streamStreaming(
         threadId: String,

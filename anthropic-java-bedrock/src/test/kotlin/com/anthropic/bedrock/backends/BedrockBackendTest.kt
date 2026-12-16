@@ -4,6 +4,7 @@ import com.anthropic.backends.Backend
 import com.anthropic.client.AnthropicClient
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.client.okhttp.OkHttpClient
+import com.anthropic.core.JsonValue
 import com.anthropic.core.http.Headers
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
@@ -16,7 +17,9 @@ import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.AnthropicServiceException
+import com.anthropic.models.beta.messages.MessageCountTokensParams as BetaMessageCountTokensParams
 import com.anthropic.models.beta.messages.MessageCreateParams as BetaMessageCreateParams
+import com.anthropic.models.messages.MessageCountTokensParams
 import com.anthropic.models.messages.MessageCreateParams
 import com.fasterxml.jackson.databind.node.ObjectNode
 import com.sun.net.httpserver.HttpServer
@@ -38,12 +41,15 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketException
 import java.net.URI
+import java.security.MessageDigest
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Base64
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -58,6 +64,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledIf
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.Mockito
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
@@ -95,6 +103,17 @@ internal class BedrockBackendTest {
             """{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello"}}"""
         private const val MESSAGE_STOP = """{"type":"message_stop"}"""
         private const val THROTTLED = """{"message":"Too many requests"}"""
+        private const val SYSTEM = "Réponds en français."
+        private const val USER_MESSAGE = "こんにちは 👋"
+        private const val TOOL_NAME = "get_weather"
+
+        /** The fields of the JSON that [CountTokensCall] asks to count, but for the model. */
+        private const val COUNTED_JSON =
+            """
+            "system":"$SYSTEM",
+            "messages":[{"role":"user","content":"$USER_MESSAGE"}],
+            "tools":[{"name":"$TOOL_NAME","input_schema":{"type":"object"}}]
+            """
 
         // The names of the system properties recognised by AWS when resolving
         // credentials. The AWS SDK does not provide public constants for these
@@ -106,6 +125,42 @@ internal class BedrockBackendTest {
 
         private const val ENV_API_KEY = "AWS_BEARER_TOKEN_BEDROCK"
         private const val ENV_BASE_URL = "ANTHROPIC_BEDROCK_BASE_URL"
+
+        private val COUNT_TOKENS_PARAMS =
+            MessageCountTokensParams.builder()
+                .model(MODEL_ID)
+                .system(SYSTEM)
+                .messages(
+                    JsonValue.from(listOf(mapOf("role" to "user", "content" to USER_MESSAGE)))
+                )
+                .tools(
+                    JsonValue.from(
+                        listOf(
+                            mapOf("name" to TOOL_NAME, "input_schema" to mapOf("type" to "object"))
+                        )
+                    )
+                )
+                .putAdditionalHeader("anthropic-version", ANTHROPIC_VERSION)
+                .build()
+
+        private val BETA_COUNT_TOKENS_PARAMS =
+            BetaMessageCountTokensParams.builder()
+                .model(MODEL_ID)
+                .system(SYSTEM)
+                .messages(
+                    JsonValue.from(listOf(mapOf("role" to "user", "content" to USER_MESSAGE)))
+                )
+                .tools(
+                    JsonValue.from(
+                        listOf(
+                            mapOf("name" to TOOL_NAME, "input_schema" to mapOf("type" to "object"))
+                        )
+                    )
+                )
+                .addBeta("b1")
+                .addBeta("b2")
+                .putAdditionalHeader("anthropic-version", ANTHROPIC_VERSION)
+                .build()
 
         private val hasRegionInEnvironment by lazy {
             try {
@@ -124,6 +179,40 @@ internal class BedrockBackendTest {
                 false
             }
         }
+    }
+
+    /** A way to count the same tokens, and the InvokeModel body that it asks Bedrock to count. */
+    enum class CountTokensCall(val countedJson: String, val count: (AnthropicClient) -> Long) {
+        SYNC(
+            """{"anthropic_version":"$ANTHROPIC_VERSION","max_tokens":1024,$COUNTED_JSON}""",
+            { it.messages().countTokens(COUNT_TOKENS_PARAMS).inputTokens() },
+        ),
+        ASYNC(
+            SYNC.countedJson,
+            { it.async().messages().countTokens(COUNT_TOKENS_PARAMS).get().inputTokens() },
+        ),
+        BETA_SYNC(
+            """
+            {
+              "anthropic_version":"$ANTHROPIC_VERSION",
+              "anthropic_beta":["b1","b2"],
+              "max_tokens":1024,
+              $COUNTED_JSON
+            }
+            """,
+            { it.beta().messages().countTokens(BETA_COUNT_TOKENS_PARAMS).inputTokens() },
+        ),
+        BETA_ASYNC(
+            BETA_SYNC.countedJson,
+            {
+                it.async()
+                    .beta()
+                    .messages()
+                    .countTokens(BETA_COUNT_TOKENS_PARAMS)
+                    .get()
+                    .inputTokens()
+            },
+        ),
     }
 
     @BeforeEach
@@ -571,23 +660,86 @@ internal class BedrockBackendTest {
     }
 
     @Test
-    fun prepareRequestMessagesCountTokensNotSupported() {
+    fun prepareRequestMessagesCountTokens() {
         initEnv()
         val backend = BedrockBackend.fromEnv()
-        val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "count_tokens")
+        val request =
+            createRequest(
+                """{"model":"$MODEL_ID","stream":false,$COUNTED_JSON}""",
+                "v1",
+                "messages",
+                "count_tokens",
+            )
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
+
+        assertThat(preparedRequest.pathSegments).containsExactly("model", MODEL_ID, "count-tokens")
+        assertThat(preparedRequest.headers.values("anthropic-version")).isEmpty()
+        assertThat(preparedRequest.body().get().contentType()).isEqualTo("application/json")
+        assertThat(countedBody(preparedRequest))
+            .isEqualTo(parseJson(CountTokensCall.SYNC.countedJson))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value =
+            [
+                """{"max_tokens":1} | 1""",
+                """{"max_tokens":1,"thinking":{"type":"enabled","budget_tokens":2048}} | 1""",
+                """{"max_tokens":null} | 1024""",
+                """{"thinking":{"type":"enabled","budget_tokens":2048}} | 2049""",
+                """{"thinking":{"type":"enabled","budget_tokens":1024}} | 1025""",
+                """{"thinking":{"type":"enabled","budget_tokens":1023}} | 1024""",
+                """{"thinking":{"type":"adaptive"}} | 1024""",
+                """{"thinking":{"type":"disabled"}} | 1024""",
+            ],
+    )
+    fun prepareRequestMessagesCountTokensMaxTokens(body: String, maxTokens: Int) {
+        initEnv()
+        val backend = BedrockBackend.fromEnv()
+        val request =
+            createRequest(
+                parseJson(body).put("model", MODEL_ID).toString(),
+                "v1",
+                "messages",
+                "count_tokens",
+            )
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
+
+        assertThat(countedBody(preparedRequest).get("max_tokens").asInt()).isEqualTo(maxTokens)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = [MODEL_ARN, "a;b"])
+    fun prepareRequestMessagesCountTokensModelStaysOnePathSegment(model: String) {
+        initEnv()
+        val backend = BedrockBackend.fromEnv()
+        val request = createRequest("""{"model":"$model"}""", "v1", "messages", "count_tokens")
+        val preparedRequest = backend.prepareRequest(request, emptyMap())
+
+        assertThat(preparedRequest.pathSegments).containsExactly("model", model, "count-tokens")
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["", ";x", ".", "..", "..;x"])
+    fun prepareRequestMessagesCountTokensModelEmptyOrDotSegmentThrows(model: String) {
+        initEnv()
+        val backend = BedrockBackend.fromEnv()
+        val request = createRequest("""{"model":"$model"}""", "v1", "messages", "count_tokens")
 
         assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
-            .isExactlyInstanceOf(AnthropicException::class.java)
-            .hasMessageStartingWith("Token counting is not supported")
+            .isExactlyInstanceOf(IllegalStateException::class.java)
     }
 
     @Test
-    fun prepareRequestMessagesOtherEndpointsIgnored() {
+    fun prepareRequestMessagesOtherEndpointsNotSupported() {
         initEnv()
         val backend = BedrockBackend.fromEnv()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "new_endpoint")
 
-        assertThatNoException().isThrownBy { backend.prepareRequest(request, emptyMap()) }
+        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
+            .isExactlyInstanceOf(AnthropicException::class.java)
+            .hasMessageContaining("messages/new_endpoint")
     }
 
     @Test
@@ -1578,6 +1730,199 @@ internal class BedrockBackendTest {
         }
     }
 
+    @Test
+    fun prepareResponseCountTokensRenamesInputTokens() {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+        val response = JsonResponse(200, """{"inputTokens":42,"other":"kept"}""")
+
+        val preparedResponse = backend.prepareResponse(countTokensRequest(backend), response)
+
+        assertThat(preparedResponse.statusCode()).isEqualTo(200)
+        assertThat(preparedResponse.headers().values("content-type"))
+            .containsExactly("application/json")
+        assertThat(preparedResponse.headers().values("content-length")).isEmpty()
+        assertThat(parseJson(String(preparedResponse.body().readBytes())))
+            .isEqualTo(parseJson("""{"input_tokens":42,"other":"kept"}"""))
+        preparedResponse.close()
+        assertThat(response.isClosed).isTrue()
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["""{"input_tokens":42}""", "[42]", "not JSON", ""])
+    fun prepareResponseCountTokensLeavesOtherBodiesUnchanged(body: String) {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+        val response = JsonResponse(200, body)
+
+        val preparedResponse = backend.prepareResponse(countTokensRequest(backend), response)
+
+        assertThat(String(preparedResponse.body().readBytes())).isEqualTo(body)
+    }
+
+    @Test
+    fun prepareResponseCountTokensReadFailureFailsTheReadOfTheBody() {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+        val failure = IOException("Connection reset")
+        val response =
+            object : HttpResponse by JsonResponse(200, "") {
+                override fun body(): InputStream =
+                    object : InputStream() {
+                        override fun read(): Int = throw failure
+                    }
+            }
+
+        val preparedResponse = backend.prepareResponse(countTokensRequest(backend), response)
+
+        assertThatThrownBy { preparedResponse.body() }.isSameAs(failure)
+    }
+
+    @Test
+    fun prepareResponseCountTokensLeavesErrorsUnchanged() {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+        val response = JsonResponse(400, """{"inputTokens":42}""")
+
+        assertThat(backend.prepareResponse(countTokensRequest(backend), response))
+            .isSameAs(response)
+    }
+
+    @Test
+    fun prepareResponseLeavesResponsesToOtherRequestsUnchanged() {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+        val request =
+            backend.prepareRequest(
+                createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages"),
+                emptyMap(),
+            )
+        val response = JsonResponse(200, """{"inputTokens":42}""")
+
+        assertThat(backend.prepareResponse(request, response)).isSameAs(response)
+    }
+
+    @Test
+    fun requestWithTheBedrockQualifierIsNotACountTokensRequest() {
+        val backend = BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1).build()
+        val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "things", "count-tokens")
+        val response = JsonResponse(200, """{"inputTokens":42}""")
+
+        val preparedRequest = backend.prepareRequest(request, mapOf("bedrock" to "true"))
+
+        assertThat(preparedRequest.pathSegments).isEqualTo(request.pathSegments)
+        assertThat(preparedRequest.body()).isEqualTo(request.body())
+        assertThat(backend.prepareResponse(preparedRequest, response)).isSameAs(response)
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    fun countTokens(call: CountTokensCall) {
+        withBedrockServer(200 to """{"inputTokens":42}""") { client, requests ->
+            assertThat(call.count(client)).isEqualTo(42)
+
+            val request = requests.single()
+            assertThat(request.method).isEqualTo("POST")
+            assertThat(request.url).isEqualTo("/model/$MODEL_ID/count-tokens")
+            assertThat(request.headers.values("content-type")).containsExactly("application/json")
+            assertThat(request.headers.values("authorization")).containsExactly("Bearer $API_KEY")
+            assertThat(request.headers.names().map { it.lowercase() })
+                .doesNotContain(
+                    "anthropic-beta",
+                    "anthropic-version",
+                    "x-amz-date",
+                    "x-amz-content-sha256",
+                )
+            assertThat(countedBody(request.body)).isEqualTo(parseJson(call.countedJson))
+        }
+    }
+
+    @Test
+    fun countTokensLeavesOutTheUserProfileId() {
+        val params = COUNT_TOKENS_PARAMS.toBuilder().userProfileId("uprof_header").build()
+
+        withBedrockServer(200 to """{"inputTokens":42}""") { client, requests ->
+            assertThat(client.messages().countTokens(params).inputTokens()).isEqualTo(42)
+
+            val request = requests.single()
+            assertThat(request.headers.names().map { it.lowercase() })
+                .doesNotContain("anthropic-user-profile-id")
+            assertThat(countedBody(request.body))
+                .isEqualTo(parseJson(CountTokensCall.SYNC.countedJson))
+        }
+    }
+
+    @Test
+    fun countTokensKeepsAUserProfileIdSetInTheBody() {
+        val params =
+            COUNT_TOKENS_PARAMS.toBuilder()
+                .userProfileId("uprof_header")
+                .putAdditionalBodyProperty("user_profile_id", JsonValue.from("uprof_body"))
+                .build()
+
+        withBedrockServer(200 to """{"inputTokens":42}""") { client, requests ->
+            assertThat(client.messages().countTokens(params).inputTokens()).isEqualTo(42)
+
+            val request = requests.single()
+            assertThat(request.headers.names().map { it.lowercase() })
+                .doesNotContain("anthropic-user-profile-id")
+            assertThat(countedBody(request.body))
+                .isEqualTo(
+                    parseJson(CountTokensCall.SYNC.countedJson).put("user_profile_id", "uprof_body")
+                )
+        }
+    }
+
+    @Test
+    fun countTokensSignsTheBodyThatItSends() {
+        val backend =
+            BedrockBackend.builder()
+                .awsCredentials(
+                    AwsBasicCredentials.create(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)
+                )
+                .region(Region.US_EAST_1)
+
+        withBedrockServer(200 to """{"inputTokens":42}""", backend = backend) { client, requests ->
+            assertThat(CountTokensCall.SYNC.count(client)).isEqualTo(42)
+
+            val request = requests.single()
+            val bodyHash =
+                MessageDigest.getInstance("SHA-256").digest(request.body).joinToString("") {
+                    "%02x".format(it)
+                }
+            assertThat(countedBody(request.body))
+                .isEqualTo(parseJson(CountTokensCall.SYNC.countedJson))
+            assertThat(request.headers.values("x-amz-content-sha256")).containsExactly(bodyHash)
+            val authorization = request.headers.values("authorization").single()
+            val signedHeaders =
+                authorization.substringAfter("SignedHeaders=").substringBefore(",").split(";")
+            assertThat(authorization)
+                .startsWith("AWS4-HMAC-SHA256 Credential=$AWS_ACCESS_KEY_ID/")
+                .contains("/$AWS_REGION/bedrock/aws4_request")
+            assertThat(signedHeaders).contains("host", "content-type", "x-amz-content-sha256")
+        }
+    }
+
+    @Test
+    fun countTokensThrowsTheErrorOfBedrock() {
+        val message = "The provided model doesn't support counting tokens."
+        val body = """{"message":"$message"}"""
+
+        withBedrockServer(400 to body) { client, _ ->
+            assertThatThrownBy { CountTokensCall.SYNC.count(client) }
+                .isInstanceOfSatisfying(AnthropicServiceException::class.java) {
+                    assertThat(it.statusCode()).isEqualTo(400)
+                    assertThat(it.body()).isEqualTo(JsonValue.from(mapOf("message" to message)))
+                }
+        }
+    }
+
+    @Test
+    fun countTokensRetriesWithTheSameBody() {
+        withBedrockServer(503 to "{}", 200 to """{"inputTokens":42}""") { client, requests ->
+            assertThat(CountTokensCall.SYNC.count(client)).isEqualTo(42)
+
+            val countedBody = parseJson(CountTokensCall.SYNC.countedJson)
+            assertThat(requests.map { countedBody(it.body) })
+                .containsExactly(countedBody, countedBody)
+        }
+    }
+
     /**
      * Initializes the environment to simulate the presence of AWS authentication and region values
      * that can be resolved into the credentials of the backend.
@@ -1798,6 +2143,103 @@ internal class BedrockBackendTest {
             .addPathSegments(*pathSegments)
             .apply { jsonData?.let { body(json(jsonMapper(), parseJson(it))) } }
             .build()
+
+    private fun countTokensRequest(backend: BedrockBackend): HttpRequest =
+        backend.prepareRequest(
+            createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "count_tokens"),
+            emptyMap(),
+        )
+
+    private fun countedBody(countTokensRequest: HttpRequest): ObjectNode =
+        countedBody(
+            ByteArrayOutputStream()
+                .also { countTokensRequest.body().get().writeTo(it) }
+                .toByteArray()
+        )
+
+    /**
+     * Returns the InvokeModel body that [countTokensBody], the body of a CountTokens request, asks
+     * Bedrock to count, after checking that it holds nothing else.
+     */
+    private fun countedBody(countTokensBody: ByteArray): ObjectNode {
+        val json = parseJson(String(countTokensBody))
+        val base64 = json.path("input").path("invokeModel").path("body").textValue()
+        val countedBody = Base64.getDecoder().decode(base64)
+
+        assertThat(json).isEqualTo(parseJson("""{"input":{"invokeModel":{"body":"$base64"}}}"""))
+        assertThat(base64).isEqualTo(Base64.getEncoder().encodeToString(countedBody))
+        return parseJson(String(countedBody))
+    }
+
+    private class JsonResponse(private val statusCode: Int, private val json: String) :
+        HttpResponse {
+        var isClosed = false
+            private set
+
+        override fun statusCode(): Int = statusCode
+
+        override fun headers(): Headers =
+            Headers.builder()
+                .put("content-type", "application/json")
+                .put("content-length", json.toByteArray().size.toString())
+                .build()
+
+        override fun body(): InputStream = ByteArrayInputStream(json.toByteArray())
+
+        override fun close() {
+            isClosed = true
+        }
+    }
+
+    private class ReceivedRequest(
+        val method: String,
+        val url: String,
+        val headers: Headers,
+        val body: ByteArray,
+    )
+
+    /**
+     * Runs [block] with a client of [backend] that sends its requests to a local server, and with
+     * the requests that the server has received. The server answers them with [responses], each a
+     * status code and a JSON body, in turn.
+     */
+    private fun withBedrockServer(
+        vararg responses: Pair<Int, String>,
+        backend: BedrockBackend.Builder =
+            BedrockBackend.builder().apiKey(API_KEY).region(Region.US_EAST_1),
+        block: (client: AnthropicClient, requests: List<ReceivedRequest>) -> Unit,
+    ) {
+        val remainingResponses = ConcurrentLinkedQueue(responses.asList())
+        val requests = CopyOnWriteArrayList<ReceivedRequest>()
+        val address = InetAddress.getLoopbackAddress()
+        val server = HttpServer.create(InetSocketAddress(address, 0), 0)
+        server.createContext("/") { exchange ->
+            requests +=
+                ReceivedRequest(
+                    exchange.requestMethod,
+                    exchange.requestURI.toString(),
+                    Headers.builder().putAll(exchange.requestHeaders).build(),
+                    exchange.requestBody.readBytes(),
+                )
+            val (statusCode, json) = remainingResponses.remove()
+            val body = json.toByteArray()
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.responseHeaders.add("Retry-After-Ms", "1")
+            exchange.sendResponseHeaders(statusCode, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        server.start()
+        val baseUrl =
+            URI("http", null, address.hostAddress, server.address.port, null, null, null).toString()
+        val client =
+            AnthropicOkHttpClient.builder().backend(backend.baseUrl(baseUrl).build()).build()
+        try {
+            block(client, requests)
+        } finally {
+            client.close()
+            server.stop(0)
+        }
+    }
 
     private fun chunk(json: String): Message =
         Message(

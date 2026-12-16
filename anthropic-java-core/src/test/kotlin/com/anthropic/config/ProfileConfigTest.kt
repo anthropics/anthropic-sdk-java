@@ -1,10 +1,8 @@
 package com.anthropic.config
 
 import com.anthropic.core.jsonMapper
-import java.nio.file.Path
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
 
 internal class ProfileConfigTest {
 
@@ -57,30 +55,6 @@ internal class ProfileConfigTest {
         val auth = config.authentication().get()
         assertThat(auth.type()).contains(AuthenticationType.USER_OAUTH)
         assertThat(auth.clientId()).contains("client_abc")
-    }
-
-    @Test
-    fun loadFromFile(@TempDir tempDir: Path) {
-        val configFile = tempDir.resolve("test.json")
-        configFile
-            .toFile()
-            .writeText(
-                """
-                {
-                    "authentication": {
-                        "type": "oidc_federation",
-                        "federation_rule_id": "fdrl_456"
-                    },
-                    "organization_id": "org_456"
-                }
-                """
-                    .trimIndent()
-            )
-
-        val config = ProfileConfig.load(configFile, jsonMapper())
-
-        assertThat(config.authentication().get().federationRuleId()).contains("fdrl_456")
-        assertThat(config.organizationId()).contains("org_456")
     }
 
     @Test

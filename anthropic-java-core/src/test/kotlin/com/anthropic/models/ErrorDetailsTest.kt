@@ -12,6 +12,7 @@ import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationEr
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
 import com.anthropic.models.beta.BetaIpNotInAllowedRangeErrorDetails
 import com.anthropic.models.beta.BetaMcpServerNameInvalidErrorDetails
+import com.anthropic.models.beta.BetaOrganizationMcpServersDisabledErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
@@ -657,6 +658,37 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofMediaProcessingFailed(
                 MediaProcessingFailedErrorDetails.builder().addPath("string").build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofOrganizationMediaUrlsDisabled() {
+        val organizationMediaUrlsDisabled =
+            OrganizationMediaUrlsDisabledErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("organizationMediaUrlsDisabled" to Optional.of(organizationMediaUrlsDisabled))
+            )
+    }
+
+    @Test
+    fun ofOrganizationMediaUrlsDisabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofOrganizationMediaUrlsDisabled(
+                OrganizationMediaUrlsDisabledErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -2614,6 +2646,39 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofMcpServerNameInvalid(
                 BetaMcpServerNameInvalidErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofOrganizationMcpServersDisabled() {
+        val organizationMcpServersDisabled =
+            BetaOrganizationMcpServersDisabledErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofOrganizationMcpServersDisabled(organizationMcpServersDisabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf(
+                    "organizationMcpServersDisabled" to Optional.of(organizationMcpServersDisabled)
+                )
+            )
+    }
+
+    @Test
+    fun ofOrganizationMcpServersDisabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofOrganizationMcpServersDisabled(
+                BetaOrganizationMcpServersDisabledErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -5643,6 +5708,7 @@ internal class ErrorDetailsTest {
                 "inferenceGeoRequired" to errorDetails.inferenceGeoRequired(),
                 "mediaDownloadFailed" to errorDetails.mediaDownloadFailed(),
                 "mediaProcessingFailed" to errorDetails.mediaProcessingFailed(),
+                "organizationMediaUrlsDisabled" to errorDetails.organizationMediaUrlsDisabled(),
                 "organizationOnHold" to errorDetails.organizationOnHold(),
                 "organizationUrlFetchDisabled" to errorDetails.organizationUrlFetchDisabled(),
                 "requestBodyEncodingInvalid" to errorDetails.requestBodyEncodingInvalid(),
@@ -5717,6 +5783,7 @@ internal class ErrorDetailsTest {
                 "scanFailed" to errorDetails.scanFailed(),
                 "scanPending" to errorDetails.scanPending(),
                 "mcpServerNameInvalid" to errorDetails.mcpServerNameInvalid(),
+                "organizationMcpServersDisabled" to errorDetails.organizationMcpServersDisabled(),
                 "environmentCreateDisabled" to errorDetails.environmentCreateDisabled(),
                 "environmentArchived" to errorDetails.environmentArchived(),
                 "invalidConfigTypeChange" to errorDetails.invalidConfigTypeChange(),

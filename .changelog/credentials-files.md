@@ -1,0 +1,3 @@
+refactor(credentials): read credential and config files through the internal file system module
+
+A credentials file is now refused if its group or other users can access it. A config file is refused if they can write it, and the group can by default (mode 0664) where the umask is 002. Either one is refused if it belongs to another user who is not root. A refused file throws an `AnthropicException`, except that a refused cache of federation tokens is replaced. An identity token file that cannot be read, or a credentials file that cannot be written, now throws an `AnthropicIoException` instead of an `IOException`. A profile name may now contain two dots in a row, and a name in `active_config` that cannot be a file name now throws.

@@ -146,6 +146,38 @@ internal class ClientOptionsTest {
     }
 
     @Test
+    fun completionExecutor_whenNotSetAndClientOptionsGarbageCollected_shutsDown() {
+        val started = CountDownLatch(1)
+        var thread: Thread? = null
+        ClientOptions.builder().httpClient(httpClient).build().completionExecutor.execute {
+            thread = Thread.currentThread()
+            started.countDown()
+        }
+        started.await(1, TimeUnit.MINUTES)
+
+        System.gc()
+        thread?.join(5_000)
+
+        assertThat(thread?.isAlive).isFalse()
+    }
+
+    @Test
+    fun executors_whenSharedWithGarbageCollectedClientOptions_acceptTasks() {
+        val clientOptions = ClientOptions.builder().httpClient(httpClient).build()
+        ClientOptions.builder()
+            .httpClient(httpClient)
+            .completionExecutor(clientOptions.completionExecutor)
+            .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+            .build()
+
+        System.gc()
+        Thread.sleep(100)
+
+        clientOptions.completionExecutor.execute {}
+        clientOptions.streamHandlerExecutor.execute {}
+    }
+
+    @Test
     fun toBuilder_interceptorsArePreserved() {
         val interceptor = Interceptor { it }
         var clientOptions =

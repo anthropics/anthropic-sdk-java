@@ -132,8 +132,11 @@ abstract class CheckModuleInfo : DefaultTask() {
         val otherJars = modulePath.files.filter { it != jar && isModuleJar(it) }
         val unreadModules =
             unreadPackages(jar, otherJars).map { moduleOf(it, otherJars) }.toSortedSet()
+        // Kotlin's `internal` is public in bytecode, so the packages of the secure modules stay
+        // unexported.
         val unexportedPackages =
-            classPackages(jar) - descriptor.exports().map { it.source() }.toSet()
+            classPackages(jar).filterNot { ".internal.secure" in it } -
+                descriptor.exports().map { it.source() }.toSet()
         return unreadModules.map { "$name uses $it but doesn't require it" } +
             unexportedPackages.sorted().map { "$name has classes in $it but doesn't export it" }
     }

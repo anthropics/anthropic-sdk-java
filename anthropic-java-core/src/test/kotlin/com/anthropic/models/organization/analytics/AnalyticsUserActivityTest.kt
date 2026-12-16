@@ -28,6 +28,7 @@ internal class AnalyticsUserActivityTest {
                         .thinkingMessageCount(0L)
                         .build()
                 )
+                .claudeAppsTaggedRequestCount(0L)
                 .claudeCodeMetrics(
                     AnalyticsClaudeCodeMetrics.builder()
                         .coreMetrics(
@@ -228,6 +229,7 @@ internal class AnalyticsUserActivityTest {
                     .thinkingMessageCount(0L)
                     .build()
             )
+        assertThat(analyticsUserActivity.claudeAppsTaggedRequestCount()).contains(0L)
         assertThat(analyticsUserActivity.claudeCodeMetrics())
             .isEqualTo(
                 AnalyticsClaudeCodeMetrics.builder()
@@ -440,6 +442,7 @@ internal class AnalyticsUserActivityTest {
                         .thinkingMessageCount(0L)
                         .build()
                 )
+                .claudeAppsTaggedRequestCount(0L)
                 .claudeCodeMetrics(
                     AnalyticsClaudeCodeMetrics.builder()
                         .coreMetrics(

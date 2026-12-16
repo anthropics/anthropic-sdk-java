@@ -28,6 +28,7 @@ internal class BetaAnalyticsUserActivityTest {
                         .thinkingMessageCount(0L)
                         .build()
                 )
+                .claudeAppsTaggedRequestCount(0L)
                 .claudeCodeMetrics(
                     BetaAnalyticsClaudeCodeMetrics.builder()
                         .coreMetrics(
@@ -228,6 +229,7 @@ internal class BetaAnalyticsUserActivityTest {
                     .thinkingMessageCount(0L)
                     .build()
             )
+        assertThat(betaAnalyticsUserActivity.claudeAppsTaggedRequestCount()).contains(0L)
         assertThat(betaAnalyticsUserActivity.claudeCodeMetrics())
             .isEqualTo(
                 BetaAnalyticsClaudeCodeMetrics.builder()
@@ -441,6 +443,7 @@ internal class BetaAnalyticsUserActivityTest {
                         .thinkingMessageCount(0L)
                         .build()
                 )
+                .claudeAppsTaggedRequestCount(0L)
                 .claudeCodeMetrics(
                     BetaAnalyticsClaudeCodeMetrics.builder()
                         .coreMetrics(

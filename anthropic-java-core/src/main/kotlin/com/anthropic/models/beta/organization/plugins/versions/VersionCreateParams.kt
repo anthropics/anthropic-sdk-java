@@ -7,6 +7,7 @@ import com.anthropic.core.Params
 import com.anthropic.core.checkKnown
 import com.anthropic.core.checkRequired
 import com.anthropic.core.http.Headers
+import com.anthropic.core.http.PathInputStream
 import com.anthropic.core.http.QueryParams
 import com.anthropic.core.opentelemetry.SpanData
 import com.anthropic.core.toImmutable
@@ -20,7 +21,6 @@ import java.nio.file.Path
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
-import kotlin.io.path.inputStream
 import kotlin.jvm.optionals.getOrNull
 
 /**
@@ -571,7 +571,7 @@ private constructor(
              * 'files[]=@SKILL.md;filename=skills/review-pr/SKILL.md'`. The files must include the
              * manifest, `.claude-plugin/plugin.json`.
              */
-            fun addFile(path: Path) = addFile(path.inputStream())
+            fun addFile(path: Path) = addFile(PathInputStream(path))
 
             /**
              * Release notes stored with the version and shown in its version history in claude.ai;

@@ -1,5 +1,6 @@
 package com.anthropic.credentials
 
+import com.anthropic.config.writeSecret
 import com.anthropic.core.JsonMissing
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.auth.AccessToken
@@ -152,8 +153,8 @@ internal class UserOAuthCredentialsTest {
     @Test
     fun missingAccessTokenField_throws(@TempDir tempDir: Path) {
         val credFile = tempDir.resolve("partial.json")
-        credFile.toFile().writeText("""{"type": "access_token"}""")
         val cache = CredentialsCache(credFile, jsonMapper())
+        cache.writeRecord(CachedTokenData(type = "access_token"))
 
         val creds =
             UserOAuthCredentials(
@@ -438,7 +439,7 @@ internal class UserOAuthCredentialsTest {
                 "workspace_name" to "Workspace Name",
                 "unknown" to mapOf("list" to listOf(1, null, 1.5)),
             )
-        credFile.toFile().writeText(jsonMapper().writeValueAsString(saved))
+        credFile.writeSecret(jsonMapper().writeValueAsString(saved))
         val client = MockHttpClient { _ ->
             createResponse(
                 200,
@@ -691,7 +692,7 @@ internal class UserOAuthCredentialsTest {
         val failingCache =
             object : CredentialsCache(credFile, jsonMapper()) {
                 override fun writeRecord(record: CachedTokenData) {
-                    throw java.io.IOException("simulated disk failure")
+                    throw AnthropicException("simulated disk failure")
                 }
             }
 
@@ -708,7 +709,7 @@ internal class UserOAuthCredentialsTest {
             )
 
         assertThatThrownBy { creds.get("https://api.anthropic.com", null) }
-            .isInstanceOf(java.io.IOException::class.java)
+            .isInstanceOf(AnthropicException::class.java)
             .hasMessageContaining("simulated disk failure")
     }
 

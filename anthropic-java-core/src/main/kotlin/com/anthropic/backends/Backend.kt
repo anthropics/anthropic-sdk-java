@@ -90,6 +90,19 @@ interface Backend {
     }
 
     /**
+     * Prepares the response that the backend service returned to [request], for a backend whose
+     * changes to a response depend on the request. [request] is the request as it was sent, after
+     * [prepareRequest] and [authorizeRequest].
+     *
+     * This is the method the client calls. The default implementation ignores [request] and calls
+     * the one that takes only the response, so a backend with no use for [request] overrides only
+     * that method. A backend that overrides this method overrides that one as well, because a
+     * client from a version without this method calls it.
+     */
+    fun prepareResponse(request: HttpRequest, response: HttpResponse): HttpResponse =
+        prepareResponse(response)
+
+    /**
      * Returns whether the backend service takes the `thread` field of the Messages API.
      *
      * The default implementation returns `true`, so the service answers for itself. Override it to

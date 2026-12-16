@@ -43,6 +43,7 @@ import com.anthropic.models.InferenceGeoRequiredException
 import com.anthropic.models.LinkedBillingRequiredException
 import com.anthropic.models.LinkedOrganizationBillingUnavailableException
 import com.anthropic.models.LinkedOrganizationSpendLimitReachedException
+import com.anthropic.models.OrganizationMediaUrlsDisabledException
 import com.anthropic.models.OrganizationOnHoldException
 import com.anthropic.models.OrganizationTypeNotSupportedException
 import com.anthropic.models.OrganizationUrlFetchDisabledException
@@ -66,6 +67,7 @@ import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationEx
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedException
 import com.anthropic.models.beta.BetaIpNotInAllowedRangeException
 import com.anthropic.models.beta.BetaMcpServerNameInvalidException
+import com.anthropic.models.beta.BetaOrganizationMcpServersDisabledException
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaException
 import com.anthropic.models.beta.BetaRegionNotSupportedException
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
@@ -958,6 +960,22 @@ private val errorCodeExceptions:
         (400 to "org_member_limit_exceeded") to
             { headers, body, path ->
                 OrgMemberLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "organization_mcp_servers_disabled") to
+            { headers, body, path ->
+                BetaOrganizationMcpServersDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "organization_media_urls_disabled") to
+            { headers, body, path ->
+                OrganizationMediaUrlsDisabledException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

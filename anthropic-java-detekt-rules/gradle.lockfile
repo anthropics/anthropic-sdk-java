@@ -34,6 +34,7 @@ io.gitlab.arturbosch.detekt:detekt-report-md:1.23.8=testRuntimeClasspath
 io.gitlab.arturbosch.detekt:detekt-report-sarif:1.23.8=testRuntimeClasspath
 io.gitlab.arturbosch.detekt:detekt-report-txt:1.23.8=testRuntimeClasspath
 io.gitlab.arturbosch.detekt:detekt-report-xml:1.23.8=testRuntimeClasspath
+io.gitlab.arturbosch.detekt:detekt-rules-style:1.23.8=testCompileClasspath,testRuntimeClasspath
 io.gitlab.arturbosch.detekt:detekt-test-utils:1.23.8=testCompileClasspath,testRuntimeClasspath
 io.gitlab.arturbosch.detekt:detekt-test:1.23.8=testCompileClasspath,testRuntimeClasspath
 io.gitlab.arturbosch.detekt:detekt-tooling:1.23.8=testRuntimeClasspath

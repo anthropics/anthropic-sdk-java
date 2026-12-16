@@ -18,6 +18,7 @@ import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationEr
 import com.anthropic.models.beta.BetaGcpProjectNotVerifiedErrorDetails
 import com.anthropic.models.beta.BetaIpNotInAllowedRangeErrorDetails
 import com.anthropic.models.beta.BetaMcpServerNameInvalidErrorDetails
+import com.anthropic.models.beta.BetaOrganizationMcpServersDisabledErrorDetails
 import com.anthropic.models.beta.BetaOrganizationNotEnrolledInBetaErrorDetails
 import com.anthropic.models.beta.BetaRegionNotSupportedErrorDetails
 import com.anthropic.models.beta.BetaRemoteSessionsNotEnabledErrorDetails
@@ -210,6 +211,7 @@ private constructor(
     private val inferenceGeoRequired: InferenceGeoRequiredErrorDetails? = null,
     private val mediaDownloadFailed: MediaDownloadFailedErrorDetails? = null,
     private val mediaProcessingFailed: MediaProcessingFailedErrorDetails? = null,
+    private val organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails? = null,
     private val organizationOnHold: OrganizationOnHoldErrorDetails? = null,
     private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
@@ -289,6 +291,8 @@ private constructor(
     private val scanFailed: ScanFailedErrorDetails? = null,
     private val scanPending: ScanPendingErrorDetails? = null,
     private val mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails? = null,
+    private val organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails? =
+        null,
     private val environmentCreateDisabled: BetaEnvironmentCreateDisabledErrorDetails? = null,
     private val environmentArchived: BetaEnvironmentArchivedErrorDetails? = null,
     private val invalidConfigTypeChange: BetaInvalidConfigTypeChangeErrorDetails? = null,
@@ -439,6 +443,7 @@ private constructor(
             inferenceGeoRequired != null -> ErrorCode.INFERENCE_GEO_REQUIRED
             mediaDownloadFailed != null -> ErrorCode.MEDIA_DOWNLOAD_FAILED
             mediaProcessingFailed != null -> ErrorCode.MEDIA_PROCESSING_FAILED
+            organizationMediaUrlsDisabled != null -> ErrorCode.ORGANIZATION_MEDIA_URLS_DISABLED
             organizationOnHold != null -> ErrorCode.ORGANIZATION_ON_HOLD
             organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
@@ -513,6 +518,7 @@ private constructor(
             scanFailed != null -> ErrorCode.SCAN_FAILED
             scanPending != null -> ErrorCode.SCAN_PENDING
             mcpServerNameInvalid != null -> ErrorCode.MCP_SERVER_NAME_INVALID
+            organizationMcpServersDisabled != null -> ErrorCode.ORGANIZATION_MCP_SERVERS_DISABLED
             environmentCreateDisabled != null -> ErrorCode.ENVIRONMENT_CREATE_DISABLED
             environmentArchived != null -> ErrorCode.ENVIRONMENT_ARCHIVED
             invalidConfigTypeChange != null -> ErrorCode.INVALID_CONFIG_TYPE_CHANGE
@@ -649,6 +655,7 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.of(mediaDownloadFailed.paths())
             mediaProcessingFailed != null -> Optional.of(mediaProcessingFailed.paths())
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -719,6 +726,7 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -843,6 +851,7 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -913,6 +922,7 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1037,6 +1047,7 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1107,6 +1118,7 @@ private constructor(
             scanFailed != null -> Optional.of(scanFailed.pluginVersionId())
             scanPending != null -> Optional.of(scanPending.pluginVersionId())
             mcpServerNameInvalid != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1231,6 +1243,7 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1301,6 +1314,7 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1425,6 +1439,7 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1495,6 +1510,7 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1622,6 +1638,7 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1692,6 +1709,7 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1897,6 +1915,13 @@ private constructor(
      */
     fun mediaProcessingFailed(): Optional<MediaProcessingFailedErrorDetails> =
         Optional.ofNullable(mediaProcessingFailed)
+
+    /**
+     * An admin of the organization has turned off URL sources in the Console, so the request cannot
+     * give an image or document by URL.
+     */
+    fun organizationMediaUrlsDisabled(): Optional<OrganizationMediaUrlsDisabledErrorDetails> =
+        Optional.ofNullable(organizationMediaUrlsDisabled)
 
     /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -2361,6 +2386,13 @@ private constructor(
         Optional.ofNullable(mcpServerNameInvalid)
 
     /**
+     * An admin of the organization has turned off MCP servers in the Console, so the request cannot
+     * use `mcp_servers`.
+     */
+    fun organizationMcpServersDisabled(): Optional<BetaOrganizationMcpServersDisabledErrorDetails> =
+        Optional.ofNullable(organizationMcpServersDisabled)
+
+    /**
      * Anthropic has turned off creating environments for this organization. Existing environments
      * still work.
      */
@@ -2616,11 +2648,10 @@ private constructor(
         Optional.ofNullable(storageNotAttachable)
 
     /**
-     * In an organization managed through AWS or Google Cloud, the request would leave the Workspace
-     * with `inference_data_privacy.human_review` disabled and
+     * The request would leave the Workspace with `inference_data_privacy.human_review` disabled and
      * `inference_data_privacy.transcripts_storage` not set to External Storage. With human review
-     * disabled, the organization reviews its own flagged requests, and it receives them only in
-     * that storage.
+     * disabled, the organization reviews its own flagged requests, and for this Workspace it can
+     * receive them only in that storage.
      */
     fun transcriptsStorageRequired(): Optional<BetaTranscriptsStorageRequiredErrorDetails> =
         Optional.ofNullable(transcriptsStorageRequired)
@@ -3059,6 +3090,8 @@ private constructor(
 
     fun isMediaProcessingFailed(): Boolean = mediaProcessingFailed != null
 
+    fun isOrganizationMediaUrlsDisabled(): Boolean = organizationMediaUrlsDisabled != null
+
     fun isOrganizationOnHold(): Boolean = organizationOnHold != null
 
     fun isOrganizationUrlFetchDisabled(): Boolean = organizationUrlFetchDisabled != null
@@ -3201,6 +3234,8 @@ private constructor(
     fun isScanPending(): Boolean = scanPending != null
 
     fun isMcpServerNameInvalid(): Boolean = mcpServerNameInvalid != null
+
+    fun isOrganizationMcpServersDisabled(): Boolean = organizationMcpServersDisabled != null
 
     fun isEnvironmentCreateDisabled(): Boolean = environmentCreateDisabled != null
 
@@ -3510,6 +3545,13 @@ private constructor(
      */
     fun asMediaProcessingFailed(): MediaProcessingFailedErrorDetails =
         mediaProcessingFailed.getOrThrow("mediaProcessingFailed")
+
+    /**
+     * An admin of the organization has turned off URL sources in the Console, so the request cannot
+     * give an image or document by URL.
+     */
+    fun asOrganizationMediaUrlsDisabled(): OrganizationMediaUrlsDisabledErrorDetails =
+        organizationMediaUrlsDisabled.getOrThrow("organizationMediaUrlsDisabled")
 
     /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -3974,6 +4016,13 @@ private constructor(
         mcpServerNameInvalid.getOrThrow("mcpServerNameInvalid")
 
     /**
+     * An admin of the organization has turned off MCP servers in the Console, so the request cannot
+     * use `mcp_servers`.
+     */
+    fun asOrganizationMcpServersDisabled(): BetaOrganizationMcpServersDisabledErrorDetails =
+        organizationMcpServersDisabled.getOrThrow("organizationMcpServersDisabled")
+
+    /**
      * Anthropic has turned off creating environments for this organization. Existing environments
      * still work.
      */
@@ -4228,11 +4277,10 @@ private constructor(
         storageNotAttachable.getOrThrow("storageNotAttachable")
 
     /**
-     * In an organization managed through AWS or Google Cloud, the request would leave the Workspace
-     * with `inference_data_privacy.human_review` disabled and
+     * The request would leave the Workspace with `inference_data_privacy.human_review` disabled and
      * `inference_data_privacy.transcripts_storage` not set to External Storage. With human review
-     * disabled, the organization reviews its own flagged requests, and it receives them only in
-     * that storage.
+     * disabled, the organization reviews its own flagged requests, and for this Workspace it can
+     * receive them only in that storage.
      */
     fun asTranscriptsStorageRequired(): BetaTranscriptsStorageRequiredErrorDetails =
         transcriptsStorageRequired.getOrThrow("transcriptsStorageRequired")
@@ -4694,6 +4742,8 @@ private constructor(
             mediaDownloadFailed != null -> visitor.visitMediaDownloadFailed(mediaDownloadFailed)
             mediaProcessingFailed != null ->
                 visitor.visitMediaProcessingFailed(mediaProcessingFailed)
+            organizationMediaUrlsDisabled != null ->
+                visitor.visitOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
             organizationOnHold != null -> visitor.visitOrganizationOnHold(organizationOnHold)
             organizationUrlFetchDisabled != null ->
                 visitor.visitOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
@@ -4814,6 +4864,8 @@ private constructor(
             scanFailed != null -> visitor.visitScanFailed(scanFailed)
             scanPending != null -> visitor.visitScanPending(scanPending)
             mcpServerNameInvalid != null -> visitor.visitMcpServerNameInvalid(mcpServerNameInvalid)
+            organizationMcpServersDisabled != null ->
+                visitor.visitOrganizationMcpServersDisabled(organizationMcpServersDisabled)
             environmentCreateDisabled != null ->
                 visitor.visitEnvironmentCreateDisabled(environmentCreateDisabled)
             environmentArchived != null -> visitor.visitEnvironmentArchived(environmentArchived)
@@ -5021,6 +5073,7 @@ private constructor(
             inferenceGeoRequired != null -> inferenceGeoRequired.validate()
             mediaDownloadFailed != null -> mediaDownloadFailed.validate()
             mediaProcessingFailed != null -> mediaProcessingFailed.validate()
+            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validate()
             organizationOnHold != null -> organizationOnHold.validate()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
@@ -5094,6 +5147,7 @@ private constructor(
             scanFailed != null -> scanFailed.validate()
             scanPending != null -> scanPending.validate()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validate()
+            organizationMcpServersDisabled != null -> organizationMcpServersDisabled.validate()
             environmentCreateDisabled != null -> environmentCreateDisabled.validate()
             environmentArchived != null -> environmentArchived.validate()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validate()
@@ -5240,6 +5294,7 @@ private constructor(
             inferenceGeoRequired != null -> inferenceGeoRequired.validity()
             mediaDownloadFailed != null -> mediaDownloadFailed.validity()
             mediaProcessingFailed != null -> mediaProcessingFailed.validity()
+            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validity()
             organizationOnHold != null -> organizationOnHold.validity()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
@@ -5313,6 +5368,7 @@ private constructor(
             scanFailed != null -> scanFailed.validity()
             scanPending != null -> scanPending.validity()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validity()
+            organizationMcpServersDisabled != null -> organizationMcpServersDisabled.validity()
             environmentCreateDisabled != null -> environmentCreateDisabled.validity()
             environmentArchived != null -> environmentArchived.validity()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validity()
@@ -5447,6 +5503,7 @@ private constructor(
             inferenceGeoRequired == other.inferenceGeoRequired &&
             mediaDownloadFailed == other.mediaDownloadFailed &&
             mediaProcessingFailed == other.mediaProcessingFailed &&
+            organizationMediaUrlsDisabled == other.organizationMediaUrlsDisabled &&
             organizationOnHold == other.organizationOnHold &&
             organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
@@ -5518,6 +5575,7 @@ private constructor(
             scanFailed == other.scanFailed &&
             scanPending == other.scanPending &&
             mcpServerNameInvalid == other.mcpServerNameInvalid &&
+            organizationMcpServersDisabled == other.organizationMcpServersDisabled &&
             environmentCreateDisabled == other.environmentCreateDisabled &&
             environmentArchived == other.environmentArchived &&
             invalidConfigTypeChange == other.invalidConfigTypeChange &&
@@ -5642,6 +5700,7 @@ private constructor(
             inferenceGeoRequired,
             mediaDownloadFailed,
             mediaProcessingFailed,
+            organizationMediaUrlsDisabled,
             organizationOnHold,
             organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
@@ -5712,6 +5771,7 @@ private constructor(
             scanFailed,
             scanPending,
             mcpServerNameInvalid,
+            organizationMcpServersDisabled,
             environmentCreateDisabled,
             environmentArchived,
             invalidConfigTypeChange,
@@ -5850,6 +5910,8 @@ private constructor(
             mediaDownloadFailed != null -> "ErrorDetails{mediaDownloadFailed=$mediaDownloadFailed}"
             mediaProcessingFailed != null ->
                 "ErrorDetails{mediaProcessingFailed=$mediaProcessingFailed}"
+            organizationMediaUrlsDisabled != null ->
+                "ErrorDetails{organizationMediaUrlsDisabled=$organizationMediaUrlsDisabled}"
             organizationOnHold != null -> "ErrorDetails{organizationOnHold=$organizationOnHold}"
             organizationUrlFetchDisabled != null ->
                 "ErrorDetails{organizationUrlFetchDisabled=$organizationUrlFetchDisabled}"
@@ -5967,6 +6029,8 @@ private constructor(
             scanPending != null -> "ErrorDetails{scanPending=$scanPending}"
             mcpServerNameInvalid != null ->
                 "ErrorDetails{mcpServerNameInvalid=$mcpServerNameInvalid}"
+            organizationMcpServersDisabled != null ->
+                "ErrorDetails{organizationMcpServersDisabled=$organizationMcpServersDisabled}"
             environmentCreateDisabled != null ->
                 "ErrorDetails{environmentCreateDisabled=$environmentCreateDisabled}"
             environmentArchived != null -> "ErrorDetails{environmentArchived=$environmentArchived}"
@@ -6287,6 +6351,15 @@ private constructor(
         @JvmStatic
         fun ofMediaProcessingFailed(paths: List<String>) =
             ofMediaProcessingFailed(MediaProcessingFailedErrorDetails.of(paths))
+
+        /**
+         * An admin of the organization has turned off URL sources in the Console, so the request
+         * cannot give an image or document by URL.
+         */
+        @JvmStatic
+        fun ofOrganizationMediaUrlsDisabled(
+            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
+        ) = ErrorDetails(organizationMediaUrlsDisabled = organizationMediaUrlsDisabled)
 
         /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
@@ -6922,6 +6995,15 @@ private constructor(
             ErrorDetails(mcpServerNameInvalid = mcpServerNameInvalid)
 
         /**
+         * An admin of the organization has turned off MCP servers in the Console, so the request
+         * cannot use `mcp_servers`.
+         */
+        @JvmStatic
+        fun ofOrganizationMcpServersDisabled(
+            organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails
+        ) = ErrorDetails(organizationMcpServersDisabled = organizationMcpServersDisabled)
+
+        /**
          * Anthropic has turned off creating environments for this organization. Existing
          * environments still work.
          */
@@ -7291,11 +7373,10 @@ private constructor(
             ofStorageNotAttachable(BetaStorageNotAttachableErrorDetails.of(field))
 
         /**
-         * In an organization managed through AWS or Google Cloud, the request would leave the
-         * Workspace with `inference_data_privacy.human_review` disabled and
-         * `inference_data_privacy.transcripts_storage` not set to External Storage. With human
-         * review disabled, the organization reviews its own flagged requests, and it receives them
-         * only in that storage.
+         * The request would leave the Workspace with `inference_data_privacy.human_review` disabled
+         * and `inference_data_privacy.transcripts_storage` not set to External Storage. With human
+         * review disabled, the organization reviews its own flagged requests, and for this
+         * Workspace it can receive them only in that storage.
          */
         @JvmStatic
         fun ofTranscriptsStorageRequired(
@@ -8058,6 +8139,14 @@ private constructor(
         fun visitMediaProcessingFailed(mediaProcessingFailed: MediaProcessingFailedErrorDetails): T
 
         /**
+         * An admin of the organization has turned off URL sources in the Console, so the request
+         * cannot give an image or document by URL.
+         */
+        fun visitOrganizationMediaUrlsDisabled(
+            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
+        ): T
+
+        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -8547,6 +8636,14 @@ private constructor(
         fun visitMcpServerNameInvalid(mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails): T
 
         /**
+         * An admin of the organization has turned off MCP servers in the Console, so the request
+         * cannot use `mcp_servers`.
+         */
+        fun visitOrganizationMcpServersDisabled(
+            organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails
+        ): T
+
+        /**
          * Anthropic has turned off creating environments for this organization. Existing
          * environments still work.
          */
@@ -8816,11 +8913,10 @@ private constructor(
         fun visitStorageNotAttachable(storageNotAttachable: BetaStorageNotAttachableErrorDetails): T
 
         /**
-         * In an organization managed through AWS or Google Cloud, the request would leave the
-         * Workspace with `inference_data_privacy.human_review` disabled and
-         * `inference_data_privacy.transcripts_storage` not set to External Storage. With human
-         * review disabled, the organization reviews its own flagged requests, and it receives them
-         * only in that storage.
+         * The request would leave the Workspace with `inference_data_privacy.human_review` disabled
+         * and `inference_data_privacy.transcripts_storage` not set to External Storage. With human
+         * review disabled, the organization reviews its own flagged requests, and for this
+         * Workspace it can receive them only in that storage.
          */
         fun visitTranscriptsStorageRequired(
             transcriptsStorageRequired: BetaTranscriptsStorageRequiredErrorDetails
@@ -9322,6 +9418,9 @@ private constructor(
                 "media_processing_failed" -> {
                     return deserializeMediaProcessingFailed(node, json)
                 }
+                "organization_media_urls_disabled" -> {
+                    return deserializeOrganizationMediaUrlsDisabled(node, json)
+                }
                 "organization_on_hold" -> {
                     return deserializeOrganizationOnHold(node, json)
                 }
@@ -9531,6 +9630,9 @@ private constructor(
                 }
                 "mcp_server_name_invalid" -> {
                     return deserializeMcpServerNameInvalid(node, json)
+                }
+                "organization_mcp_servers_disabled" -> {
+                    return deserializeOrganizationMcpServersDisabled(node, json)
                 }
                 "environment_create_disabled" -> {
                     return deserializeEnvironmentCreateDisabled(node, json)
@@ -9997,6 +10099,15 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<MediaProcessingFailedErrorDetails>())?.let {
                 ErrorDetails(mediaProcessingFailed = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationMediaUrlsDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrganizationMediaUrlsDisabledErrorDetails>())
+                ?.let { ErrorDetails(organizationMediaUrlsDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeOrganizationOnHold(
@@ -10650,6 +10761,18 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<BetaMcpServerNameInvalidErrorDetails>())
                 ?.let { ErrorDetails(mcpServerNameInvalid = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeOrganizationMcpServersDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaOrganizationMcpServersDisabledErrorDetails>(),
+                )
+                ?.let { ErrorDetails(organizationMcpServersDisabled = it, _json = json) }
                 ?: ErrorDetails(_json = json)
         }
 
@@ -11706,6 +11829,8 @@ private constructor(
                     generator.writeObject(value.mediaDownloadFailed)
                 value.mediaProcessingFailed != null ->
                     generator.writeObject(value.mediaProcessingFailed)
+                value.organizationMediaUrlsDisabled != null ->
+                    generator.writeObject(value.organizationMediaUrlsDisabled)
                 value.organizationOnHold != null -> generator.writeObject(value.organizationOnHold)
                 value.organizationUrlFetchDisabled != null ->
                     generator.writeObject(value.organizationUrlFetchDisabled)
@@ -11828,6 +11953,8 @@ private constructor(
                 value.scanPending != null -> generator.writeObject(value.scanPending)
                 value.mcpServerNameInvalid != null ->
                     generator.writeObject(value.mcpServerNameInvalid)
+                value.organizationMcpServersDisabled != null ->
+                    generator.writeObject(value.organizationMcpServersDisabled)
                 value.environmentCreateDisabled != null ->
                     generator.writeObject(value.environmentCreateDisabled)
                 value.environmentArchived != null ->
@@ -12074,6 +12201,10 @@ private constructor(
             @JvmField
             val MEDIA_PROCESSING_FAILED = ErrorCode(JsonField.of("media_processing_failed"))
 
+            @JvmField
+            val ORGANIZATION_MEDIA_URLS_DISABLED =
+                ErrorCode(JsonField.of("organization_media_urls_disabled"))
+
             @JvmField val ORGANIZATION_ON_HOLD = ErrorCode(JsonField.of("organization_on_hold"))
 
             @JvmField
@@ -12284,6 +12415,10 @@ private constructor(
 
             @JvmField
             val MCP_SERVER_NAME_INVALID = ErrorCode(JsonField.of("mcp_server_name_invalid"))
+
+            @JvmField
+            val ORGANIZATION_MCP_SERVERS_DISABLED =
+                ErrorCode(JsonField.of("organization_mcp_servers_disabled"))
 
             @JvmField
             val ENVIRONMENT_CREATE_DISABLED = ErrorCode(JsonField.of("environment_create_disabled"))
@@ -12612,6 +12747,7 @@ private constructor(
                     "inference_geo_required" -> INFERENCE_GEO_REQUIRED
                     "media_download_failed" -> MEDIA_DOWNLOAD_FAILED
                     "media_processing_failed" -> MEDIA_PROCESSING_FAILED
+                    "organization_media_urls_disabled" -> ORGANIZATION_MEDIA_URLS_DISABLED
                     "organization_on_hold" -> ORGANIZATION_ON_HOLD
                     "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
@@ -12685,6 +12821,7 @@ private constructor(
                     "scan_failed" -> SCAN_FAILED
                     "scan_pending" -> SCAN_PENDING
                     "mcp_server_name_invalid" -> MCP_SERVER_NAME_INVALID
+                    "organization_mcp_servers_disabled" -> ORGANIZATION_MCP_SERVERS_DISABLED
                     "environment_create_disabled" -> ENVIRONMENT_CREATE_DISABLED
                     "environment_archived" -> ENVIRONMENT_ARCHIVED
                     "invalid_config_type_change" -> INVALID_CONFIG_TYPE_CHANGE
@@ -12820,6 +12957,7 @@ private constructor(
             INFERENCE_GEO_REQUIRED,
             MEDIA_DOWNLOAD_FAILED,
             MEDIA_PROCESSING_FAILED,
+            ORGANIZATION_MEDIA_URLS_DISABLED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -12890,6 +13028,7 @@ private constructor(
             SCAN_FAILED,
             SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
+            ORGANIZATION_MCP_SERVERS_DISABLED,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -13021,6 +13160,7 @@ private constructor(
             INFERENCE_GEO_REQUIRED,
             MEDIA_DOWNLOAD_FAILED,
             MEDIA_PROCESSING_FAILED,
+            ORGANIZATION_MEDIA_URLS_DISABLED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -13091,6 +13231,7 @@ private constructor(
             SCAN_FAILED,
             SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
+            ORGANIZATION_MCP_SERVERS_DISABLED,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -13225,6 +13366,7 @@ private constructor(
                 INFERENCE_GEO_REQUIRED -> Value.INFERENCE_GEO_REQUIRED
                 MEDIA_DOWNLOAD_FAILED -> Value.MEDIA_DOWNLOAD_FAILED
                 MEDIA_PROCESSING_FAILED -> Value.MEDIA_PROCESSING_FAILED
+                ORGANIZATION_MEDIA_URLS_DISABLED -> Value.ORGANIZATION_MEDIA_URLS_DISABLED
                 ORGANIZATION_ON_HOLD -> Value.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
@@ -13298,6 +13440,7 @@ private constructor(
                 SCAN_FAILED -> Value.SCAN_FAILED
                 SCAN_PENDING -> Value.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Value.MCP_SERVER_NAME_INVALID
+                ORGANIZATION_MCP_SERVERS_DISABLED -> Value.ORGANIZATION_MCP_SERVERS_DISABLED
                 ENVIRONMENT_CREATE_DISABLED -> Value.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Value.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Value.INVALID_CONFIG_TYPE_CHANGE
@@ -13436,6 +13579,7 @@ private constructor(
                 INFERENCE_GEO_REQUIRED -> Known.INFERENCE_GEO_REQUIRED
                 MEDIA_DOWNLOAD_FAILED -> Known.MEDIA_DOWNLOAD_FAILED
                 MEDIA_PROCESSING_FAILED -> Known.MEDIA_PROCESSING_FAILED
+                ORGANIZATION_MEDIA_URLS_DISABLED -> Known.ORGANIZATION_MEDIA_URLS_DISABLED
                 ORGANIZATION_ON_HOLD -> Known.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID
@@ -13509,6 +13653,7 @@ private constructor(
                 SCAN_FAILED -> Known.SCAN_FAILED
                 SCAN_PENDING -> Known.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Known.MCP_SERVER_NAME_INVALID
+                ORGANIZATION_MCP_SERVERS_DISABLED -> Known.ORGANIZATION_MCP_SERVERS_DISABLED
                 ENVIRONMENT_CREATE_DISABLED -> Known.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Known.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Known.INVALID_CONFIG_TYPE_CHANGE

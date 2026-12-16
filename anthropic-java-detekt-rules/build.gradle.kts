@@ -29,6 +29,7 @@ dependencies {
     compileOnly(libs.findLibrary("detekt-api").get())
 
     testImplementation(libs.findLibrary("detekt-test").get())
+    testImplementation(libs.findLibrary("detekt-rules-style").get())
     testImplementation(libs.findLibrary("junit-jupiter-api").get())
     testImplementation(libs.findLibrary("assertj").get())
     testRuntimeOnly(libs.findLibrary("junit-jupiter-engine").get())
