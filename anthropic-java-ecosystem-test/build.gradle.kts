@@ -46,6 +46,10 @@ dependencies {
         add(cfg, libs.jackson.module.kotlin.compat)
     }
 
+    // The SDK's Jackson version brings kotlin-reflect 1.8.10, which throws a VerifyError after
+    // ProGuard has shrunk it, so run these tests with a newer one.
+    testRuntimeOnly(kotlin("reflect"))
+
     // Compat-only: pin to the SDK's documented stdlib/reflect floor (the `force()` above keeps
     // transitives from bumping it).
     kotlinCompatClasspath(libs.kotlin.stdlib.compat)
