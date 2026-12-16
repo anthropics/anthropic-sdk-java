@@ -3,6 +3,7 @@
 package com.anthropic.core
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.core.JsonFactory
 import com.fasterxml.jackson.core.JsonGenerator
 import com.fasterxml.jackson.core.JsonParseException
 import com.fasterxml.jackson.core.JsonParser
@@ -125,6 +126,24 @@ private fun buildJsonMapper(): JsonMapper =
         .disable(MapperFeature.AUTO_DETECT_IS_GETTERS)
         .disable(MapperFeature.AUTO_DETECT_SETTERS)
         .build()
+        .apply { removeStringLengthLimit(factory) }
+
+private fun removeStringLengthLimit(factory: JsonFactory) {
+    try {
+        val constraintsClass = Class.forName("com.fasterxml.jackson.core.StreamReadConstraints")
+        val builderClass =
+            Class.forName("com.fasterxml.jackson.core.StreamReadConstraints\$Builder")
+        val defaults = constraintsClass.getMethod("defaults").invoke(null)
+        val builder = constraintsClass.getMethod("rebuild").invoke(defaults)
+        builderClass.getMethod("maxStringLength", Int::class.java).invoke(builder, Int.MAX_VALUE)
+        JsonFactory::class
+            .java
+            .getMethod("setStreamReadConstraints", constraintsClass)
+            .invoke(factory, builderClass.getMethod("build").invoke(builder))
+    } catch (e: ReflectiveOperationException) {
+        // We're running a Jackson older than 2.15, which has no limit.
+    }
+}
 
 /** A serializer that serializes [InputStream] to bytes. */
 private object InputStreamSerializer : BaseSerializer<InputStream>(InputStream::class) {
