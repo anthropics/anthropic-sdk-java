@@ -11,24 +11,14 @@ internal class BetaTelemetryDestinationDeliveryHealthTest {
     @Test
     fun create() {
         val betaTelemetryDestinationDeliveryHealth =
-            BetaTelemetryDestinationDeliveryHealth.builder()
-                .lastError("last_error")
-                .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                .traces(
-                    BetaTelemetryDestinationSignalDeliveryHealth.builder()
-                        .lastError("last_error")
-                        .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .build()
-                )
-                .build()
+            BetaTelemetryDestinationDeliveryHealth.of(
+                BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                    .lastError("last_error")
+                    .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
 
-        assertThat(betaTelemetryDestinationDeliveryHealth.lastError()).contains("last_error")
-        assertThat(betaTelemetryDestinationDeliveryHealth.lastErrorAt())
-            .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-        assertThat(betaTelemetryDestinationDeliveryHealth.lastSuccessAt())
-            .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(betaTelemetryDestinationDeliveryHealth.traces())
             .isEqualTo(
                 BetaTelemetryDestinationSignalDeliveryHealth.builder()
@@ -43,18 +33,13 @@ internal class BetaTelemetryDestinationDeliveryHealthTest {
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaTelemetryDestinationDeliveryHealth =
-            BetaTelemetryDestinationDeliveryHealth.builder()
-                .lastError("last_error")
-                .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                .traces(
-                    BetaTelemetryDestinationSignalDeliveryHealth.builder()
-                        .lastError("last_error")
-                        .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .build()
-                )
-                .build()
+            BetaTelemetryDestinationDeliveryHealth.of(
+                BetaTelemetryDestinationSignalDeliveryHealth.builder()
+                    .lastError("last_error")
+                    .lastErrorAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .lastSuccessAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
 
         val roundtrippedBetaTelemetryDestinationDeliveryHealth =
             jsonMapper.readValue(
