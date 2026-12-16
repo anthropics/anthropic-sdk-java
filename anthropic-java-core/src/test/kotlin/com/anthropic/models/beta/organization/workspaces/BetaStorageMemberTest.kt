@@ -62,6 +62,29 @@ internal class BetaStorageMemberTest {
         assertThat(roundtrippedBetaStorageMember).isEqualTo(betaStorageMember)
     }
 
+    @Test
+    fun ofNone() {
+        val none = BetaNoStorage.builder().build()
+
+        val betaStorageMember = BetaStorageMember.ofNone(none)
+
+        assertThat(presentVariants(betaStorageMember)).isEqualTo(mapOf("none" to Optional.of(none)))
+    }
+
+    @Test
+    fun ofNoneRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaStorageMember = BetaStorageMember.ofNone(BetaNoStorage.builder().build())
+
+        val roundtrippedBetaStorageMember =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaStorageMember),
+                jacksonTypeRef<BetaStorageMember>(),
+            )
+
+        assertThat(roundtrippedBetaStorageMember).isEqualTo(betaStorageMember)
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -84,6 +107,7 @@ internal class BetaStorageMemberTest {
         mapOf<String, Optional<*>>(
                 "internal_" to betaStorageMember.internal_(),
                 "external" to betaStorageMember.external(),
+                "none" to betaStorageMember.none(),
             )
             .filterValues { it.isPresent }
 }
