@@ -47,6 +47,7 @@ internal class UserListPageResponseTest {
                                 .thinkingMessageCount(0L)
                                 .build()
                         )
+                        .claudeAppsTaggedRequestCount(0L)
                         .claudeCodeMetrics(
                             AnalyticsClaudeCodeMetrics.builder()
                                 .coreMetrics(
@@ -254,6 +255,7 @@ internal class UserListPageResponseTest {
                             .thinkingMessageCount(0L)
                             .build()
                     )
+                    .claudeAppsTaggedRequestCount(0L)
                     .claudeCodeMetrics(
                         AnalyticsClaudeCodeMetrics.builder()
                             .coreMetrics(
@@ -463,6 +465,7 @@ internal class UserListPageResponseTest {
                                 .thinkingMessageCount(0L)
                                 .build()
                         )
+                        .claudeAppsTaggedRequestCount(0L)
                         .claudeCodeMetrics(
                             AnalyticsClaudeCodeMetrics.builder()
                                 .coreMetrics(

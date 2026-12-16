@@ -21,6 +21,7 @@ class BetaAnalyticsUserActivity
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val chatMetrics: JsonField<BetaAnalyticsChatMetrics>,
+    private val claudeAppsTaggedRequestCount: JsonField<Long>,
     private val claudeCodeMetrics: JsonField<BetaAnalyticsClaudeCodeMetrics>,
     private val coworkMetrics: JsonField<BetaAnalyticsCoworkMetrics>,
     private val designMetrics: JsonField<BetaAnalyticsDesignMetrics>,
@@ -42,6 +43,9 @@ private constructor(
         @JsonProperty("chat_metrics")
         @ExcludeMissing
         chatMetrics: JsonField<BetaAnalyticsChatMetrics> = JsonMissing.of(),
+        @JsonProperty("claude_apps_tagged_request_count")
+        @ExcludeMissing
+        claudeAppsTaggedRequestCount: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("claude_code_metrics")
         @ExcludeMissing
         claudeCodeMetrics: JsonField<BetaAnalyticsClaudeCodeMetrics> = JsonMissing.of(),
@@ -82,6 +86,7 @@ private constructor(
         rbacGroupName: JsonField<String> = JsonMissing.of(),
     ) : this(
         chatMetrics,
+        claudeAppsTaggedRequestCount,
         claudeCodeMetrics,
         coworkMetrics,
         designMetrics,
@@ -105,6 +110,19 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun chatMetrics(): BetaAnalyticsChatMetrics = chatMetrics.getRequired("chat_metrics")
+
+    /**
+     * Number of the user's requests to Claude models that ran under a tag, across all products. A
+     * request in a project counts if the project has a tag. Any other request counts if its chat or
+     * session has one. A recent day's count can still grow. Null if tags aren't available to the
+     * organization, the date range is over 31 days, rows are grouped, the request filters by
+     * `rbac_group_id` or `project_id`, or the counts can't be read.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun claudeAppsTaggedRequestCount(): Optional<Long> =
+        claudeAppsTaggedRequestCount.getOptional("claude_apps_tagged_request_count")
 
     /**
      * Claude Code activity metrics for a single user on a given day.
@@ -240,6 +258,16 @@ private constructor(
     @JsonProperty("chat_metrics")
     @ExcludeMissing
     fun _chatMetrics(): JsonField<BetaAnalyticsChatMetrics> = chatMetrics
+
+    /**
+     * Returns the raw JSON value of [claudeAppsTaggedRequestCount].
+     *
+     * Unlike [claudeAppsTaggedRequestCount], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("claude_apps_tagged_request_count")
+    @ExcludeMissing
+    fun _claudeAppsTaggedRequestCount(): JsonField<Long> = claudeAppsTaggedRequestCount
 
     /**
      * Returns the raw JSON value of [claudeCodeMetrics].
@@ -382,6 +410,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .chatMetrics()
+         * .claudeAppsTaggedRequestCount()
          * .claudeCodeMetrics()
          * .coworkMetrics()
          * .designMetrics()
@@ -399,6 +428,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var chatMetrics: JsonField<BetaAnalyticsChatMetrics>? = null
+        private var claudeAppsTaggedRequestCount: JsonField<Long>? = null
         private var claudeCodeMetrics: JsonField<BetaAnalyticsClaudeCodeMetrics>? = null
         private var coworkMetrics: JsonField<BetaAnalyticsCoworkMetrics>? = null
         private var designMetrics: JsonField<BetaAnalyticsDesignMetrics>? = null
@@ -418,6 +448,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(betaAnalyticsUserActivity: BetaAnalyticsUserActivity) = apply {
             chatMetrics = betaAnalyticsUserActivity.chatMetrics
+            claudeAppsTaggedRequestCount = betaAnalyticsUserActivity.claudeAppsTaggedRequestCount
             claudeCodeMetrics = betaAnalyticsUserActivity.claudeCodeMetrics
             coworkMetrics = betaAnalyticsUserActivity.coworkMetrics
             designMetrics = betaAnalyticsUserActivity.designMetrics
@@ -447,6 +478,42 @@ private constructor(
          */
         fun chatMetrics(chatMetrics: JsonField<BetaAnalyticsChatMetrics>) = apply {
             this.chatMetrics = chatMetrics
+        }
+
+        /**
+         * Number of the user's requests to Claude models that ran under a tag, across all products.
+         * A request in a project counts if the project has a tag. Any other request counts if its
+         * chat or session has one. A recent day's count can still grow. Null if tags aren't
+         * available to the organization, the date range is over 31 days, rows are grouped, the
+         * request filters by `rbac_group_id` or `project_id`, or the counts can't be read.
+         */
+        fun claudeAppsTaggedRequestCount(claudeAppsTaggedRequestCount: Long?) =
+            claudeAppsTaggedRequestCount(JsonField.ofNullable(claudeAppsTaggedRequestCount))
+
+        /**
+         * Alias for [Builder.claudeAppsTaggedRequestCount].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun claudeAppsTaggedRequestCount(claudeAppsTaggedRequestCount: Long) =
+            claudeAppsTaggedRequestCount(claudeAppsTaggedRequestCount as Long?)
+
+        /**
+         * Alias for calling [Builder.claudeAppsTaggedRequestCount] with
+         * `claudeAppsTaggedRequestCount.orElse(null)`.
+         */
+        fun claudeAppsTaggedRequestCount(claudeAppsTaggedRequestCount: Optional<Long>) =
+            claudeAppsTaggedRequestCount(claudeAppsTaggedRequestCount.getOrNull())
+
+        /**
+         * Sets [Builder.claudeAppsTaggedRequestCount] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.claudeAppsTaggedRequestCount] with a well-typed [Long]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun claudeAppsTaggedRequestCount(claudeAppsTaggedRequestCount: JsonField<Long>) = apply {
+            this.claudeAppsTaggedRequestCount = claudeAppsTaggedRequestCount
         }
 
         /** Claude Code activity metrics for a single user on a given day. */
@@ -738,6 +805,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .chatMetrics()
+         * .claudeAppsTaggedRequestCount()
          * .claudeCodeMetrics()
          * .coworkMetrics()
          * .designMetrics()
@@ -753,6 +821,7 @@ private constructor(
         fun build(): BetaAnalyticsUserActivity =
             BetaAnalyticsUserActivity(
                 checkRequired("chatMetrics", chatMetrics),
+                checkRequired("claudeAppsTaggedRequestCount", claudeAppsTaggedRequestCount),
                 checkRequired("claudeCodeMetrics", claudeCodeMetrics),
                 checkRequired("coworkMetrics", coworkMetrics),
                 checkRequired("designMetrics", designMetrics),
@@ -786,6 +855,7 @@ private constructor(
         }
 
         chatMetrics().validate()
+        claudeAppsTaggedRequestCount()
         claudeCodeMetrics().validate()
         coworkMetrics().validate()
         designMetrics().validate()
@@ -818,6 +888,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (chatMetrics.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (claudeAppsTaggedRequestCount.asKnown().isPresent) 1 else 0) +
             (claudeCodeMetrics.asKnown().getOrNull()?.validity() ?: 0) +
             (coworkMetrics.asKnown().getOrNull()?.validity() ?: 0) +
             (designMetrics.asKnown().getOrNull()?.validity() ?: 0) +
@@ -839,6 +910,7 @@ private constructor(
 
         return other is BetaAnalyticsUserActivity &&
             chatMetrics == other.chatMetrics &&
+            claudeAppsTaggedRequestCount == other.claudeAppsTaggedRequestCount &&
             claudeCodeMetrics == other.claudeCodeMetrics &&
             coworkMetrics == other.coworkMetrics &&
             designMetrics == other.designMetrics &&
@@ -858,6 +930,7 @@ private constructor(
     private val hashCode: Int by lazy {
         Objects.hash(
             chatMetrics,
+            claudeAppsTaggedRequestCount,
             claudeCodeMetrics,
             coworkMetrics,
             designMetrics,
@@ -878,5 +951,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaAnalyticsUserActivity{chatMetrics=$chatMetrics, claudeCodeMetrics=$claudeCodeMetrics, coworkMetrics=$coworkMetrics, designMetrics=$designMetrics, distinctUserCount=$distinctUserCount, officeMetrics=$officeMetrics, scienceMetrics=$scienceMetrics, user=$user, webSearchCount=$webSearchCount, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, claudeTagMetrics=$claudeTagMetrics, lastActivityDate=$lastActivityDate, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, additionalProperties=$additionalProperties}"
+        "BetaAnalyticsUserActivity{chatMetrics=$chatMetrics, claudeAppsTaggedRequestCount=$claudeAppsTaggedRequestCount, claudeCodeMetrics=$claudeCodeMetrics, coworkMetrics=$coworkMetrics, designMetrics=$designMetrics, distinctUserCount=$distinctUserCount, officeMetrics=$officeMetrics, scienceMetrics=$scienceMetrics, user=$user, webSearchCount=$webSearchCount, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, claudeTagMetrics=$claudeTagMetrics, lastActivityDate=$lastActivityDate, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, additionalProperties=$additionalProperties}"
 }
