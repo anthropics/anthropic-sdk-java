@@ -136,7 +136,7 @@ private constructor(
 
         return try {
             val response = call.execute()
-            prepareResponse(response.toHttpResponse(call))
+            prepareResponse(preparedRequest, response.toHttpResponse(call))
                 .withRequestPath(response.request.url.encodedPath)
         } catch (e: IOException) {
             throw call.toIoException(e)
@@ -160,7 +160,7 @@ private constructor(
                     // future incomplete.
                     val preparedResponse =
                         try {
-                            prepareResponse(response.toHttpResponse(call))
+                            prepareResponse(preparedRequest, response.toHttpResponse(call))
                                 .withRequestPath(response.request.url.encodedPath)
                         } catch (e: IOException) {
                             onFailure(call, e)
@@ -200,9 +200,9 @@ private constructor(
     }
 
     /** Returns [Backend.prepareResponse] of [response], closing [response] if that throws. */
-    private fun prepareResponse(response: HttpResponse): HttpResponse =
+    private fun prepareResponse(request: HttpRequest, response: HttpResponse): HttpResponse =
         try {
-            backend.prepareResponse(response)
+            backend.prepareResponse(request, response)
         } catch (e: Throwable) {
             try {
                 response.close()
