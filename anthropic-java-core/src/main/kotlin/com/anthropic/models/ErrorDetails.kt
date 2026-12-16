@@ -2616,11 +2616,10 @@ private constructor(
         Optional.ofNullable(storageNotAttachable)
 
     /**
-     * In an organization managed through AWS or Google Cloud, the request would leave the Workspace
-     * with `inference_data_privacy.human_review` disabled and
+     * The request would leave the Workspace with `inference_data_privacy.human_review` disabled and
      * `inference_data_privacy.transcripts_storage` not set to External Storage. With human review
-     * disabled, the organization reviews its own flagged requests, and it receives them only in
-     * that storage.
+     * disabled, the organization reviews its own flagged requests, and for this Workspace it can
+     * receive them only in that storage.
      */
     fun transcriptsStorageRequired(): Optional<BetaTranscriptsStorageRequiredErrorDetails> =
         Optional.ofNullable(transcriptsStorageRequired)
@@ -4228,11 +4227,10 @@ private constructor(
         storageNotAttachable.getOrThrow("storageNotAttachable")
 
     /**
-     * In an organization managed through AWS or Google Cloud, the request would leave the Workspace
-     * with `inference_data_privacy.human_review` disabled and
+     * The request would leave the Workspace with `inference_data_privacy.human_review` disabled and
      * `inference_data_privacy.transcripts_storage` not set to External Storage. With human review
-     * disabled, the organization reviews its own flagged requests, and it receives them only in
-     * that storage.
+     * disabled, the organization reviews its own flagged requests, and for this Workspace it can
+     * receive them only in that storage.
      */
     fun asTranscriptsStorageRequired(): BetaTranscriptsStorageRequiredErrorDetails =
         transcriptsStorageRequired.getOrThrow("transcriptsStorageRequired")
@@ -7291,11 +7289,10 @@ private constructor(
             ofStorageNotAttachable(BetaStorageNotAttachableErrorDetails.of(field))
 
         /**
-         * In an organization managed through AWS or Google Cloud, the request would leave the
-         * Workspace with `inference_data_privacy.human_review` disabled and
-         * `inference_data_privacy.transcripts_storage` not set to External Storage. With human
-         * review disabled, the organization reviews its own flagged requests, and it receives them
-         * only in that storage.
+         * The request would leave the Workspace with `inference_data_privacy.human_review` disabled
+         * and `inference_data_privacy.transcripts_storage` not set to External Storage. With human
+         * review disabled, the organization reviews its own flagged requests, and for this
+         * Workspace it can receive them only in that storage.
          */
         @JvmStatic
         fun ofTranscriptsStorageRequired(
@@ -8816,11 +8813,10 @@ private constructor(
         fun visitStorageNotAttachable(storageNotAttachable: BetaStorageNotAttachableErrorDetails): T
 
         /**
-         * In an organization managed through AWS or Google Cloud, the request would leave the
-         * Workspace with `inference_data_privacy.human_review` disabled and
-         * `inference_data_privacy.transcripts_storage` not set to External Storage. With human
-         * review disabled, the organization reviews its own flagged requests, and it receives them
-         * only in that storage.
+         * The request would leave the Workspace with `inference_data_privacy.human_review` disabled
+         * and `inference_data_privacy.transcripts_storage` not set to External Storage. With human
+         * review disabled, the organization reviews its own flagged requests, and for this
+         * Workspace it can receive them only in that storage.
          */
         fun visitTranscriptsStorageRequired(
             transcriptsStorageRequired: BetaTranscriptsStorageRequiredErrorDetails
