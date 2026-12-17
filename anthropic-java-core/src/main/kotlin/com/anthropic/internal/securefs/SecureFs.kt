@@ -267,7 +267,7 @@ internal open class Root(protected val state: State) {
 
     /** The whole file, or null if there is none. */
     fun read(path: String, maxBytes: Long?): ByteArray? = ifThere {
-        withFile(path) { it.readCapped(maxBytes, path) }
+        withFile(path) { Channels.newInputStream(it).readCapped(maxBytes, path) }
     }
 
     /** The file as a stream, or null if there is none. It is closed when [use] ends. */
@@ -1274,15 +1274,16 @@ private fun keyOf(path: Path): Any? =
     }
 
 /** Reads to the end, not to the size stat reported: the file can grow in between. */
-private fun SeekableByteChannel.readCapped(maxBytes: Long?, shown: String): ByteArray {
+private fun InputStream.readCapped(maxBytes: Long?, shown: String): ByteArray {
     val out = ByteArrayOutputStream()
-    val buffer = ByteBuffer.allocate(CHUNK_BYTES)
-    while (read(buffer) != -1) {
-        if (out.size().toLong() + buffer.position() > (maxBytes ?: Long.MAX_VALUE)) {
+    val buffer = ByteArray(CHUNK_BYTES)
+    while (true) {
+        val n = read(buffer)
+        if (n == -1) break
+        if (out.size().toLong() + n > (maxBytes ?: Long.MAX_VALUE)) {
             throw SecureFsException(Code.TOO_LARGE, shown)
         }
-        out.write(buffer.array(), 0, buffer.position())
-        buffer.clear()
+        out.write(buffer, 0, n)
     }
     return out.toByteArray()
 }
@@ -1311,7 +1312,8 @@ private fun readChecked(path: TrustedPath, forbidden: Int, fix: String): ByteArr
                 )
             }
         }
-        Files.newByteChannel(path.path).use { it.readCapped(MAX_CHECKED_BYTES, shown) }
+        // Unlike newByteChannel, this reads on an interrupted thread, on Java 11 and later.
+        Files.newInputStream(path.path).use { it.readCapped(MAX_CHECKED_BYTES, shown) }
     }
 }
 

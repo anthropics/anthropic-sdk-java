@@ -155,6 +155,20 @@ internal class SecureFsTest {
         }
 
         @Test
+        fun aConfigFileAndASecretFileAreReadOnAnInterruptedThread() {
+            chmod(put(base.resolve("file"), "DATA"), "600")
+            Thread.currentThread().interrupt()
+
+            try {
+                assertThat(readConfigFile(at("file"))).isEqualTo(DATA)
+                assertThat(readSecretFile(at("file"))).isEqualTo(DATA)
+                assertThat(Thread.currentThread().isInterrupted).isTrue()
+            } finally {
+                Thread.interrupted()
+            }
+        }
+
+        @Test
         fun aNotFoundThatTheCallbackOfReadStreamThrowsDoesNotMeanThatThereIsNoFile() {
             val thrown = SecureFsException(SecureFsException.Code.NOT_FOUND, "elsewhere")
 
