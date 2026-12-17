@@ -709,9 +709,9 @@ private constructor(
              * ``tools``. Under the ``inline-tools-2026-09-15`` beta it may instead be a reference
              * to a tool defined earlier in ``messages``, or a ``tool_definition`` object that
              * carries an inline tool definition in ``definition`` (the same object a ``tools``
-             * entry holds). An ``mcp_toolset`` definition also requires the
-             * ``mcp-client-2026-09-15`` beta. The tool is offered to the model from this point in
-             * the conversation onward.
+             * entry holds). An ``mcp_toolset`` definition also requires ``mcp-client-2026-09-15``
+             * or a later MCP beta. The tool is offered to the model from this point in the
+             * conversation onward.
              */
             fun toolAddition(): Optional<BetaRequestToolAdditionBlock> =
                 Optional.ofNullable(toolAddition)
@@ -741,9 +741,9 @@ private constructor(
              * ``tools``. Under the ``inline-tools-2026-09-15`` beta it may instead be a reference
              * to a tool defined earlier in ``messages``, or a ``tool_definition`` object that
              * carries an inline tool definition in ``definition`` (the same object a ``tools``
-             * entry holds). An ``mcp_toolset`` definition also requires the
-             * ``mcp-client-2026-09-15`` beta. The tool is offered to the model from this point in
-             * the conversation onward.
+             * entry holds). An ``mcp_toolset`` definition also requires ``mcp-client-2026-09-15``
+             * or a later MCP beta. The tool is offered to the model from this point in the
+             * conversation onward.
              */
             fun asToolAddition(): BetaRequestToolAdditionBlock =
                 toolAddition.getOrThrow("toolAddition")
@@ -889,9 +889,9 @@ private constructor(
                  * ``tools``. Under the ``inline-tools-2026-09-15`` beta it may instead be a
                  * reference to a tool defined earlier in ``messages``, or a ``tool_definition``
                  * object that carries an inline tool definition in ``definition`` (the same object
-                 * a ``tools`` entry holds). An ``mcp_toolset`` definition also requires the
-                 * ``mcp-client-2026-09-15`` beta. The tool is offered to the model from this point
-                 * in the conversation onward.
+                 * a ``tools`` entry holds). An ``mcp_toolset`` definition also requires
+                 * ``mcp-client-2026-09-15`` or a later MCP beta. The tool is offered to the model
+                 * from this point in the conversation onward.
                  */
                 @JvmStatic
                 fun ofToolAddition(toolAddition: BetaRequestToolAdditionBlock) =
@@ -1039,9 +1039,9 @@ private constructor(
                  * ``tools``. Under the ``inline-tools-2026-09-15`` beta it may instead be a
                  * reference to a tool defined earlier in ``messages``, or a ``tool_definition``
                  * object that carries an inline tool definition in ``definition`` (the same object
-                 * a ``tools`` entry holds). An ``mcp_toolset`` definition also requires the
-                 * ``mcp-client-2026-09-15`` beta. The tool is offered to the model from this point
-                 * in the conversation onward.
+                 * a ``tools`` entry holds). An ``mcp_toolset`` definition also requires
+                 * ``mcp-client-2026-09-15`` or a later MCP beta. The tool is offered to the model
+                 * from this point in the conversation onward.
                  */
                 fun visitToolAddition(toolAddition: BetaRequestToolAdditionBlock): T
 

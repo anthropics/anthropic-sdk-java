@@ -36,8 +36,8 @@ import kotlin.jvm.optionals.getOrNull
  * ``inline-tools-2026-09-15`` beta it may instead be a reference to a tool defined earlier in
  * ``messages``, or a ``tool_definition`` object that carries an inline tool definition in
  * ``definition`` (the same object a ``tools`` entry holds). An ``mcp_toolset`` definition also
- * requires the ``mcp-client-2026-09-15`` beta. The tool is offered to the model from this point in
- * the conversation onward.
+ * requires ``mcp-client-2026-09-15`` or a later MCP beta. The tool is offered to the model from
+ * this point in the conversation onward.
  */
 class BetaRequestToolAdditionBlock
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -662,8 +662,8 @@ private constructor(
 
         /**
          * A tool defined by value: `definition` is a `tools` entry (any kind `tools` accepts, an
-         * MCP toolset included). An `mcp_toolset` given here also requires the
-         * `mcp-client-2026-09-15` beta.
+         * MCP toolset included). An `mcp_toolset` given here also requires `mcp-client-2026-09-15`
+         * or a later MCP beta.
          */
         fun definition(): Optional<BetaToolChangeToolDefinitionParam> =
             Optional.ofNullable(definition)
@@ -697,8 +697,8 @@ private constructor(
 
         /**
          * A tool defined by value: `definition` is a `tools` entry (any kind `tools` accepts, an
-         * MCP toolset included). An `mcp_toolset` given here also requires the
-         * `mcp-client-2026-09-15` beta.
+         * MCP toolset included). An `mcp_toolset` given here also requires `mcp-client-2026-09-15`
+         * or a later MCP beta.
          */
         fun asDefinition(): BetaToolChangeToolDefinitionParam = definition.getOrThrow("definition")
 
@@ -858,8 +858,8 @@ private constructor(
 
             /**
              * A tool defined by value: `definition` is a `tools` entry (any kind `tools` accepts,
-             * an MCP toolset included). An `mcp_toolset` given here also requires the
-             * `mcp-client-2026-09-15` beta.
+             * an MCP toolset included). An `mcp_toolset` given here also requires
+             * `mcp-client-2026-09-15` or a later MCP beta.
              */
             @JvmStatic
             fun ofDefinition(definition: BetaToolChangeToolDefinitionParam) =
@@ -1156,8 +1156,8 @@ private constructor(
 
             /**
              * A tool defined by value: `definition` is a `tools` entry (any kind `tools` accepts,
-             * an MCP toolset included). An `mcp_toolset` given here also requires the
-             * `mcp-client-2026-09-15` beta.
+             * an MCP toolset included). An `mcp_toolset` given here also requires
+             * `mcp-client-2026-09-15` or a later MCP beta.
              */
             fun visitDefinition(definition: BetaToolChangeToolDefinitionParam): T
 
