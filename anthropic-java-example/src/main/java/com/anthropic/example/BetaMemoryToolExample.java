@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -67,18 +68,22 @@ public final class BetaMemoryToolExample {
          *   to the memory tool path {@code /memories}, but it does not need to use that name.
          */
         public FileSystemMemoryToolHandler(Path sandboxRoot) {
-            this.sandboxRoot = sandboxRoot;
-            if (Files.exists(this.sandboxRoot)) {
-                if (!Files.isDirectory(this.sandboxRoot)) {
+            if (Files.exists(sandboxRoot, LinkOption.NOFOLLOW_LINKS)) {
+                if (Files.isSymbolicLink(sandboxRoot) || !Files.isDirectory(sandboxRoot)) {
                     throw new IllegalArgumentException(
                             "The provided sandbox root exists but is not a directory: " + sandboxRoot.toAbsolutePath());
                 }
             } else {
                 try {
-                    Files.createDirectories(this.sandboxRoot);
+                    Files.createDirectories(sandboxRoot);
                 } catch (IOException e) {
                     throw new UncheckedIOException("Could not create sandbox root", e);
                 }
+            }
+            try {
+                this.sandboxRoot = sandboxRoot.toRealPath();
+            } catch (IOException e) {
+                throw new UncheckedIOException("Could not resolve sandbox root", e);
             }
         }
 
@@ -91,7 +96,7 @@ public final class BetaMemoryToolExample {
          *   path, or {@code null} if the path is invalid or outside the sandbox.
          */
         private Path resolvePath(String memoryToolPath) {
-            if (!memoryToolPath.startsWith(ALIAS_PREFIX)) {
+            if (memoryToolPath == null || !memoryToolPath.startsWith(ALIAS_PREFIX)) {
                 return null;
             }
 
@@ -100,35 +105,34 @@ public final class BetaMemoryToolExample {
             }
 
             String relativePath = memoryToolPath.substring(ALIAS_PREFIX.length());
-            if (relativePath.startsWith("/")) {
+            while (relativePath.startsWith("/")) {
                 relativePath = relativePath.substring(1);
+            }
+            if (relativePath.isEmpty()) {
+                return sandboxRoot;
             }
 
             try {
-                // 1. Get the absolute, normalized path of the sandbox root
-                Path normalizedRoot = sandboxRoot.toAbsolutePath().normalize();
-
-                // 2. Resolve the requested path
-                Path resolvedPath = normalizedRoot.resolve(relativePath).normalize();
-
-                // 3. Validation: If the file exists, check its real physical path. This stops
-                // symlink-based escapes.
-                if (Files.exists(resolvedPath)) {
-                    Path realPath = resolvedPath.toRealPath();
-                    if (!realPath.startsWith(normalizedRoot)) {
-                        return null;
-                    }
-                    return realPath;
-                }
-
-                // 4. If the file doesn't exist yet (for `create`), verify the parent exists and is
-                // within the sandbox.
-                if (!resolvedPath.startsWith(normalizedRoot)) {
+                Path candidate = sandboxRoot.resolve(relativePath).normalize();
+                if (!candidate.startsWith(sandboxRoot)) {
                     return null;
                 }
 
-                return resolvedPath;
-
+                Path current = sandboxRoot;
+                for (Path segment : sandboxRoot.relativize(candidate)) {
+                    current = current.resolve(segment);
+                    if (Files.isSymbolicLink(current)) {
+                        return null;
+                    }
+                    if (Files.exists(current, LinkOption.NOFOLLOW_LINKS)) {
+                        Path real = current.toRealPath();
+                        if (!real.startsWith(sandboxRoot)) {
+                            return null;
+                        }
+                        current = real;
+                    }
+                }
+                return current;
             } catch (IOException e) {
                 // If we can't resolve the real path (e.g. permission issues), treat as invalid
                 return null;
@@ -157,8 +161,8 @@ public final class BetaMemoryToolExample {
         public String create(String path, String fileText) {
             Path file = resolvePath(path);
 
-            if (file == null) {
-                throw new IllegalArgumentException("Invalid path. All paths must start with " + ALIAS_PREFIX);
+            if (file == null || file.equals(sandboxRoot)) {
+                throw new IllegalArgumentException("Invalid path. All paths must be within " + ALIAS_PREFIX);
             }
             if (Files.exists(file)) {
                 throw new IllegalArgumentException("File " + path + " already exists");
@@ -243,6 +247,9 @@ public final class BetaMemoryToolExample {
 
         @Override
         public String strReplace(String path, String oldStr, String newStr) {
+            if (oldStr.isEmpty()) {
+                throw new IllegalArgumentException("No replacement was performed, old_str must not be empty.");
+            }
             Path file = resolvePath(path);
 
             if (file == null || !Files.exists(file) || Files.isDirectory(file)) {
@@ -325,6 +332,9 @@ public final class BetaMemoryToolExample {
             if (file == null || !Files.exists(file)) {
                 throw new IllegalArgumentException("The path " + path + " does not exist");
             }
+            if (file.equals(sandboxRoot)) {
+                throw new IllegalArgumentException("Cannot delete root directory " + ALIAS_PREFIX);
+            }
 
             try {
                 deleteRecursively(file);
@@ -362,7 +372,7 @@ public final class BetaMemoryToolExample {
             if (oldFile == null || !Files.exists(oldFile)) {
                 throw new IllegalArgumentException("The path " + oldPath + " does not exist");
             }
-            if (newFile == null) {
+            if (newFile == null || oldFile.equals(sandboxRoot) || newFile.equals(sandboxRoot)) {
                 throw new IllegalArgumentException("Invalid destination path");
             }
             if (Files.exists(newFile)) {
