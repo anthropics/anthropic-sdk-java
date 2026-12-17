@@ -54,10 +54,11 @@ private constructor(
      * Where the data Anthropic's safeguards systems retain for the Workspace goes once the change
      * takes effect. `external` sends it to the External Storage that `external_storage_id` names.
      * `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud
-     * provider's platform, to that provider's storage. In an organization with zero data retention,
-     * `none` applies it to the Workspace: changing to `none` turns retention off and detaches this
-     * field's External Storage. Such an organization must use the Console to turn retention on with
-     * `external` or to change to `internal`. When omitted, unchanged. Cannot be null.
+     * provider's platform, to that provider's storage. Organizations with zero data retention must
+     * use the Console to change to `internal`. For these organizations, `none` turns retention off
+     * and detaches this field's External Storage, while changing to `external` turns retention on.
+     * If an existing Workspace can't change to `external`, create a new one with that storage. When
+     * omitted, unchanged. Cannot be null.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -168,11 +169,11 @@ private constructor(
          * Where the data Anthropic's safeguards systems retain for the Workspace goes once the
          * change takes effect. `external` sends it to the External Storage that
          * `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's
-         * storage or, on a cloud provider's platform, to that provider's storage. In an
-         * organization with zero data retention, `none` applies it to the Workspace: changing to
-         * `none` turns retention off and detaches this field's External Storage. Such an
-         * organization must use the Console to turn retention on with `external` or to change to
-         * `internal`. When omitted, unchanged. Cannot be null.
+         * storage or, on a cloud provider's platform, to that provider's storage. Organizations
+         * with zero data retention must use the Console to change to `internal`. For these
+         * organizations, `none` turns retention off and detaches this field's External Storage,
+         * while changing to `external` turns retention on. If an existing Workspace can't change to
+         * `external`, create a new one with that storage. When omitted, unchanged. Cannot be null.
          */
         fun safeguardsStorage(safeguardsStorage: BetaStorageMemberParam) =
             safeguardsStorage(JsonField.of(safeguardsStorage))
