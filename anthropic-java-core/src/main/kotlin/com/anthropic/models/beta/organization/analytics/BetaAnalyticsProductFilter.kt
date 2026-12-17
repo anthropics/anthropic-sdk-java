@@ -15,7 +15,8 @@ import kotlin.jvm.optionals.getOrNull
  * account. Some of that work is reported under `claude_code` instead, including work from before
  * the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as
  * Claude using a member's connectors in a meeting, is reported as a member's own usage and not
- * under `claude_meetings`.
+ * under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat
+ * and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead.
  */
 class BetaAnalyticsProductFilter private constructor(private val value: JsonField<String>) : Enum {
 
@@ -50,6 +51,8 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
 
         @JvmField val OFFICE_AGENT = BetaAnalyticsProductFilter(JsonField.of("office_agent"))
 
+        @JvmField val SCIENCE = BetaAnalyticsProductFilter(JsonField.of("science"))
+
         @JvmStatic
         fun of(value: String): BetaAnalyticsProductFilter =
             // Intern known values so `==` works
@@ -63,6 +66,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
                 "claude_meetings" -> CLAUDE_MEETINGS
                 "cowork" -> COWORK
                 "office_agent" -> OFFICE_AGENT
+                "science" -> SCIENCE
                 else -> BetaAnalyticsProductFilter(JsonField.of(value))
             }
 
@@ -83,6 +87,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
         CLAUDE_MEETINGS,
         COWORK,
         OFFICE_AGENT,
+        SCIENCE,
     }
 
     /**
@@ -106,6 +111,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
         CLAUDE_MEETINGS,
         COWORK,
         OFFICE_AGENT,
+        SCIENCE,
         /**
          * An enum member indicating that [BetaAnalyticsProductFilter] was instantiated with an
          * unknown value.
@@ -131,6 +137,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
             CLAUDE_MEETINGS -> Value.CLAUDE_MEETINGS
             COWORK -> Value.COWORK
             OFFICE_AGENT -> Value.OFFICE_AGENT
+            SCIENCE -> Value.SCIENCE
             else -> Value._UNKNOWN
         }
 
@@ -153,6 +160,7 @@ class BetaAnalyticsProductFilter private constructor(private val value: JsonFiel
             CLAUDE_MEETINGS -> Known.CLAUDE_MEETINGS
             COWORK -> Known.COWORK
             OFFICE_AGENT -> Known.OFFICE_AGENT
+            SCIENCE -> Known.SCIENCE
             else ->
                 throw AnthropicInvalidDataException("Unknown BetaAnalyticsProductFilter: $value")
         }
