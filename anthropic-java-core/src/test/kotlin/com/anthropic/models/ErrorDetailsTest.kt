@@ -127,6 +127,7 @@ import com.anthropic.models.messages.DocumentTextLimitExceededErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
 import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
 import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
+import com.anthropic.models.messages.SchemaCompilationRateLimitExceededErrorDetails
 import com.anthropic.models.messages.ThreadAlreadyContinuedErrorDetails
 import com.anthropic.models.messages.ThreadContinueInFlightErrorDetails
 import com.anthropic.models.messages.ThreadFingerprintMismatchErrorDetails
@@ -1360,6 +1361,40 @@ internal class ErrorDetailsTest {
         val jsonMapper = jsonMapper()
         val errorDetails =
             ErrorDetails.ofRampLimitExceeded(RampLimitExceededErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofSchemaCompilationRateLimitExceeded() {
+        val schemaCompilationRateLimitExceeded =
+            SchemaCompilationRateLimitExceededErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofSchemaCompilationRateLimitExceeded(schemaCompilationRateLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf(
+                    "schemaCompilationRateLimitExceeded" to
+                        Optional.of(schemaCompilationRateLimitExceeded)
+                )
+            )
+    }
+
+    @Test
+    fun ofSchemaCompilationRateLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofSchemaCompilationRateLimitExceeded(
+                SchemaCompilationRateLimitExceededErrorDetails.builder().build()
+            )
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -5735,6 +5770,8 @@ internal class ErrorDetailsTest {
                 "contractSpendLimitReached" to errorDetails.contractSpendLimitReached(),
                 "enforcedSpendLimitReached" to errorDetails.enforcedSpendLimitReached(),
                 "rampLimitExceeded" to errorDetails.rampLimitExceeded(),
+                "schemaCompilationRateLimitExceeded" to
+                    errorDetails.schemaCompilationRateLimitExceeded(),
                 "cmekKeyUnreachable" to errorDetails.cmekKeyUnreachable(),
                 "storageNotReady" to errorDetails.storageNotReady(),
                 "compactionUnavailable" to errorDetails.compactionUnavailable(),

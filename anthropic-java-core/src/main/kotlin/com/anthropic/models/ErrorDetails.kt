@@ -133,6 +133,7 @@ import com.anthropic.models.messages.DocumentTextLimitExceededErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
 import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
 import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
+import com.anthropic.models.messages.SchemaCompilationRateLimitExceededErrorDetails
 import com.anthropic.models.messages.ThreadAlreadyContinuedErrorDetails
 import com.anthropic.models.messages.ThreadContinueInFlightErrorDetails
 import com.anthropic.models.messages.ThreadFingerprintMismatchErrorDetails
@@ -241,6 +242,9 @@ private constructor(
     private val contractSpendLimitReached: ContractSpendLimitReachedErrorDetails? = null,
     private val enforcedSpendLimitReached: EnforcedSpendLimitReachedErrorDetails? = null,
     private val rampLimitExceeded: RampLimitExceededErrorDetails? = null,
+    private val schemaCompilationRateLimitExceeded:
+        SchemaCompilationRateLimitExceededErrorDetails? =
+        null,
     private val cmekKeyUnreachable: CmekKeyUnreachableErrorDetails? = null,
     private val storageNotReady: StorageNotReadyErrorDetails? = null,
     private val compactionUnavailable: CompactionUnavailableErrorDetails? = null,
@@ -470,6 +474,8 @@ private constructor(
             contractSpendLimitReached != null -> ErrorCode.CONTRACT_SPEND_LIMIT_REACHED
             enforcedSpendLimitReached != null -> ErrorCode.ENFORCED_SPEND_LIMIT_REACHED
             rampLimitExceeded != null -> ErrorCode.RAMP_LIMIT_EXCEEDED
+            schemaCompilationRateLimitExceeded != null ->
+                ErrorCode.SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
             cmekKeyUnreachable != null -> ErrorCode.CMEK_KEY_UNREACHABLE
             storageNotReady != null -> ErrorCode.STORAGE_NOT_READY
             compactionUnavailable != null -> ErrorCode.COMPACTION_UNAVAILABLE
@@ -679,6 +685,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -875,6 +882,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1071,6 +1079,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1267,6 +1276,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1463,6 +1473,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1662,6 +1673,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -2077,6 +2089,14 @@ private constructor(
      */
     fun rampLimitExceeded(): Optional<RampLimitExceededErrorDetails> =
         Optional.ofNullable(rampLimitExceeded)
+
+    /**
+     * The request's JSON schemas can't be compiled now, usually because the organization reached
+     * its schema compilation limit. Retry after the time in the `retry-after` header.
+     */
+    fun schemaCompilationRateLimitExceeded():
+        Optional<SchemaCompilationRateLimitExceededErrorDetails> =
+        Optional.ofNullable(schemaCompilationRateLimitExceeded)
 
     /**
      * The workspace's customer-managed encryption key could not be reached. Retry the request; if
@@ -3140,6 +3160,8 @@ private constructor(
 
     fun isRampLimitExceeded(): Boolean = rampLimitExceeded != null
 
+    fun isSchemaCompilationRateLimitExceeded(): Boolean = schemaCompilationRateLimitExceeded != null
+
     fun isCmekKeyUnreachable(): Boolean = cmekKeyUnreachable != null
 
     fun isStorageNotReady(): Boolean = storageNotReady != null
@@ -3705,6 +3727,13 @@ private constructor(
      */
     fun asRampLimitExceeded(): RampLimitExceededErrorDetails =
         rampLimitExceeded.getOrThrow("rampLimitExceeded")
+
+    /**
+     * The request's JSON schemas can't be compiled now, usually because the organization reached
+     * its schema compilation limit. Retry after the time in the `retry-after` header.
+     */
+    fun asSchemaCompilationRateLimitExceeded(): SchemaCompilationRateLimitExceededErrorDetails =
+        schemaCompilationRateLimitExceeded.getOrThrow("schemaCompilationRateLimitExceeded")
 
     /**
      * The workspace's customer-managed encryption key could not be reached. Retry the request; if
@@ -4789,6 +4818,8 @@ private constructor(
             enforcedSpendLimitReached != null ->
                 visitor.visitEnforcedSpendLimitReached(enforcedSpendLimitReached)
             rampLimitExceeded != null -> visitor.visitRampLimitExceeded(rampLimitExceeded)
+            schemaCompilationRateLimitExceeded != null ->
+                visitor.visitSchemaCompilationRateLimitExceeded(schemaCompilationRateLimitExceeded)
             cmekKeyUnreachable != null -> visitor.visitCmekKeyUnreachable(cmekKeyUnreachable)
             storageNotReady != null -> visitor.visitStorageNotReady(storageNotReady)
             compactionUnavailable != null ->
@@ -5099,6 +5130,8 @@ private constructor(
             contractSpendLimitReached != null -> contractSpendLimitReached.validate()
             enforcedSpendLimitReached != null -> enforcedSpendLimitReached.validate()
             rampLimitExceeded != null -> rampLimitExceeded.validate()
+            schemaCompilationRateLimitExceeded != null ->
+                schemaCompilationRateLimitExceeded.validate()
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validate()
             storageNotReady != null -> storageNotReady.validate()
             compactionUnavailable != null -> compactionUnavailable.validate()
@@ -5320,6 +5353,8 @@ private constructor(
             contractSpendLimitReached != null -> contractSpendLimitReached.validity()
             enforcedSpendLimitReached != null -> enforcedSpendLimitReached.validity()
             rampLimitExceeded != null -> rampLimitExceeded.validity()
+            schemaCompilationRateLimitExceeded != null ->
+                schemaCompilationRateLimitExceeded.validity()
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validity()
             storageNotReady != null -> storageNotReady.validity()
             compactionUnavailable != null -> compactionUnavailable.validity()
@@ -5527,6 +5562,7 @@ private constructor(
             contractSpendLimitReached == other.contractSpendLimitReached &&
             enforcedSpendLimitReached == other.enforcedSpendLimitReached &&
             rampLimitExceeded == other.rampLimitExceeded &&
+            schemaCompilationRateLimitExceeded == other.schemaCompilationRateLimitExceeded &&
             cmekKeyUnreachable == other.cmekKeyUnreachable &&
             storageNotReady == other.storageNotReady &&
             compactionUnavailable == other.compactionUnavailable &&
@@ -5724,6 +5760,7 @@ private constructor(
             contractSpendLimitReached,
             enforcedSpendLimitReached,
             rampLimitExceeded,
+            schemaCompilationRateLimitExceeded,
             cmekKeyUnreachable,
             storageNotReady,
             compactionUnavailable,
@@ -5953,6 +5990,8 @@ private constructor(
             enforcedSpendLimitReached != null ->
                 "ErrorDetails{enforcedSpendLimitReached=$enforcedSpendLimitReached}"
             rampLimitExceeded != null -> "ErrorDetails{rampLimitExceeded=$rampLimitExceeded}"
+            schemaCompilationRateLimitExceeded != null ->
+                "ErrorDetails{schemaCompilationRateLimitExceeded=$schemaCompilationRateLimitExceeded}"
             cmekKeyUnreachable != null -> "ErrorDetails{cmekKeyUnreachable=$cmekKeyUnreachable}"
             storageNotReady != null -> "ErrorDetails{storageNotReady=$storageNotReady}"
             compactionUnavailable != null ->
@@ -6556,6 +6595,15 @@ private constructor(
         @JvmStatic
         fun ofRampLimitExceeded(rampLimitExceeded: RampLimitExceededErrorDetails) =
             ErrorDetails(rampLimitExceeded = rampLimitExceeded)
+
+        /**
+         * The request's JSON schemas can't be compiled now, usually because the organization
+         * reached its schema compilation limit. Retry after the time in the `retry-after` header.
+         */
+        @JvmStatic
+        fun ofSchemaCompilationRateLimitExceeded(
+            schemaCompilationRateLimitExceeded: SchemaCompilationRateLimitExceededErrorDetails
+        ) = ErrorDetails(schemaCompilationRateLimitExceeded = schemaCompilationRateLimitExceeded)
 
         /**
          * The workspace's customer-managed encryption key could not be reached. Retry the request;
@@ -8314,6 +8362,14 @@ private constructor(
         fun visitRampLimitExceeded(rampLimitExceeded: RampLimitExceededErrorDetails): T
 
         /**
+         * The request's JSON schemas can't be compiled now, usually because the organization
+         * reached its schema compilation limit. Retry after the time in the `retry-after` header.
+         */
+        fun visitSchemaCompilationRateLimitExceeded(
+            schemaCompilationRateLimitExceeded: SchemaCompilationRateLimitExceededErrorDetails
+        ): T
+
+        /**
          * The workspace's customer-managed encryption key could not be reached. Retry the request;
          * if this continues, check that the key is available in your key management service, or
          * contact Anthropic support.
@@ -9490,6 +9546,9 @@ private constructor(
                 "ramp_limit_exceeded" -> {
                     return deserializeRampLimitExceeded(node, json)
                 }
+                "schema_compilation_rate_limit_exceeded" -> {
+                    return deserializeSchemaCompilationRateLimitExceeded(node, json)
+                }
                 "cmek_key_unreachable" -> {
                     return deserializeCmekKeyUnreachable(node, json)
                 }
@@ -10333,6 +10392,18 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<RampLimitExceededErrorDetails>())?.let {
                 ErrorDetails(rampLimitExceeded = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSchemaCompilationRateLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<SchemaCompilationRateLimitExceededErrorDetails>(),
+                )
+                ?.let { ErrorDetails(schemaCompilationRateLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeCmekKeyUnreachable(
@@ -11873,6 +11944,8 @@ private constructor(
                 value.enforcedSpendLimitReached != null ->
                     generator.writeObject(value.enforcedSpendLimitReached)
                 value.rampLimitExceeded != null -> generator.writeObject(value.rampLimitExceeded)
+                value.schemaCompilationRateLimitExceeded != null ->
+                    generator.writeObject(value.schemaCompilationRateLimitExceeded)
                 value.cmekKeyUnreachable != null -> generator.writeObject(value.cmekKeyUnreachable)
                 value.storageNotReady != null -> generator.writeObject(value.storageNotReady)
                 value.compactionUnavailable != null ->
@@ -12279,6 +12352,10 @@ private constructor(
                 ErrorCode(JsonField.of("enforced_spend_limit_reached"))
 
             @JvmField val RAMP_LIMIT_EXCEEDED = ErrorCode(JsonField.of("ramp_limit_exceeded"))
+
+            @JvmField
+            val SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED =
+                ErrorCode(JsonField.of("schema_compilation_rate_limit_exceeded"))
 
             @JvmField val CMEK_KEY_UNREACHABLE = ErrorCode(JsonField.of("cmek_key_unreachable"))
 
@@ -12773,6 +12850,8 @@ private constructor(
                     "contract_spend_limit_reached" -> CONTRACT_SPEND_LIMIT_REACHED
                     "enforced_spend_limit_reached" -> ENFORCED_SPEND_LIMIT_REACHED
                     "ramp_limit_exceeded" -> RAMP_LIMIT_EXCEEDED
+                    "schema_compilation_rate_limit_exceeded" ->
+                        SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
                     "cmek_key_unreachable" -> CMEK_KEY_UNREACHABLE
                     "storage_not_ready" -> STORAGE_NOT_READY
                     "compaction_unavailable" -> COMPACTION_UNAVAILABLE
@@ -12981,6 +13060,7 @@ private constructor(
             CONTRACT_SPEND_LIMIT_REACHED,
             ENFORCED_SPEND_LIMIT_REACHED,
             RAMP_LIMIT_EXCEEDED,
+            SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED,
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
@@ -13184,6 +13264,7 @@ private constructor(
             CONTRACT_SPEND_LIMIT_REACHED,
             ENFORCED_SPEND_LIMIT_REACHED,
             RAMP_LIMIT_EXCEEDED,
+            SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED,
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
@@ -13392,6 +13473,8 @@ private constructor(
                 CONTRACT_SPEND_LIMIT_REACHED -> Value.CONTRACT_SPEND_LIMIT_REACHED
                 ENFORCED_SPEND_LIMIT_REACHED -> Value.ENFORCED_SPEND_LIMIT_REACHED
                 RAMP_LIMIT_EXCEEDED -> Value.RAMP_LIMIT_EXCEEDED
+                SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED ->
+                    Value.SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
                 CMEK_KEY_UNREACHABLE -> Value.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Value.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Value.COMPACTION_UNAVAILABLE
@@ -13605,6 +13688,8 @@ private constructor(
                 CONTRACT_SPEND_LIMIT_REACHED -> Known.CONTRACT_SPEND_LIMIT_REACHED
                 ENFORCED_SPEND_LIMIT_REACHED -> Known.ENFORCED_SPEND_LIMIT_REACHED
                 RAMP_LIMIT_EXCEEDED -> Known.RAMP_LIMIT_EXCEEDED
+                SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED ->
+                    Known.SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
                 CMEK_KEY_UNREACHABLE -> Known.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Known.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Known.COMPACTION_UNAVAILABLE

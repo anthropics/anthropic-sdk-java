@@ -81,6 +81,7 @@ interface MessageService {
      * @throws com.anthropic.models.ContractSpendLimitReachedException
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.RampLimitExceededException
+     * @throws com.anthropic.models.messages.SchemaCompilationRateLimitExceededException
      * @throws com.anthropic.models.CmekKeyUnreachableException
      * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
@@ -166,6 +167,7 @@ interface MessageService {
      * @throws com.anthropic.models.ContractSpendLimitReachedException
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.RampLimitExceededException
+     * @throws com.anthropic.models.messages.SchemaCompilationRateLimitExceededException
      * @throws com.anthropic.models.CmekKeyUnreachableException
      * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException

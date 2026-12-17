@@ -179,6 +179,7 @@ import com.anthropic.models.messages.DocumentTextLimitExceededException
 import com.anthropic.models.messages.ImageDimensionsTooLargeException
 import com.anthropic.models.messages.MediaDownloadFailedException
 import com.anthropic.models.messages.MediaProcessingFailedException
+import com.anthropic.models.messages.SchemaCompilationRateLimitExceededException
 import com.anthropic.models.messages.ThreadAlreadyContinuedException
 import com.anthropic.models.messages.ThreadContinueInFlightException
 import com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -1800,6 +1801,14 @@ private val errorCodeExceptions:
         (429 to "ramp_limit_exceeded") to
             { headers, body, path ->
                 RampLimitExceededException.builder().headers(headers).body(body).path(path).build()
+            },
+        (429 to "schema_compilation_rate_limit_exceeded") to
+            { headers, body, path ->
+                SchemaCompilationRateLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (503 to "authorization_check_unavailable") to
             { headers, body, path ->
