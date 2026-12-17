@@ -94,6 +94,8 @@ internal class UserListPageResponseTest {
                                 )
                                 .build()
                         )
+                        .connectorFileDownloadCount(0L)
+                        .connectorFileUploadCount(0L)
                         .coworkMetrics(
                             AnalyticsCoworkMetrics.builder()
                                 .actionCount(0L)
@@ -302,6 +304,8 @@ internal class UserListPageResponseTest {
                             )
                             .build()
                     )
+                    .connectorFileDownloadCount(0L)
+                    .connectorFileUploadCount(0L)
                     .coworkMetrics(
                         AnalyticsCoworkMetrics.builder()
                             .actionCount(0L)
@@ -512,6 +516,8 @@ internal class UserListPageResponseTest {
                                 )
                                 .build()
                         )
+                        .connectorFileDownloadCount(0L)
+                        .connectorFileUploadCount(0L)
                         .coworkMetrics(
                             AnalyticsCoworkMetrics.builder()
                                 .actionCount(0L)

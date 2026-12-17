@@ -75,6 +75,8 @@ internal class AnalyticsUserActivityTest {
                         )
                         .build()
                 )
+                .connectorFileDownloadCount(0L)
+                .connectorFileUploadCount(0L)
                 .coworkMetrics(
                     AnalyticsCoworkMetrics.builder()
                         .actionCount(0L)
@@ -277,6 +279,8 @@ internal class AnalyticsUserActivityTest {
                     )
                     .build()
             )
+        assertThat(analyticsUserActivity.connectorFileDownloadCount()).contains(0L)
+        assertThat(analyticsUserActivity.connectorFileUploadCount()).contains(0L)
         assertThat(analyticsUserActivity.coworkMetrics())
             .isEqualTo(
                 AnalyticsCoworkMetrics.builder()
@@ -489,6 +493,8 @@ internal class AnalyticsUserActivityTest {
                         )
                         .build()
                 )
+                .connectorFileDownloadCount(0L)
+                .connectorFileUploadCount(0L)
                 .coworkMetrics(
                     AnalyticsCoworkMetrics.builder()
                         .actionCount(0L)
