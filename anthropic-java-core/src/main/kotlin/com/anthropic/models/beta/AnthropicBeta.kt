@@ -188,6 +188,10 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         val GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 =
             AnthropicBeta(JsonField.of("google-managed-data-controls-2026-09-01"))
 
+        @JvmField
+        val MANAGED_AGENTS_MCP_SKILLS_2026_12_18 =
+            AnthropicBeta(JsonField.of("managed-agents-mcp-skills-2026-12-18"))
+
         @JvmField val MCP_CLIENT_2026_11_21 = AnthropicBeta(JsonField.of("mcp-client-2026-11-21"))
 
         @JvmField
@@ -259,6 +263,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                 "ce-project-tags-2026-10-09" -> CE_PROJECT_TAGS_2026_10_09
                 "efs-2026-10-01" -> EFS_2026_10_01
                 "google-managed-data-controls-2026-09-01" -> GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
+                "managed-agents-mcp-skills-2026-12-18" -> MANAGED_AGENTS_MCP_SKILLS_2026_12_18
                 "mcp-client-2026-11-21" -> MCP_CLIENT_2026_11_21
                 "platform-efs-attestation-2026-11-05" -> PLATFORM_EFS_ATTESTATION_2026_11_05
                 "user-profiles-billing-2026-10-01" -> USER_PROFILES_BILLING_2026_10_01
@@ -325,6 +330,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         CE_PROJECT_TAGS_2026_10_09,
         EFS_2026_10_01,
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
+        MANAGED_AGENTS_MCP_SKILLS_2026_12_18,
         MCP_CLIENT_2026_11_21,
         PLATFORM_EFS_ATTESTATION_2026_11_05,
         USER_PROFILES_BILLING_2026_10_01,
@@ -392,6 +398,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         CE_PROJECT_TAGS_2026_10_09,
         EFS_2026_10_01,
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
+        MANAGED_AGENTS_MCP_SKILLS_2026_12_18,
         MCP_CLIENT_2026_11_21,
         PLATFORM_EFS_ATTESTATION_2026_11_05,
         USER_PROFILES_BILLING_2026_10_01,
@@ -467,6 +474,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             CE_PROJECT_TAGS_2026_10_09 -> Value.CE_PROJECT_TAGS_2026_10_09
             EFS_2026_10_01 -> Value.EFS_2026_10_01
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Value.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
+            MANAGED_AGENTS_MCP_SKILLS_2026_12_18 -> Value.MANAGED_AGENTS_MCP_SKILLS_2026_12_18
             MCP_CLIENT_2026_11_21 -> Value.MCP_CLIENT_2026_11_21
             PLATFORM_EFS_ATTESTATION_2026_11_05 -> Value.PLATFORM_EFS_ATTESTATION_2026_11_05
             USER_PROFILES_BILLING_2026_10_01 -> Value.USER_PROFILES_BILLING_2026_10_01
@@ -540,6 +548,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             CE_PROJECT_TAGS_2026_10_09 -> Known.CE_PROJECT_TAGS_2026_10_09
             EFS_2026_10_01 -> Known.EFS_2026_10_01
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Known.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
+            MANAGED_AGENTS_MCP_SKILLS_2026_12_18 -> Known.MANAGED_AGENTS_MCP_SKILLS_2026_12_18
             MCP_CLIENT_2026_11_21 -> Known.MCP_CLIENT_2026_11_21
             PLATFORM_EFS_ATTESTATION_2026_11_05 -> Known.PLATFORM_EFS_ATTESTATION_2026_11_05
             USER_PROFILES_BILLING_2026_10_01 -> Known.USER_PROFILES_BILLING_2026_10_01

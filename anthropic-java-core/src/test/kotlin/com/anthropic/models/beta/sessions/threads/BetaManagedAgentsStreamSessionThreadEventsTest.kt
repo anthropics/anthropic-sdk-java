@@ -12,6 +12,7 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsAnthropicSkill
 import com.anthropic.models.beta.agents.BetaManagedAgentsCustomSkill
 import com.anthropic.models.beta.agents.BetaManagedAgentsEffortLow
 import com.anthropic.models.beta.agents.BetaManagedAgentsMcpServerUrlDefinition
+import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsDisabled
 import com.anthropic.models.beta.agents.BetaManagedAgentsModel
 import com.anthropic.models.beta.agents.BetaManagedAgentsModelConfig
 import com.anthropic.models.beta.agents.BetaManagedAgentsServiceAccountExecutionIdentity
@@ -29,6 +30,8 @@ import com.anthropic.models.beta.sessions.BetaManagedAgentsSystemMessageEvent
 import com.anthropic.models.beta.sessions.BetaManagedAgentsUserToolResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentCustomToolUseEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentEvaluatedPermission
+import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpSkillReadEvent
+import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpSkillReadResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpToolResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpToolUseEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMessageEvent
@@ -40,6 +43,7 @@ import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentToolEvalu
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentToolEvaluationAlwaysAllow
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentToolResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentToolUseEvent
+import com.anthropic.models.beta.sessions.events.BetaManagedAgentsMcpSkillDecisionAllow
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsRetryStatusExhausted
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsSessionDeletedEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsSessionEndTurn
@@ -66,6 +70,7 @@ import com.anthropic.models.beta.sessions.events.BetaManagedAgentsToolUseLimitRe
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserCustomToolResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserDefineOutcomeEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserInterruptEvent
+import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserMcpSkillConfirmationEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserMessageEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserToolConfirmationEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsWorkflowRunCreatedEvent
@@ -1530,6 +1535,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                         .addMcpServer(
                             BetaManagedAgentsMcpServerUrlDefinition.builder()
                                 .name("example-mcp")
+                                .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                                 .url("https://example-server.modelcontextprotocol.io/sse")
                                 .build()
                         )
@@ -1615,6 +1621,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                             .addMcpServer(
                                 BetaManagedAgentsMcpServerUrlDefinition.builder()
                                     .name("example-mcp")
+                                    .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                                     .url("https://example-server.modelcontextprotocol.io/sse")
                                     .build()
                             )
@@ -1890,6 +1897,148 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                                 .build()
                         )
                     )
+                    .build()
+            )
+
+        val roundtrippedBetaManagedAgentsStreamSessionThreadEvents =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaManagedAgentsStreamSessionThreadEvents),
+                jacksonTypeRef<BetaManagedAgentsStreamSessionThreadEvents>(),
+            )
+
+        assertThat(roundtrippedBetaManagedAgentsStreamSessionThreadEvents)
+            .isEqualTo(betaManagedAgentsStreamSessionThreadEvents)
+    }
+
+    @Test
+    fun ofAgentMcpSkillRead() {
+        val agentMcpSkillRead =
+            BetaManagedAgentsAgentMcpSkillReadEvent.builder()
+                .id("id")
+                .evaluatedPermission(BetaManagedAgentsAgentEvaluatedPermission.ALLOW)
+                .evaluation(BetaManagedAgentsAgentToolEvaluationAlwaysAllow.builder().build())
+                .mcpServerName("mcp_server_name")
+                .path("path")
+                .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .sessionThreadId("session_thread_id")
+                .skillDescription("skill_description")
+                .skillName("skill_name")
+                .skillUri("skill_uri")
+                .skillVersion("skill_version")
+                .build()
+
+        val betaManagedAgentsStreamSessionThreadEvents =
+            BetaManagedAgentsStreamSessionThreadEvents.ofAgentMcpSkillRead(agentMcpSkillRead)
+
+        assertThat(presentVariants(betaManagedAgentsStreamSessionThreadEvents))
+            .isEqualTo(mapOf("agentMcpSkillRead" to Optional.of(agentMcpSkillRead)))
+    }
+
+    @Test
+    fun ofAgentMcpSkillReadRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaManagedAgentsStreamSessionThreadEvents =
+            BetaManagedAgentsStreamSessionThreadEvents.ofAgentMcpSkillRead(
+                BetaManagedAgentsAgentMcpSkillReadEvent.builder()
+                    .id("id")
+                    .evaluatedPermission(BetaManagedAgentsAgentEvaluatedPermission.ALLOW)
+                    .evaluation(BetaManagedAgentsAgentToolEvaluationAlwaysAllow.builder().build())
+                    .mcpServerName("mcp_server_name")
+                    .path("path")
+                    .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .sessionThreadId("session_thread_id")
+                    .skillDescription("skill_description")
+                    .skillName("skill_name")
+                    .skillUri("skill_uri")
+                    .skillVersion("skill_version")
+                    .build()
+            )
+
+        val roundtrippedBetaManagedAgentsStreamSessionThreadEvents =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaManagedAgentsStreamSessionThreadEvents),
+                jacksonTypeRef<BetaManagedAgentsStreamSessionThreadEvents>(),
+            )
+
+        assertThat(roundtrippedBetaManagedAgentsStreamSessionThreadEvents)
+            .isEqualTo(betaManagedAgentsStreamSessionThreadEvents)
+    }
+
+    @Test
+    fun ofAgentMcpSkillReadResult() {
+        val agentMcpSkillReadResult =
+            BetaManagedAgentsAgentMcpSkillReadResultEvent.builder()
+                .id("id")
+                .addTextContent("Where is my order #1234?")
+                .isError(true)
+                .mcpSkillReadId("mcp_skill_read_id")
+                .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .build()
+
+        val betaManagedAgentsStreamSessionThreadEvents =
+            BetaManagedAgentsStreamSessionThreadEvents.ofAgentMcpSkillReadResult(
+                agentMcpSkillReadResult
+            )
+
+        assertThat(presentVariants(betaManagedAgentsStreamSessionThreadEvents))
+            .isEqualTo(mapOf("agentMcpSkillReadResult" to Optional.of(agentMcpSkillReadResult)))
+    }
+
+    @Test
+    fun ofAgentMcpSkillReadResultRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaManagedAgentsStreamSessionThreadEvents =
+            BetaManagedAgentsStreamSessionThreadEvents.ofAgentMcpSkillReadResult(
+                BetaManagedAgentsAgentMcpSkillReadResultEvent.builder()
+                    .id("id")
+                    .addTextContent("Where is my order #1234?")
+                    .isError(true)
+                    .mcpSkillReadId("mcp_skill_read_id")
+                    .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .build()
+            )
+
+        val roundtrippedBetaManagedAgentsStreamSessionThreadEvents =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaManagedAgentsStreamSessionThreadEvents),
+                jacksonTypeRef<BetaManagedAgentsStreamSessionThreadEvents>(),
+            )
+
+        assertThat(roundtrippedBetaManagedAgentsStreamSessionThreadEvents)
+            .isEqualTo(betaManagedAgentsStreamSessionThreadEvents)
+    }
+
+    @Test
+    fun ofUserMcpSkillConfirmation() {
+        val userMcpSkillConfirmation =
+            BetaManagedAgentsUserMcpSkillConfirmationEvent.builder()
+                .id("id")
+                .decision(BetaManagedAgentsMcpSkillDecisionAllow.builder().build())
+                .mcpSkillReadId("mcp_skill_read_id")
+                .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .sessionThreadId("session_thread_id")
+                .build()
+
+        val betaManagedAgentsStreamSessionThreadEvents =
+            BetaManagedAgentsStreamSessionThreadEvents.ofUserMcpSkillConfirmation(
+                userMcpSkillConfirmation
+            )
+
+        assertThat(presentVariants(betaManagedAgentsStreamSessionThreadEvents))
+            .isEqualTo(mapOf("userMcpSkillConfirmation" to Optional.of(userMcpSkillConfirmation)))
+    }
+
+    @Test
+    fun ofUserMcpSkillConfirmationRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaManagedAgentsStreamSessionThreadEvents =
+            BetaManagedAgentsStreamSessionThreadEvents.ofUserMcpSkillConfirmation(
+                BetaManagedAgentsUserMcpSkillConfirmationEvent.builder()
+                    .id("id")
+                    .decision(BetaManagedAgentsMcpSkillDecisionAllow.builder().build())
+                    .mcpSkillReadId("mcp_skill_read_id")
+                    .processedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .sessionThreadId("session_thread_id")
                     .build()
             )
 
@@ -2223,6 +2372,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                             "name" to "name",
                             "evaluated_permission" to "allow",
                             "evaluation" to mapOf("type" to "always_allow"),
+                            "mcp_server_name" to "mcp_server_name",
                             "stop_details" to
                                 mapOf(
                                     "category" to "cyber",
@@ -2240,6 +2390,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                                         mapOf("amount" to "2500", "currency" to "USD"),
                                     "type" to "limit",
                                 ),
+                            "mcp_skill_read_id" to "mcp_skill_read_id",
                             "workflow_run_phase_id" to "wrph_011CZm4Kq7RtY2Wn8Vx3LbHd",
                         )
                     ),
@@ -2269,6 +2420,8 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                     BetaManagedAgentsAgentToolEvaluationAlwaysAllow.builder().build()
                 )
             )
+        assertThat(betaManagedAgentsStreamSessionThreadEvents.mcpServerName())
+            .contains("mcp_server_name")
         assertThat(betaManagedAgentsStreamSessionThreadEvents.stopDetails())
             .contains(
                 BetaManagedAgentsSessionRefusalStopDetails.builder()
@@ -2289,6 +2442,8 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                     BetaMonetaryAmount.builder().amount("2500").currency(BetaCurrency.USD).build()
                 )
             )
+        assertThat(betaManagedAgentsStreamSessionThreadEvents.mcpSkillReadId())
+            .contains("mcp_skill_read_id")
         assertThat(betaManagedAgentsStreamSessionThreadEvents.workflowRunPhaseId())
             .contains("wrph_011CZm4Kq7RtY2Wn8Vx3LbHd")
 
@@ -2304,6 +2459,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                             "tool_use_id" to listOf("invalid"),
                             "is_error" to listOf("invalid"),
                             "name" to listOf("invalid"),
+                            "mcp_server_name" to listOf("invalid"),
                             "stop_details" to listOf("invalid"),
                             "agent_name" to listOf("invalid"),
                             "workflow_run_id" to listOf("invalid"),
@@ -2311,6 +2467,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                             "outcome_id" to listOf("invalid"),
                             "description" to listOf("invalid"),
                             "budget" to listOf("invalid"),
+                            "mcp_skill_read_id" to listOf("invalid"),
                             "workflow_run_phase_id" to listOf("invalid"),
                         )
                     ),
@@ -2323,6 +2480,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.toolUseId()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.isError()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.name()).isEmpty
+        assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.mcpServerName()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.stopDetails()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.agentName()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.workflowRunId()).isEmpty
@@ -2330,6 +2488,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.outcomeId()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.description()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.budget()).isEmpty
+        assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.mcpSkillReadId()).isEmpty
         assertThat(mismatchedBetaManagedAgentsStreamSessionThreadEvents.workflowRunPhaseId())
             .isEmpty
     }
@@ -2366,6 +2525,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
         assertThat(betaManagedAgentsStreamSessionThreadEvents.name()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.evaluatedPermission()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.evaluation()).isEmpty
+        assertThat(betaManagedAgentsStreamSessionThreadEvents.mcpServerName()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.stopDetails()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.agentName()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.workflowRunId()).isEmpty
@@ -2373,6 +2533,7 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
         assertThat(betaManagedAgentsStreamSessionThreadEvents.outcomeId()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.description()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.budget()).isEmpty
+        assertThat(betaManagedAgentsStreamSessionThreadEvents.mcpSkillReadId()).isEmpty
         assertThat(betaManagedAgentsStreamSessionThreadEvents.workflowRunPhaseId()).isEmpty
     }
 
@@ -2439,6 +2600,12 @@ internal class BetaManagedAgentsStreamSessionThreadEventsTest {
                 "eventDelta" to betaManagedAgentsStreamSessionThreadEvents.eventDelta(),
                 "systemMessage" to betaManagedAgentsStreamSessionThreadEvents.systemMessage(),
                 "sessionUsage" to betaManagedAgentsStreamSessionThreadEvents.sessionUsage(),
+                "agentMcpSkillRead" to
+                    betaManagedAgentsStreamSessionThreadEvents.agentMcpSkillRead(),
+                "agentMcpSkillReadResult" to
+                    betaManagedAgentsStreamSessionThreadEvents.agentMcpSkillReadResult(),
+                "userMcpSkillConfirmation" to
+                    betaManagedAgentsStreamSessionThreadEvents.userMcpSkillConfirmation(),
                 "workflowRunCreated" to
                     betaManagedAgentsStreamSessionThreadEvents.workflowRunCreated(),
                 "workflowRunStatusEnded" to

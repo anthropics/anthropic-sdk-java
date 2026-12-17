@@ -31,6 +31,9 @@ private constructor(
     private val alwaysAllow: BetaManagedAgentsAgentToolEvaluationAlwaysAllow? = null,
     private val alwaysAsk: BetaManagedAgentsAgentToolEvaluationAlwaysAsk? = null,
     private val auto: BetaManagedAgentsAgentToolEvaluationAuto? = null,
+    private val previouslyConfirmed: BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed? =
+        null,
+    private val askOnce: BetaManagedAgentsAgentToolEvaluationAskOnce? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -39,6 +42,8 @@ private constructor(
             alwaysAllow != null -> Type.ALWAYS_ALLOW
             alwaysAsk != null -> Type.ALWAYS_ASK
             auto != null -> Type.AUTO
+            previouslyConfirmed != null -> Type.PREVIOUSLY_CONFIRMED
+            askOnce != null -> Type.ASK_ONCE
             else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
         }
 
@@ -55,11 +60,29 @@ private constructor(
     /** The resolved permission_policy was auto: the server judged this invocation individually. */
     fun auto(): Optional<BetaManagedAgentsAgentToolEvaluationAuto> = Optional.ofNullable(auto)
 
+    /**
+     * The client already approved this version of the MCP skill in this session. The agent can read
+     * the skill, and evaluated_permission is "allow".
+     */
+    fun previouslyConfirmed(): Optional<BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed> =
+        Optional.ofNullable(previouslyConfirmed)
+
+    /**
+     * This version of the MCP skill has no current approval in this session. The skill's
+     * permission_policy is ask_once, so evaluated_permission is "ask".
+     */
+    fun askOnce(): Optional<BetaManagedAgentsAgentToolEvaluationAskOnce> =
+        Optional.ofNullable(askOnce)
+
     fun isAlwaysAllow(): Boolean = alwaysAllow != null
 
     fun isAlwaysAsk(): Boolean = alwaysAsk != null
 
     fun isAuto(): Boolean = auto != null
+
+    fun isPreviouslyConfirmed(): Boolean = previouslyConfirmed != null
+
+    fun isAskOnce(): Boolean = askOnce != null
 
     /**
      * The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
@@ -73,6 +96,19 @@ private constructor(
 
     /** The resolved permission_policy was auto: the server judged this invocation individually. */
     fun asAuto(): BetaManagedAgentsAgentToolEvaluationAuto = auto.getOrThrow("auto")
+
+    /**
+     * The client already approved this version of the MCP skill in this session. The agent can read
+     * the skill, and evaluated_permission is "allow".
+     */
+    fun asPreviouslyConfirmed(): BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed =
+        previouslyConfirmed.getOrThrow("previouslyConfirmed")
+
+    /**
+     * This version of the MCP skill has no current approval in this session. The skill's
+     * permission_policy is ask_once, so evaluated_permission is "ask".
+     */
+    fun asAskOnce(): BetaManagedAgentsAgentToolEvaluationAskOnce = askOnce.getOrThrow("askOnce")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -110,6 +146,8 @@ private constructor(
             alwaysAllow != null -> visitor.visitAlwaysAllow(alwaysAllow)
             alwaysAsk != null -> visitor.visitAlwaysAsk(alwaysAsk)
             auto != null -> visitor.visitAuto(auto)
+            previouslyConfirmed != null -> visitor.visitPreviouslyConfirmed(previouslyConfirmed)
+            askOnce != null -> visitor.visitAskOnce(askOnce)
             else -> visitor.unknown(_json)
         }
 
@@ -132,6 +170,8 @@ private constructor(
             alwaysAllow != null -> alwaysAllow.validate()
             alwaysAsk != null -> alwaysAsk.validate()
             auto != null -> auto.validate()
+            previouslyConfirmed != null -> previouslyConfirmed.validate()
+            askOnce != null -> askOnce.validate()
             else ->
                 throw AnthropicInvalidDataException(
                     "Unknown BetaManagedAgentsAgentToolEvaluation: $_json"
@@ -159,6 +199,8 @@ private constructor(
             alwaysAllow != null -> alwaysAllow.validity()
             alwaysAsk != null -> alwaysAsk.validity()
             auto != null -> auto.validity()
+            previouslyConfirmed != null -> previouslyConfirmed.validity()
+            askOnce != null -> askOnce.validity()
             else -> 0
         }
 
@@ -170,16 +212,22 @@ private constructor(
         return other is BetaManagedAgentsAgentToolEvaluation &&
             alwaysAllow == other.alwaysAllow &&
             alwaysAsk == other.alwaysAsk &&
-            auto == other.auto
+            auto == other.auto &&
+            previouslyConfirmed == other.previouslyConfirmed &&
+            askOnce == other.askOnce
     }
 
-    override fun hashCode(): Int = Objects.hash(alwaysAllow, alwaysAsk, auto)
+    override fun hashCode(): Int =
+        Objects.hash(alwaysAllow, alwaysAsk, auto, previouslyConfirmed, askOnce)
 
     override fun toString(): String =
         when {
             alwaysAllow != null -> "BetaManagedAgentsAgentToolEvaluation{alwaysAllow=$alwaysAllow}"
             alwaysAsk != null -> "BetaManagedAgentsAgentToolEvaluation{alwaysAsk=$alwaysAsk}"
             auto != null -> "BetaManagedAgentsAgentToolEvaluation{auto=$auto}"
+            previouslyConfirmed != null ->
+                "BetaManagedAgentsAgentToolEvaluation{previouslyConfirmed=$previouslyConfirmed}"
+            askOnce != null -> "BetaManagedAgentsAgentToolEvaluation{askOnce=$askOnce}"
             _json != null -> "BetaManagedAgentsAgentToolEvaluation{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaManagedAgentsAgentToolEvaluation")
         }
@@ -239,6 +287,33 @@ private constructor(
         @JvmStatic
         fun ofAuto(deny: BetaManagedAgentsAgentAutoEvaluatedPermissionDeny) =
             ofAuto(BetaManagedAgentsAgentAutoEvaluatedPermission.ofDeny(deny))
+
+        /**
+         * The client already approved this version of the MCP skill in this session. The agent can
+         * read the skill, and evaluated_permission is "allow".
+         */
+        @JvmStatic
+        fun ofPreviouslyConfirmed(
+            previouslyConfirmed: BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed
+        ) = BetaManagedAgentsAgentToolEvaluation(previouslyConfirmed = previouslyConfirmed)
+
+        /**
+         * Returns an immutable instance of [BetaManagedAgentsAgentToolEvaluation] whose
+         * [ofPreviouslyConfirmed] variant is built from the given required [confirmationId].
+         */
+        @JvmStatic
+        fun ofPreviouslyConfirmed(confirmationId: String) =
+            ofPreviouslyConfirmed(
+                BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed.of(confirmationId)
+            )
+
+        /**
+         * This version of the MCP skill has no current approval in this session. The skill's
+         * permission_policy is ask_once, so evaluated_permission is "ask".
+         */
+        @JvmStatic
+        fun ofAskOnce(askOnce: BetaManagedAgentsAgentToolEvaluationAskOnce) =
+            BetaManagedAgentsAgentToolEvaluation(askOnce = askOnce)
     }
 
     /**
@@ -262,6 +337,20 @@ private constructor(
          * The resolved permission_policy was auto: the server judged this invocation individually.
          */
         fun visitAuto(auto: BetaManagedAgentsAgentToolEvaluationAuto): T
+
+        /**
+         * The client already approved this version of the MCP skill in this session. The agent can
+         * read the skill, and evaluated_permission is "allow".
+         */
+        fun visitPreviouslyConfirmed(
+            previouslyConfirmed: BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed
+        ): T
+
+        /**
+         * This version of the MCP skill has no current approval in this session. The skill's
+         * permission_policy is ask_once, so evaluated_permission is "ask".
+         */
+        fun visitAskOnce(askOnce: BetaManagedAgentsAgentToolEvaluationAskOnce): T
 
         /**
          * Maps an unknown variant of [BetaManagedAgentsAgentToolEvaluation] to a value of type [T].
@@ -315,6 +404,28 @@ private constructor(
                         ?.let { BetaManagedAgentsAgentToolEvaluation(auto = it, _json = json) }
                         ?: BetaManagedAgentsAgentToolEvaluation(_json = json)
                 }
+                "previously_confirmed" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<
+                                BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed
+                            >(),
+                        )
+                        ?.let {
+                            BetaManagedAgentsAgentToolEvaluation(
+                                previouslyConfirmed = it,
+                                _json = json,
+                            )
+                        } ?: BetaManagedAgentsAgentToolEvaluation(_json = json)
+                }
+                "ask_once" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<BetaManagedAgentsAgentToolEvaluationAskOnce>(),
+                        )
+                        ?.let { BetaManagedAgentsAgentToolEvaluation(askOnce = it, _json = json) }
+                        ?: BetaManagedAgentsAgentToolEvaluation(_json = json)
+                }
             }
 
             return BetaManagedAgentsAgentToolEvaluation(_json = json)
@@ -335,6 +446,9 @@ private constructor(
                 value.alwaysAllow != null -> generator.writeObject(value.alwaysAllow)
                 value.alwaysAsk != null -> generator.writeObject(value.alwaysAsk)
                 value.auto != null -> generator.writeObject(value.auto)
+                value.previouslyConfirmed != null ->
+                    generator.writeObject(value.previouslyConfirmed)
+                value.askOnce != null -> generator.writeObject(value.askOnce)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaManagedAgentsAgentToolEvaluation")
             }
@@ -361,6 +475,10 @@ private constructor(
 
             @JvmField val AUTO = Type(JsonField.of("auto"))
 
+            @JvmField val PREVIOUSLY_CONFIRMED = Type(JsonField.of("previously_confirmed"))
+
+            @JvmField val ASK_ONCE = Type(JsonField.of("ask_once"))
+
             @JvmStatic
             fun of(value: String): Type =
                 // Intern known values so `==` works
@@ -368,6 +486,8 @@ private constructor(
                     "always_allow" -> ALWAYS_ALLOW
                     "always_ask" -> ALWAYS_ASK
                     "auto" -> AUTO
+                    "previously_confirmed" -> PREVIOUSLY_CONFIRMED
+                    "ask_once" -> ASK_ONCE
                     else -> Type(JsonField.of(value))
                 }
 
@@ -382,6 +502,8 @@ private constructor(
             ALWAYS_ALLOW,
             ALWAYS_ASK,
             AUTO,
+            PREVIOUSLY_CONFIRMED,
+            ASK_ONCE,
         }
 
         /**
@@ -397,6 +519,8 @@ private constructor(
             ALWAYS_ALLOW,
             ALWAYS_ASK,
             AUTO,
+            PREVIOUSLY_CONFIRMED,
+            ASK_ONCE,
             /** An enum member indicating that [Type] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -413,6 +537,8 @@ private constructor(
                 ALWAYS_ALLOW -> Value.ALWAYS_ALLOW
                 ALWAYS_ASK -> Value.ALWAYS_ASK
                 AUTO -> Value.AUTO
+                PREVIOUSLY_CONFIRMED -> Value.PREVIOUSLY_CONFIRMED
+                ASK_ONCE -> Value.ASK_ONCE
                 else -> Value._UNKNOWN
             }
 
@@ -430,6 +556,8 @@ private constructor(
                 ALWAYS_ALLOW -> Known.ALWAYS_ALLOW
                 ALWAYS_ASK -> Known.ALWAYS_ASK
                 AUTO -> Known.AUTO
+                PREVIOUSLY_CONFIRMED -> Known.PREVIOUSLY_CONFIRMED
+                ASK_ONCE -> Known.ASK_ONCE
                 else -> throw AnthropicInvalidDataException("Unknown Type: $value")
             }
 

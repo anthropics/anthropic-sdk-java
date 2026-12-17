@@ -34,6 +34,8 @@ private constructor(
     private val userDefineOutcome: BetaManagedAgentsUserDefineOutcomeEventParams? = null,
     private val userToolResult: BetaManagedAgentsUserToolResultEventParams? = null,
     private val systemMessage: BetaManagedAgentsSystemMessageEventParams? = null,
+    private val userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEventParams? =
+        null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -46,6 +48,7 @@ private constructor(
             userDefineOutcome != null -> Type.USER_DEFINE_OUTCOME
             userToolResult != null -> Type.USER_TOOL_RESULT
             systemMessage != null -> Type.SYSTEM_MESSAGE
+            userMcpSkillConfirmation != null -> Type.USER_MCP_SKILL_CONFIRMATION
             else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
         }
 
@@ -58,6 +61,7 @@ private constructor(
             userDefineOutcome != null -> Optional.empty()
             userToolResult != null -> Optional.of(userToolResult.toolUseId())
             systemMessage != null -> Optional.empty()
+            userMcpSkillConfirmation != null -> Optional.empty()
             else -> _json.getProperty<String>("tool_use_id").asKnown()
         }
 
@@ -70,6 +74,7 @@ private constructor(
             userDefineOutcome != null -> Optional.empty()
             userToolResult != null -> userToolResult.isError()
             systemMessage != null -> Optional.empty()
+            userMcpSkillConfirmation != null -> Optional.empty()
             else -> _json.getProperty<Boolean>("is_error").asKnown()
         }
 
@@ -114,6 +119,15 @@ private constructor(
     fun systemMessage(): Optional<BetaManagedAgentsSystemMessageEventParams> =
         Optional.ofNullable(systemMessage)
 
+    /**
+     * Parameters for approving or denying a pending request to read a skill. If that request has a
+     * `skill_version`, the approval covers every file in that version for this session. The
+     * approval expires if the MCP server is removed or its `url` or `skills` field changes. It can
+     * also expire once the session has many newer approvals.
+     */
+    fun userMcpSkillConfirmation(): Optional<BetaManagedAgentsUserMcpSkillConfirmationEventParams> =
+        Optional.ofNullable(userMcpSkillConfirmation)
+
     fun isUserMessage(): Boolean = userMessage != null
 
     fun isUserInterrupt(): Boolean = userInterrupt != null
@@ -127,6 +141,8 @@ private constructor(
     fun isUserToolResult(): Boolean = userToolResult != null
 
     fun isSystemMessage(): Boolean = systemMessage != null
+
+    fun isUserMcpSkillConfirmation(): Boolean = userMcpSkillConfirmation != null
 
     /** Parameters for sending a user message to the session. */
     fun asUserMessage(): BetaManagedAgentsUserMessageEventParams =
@@ -169,6 +185,15 @@ private constructor(
     fun asSystemMessage(): BetaManagedAgentsSystemMessageEventParams =
         systemMessage.getOrThrow("systemMessage")
 
+    /**
+     * Parameters for approving or denying a pending request to read a skill. If that request has a
+     * `skill_version`, the approval covers every file in that version for this session. The
+     * approval expires if the MCP server is removed or its `url` or `skills` field changes. It can
+     * also expire once the session has many newer approvals.
+     */
+    fun asUserMcpSkillConfirmation(): BetaManagedAgentsUserMcpSkillConfirmationEventParams =
+        userMcpSkillConfirmation.getOrThrow("userMcpSkillConfirmation")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -209,6 +234,8 @@ private constructor(
             userDefineOutcome != null -> visitor.visitUserDefineOutcome(userDefineOutcome)
             userToolResult != null -> visitor.visitUserToolResult(userToolResult)
             systemMessage != null -> visitor.visitSystemMessage(systemMessage)
+            userMcpSkillConfirmation != null ->
+                visitor.visitUserMcpSkillConfirmation(userMcpSkillConfirmation)
             else -> visitor.unknown(_json)
         }
 
@@ -235,6 +262,7 @@ private constructor(
             userDefineOutcome != null -> userDefineOutcome.validate()
             userToolResult != null -> userToolResult.validate()
             systemMessage != null -> systemMessage.validate()
+            userMcpSkillConfirmation != null -> userMcpSkillConfirmation.validate()
             else ->
                 throw AnthropicInvalidDataException("Unknown BetaManagedAgentsEventParams: $_json")
         }
@@ -264,6 +292,7 @@ private constructor(
             userDefineOutcome != null -> userDefineOutcome.validity()
             userToolResult != null -> userToolResult.validity()
             systemMessage != null -> systemMessage.validity()
+            userMcpSkillConfirmation != null -> userMcpSkillConfirmation.validity()
             else -> 0
         }
 
@@ -279,7 +308,8 @@ private constructor(
             userCustomToolResult == other.userCustomToolResult &&
             userDefineOutcome == other.userDefineOutcome &&
             userToolResult == other.userToolResult &&
-            systemMessage == other.systemMessage
+            systemMessage == other.systemMessage &&
+            userMcpSkillConfirmation == other.userMcpSkillConfirmation
     }
 
     override fun hashCode(): Int =
@@ -291,6 +321,7 @@ private constructor(
             userDefineOutcome,
             userToolResult,
             systemMessage,
+            userMcpSkillConfirmation,
         )
 
     override fun toString(): String =
@@ -305,6 +336,8 @@ private constructor(
                 "BetaManagedAgentsEventParams{userDefineOutcome=$userDefineOutcome}"
             userToolResult != null -> "BetaManagedAgentsEventParams{userToolResult=$userToolResult}"
             systemMessage != null -> "BetaManagedAgentsEventParams{systemMessage=$systemMessage}"
+            userMcpSkillConfirmation != null ->
+                "BetaManagedAgentsEventParams{userMcpSkillConfirmation=$userMcpSkillConfirmation}"
             _json != null -> "BetaManagedAgentsEventParams{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaManagedAgentsEventParams")
         }
@@ -394,6 +427,17 @@ private constructor(
         @JvmStatic
         fun ofSystemMessage(content: List<BetaManagedAgentsSystemContentBlock>) =
             ofSystemMessage(BetaManagedAgentsSystemMessageEventParams.of(content))
+
+        /**
+         * Parameters for approving or denying a pending request to read a skill. If that request
+         * has a `skill_version`, the approval covers every file in that version for this session.
+         * The approval expires if the MCP server is removed or its `url` or `skills` field changes.
+         * It can also expire once the session has many newer approvals.
+         */
+        @JvmStatic
+        fun ofUserMcpSkillConfirmation(
+            userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEventParams
+        ) = BetaManagedAgentsEventParams(userMcpSkillConfirmation = userMcpSkillConfirmation)
     }
 
     /**
@@ -441,6 +485,16 @@ private constructor(
          * supported on models that accept mid-conversation system messages.
          */
         fun visitSystemMessage(systemMessage: BetaManagedAgentsSystemMessageEventParams): T
+
+        /**
+         * Parameters for approving or denying a pending request to read a skill. If that request
+         * has a `skill_version`, the approval covers every file in that version for this session.
+         * The approval expires if the MCP server is removed or its `url` or `skills` field changes.
+         * It can also expire once the session has many newer approvals.
+         */
+        fun visitUserMcpSkillConfirmation(
+            userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEventParams
+        ): T
 
         /**
          * Maps an unknown variant of [BetaManagedAgentsEventParams] to a value of type [T].
@@ -523,6 +577,18 @@ private constructor(
                         ?.let { BetaManagedAgentsEventParams(systemMessage = it, _json = json) }
                         ?: BetaManagedAgentsEventParams(_json = json)
                 }
+                "user.mcp_skill_confirmation" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<BetaManagedAgentsUserMcpSkillConfirmationEventParams>(),
+                        )
+                        ?.let {
+                            BetaManagedAgentsEventParams(
+                                userMcpSkillConfirmation = it,
+                                _json = json,
+                            )
+                        } ?: BetaManagedAgentsEventParams(_json = json)
+                }
             }
 
             return BetaManagedAgentsEventParams(_json = json)
@@ -547,6 +613,8 @@ private constructor(
                 value.userDefineOutcome != null -> generator.writeObject(value.userDefineOutcome)
                 value.userToolResult != null -> generator.writeObject(value.userToolResult)
                 value.systemMessage != null -> generator.writeObject(value.systemMessage)
+                value.userMcpSkillConfirmation != null ->
+                    generator.writeObject(value.userMcpSkillConfirmation)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaManagedAgentsEventParams")
             }
@@ -581,6 +649,9 @@ private constructor(
 
             @JvmField val SYSTEM_MESSAGE = Type(JsonField.of("system.message"))
 
+            @JvmField
+            val USER_MCP_SKILL_CONFIRMATION = Type(JsonField.of("user.mcp_skill_confirmation"))
+
             @JvmStatic
             fun of(value: String): Type =
                 // Intern known values so `==` works
@@ -592,6 +663,7 @@ private constructor(
                     "user.define_outcome" -> USER_DEFINE_OUTCOME
                     "user.tool_result" -> USER_TOOL_RESULT
                     "system.message" -> SYSTEM_MESSAGE
+                    "user.mcp_skill_confirmation" -> USER_MCP_SKILL_CONFIRMATION
                     else -> Type(JsonField.of(value))
                 }
 
@@ -610,6 +682,7 @@ private constructor(
             USER_DEFINE_OUTCOME,
             USER_TOOL_RESULT,
             SYSTEM_MESSAGE,
+            USER_MCP_SKILL_CONFIRMATION,
         }
 
         /**
@@ -629,6 +702,7 @@ private constructor(
             USER_DEFINE_OUTCOME,
             USER_TOOL_RESULT,
             SYSTEM_MESSAGE,
+            USER_MCP_SKILL_CONFIRMATION,
             /** An enum member indicating that [Type] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -649,6 +723,7 @@ private constructor(
                 USER_DEFINE_OUTCOME -> Value.USER_DEFINE_OUTCOME
                 USER_TOOL_RESULT -> Value.USER_TOOL_RESULT
                 SYSTEM_MESSAGE -> Value.SYSTEM_MESSAGE
+                USER_MCP_SKILL_CONFIRMATION -> Value.USER_MCP_SKILL_CONFIRMATION
                 else -> Value._UNKNOWN
             }
 
@@ -670,6 +745,7 @@ private constructor(
                 USER_DEFINE_OUTCOME -> Known.USER_DEFINE_OUTCOME
                 USER_TOOL_RESULT -> Known.USER_TOOL_RESULT
                 SYSTEM_MESSAGE -> Known.SYSTEM_MESSAGE
+                USER_MCP_SKILL_CONFIRMATION -> Known.USER_MCP_SKILL_CONFIRMATION
                 else -> throw AnthropicInvalidDataException("Unknown Type: $value")
             }
 

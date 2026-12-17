@@ -173,6 +173,18 @@ class BetaManagedAgentsSessionEventType private constructor(private val value: J
         val WORKFLOW_RUN_PHASE_ENDED =
             BetaManagedAgentsSessionEventType(JsonField.of("workflow_run.phase_ended"))
 
+        @JvmField
+        val AGENT_MCP_SKILL_READ =
+            BetaManagedAgentsSessionEventType(JsonField.of("agent.mcp_skill_read"))
+
+        @JvmField
+        val AGENT_MCP_SKILL_READ_RESULT =
+            BetaManagedAgentsSessionEventType(JsonField.of("agent.mcp_skill_read_result"))
+
+        @JvmField
+        val USER_MCP_SKILL_CONFIRMATION =
+            BetaManagedAgentsSessionEventType(JsonField.of("user.mcp_skill_confirmation"))
+
         @JvmStatic
         fun of(value: String): BetaManagedAgentsSessionEventType =
             // Intern known values so `==` works
@@ -218,6 +230,9 @@ class BetaManagedAgentsSessionEventType private constructor(private val value: J
                 "workflow_run.error" -> WORKFLOW_RUN_ERROR
                 "workflow_run.phase_started" -> WORKFLOW_RUN_PHASE_STARTED
                 "workflow_run.phase_ended" -> WORKFLOW_RUN_PHASE_ENDED
+                "agent.mcp_skill_read" -> AGENT_MCP_SKILL_READ
+                "agent.mcp_skill_read_result" -> AGENT_MCP_SKILL_READ_RESULT
+                "user.mcp_skill_confirmation" -> USER_MCP_SKILL_CONFIRMATION
                 else -> BetaManagedAgentsSessionEventType(JsonField.of(value))
             }
 
@@ -270,6 +285,9 @@ class BetaManagedAgentsSessionEventType private constructor(private val value: J
         WORKFLOW_RUN_ERROR,
         WORKFLOW_RUN_PHASE_STARTED,
         WORKFLOW_RUN_PHASE_ENDED,
+        AGENT_MCP_SKILL_READ,
+        AGENT_MCP_SKILL_READ_RESULT,
+        USER_MCP_SKILL_CONFIRMATION,
     }
 
     /**
@@ -325,6 +343,9 @@ class BetaManagedAgentsSessionEventType private constructor(private val value: J
         WORKFLOW_RUN_ERROR,
         WORKFLOW_RUN_PHASE_STARTED,
         WORKFLOW_RUN_PHASE_ENDED,
+        AGENT_MCP_SKILL_READ,
+        AGENT_MCP_SKILL_READ_RESULT,
+        USER_MCP_SKILL_CONFIRMATION,
         /**
          * An enum member indicating that [BetaManagedAgentsSessionEventType] was instantiated with
          * an unknown value.
@@ -382,6 +403,9 @@ class BetaManagedAgentsSessionEventType private constructor(private val value: J
             WORKFLOW_RUN_ERROR -> Value.WORKFLOW_RUN_ERROR
             WORKFLOW_RUN_PHASE_STARTED -> Value.WORKFLOW_RUN_PHASE_STARTED
             WORKFLOW_RUN_PHASE_ENDED -> Value.WORKFLOW_RUN_PHASE_ENDED
+            AGENT_MCP_SKILL_READ -> Value.AGENT_MCP_SKILL_READ
+            AGENT_MCP_SKILL_READ_RESULT -> Value.AGENT_MCP_SKILL_READ_RESULT
+            USER_MCP_SKILL_CONFIRMATION -> Value.USER_MCP_SKILL_CONFIRMATION
             else -> Value._UNKNOWN
         }
 
@@ -436,6 +460,9 @@ class BetaManagedAgentsSessionEventType private constructor(private val value: J
             WORKFLOW_RUN_ERROR -> Known.WORKFLOW_RUN_ERROR
             WORKFLOW_RUN_PHASE_STARTED -> Known.WORKFLOW_RUN_PHASE_STARTED
             WORKFLOW_RUN_PHASE_ENDED -> Known.WORKFLOW_RUN_PHASE_ENDED
+            AGENT_MCP_SKILL_READ -> Known.AGENT_MCP_SKILL_READ
+            AGENT_MCP_SKILL_READ_RESULT -> Known.AGENT_MCP_SKILL_READ_RESULT
+            USER_MCP_SKILL_CONFIRMATION -> Known.USER_MCP_SKILL_CONFIRMATION
             else ->
                 throw AnthropicInvalidDataException(
                     "Unknown BetaManagedAgentsSessionEventType: $value"

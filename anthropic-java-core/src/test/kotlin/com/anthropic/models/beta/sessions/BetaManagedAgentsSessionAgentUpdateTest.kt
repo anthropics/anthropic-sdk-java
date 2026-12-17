@@ -5,6 +5,8 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsAgentToolset20260401Par
 import com.anthropic.models.beta.agents.BetaManagedAgentsAgentToolsetDefaultConfigParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsAlwaysAllowPolicy
 import com.anthropic.models.beta.agents.BetaManagedAgentsBashToolConfigParams
+import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsDefaultConfigParams
+import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsEnabledParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsUrlMcpServerParams
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import kotlin.jvm.optionals.getOrNull
@@ -21,6 +23,17 @@ internal class BetaManagedAgentsSessionAgentUpdateTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
+                        .skills(
+                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
+                                .defaultConfig(
+                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
+                                        .permissionPolicy(
+                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .addTool(
@@ -51,6 +64,17 @@ internal class BetaManagedAgentsSessionAgentUpdateTest {
                 BetaManagedAgentsUrlMcpServerParams.builder()
                     .name("example-mcp")
                     .url("https://example-server.modelcontextprotocol.io/sse")
+                    .skills(
+                        BetaManagedAgentsMcpSkillsEnabledParams.builder()
+                            .defaultConfig(
+                                BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
+                                    .permissionPolicy(
+                                        BetaManagedAgentsAlwaysAllowPolicy.builder().build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
         assertThat(betaManagedAgentsSessionAgentUpdate.tools().getOrNull())
@@ -91,6 +115,17 @@ internal class BetaManagedAgentsSessionAgentUpdateTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
+                        .skills(
+                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
+                                .defaultConfig(
+                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
+                                        .permissionPolicy(
+                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .addTool(
@@ -123,6 +158,17 @@ internal class BetaManagedAgentsSessionAgentUpdateTest {
                 BetaManagedAgentsUrlMcpServerParams.builder()
                     .name("example-mcp")
                     .url("https://example-server.modelcontextprotocol.io/sse")
+                    .skills(
+                        BetaManagedAgentsMcpSkillsEnabledParams.builder()
+                            .defaultConfig(
+                                BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
+                                    .permissionPolicy(
+                                        BetaManagedAgentsAlwaysAllowPolicy.builder().build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
         assertThat(betaManagedAgentsSessionAgentUpdate.tools().getOrNull())
@@ -160,6 +206,17 @@ internal class BetaManagedAgentsSessionAgentUpdateTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
+                        .skills(
+                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
+                                .defaultConfig(
+                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
+                                        .permissionPolicy(
+                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
+                                        )
+                                        .build()
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .addTool(

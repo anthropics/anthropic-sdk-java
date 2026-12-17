@@ -286,6 +286,14 @@ private constructor(
             body.addSystemMessageEvent(content)
         }
 
+        /**
+         * Alias for calling [addEvent] with
+         * `BetaManagedAgentsEventParams.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)`.
+         */
+        fun addEvent(
+            userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEventParams
+        ) = apply { body.addEvent(userMcpSkillConfirmation) }
+
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
         }
@@ -665,6 +673,19 @@ private constructor(
             fun addSystemMessageEvent(content: List<BetaManagedAgentsSystemContentBlock>) =
                 addEvent(
                     BetaManagedAgentsSystemMessageEventParams.builder().content(content).build()
+                )
+
+            /**
+             * Alias for calling [addEvent] with
+             * `BetaManagedAgentsEventParams.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)`.
+             */
+            fun addEvent(
+                userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEventParams
+            ) =
+                addEvent(
+                    BetaManagedAgentsEventParams.ofUserMcpSkillConfirmation(
+                        userMcpSkillConfirmation
+                    )
                 )
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {

@@ -12,10 +12,17 @@ internal class BetaManagedAgentsMcpServerUrlDefinitionTest {
         val betaManagedAgentsMcpServerUrlDefinition =
             BetaManagedAgentsMcpServerUrlDefinition.builder()
                 .name("example-mcp")
+                .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                 .url("https://example-server.modelcontextprotocol.io/sse")
                 .build()
 
         assertThat(betaManagedAgentsMcpServerUrlDefinition.name()).isEqualTo("example-mcp")
+        assertThat(betaManagedAgentsMcpServerUrlDefinition.skills())
+            .contains(
+                BetaManagedAgentsMcpSkills.ofDisabled(
+                    BetaManagedAgentsMcpSkillsDisabled.builder().build()
+                )
+            )
         assertThat(betaManagedAgentsMcpServerUrlDefinition.url())
             .isEqualTo("https://example-server.modelcontextprotocol.io/sse")
     }
@@ -26,6 +33,7 @@ internal class BetaManagedAgentsMcpServerUrlDefinitionTest {
         val betaManagedAgentsMcpServerUrlDefinition =
             BetaManagedAgentsMcpServerUrlDefinition.builder()
                 .name("example-mcp")
+                .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                 .url("https://example-server.modelcontextprotocol.io/sse")
                 .build()
 
