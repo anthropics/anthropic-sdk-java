@@ -20,7 +20,6 @@ import com.github.victools.jsonschema.generator.SchemaGenerator
 import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder
 import com.github.victools.jsonschema.module.jackson.JacksonModule
 import com.github.victools.jsonschema.module.swagger2.Swagger2Module
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.full.memberProperties
 
 // The SDK `ObjectMappers.jsonMapper()` requires that all fields of classes be marked with
@@ -207,9 +206,13 @@ internal fun toolFromClass(
 @JvmSynthetic
 internal fun extractSchema(type: Class<*>): ObjectNode =
     // Callers change the node they get: `extractFunctionInfo` removes its "description".
-    schemaCache.computeIfAbsent(type, ::generateSchema).deepCopy()
+    schemaCache.get(type).deepCopy()
 
-private val schemaCache = ConcurrentHashMap<Class<*>, ObjectNode>()
+// ClassValue lets a plugin's output types and their class loader be reclaimed together.
+private val schemaCache =
+    object : ClassValue<ObjectNode>() {
+        override fun computeValue(type: Class<*>): ObjectNode = generateSchema(type)
+    }
 
 private fun generateSchema(type: Class<*>): ObjectNode {
     val configBuilder =
@@ -286,7 +289,11 @@ private fun FieldScope.hasNullableAnnotation(): Boolean {
  * the (relatively expensive) reflection over all of a class's properties would be repeated for
  * every field, making schema generation quadratic in the number of fields.
  */
-private val kotlinPropertyNullabilityCache = ConcurrentHashMap<Class<*>, Map<String, Boolean>>()
+private val kotlinPropertyNullabilityCache =
+    object : ClassValue<Map<String, Boolean>>() {
+        override fun computeValue(type: Class<*>): Map<String, Boolean> =
+            type.kotlinPropertyNullabilityByName()
+    }
 
 /**
  * Determines whether the field corresponds to a nullable Kotlin property type, such as `String?`.
@@ -298,9 +305,7 @@ private fun FieldScope.isNullableKotlinProperty(): Boolean {
     val declaringClass = rawMember.declaringClass
     if (!declaringClass.isAnnotationPresent(Metadata::class.java)) return false
 
-    return kotlinPropertyNullabilityCache
-        .computeIfAbsent(declaringClass) { it.kotlinPropertyNullabilityByName() }[rawMember.name] ==
-        true
+    return kotlinPropertyNullabilityCache.get(declaringClass)[rawMember.name] == true
 }
 
 /**
