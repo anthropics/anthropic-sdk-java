@@ -14,10 +14,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   vim \
   && apt-get clean autoclean
 
-# TLS settings for programs with OpenSSL, GnuTLS or Java
-RUN printf '%s\n' '[default]' 'config_diagnostics = 0' '[openssl_init]' 'ssl_conf = ssl' '[ssl]' 'system_default = tls' '[tls]' \
+# TLS settings for programs with OpenSSL, GnuTLS, Node.js or Java. An older OpenSSL keeps the first list of groups, because it can't read the second.
+RUN printf '%s\n' '[default]' 'config_diagnostics = 0' 'nodejs_conf = node' '[node]' 'ssl_conf = ssl' '[openssl_init]' 'ssl_conf = ssl' '[ssl]' 'system_default = tls' '[tls]' \
   'CipherString = DEFAULT:!kDHE:!kDHEPSK:!aDSS' \
-  'Groups = DEFAULT:-ffdhe2048:-ffdhe3072' \
+  '1.Groups = P-384:P-521:P-256:X25519' '2.Groups = DEFAULT:-ffdhe2048:-ffdhe3072' \
   'SignatureAlgorithms = ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512:?mldsa65:?mldsa87' \
   >> /etc/ssl/openssl.cnf \
   && mkdir -p /etc/gnutls \
