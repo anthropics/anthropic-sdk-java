@@ -18,6 +18,7 @@ class BetaClaudeTagDeletedSlackChannel
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val slackChannelId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -25,8 +26,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("slack_channel_id")
+        @ExcludeMissing
+        slackChannelId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, slackChannelId, type, mutableMapOf())
 
     /**
      * The removed channel's identifier.
@@ -34,7 +38,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `slack_channel_id` instead. It always has the same value as `id`.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * The removed channel's identifier, starting with `slch_`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun slackChannelId(): String = slackChannelId.getRequired("slack_channel_id")
 
     /**
      * Expected to always return the following:
@@ -52,7 +65,19 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `slack_channel_id` instead. It always has the same value as `id`.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [slackChannelId].
+     *
+     * Unlike [slackChannelId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("slack_channel_id")
+    @ExcludeMissing
+    fun _slackChannelId(): JsonField<String> = slackChannelId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -75,21 +100,17 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .slackChannelId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaClaudeTagDeletedSlackChannel] with the required
-         * [id] set to the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaClaudeTagDeletedSlackChannel]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var slackChannelId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("slack_channel_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -97,12 +118,14 @@ private constructor(
         internal fun from(betaClaudeTagDeletedSlackChannel: BetaClaudeTagDeletedSlackChannel) =
             apply {
                 id = betaClaudeTagDeletedSlackChannel.id
+                slackChannelId = betaClaudeTagDeletedSlackChannel.slackChannelId
                 type = betaClaudeTagDeletedSlackChannel.type
                 additionalProperties =
                     betaClaudeTagDeletedSlackChannel.additionalProperties.toMutableMap()
             }
 
         /** The removed channel's identifier. */
+        @Deprecated("Use `slack_channel_id` instead. It always has the same value as `id`.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,7 +134,22 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `slack_channel_id` instead. It always has the same value as `id`.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** The removed channel's identifier, starting with `slch_`. */
+        fun slackChannelId(slackChannelId: String) = slackChannelId(JsonField.of(slackChannelId))
+
+        /**
+         * Sets [Builder.slackChannelId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.slackChannelId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun slackChannelId(slackChannelId: JsonField<String>) = apply {
+            this.slackChannelId = slackChannelId
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -154,6 +192,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .slackChannelId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -161,6 +200,7 @@ private constructor(
         fun build(): BetaClaudeTagDeletedSlackChannel =
             BetaClaudeTagDeletedSlackChannel(
                 checkRequired("id", id),
+                checkRequired("slackChannelId", slackChannelId),
                 type,
                 additionalProperties.toMutableMap(),
             )
@@ -182,6 +222,7 @@ private constructor(
         }
 
         id()
+        slackChannelId()
         _type().let {
             if (it != JsonValue.from("slack_channel_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -206,6 +247,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (slackChannelId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("slack_channel_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -215,14 +257,17 @@ private constructor(
 
         return other is BetaClaudeTagDeletedSlackChannel &&
             id == other.id &&
+            slackChannelId == other.slackChannelId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, slackChannelId, type, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaClaudeTagDeletedSlackChannel{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaClaudeTagDeletedSlackChannel{id=$id, slackChannelId=$slackChannelId, type=$type, additionalProperties=$additionalProperties}"
 }

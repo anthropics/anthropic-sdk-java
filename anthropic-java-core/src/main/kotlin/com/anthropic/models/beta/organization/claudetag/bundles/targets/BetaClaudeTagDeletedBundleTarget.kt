@@ -18,6 +18,7 @@ class BetaClaudeTagDeletedBundleTarget
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val bundleTargetId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -25,8 +26,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("bundle_target_id")
+        @ExcludeMissing
+        bundleTargetId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, bundleTargetId, type, mutableMapOf())
 
     /**
      * The identifier the Bundle Target had.
@@ -34,7 +38,16 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `bundle_target_id` instead. It always has the same value as `id`.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * The identifier the Bundle Target had.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun bundleTargetId(): String = bundleTargetId.getRequired("bundle_target_id")
 
     /**
      * Expected to always return the following:
@@ -52,7 +65,19 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `bundle_target_id` instead. It always has the same value as `id`.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [bundleTargetId].
+     *
+     * Unlike [bundleTargetId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("bundle_target_id")
+    @ExcludeMissing
+    fun _bundleTargetId(): JsonField<String> = bundleTargetId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -75,21 +100,17 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .bundleTargetId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaClaudeTagDeletedBundleTarget] with the required
-         * [id] set to the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaClaudeTagDeletedBundleTarget]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var bundleTargetId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("bundle_target_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -97,12 +118,14 @@ private constructor(
         internal fun from(betaClaudeTagDeletedBundleTarget: BetaClaudeTagDeletedBundleTarget) =
             apply {
                 id = betaClaudeTagDeletedBundleTarget.id
+                bundleTargetId = betaClaudeTagDeletedBundleTarget.bundleTargetId
                 type = betaClaudeTagDeletedBundleTarget.type
                 additionalProperties =
                     betaClaudeTagDeletedBundleTarget.additionalProperties.toMutableMap()
             }
 
         /** The identifier the Bundle Target had. */
+        @Deprecated("Use `bundle_target_id` instead. It always has the same value as `id`.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,7 +134,22 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `bundle_target_id` instead. It always has the same value as `id`.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** The identifier the Bundle Target had. */
+        fun bundleTargetId(bundleTargetId: String) = bundleTargetId(JsonField.of(bundleTargetId))
+
+        /**
+         * Sets [Builder.bundleTargetId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.bundleTargetId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun bundleTargetId(bundleTargetId: JsonField<String>) = apply {
+            this.bundleTargetId = bundleTargetId
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -154,6 +192,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .bundleTargetId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -161,6 +200,7 @@ private constructor(
         fun build(): BetaClaudeTagDeletedBundleTarget =
             BetaClaudeTagDeletedBundleTarget(
                 checkRequired("id", id),
+                checkRequired("bundleTargetId", bundleTargetId),
                 type,
                 additionalProperties.toMutableMap(),
             )
@@ -182,6 +222,7 @@ private constructor(
         }
 
         id()
+        bundleTargetId()
         _type().let {
             if (it != JsonValue.from("bundle_target_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -206,6 +247,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (bundleTargetId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("bundle_target_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -215,14 +257,17 @@ private constructor(
 
         return other is BetaClaudeTagDeletedBundleTarget &&
             id == other.id &&
+            bundleTargetId == other.bundleTargetId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, bundleTargetId, type, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaClaudeTagDeletedBundleTarget{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaClaudeTagDeletedBundleTarget{id=$id, bundleTargetId=$bundleTargetId, type=$type, additionalProperties=$additionalProperties}"
 }

@@ -9,15 +9,24 @@ internal class BetaClaudeTagDeletedSlackChannelTest {
 
     @Test
     fun create() {
-        val betaClaudeTagDeletedSlackChannel = BetaClaudeTagDeletedSlackChannel.of("id")
+        val betaClaudeTagDeletedSlackChannel =
+            BetaClaudeTagDeletedSlackChannel.builder()
+                .id("id")
+                .slackChannelId("slack_channel_id")
+                .build()
 
         assertThat(betaClaudeTagDeletedSlackChannel.id()).isEqualTo("id")
+        assertThat(betaClaudeTagDeletedSlackChannel.slackChannelId()).isEqualTo("slack_channel_id")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaClaudeTagDeletedSlackChannel = BetaClaudeTagDeletedSlackChannel.of("id")
+        val betaClaudeTagDeletedSlackChannel =
+            BetaClaudeTagDeletedSlackChannel.builder()
+                .id("id")
+                .slackChannelId("slack_channel_id")
+                .build()
 
         val roundtrippedBetaClaudeTagDeletedSlackChannel =
             jsonMapper.readValue(
