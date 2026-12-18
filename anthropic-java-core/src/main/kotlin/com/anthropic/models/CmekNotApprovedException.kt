@@ -1,4 +1,4 @@
-package com.anthropic.models.beta
+package com.anthropic.models
 
 import com.anthropic.core.JsonField
 import com.anthropic.core.JsonMissing
@@ -16,7 +16,7 @@ import kotlin.jvm.optionals.getOrNull
  * profile this request applies to, or has paused or withdrawn its approval. If you did not expect
  * this, contact Anthropic.
  */
-class BetaCmekNotApprovedException
+class CmekNotApprovedException
 private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
     BadRequestException(headers, body, cause) {
 
@@ -26,9 +26,9 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun details(): BetaCmekNotApprovedErrorDetails =
+    fun details(): CmekNotApprovedErrorDetails =
         body()
-            .valueAt<JsonField<BetaCmekNotApprovedErrorDetails>>("error", "details")
+            .valueAt<JsonField<CmekNotApprovedErrorDetails>>("error", "details")
             .orElse(JsonMissing.of())
             .getRequired("details")
 
@@ -37,7 +37,7 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of [BetaCmekNotApprovedException].
+         * Returns a mutable builder for constructing an instance of [CmekNotApprovedException].
          *
          * The following fields are required:
          * ```java
@@ -48,7 +48,7 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [BetaCmekNotApprovedException]. */
+    /** A builder for [CmekNotApprovedException]. */
     class Builder internal constructor() : BadRequestException.Builder() {
 
         private var headers: Headers? = null
@@ -57,11 +57,11 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
         private var path: String? = null
 
         @JvmSynthetic
-        internal fun from(betaCmekNotApprovedException: BetaCmekNotApprovedException) = apply {
-            headers = betaCmekNotApprovedException.headers()
-            body = betaCmekNotApprovedException.body()
-            cause = betaCmekNotApprovedException.cause
-            path = betaCmekNotApprovedException.path
+        internal fun from(cmekNotApprovedException: CmekNotApprovedException) = apply {
+            headers = cmekNotApprovedException.headers()
+            body = cmekNotApprovedException.body()
+            cause = cmekNotApprovedException.cause
+            path = cmekNotApprovedException.path
         }
 
         override fun headers(headers: Headers) = apply { this.headers = headers }
@@ -76,7 +76,7 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
         @JvmSynthetic internal override fun path(path: String?) = apply { this.path = path }
 
         /**
-         * Returns an immutable instance of [BetaCmekNotApprovedException].
+         * Returns an immutable instance of [CmekNotApprovedException].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -88,8 +88,8 @@ private constructor(headers: Headers, body: JsonValue, cause: Throwable?) :
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        override fun build(): BetaCmekNotApprovedException =
-            BetaCmekNotApprovedException(
+        override fun build(): CmekNotApprovedException =
+            CmekNotApprovedException(
                     checkRequired("headers", headers),
                     checkRequired("body", body),
                     cause,

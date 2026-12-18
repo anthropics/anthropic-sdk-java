@@ -1,4 +1,4 @@
-package com.anthropic.models.beta
+package com.anthropic.models
 
 import com.anthropic.core.ExcludeMissing
 import com.anthropic.core.JsonMissing
@@ -16,7 +16,7 @@ import java.util.Objects
  * profile this request applies to, or has paused or withdrawn its approval. If you did not expect
  * this, contact Anthropic.
  */
-class BetaCmekNotApprovedErrorDetails
+class CmekNotApprovedErrorDetails
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val errorCode: JsonValue,
@@ -54,25 +54,22 @@ private constructor(
     companion object {
 
         /**
-         * Returns a mutable builder for constructing an instance of
-         * [BetaCmekNotApprovedErrorDetails].
+         * Returns a mutable builder for constructing an instance of [CmekNotApprovedErrorDetails].
          */
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [BetaCmekNotApprovedErrorDetails]. */
+    /** A builder for [CmekNotApprovedErrorDetails]. */
     class Builder internal constructor() {
 
         private var errorCode: JsonValue = JsonValue.from("cmek_not_approved")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(betaCmekNotApprovedErrorDetails: BetaCmekNotApprovedErrorDetails) =
-            apply {
-                errorCode = betaCmekNotApprovedErrorDetails.errorCode
-                additionalProperties =
-                    betaCmekNotApprovedErrorDetails.additionalProperties.toMutableMap()
-            }
+        internal fun from(cmekNotApprovedErrorDetails: CmekNotApprovedErrorDetails) = apply {
+            errorCode = cmekNotApprovedErrorDetails.errorCode
+            additionalProperties = cmekNotApprovedErrorDetails.additionalProperties.toMutableMap()
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -108,12 +105,12 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [BetaCmekNotApprovedErrorDetails].
+         * Returns an immutable instance of [CmekNotApprovedErrorDetails].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          */
-        fun build(): BetaCmekNotApprovedErrorDetails =
-            BetaCmekNotApprovedErrorDetails(errorCode, additionalProperties.toMutableMap())
+        fun build(): CmekNotApprovedErrorDetails =
+            CmekNotApprovedErrorDetails(errorCode, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -126,7 +123,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if any value type in this object doesn't match its
      *   expected type.
      */
-    fun validate(): BetaCmekNotApprovedErrorDetails = apply {
+    fun validate(): CmekNotApprovedErrorDetails = apply {
         if (validated) {
             return@apply
         }
@@ -161,7 +158,7 @@ private constructor(
             return true
         }
 
-        return other is BetaCmekNotApprovedErrorDetails &&
+        return other is CmekNotApprovedErrorDetails &&
             errorCode == other.errorCode &&
             additionalProperties == other.additionalProperties
     }
@@ -171,5 +168,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaCmekNotApprovedErrorDetails{errorCode=$errorCode, additionalProperties=$additionalProperties}"
+        "CmekNotApprovedErrorDetails{errorCode=$errorCode, additionalProperties=$additionalProperties}"
 }

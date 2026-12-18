@@ -75,7 +75,7 @@ interface DataControlService {
      * service account whose organization role can update these controls. The `admin`, `owner` and
      * `primary_owner` roles can. An Admin API key gets a `403` error.
      *
-     * @throws com.anthropic.models.beta.BetaCmekNotApprovedException
+     * @throws com.anthropic.models.CmekNotApprovedException
      * @throws com.anthropic.models.beta.BetaExternalKeyNotFoundException
      * @throws com.anthropic.models.beta.BetaExternalKeyProviderMismatchException
      * @throws com.anthropic.models.beta.BetaGcpProjectNotVerifiedException

@@ -9,7 +9,6 @@ import com.anthropic.core.JsonValue
 import com.anthropic.core.getOrThrow
 import com.anthropic.core.getProperty
 import com.anthropic.errors.AnthropicInvalidDataException
-import com.anthropic.models.beta.BetaCmekNotApprovedErrorDetails
 import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
 import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
@@ -199,6 +198,7 @@ private constructor(
     private val claudeCodeVersionTooOld: ClaudeCodeVersionTooOldErrorDetails? = null,
     private val cmekKeyDisabled: CmekKeyDisabledErrorDetails? = null,
     private val cmekKeyNetworkBlocked: CmekKeyNetworkBlockedErrorDetails? = null,
+    private val cmekNotApproved: CmekNotApprovedErrorDetails? = null,
     private val compactionBlockAmbiguous: CompactionBlockAmbiguousErrorDetails? = null,
     private val compactionBlockMisplaced: CompactionBlockMisplacedErrorDetails? = null,
     private val compactionContentMismatch: CompactionContentMismatchErrorDetails? = null,
@@ -318,7 +318,6 @@ private constructor(
         BetaExternalStorageInWorkspacePolicyErrorDetails? =
         null,
     private val storageVerificationFailed: BetaStorageVerificationFailedErrorDetails? = null,
-    private val cmekNotApproved: BetaCmekNotApprovedErrorDetails? = null,
     private val externalKeyNotFound: BetaExternalKeyNotFoundErrorDetails? = null,
     private val externalKeyProviderMismatch: BetaExternalKeyProviderMismatchErrorDetails? = null,
     private val gcpProjectNotVerified: BetaGcpProjectNotVerifiedErrorDetails? = null,
@@ -435,6 +434,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> ErrorCode.CLAUDE_CODE_VERSION_TOO_OLD
             cmekKeyDisabled != null -> ErrorCode.CMEK_KEY_DISABLED
             cmekKeyNetworkBlocked != null -> ErrorCode.CMEK_KEY_NETWORK_BLOCKED
+            cmekNotApproved != null -> ErrorCode.CMEK_NOT_APPROVED
             compactionBlockAmbiguous != null -> ErrorCode.COMPACTION_BLOCK_AMBIGUOUS
             compactionBlockMisplaced != null -> ErrorCode.COMPACTION_BLOCK_MISPLACED
             compactionContentMismatch != null -> ErrorCode.COMPACTION_CONTENT_MISMATCH
@@ -544,7 +544,6 @@ private constructor(
             externalStorageInWorkspacePolicy != null ->
                 ErrorCode.EXTERNAL_STORAGE_IN_WORKSPACE_POLICY
             storageVerificationFailed != null -> ErrorCode.STORAGE_VERIFICATION_FAILED
-            cmekNotApproved != null -> ErrorCode.CMEK_NOT_APPROVED
             externalKeyNotFound != null -> ErrorCode.EXTERNAL_KEY_NOT_FOUND
             externalKeyProviderMismatch != null -> ErrorCode.EXTERNAL_KEY_PROVIDER_MISMATCH
             gcpProjectNotVerified != null -> ErrorCode.GCP_PROJECT_NOT_VERIFIED
@@ -649,6 +648,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> Optional.empty()
             cmekKeyDisabled != null -> Optional.empty()
             cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
             compactionBlockAmbiguous != null -> Optional.empty()
             compactionBlockMisplaced != null -> Optional.empty()
             compactionContentMismatch != null -> Optional.empty()
@@ -752,7 +752,6 @@ private constructor(
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
             storageVerificationFailed != null -> Optional.empty()
-            cmekNotApproved != null -> Optional.empty()
             externalKeyNotFound != null -> Optional.empty()
             externalKeyProviderMismatch != null -> Optional.empty()
             gcpProjectNotVerified != null -> Optional.empty()
@@ -846,6 +845,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> Optional.empty()
             cmekKeyDisabled != null -> Optional.empty()
             cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
             compactionBlockAmbiguous != null -> Optional.empty()
             compactionBlockMisplaced != null -> Optional.empty()
             compactionContentMismatch != null -> Optional.empty()
@@ -949,7 +949,6 @@ private constructor(
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
             storageVerificationFailed != null -> Optional.empty()
-            cmekNotApproved != null -> Optional.empty()
             externalKeyNotFound != null -> Optional.empty()
             externalKeyProviderMismatch != null -> Optional.empty()
             gcpProjectNotVerified != null -> Optional.empty()
@@ -1043,6 +1042,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> Optional.empty()
             cmekKeyDisabled != null -> Optional.empty()
             cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
             compactionBlockAmbiguous != null -> Optional.empty()
             compactionBlockMisplaced != null -> Optional.empty()
             compactionContentMismatch != null -> Optional.empty()
@@ -1146,7 +1146,6 @@ private constructor(
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
             storageVerificationFailed != null -> Optional.empty()
-            cmekNotApproved != null -> Optional.empty()
             externalKeyNotFound != null -> Optional.empty()
             externalKeyProviderMismatch != null -> Optional.empty()
             gcpProjectNotVerified != null -> Optional.empty()
@@ -1240,6 +1239,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> Optional.empty()
             cmekKeyDisabled != null -> Optional.empty()
             cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
             compactionBlockAmbiguous != null -> Optional.empty()
             compactionBlockMisplaced != null -> Optional.empty()
             compactionContentMismatch != null -> Optional.empty()
@@ -1343,7 +1343,6 @@ private constructor(
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
             storageVerificationFailed != null -> Optional.empty()
-            cmekNotApproved != null -> Optional.empty()
             externalKeyNotFound != null -> Optional.empty()
             externalKeyProviderMismatch != null -> Optional.empty()
             gcpProjectNotVerified != null -> Optional.empty()
@@ -1437,6 +1436,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> Optional.empty()
             cmekKeyDisabled != null -> Optional.empty()
             cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
             compactionBlockAmbiguous != null -> Optional.empty()
             compactionBlockMisplaced != null -> Optional.empty()
             compactionContentMismatch != null -> Optional.empty()
@@ -1540,7 +1540,6 @@ private constructor(
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
             storageVerificationFailed != null -> Optional.empty()
-            cmekNotApproved != null -> Optional.empty()
             externalKeyNotFound != null -> Optional.empty()
             externalKeyProviderMismatch != null -> Optional.empty()
             gcpProjectNotVerified != null -> Optional.empty()
@@ -1637,6 +1636,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> Optional.empty()
             cmekKeyDisabled != null -> Optional.empty()
             cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
             compactionBlockAmbiguous != null -> Optional.empty()
             compactionBlockMisplaced != null -> Optional.empty()
             compactionContentMismatch != null -> Optional.empty()
@@ -1740,7 +1740,6 @@ private constructor(
             externalStorageInUse != null -> Optional.empty()
             externalStorageInWorkspacePolicy != null -> Optional.empty()
             storageVerificationFailed != null -> Optional.empty()
-            cmekNotApproved != null -> Optional.empty()
             externalKeyNotFound != null -> Optional.empty()
             externalKeyProviderMismatch != null -> Optional.empty()
             gcpProjectNotVerified != null -> Optional.empty()
@@ -1858,6 +1857,14 @@ private constructor(
      */
     fun cmekKeyNetworkBlocked(): Optional<CmekKeyNetworkBlockedErrorDetails> =
         Optional.ofNullable(cmekKeyNetworkBlocked)
+
+    /**
+     * Anthropic has not approved customer-managed encryption keys for the organization, project or
+     * user profile this request applies to, or has paused or withdrawn its approval. If you did not
+     * expect this, contact Anthropic.
+     */
+    fun cmekNotApproved(): Optional<CmekNotApprovedErrorDetails> =
+        Optional.ofNullable(cmekNotApproved)
 
     /**
      * `messages` holds more than one `compaction` block with content. Send only the block the
@@ -2527,14 +2534,6 @@ private constructor(
     fun storageVerificationFailed(): Optional<BetaStorageVerificationFailedErrorDetails> =
         Optional.ofNullable(storageVerificationFailed)
 
-    /**
-     * Anthropic has not approved customer-managed encryption keys for the organization, project or
-     * user profile this request applies to, or has paused or withdrawn its approval. If you did not
-     * expect this, contact Anthropic.
-     */
-    fun cmekNotApproved(): Optional<BetaCmekNotApprovedErrorDetails> =
-        Optional.ofNullable(cmekNotApproved)
-
     /** The organization has no active External Key with this ID. The message names the field. */
     fun externalKeyNotFound(): Optional<BetaExternalKeyNotFoundErrorDetails> =
         Optional.ofNullable(externalKeyNotFound)
@@ -3086,6 +3085,8 @@ private constructor(
 
     fun isCmekKeyNetworkBlocked(): Boolean = cmekKeyNetworkBlocked != null
 
+    fun isCmekNotApproved(): Boolean = cmekNotApproved != null
+
     fun isCompactionBlockAmbiguous(): Boolean = compactionBlockAmbiguous != null
 
     fun isCompactionBlockMisplaced(): Boolean = compactionBlockMisplaced != null
@@ -3295,8 +3296,6 @@ private constructor(
 
     fun isStorageVerificationFailed(): Boolean = storageVerificationFailed != null
 
-    fun isCmekNotApproved(): Boolean = cmekNotApproved != null
-
     fun isExternalKeyNotFound(): Boolean = externalKeyNotFound != null
 
     fun isExternalKeyProviderMismatch(): Boolean = externalKeyProviderMismatch != null
@@ -3498,6 +3497,14 @@ private constructor(
      */
     fun asCmekKeyNetworkBlocked(): CmekKeyNetworkBlockedErrorDetails =
         cmekKeyNetworkBlocked.getOrThrow("cmekKeyNetworkBlocked")
+
+    /**
+     * Anthropic has not approved customer-managed encryption keys for the organization, project or
+     * user profile this request applies to, or has paused or withdrawn its approval. If you did not
+     * expect this, contact Anthropic.
+     */
+    fun asCmekNotApproved(): CmekNotApprovedErrorDetails =
+        cmekNotApproved.getOrThrow("cmekNotApproved")
 
     /**
      * `messages` holds more than one `compaction` block with content. Send only the block the
@@ -4164,14 +4171,6 @@ private constructor(
     fun asStorageVerificationFailed(): BetaStorageVerificationFailedErrorDetails =
         storageVerificationFailed.getOrThrow("storageVerificationFailed")
 
-    /**
-     * Anthropic has not approved customer-managed encryption keys for the organization, project or
-     * user profile this request applies to, or has paused or withdrawn its approval. If you did not
-     * expect this, contact Anthropic.
-     */
-    fun asCmekNotApproved(): BetaCmekNotApprovedErrorDetails =
-        cmekNotApproved.getOrThrow("cmekNotApproved")
-
     /** The organization has no active External Key with this ID. The message names the field. */
     fun asExternalKeyNotFound(): BetaExternalKeyNotFoundErrorDetails =
         externalKeyNotFound.getOrThrow("externalKeyNotFound")
@@ -4749,6 +4748,7 @@ private constructor(
             cmekKeyDisabled != null -> visitor.visitCmekKeyDisabled(cmekKeyDisabled)
             cmekKeyNetworkBlocked != null ->
                 visitor.visitCmekKeyNetworkBlocked(cmekKeyNetworkBlocked)
+            cmekNotApproved != null -> visitor.visitCmekNotApproved(cmekNotApproved)
             compactionBlockAmbiguous != null ->
                 visitor.visitCompactionBlockAmbiguous(compactionBlockAmbiguous)
             compactionBlockMisplaced != null ->
@@ -4926,7 +4926,6 @@ private constructor(
                 visitor.visitExternalStorageInWorkspacePolicy(externalStorageInWorkspacePolicy)
             storageVerificationFailed != null ->
                 visitor.visitStorageVerificationFailed(storageVerificationFailed)
-            cmekNotApproved != null -> visitor.visitCmekNotApproved(cmekNotApproved)
             externalKeyNotFound != null -> visitor.visitExternalKeyNotFound(externalKeyNotFound)
             externalKeyProviderMismatch != null ->
                 visitor.visitExternalKeyProviderMismatch(externalKeyProviderMismatch)
@@ -5092,6 +5091,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> claudeCodeVersionTooOld.validate()
             cmekKeyDisabled != null -> cmekKeyDisabled.validate()
             cmekKeyNetworkBlocked != null -> cmekKeyNetworkBlocked.validate()
+            cmekNotApproved != null -> cmekNotApproved.validate()
             compactionBlockAmbiguous != null -> compactionBlockAmbiguous.validate()
             compactionBlockMisplaced != null -> compactionBlockMisplaced.validate()
             compactionContentMismatch != null -> compactionContentMismatch.validate()
@@ -5199,7 +5199,6 @@ private constructor(
             externalStorageInUse != null -> externalStorageInUse.validate()
             externalStorageInWorkspacePolicy != null -> externalStorageInWorkspacePolicy.validate()
             storageVerificationFailed != null -> storageVerificationFailed.validate()
-            cmekNotApproved != null -> cmekNotApproved.validate()
             externalKeyNotFound != null -> externalKeyNotFound.validate()
             externalKeyProviderMismatch != null -> externalKeyProviderMismatch.validate()
             gcpProjectNotVerified != null -> gcpProjectNotVerified.validate()
@@ -5315,6 +5314,7 @@ private constructor(
             claudeCodeVersionTooOld != null -> claudeCodeVersionTooOld.validity()
             cmekKeyDisabled != null -> cmekKeyDisabled.validity()
             cmekKeyNetworkBlocked != null -> cmekKeyNetworkBlocked.validity()
+            cmekNotApproved != null -> cmekNotApproved.validity()
             compactionBlockAmbiguous != null -> compactionBlockAmbiguous.validity()
             compactionBlockMisplaced != null -> compactionBlockMisplaced.validity()
             compactionContentMismatch != null -> compactionContentMismatch.validity()
@@ -5422,7 +5422,6 @@ private constructor(
             externalStorageInUse != null -> externalStorageInUse.validity()
             externalStorageInWorkspacePolicy != null -> externalStorageInWorkspacePolicy.validity()
             storageVerificationFailed != null -> storageVerificationFailed.validity()
-            cmekNotApproved != null -> cmekNotApproved.validity()
             externalKeyNotFound != null -> externalKeyNotFound.validity()
             externalKeyProviderMismatch != null -> externalKeyProviderMismatch.validity()
             gcpProjectNotVerified != null -> gcpProjectNotVerified.validity()
@@ -5526,6 +5525,7 @@ private constructor(
             claudeCodeVersionTooOld == other.claudeCodeVersionTooOld &&
             cmekKeyDisabled == other.cmekKeyDisabled &&
             cmekKeyNetworkBlocked == other.cmekKeyNetworkBlocked &&
+            cmekNotApproved == other.cmekNotApproved &&
             compactionBlockAmbiguous == other.compactionBlockAmbiguous &&
             compactionBlockMisplaced == other.compactionBlockMisplaced &&
             compactionContentMismatch == other.compactionContentMismatch &&
@@ -5630,7 +5630,6 @@ private constructor(
             externalStorageInUse == other.externalStorageInUse &&
             externalStorageInWorkspacePolicy == other.externalStorageInWorkspacePolicy &&
             storageVerificationFailed == other.storageVerificationFailed &&
-            cmekNotApproved == other.cmekNotApproved &&
             externalKeyNotFound == other.externalKeyNotFound &&
             externalKeyProviderMismatch == other.externalKeyProviderMismatch &&
             gcpProjectNotVerified == other.gcpProjectNotVerified &&
@@ -5724,6 +5723,7 @@ private constructor(
             claudeCodeVersionTooOld,
             cmekKeyDisabled,
             cmekKeyNetworkBlocked,
+            cmekNotApproved,
             compactionBlockAmbiguous,
             compactionBlockMisplaced,
             compactionContentMismatch,
@@ -5827,7 +5827,6 @@ private constructor(
             externalStorageInUse,
             externalStorageInWorkspacePolicy,
             storageVerificationFailed,
-            cmekNotApproved,
             externalKeyNotFound,
             externalKeyProviderMismatch,
             gcpProjectNotVerified,
@@ -5924,6 +5923,7 @@ private constructor(
             cmekKeyDisabled != null -> "ErrorDetails{cmekKeyDisabled=$cmekKeyDisabled}"
             cmekKeyNetworkBlocked != null ->
                 "ErrorDetails{cmekKeyNetworkBlocked=$cmekKeyNetworkBlocked}"
+            cmekNotApproved != null -> "ErrorDetails{cmekNotApproved=$cmekNotApproved}"
             compactionBlockAmbiguous != null ->
                 "ErrorDetails{compactionBlockAmbiguous=$compactionBlockAmbiguous}"
             compactionBlockMisplaced != null ->
@@ -6100,7 +6100,6 @@ private constructor(
                 "ErrorDetails{externalStorageInWorkspacePolicy=$externalStorageInWorkspacePolicy}"
             storageVerificationFailed != null ->
                 "ErrorDetails{storageVerificationFailed=$storageVerificationFailed}"
-            cmekNotApproved != null -> "ErrorDetails{cmekNotApproved=$cmekNotApproved}"
             externalKeyNotFound != null -> "ErrorDetails{externalKeyNotFound=$externalKeyNotFound}"
             externalKeyProviderMismatch != null ->
                 "ErrorDetails{externalKeyProviderMismatch=$externalKeyProviderMismatch}"
@@ -6281,6 +6280,15 @@ private constructor(
         @JvmStatic
         fun ofCmekKeyNetworkBlocked(cmekKeyNetworkBlocked: CmekKeyNetworkBlockedErrorDetails) =
             ErrorDetails(cmekKeyNetworkBlocked = cmekKeyNetworkBlocked)
+
+        /**
+         * Anthropic has not approved customer-managed encryption keys for the organization, project
+         * or user profile this request applies to, or has paused or withdrawn its approval. If you
+         * did not expect this, contact Anthropic.
+         */
+        @JvmStatic
+        fun ofCmekNotApproved(cmekNotApproved: CmekNotApprovedErrorDetails) =
+            ErrorDetails(cmekNotApproved = cmekNotApproved)
 
         /**
          * `messages` holds more than one `compaction` block with content. Send only the block the
@@ -7216,15 +7224,6 @@ private constructor(
             ofStorageVerificationFailed(BetaStorageVerificationFailedErrorDetails.of(failedChecks))
 
         /**
-         * Anthropic has not approved customer-managed encryption keys for the organization, project
-         * or user profile this request applies to, or has paused or withdrawn its approval. If you
-         * did not expect this, contact Anthropic.
-         */
-        @JvmStatic
-        fun ofCmekNotApproved(cmekNotApproved: BetaCmekNotApprovedErrorDetails) =
-            ErrorDetails(cmekNotApproved = cmekNotApproved)
-
-        /**
          * The organization has no active External Key with this ID. The message names the field.
          */
         @JvmStatic
@@ -8109,6 +8108,13 @@ private constructor(
         fun visitCmekKeyNetworkBlocked(cmekKeyNetworkBlocked: CmekKeyNetworkBlockedErrorDetails): T
 
         /**
+         * Anthropic has not approved customer-managed encryption keys for the organization, project
+         * or user profile this request applies to, or has paused or withdrawn its approval. If you
+         * did not expect this, contact Anthropic.
+         */
+        fun visitCmekNotApproved(cmekNotApproved: CmekNotApprovedErrorDetails): T
+
+        /**
          * `messages` holds more than one `compaction` block with content. Send only the block the
          * conversation returned last.
          */
@@ -8821,13 +8827,6 @@ private constructor(
         ): T
 
         /**
-         * Anthropic has not approved customer-managed encryption keys for the organization, project
-         * or user profile this request applies to, or has paused or withdrawn its approval. If you
-         * did not expect this, contact Anthropic.
-         */
-        fun visitCmekNotApproved(cmekNotApproved: BetaCmekNotApprovedErrorDetails): T
-
-        /**
          * The organization has no active External Key with this ID. The message names the field.
          */
         fun visitExternalKeyNotFound(externalKeyNotFound: BetaExternalKeyNotFoundErrorDetails): T
@@ -9438,6 +9437,9 @@ private constructor(
                 "cmek_key_network_blocked" -> {
                     return deserializeCmekKeyNetworkBlocked(node, json)
                 }
+                "cmek_not_approved" -> {
+                    return deserializeCmekNotApproved(node, json)
+                }
                 "compaction_block_ambiguous" -> {
                     return deserializeCompactionBlockAmbiguous(node, json)
                 }
@@ -9747,9 +9749,6 @@ private constructor(
                 "storage_verification_failed" -> {
                     return deserializeStorageVerificationFailed(node, json)
                 }
-                "cmek_not_approved" -> {
-                    return deserializeCmekNotApproved(node, json)
-                }
                 "external_key_not_found" -> {
                     return deserializeExternalKeyNotFound(node, json)
                 }
@@ -10046,6 +10045,15 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<CmekKeyNetworkBlockedErrorDetails>())?.let {
                 ErrorDetails(cmekKeyNetworkBlocked = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekNotApproved(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<CmekNotApprovedErrorDetails>())?.let {
+                ErrorDetails(cmekNotApproved = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
 
@@ -11021,15 +11029,6 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
-        private fun ObjectCodec.deserializeCmekNotApproved(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotApprovedErrorDetails>())?.let {
-                ErrorDetails(cmekNotApproved = it, _json = json)
-            } ?: ErrorDetails(_json = json)
-        }
-
         private fun ObjectCodec.deserializeExternalKeyNotFound(
             node: JsonNode,
             json: JsonValue,
@@ -11876,6 +11875,7 @@ private constructor(
                 value.cmekKeyDisabled != null -> generator.writeObject(value.cmekKeyDisabled)
                 value.cmekKeyNetworkBlocked != null ->
                     generator.writeObject(value.cmekKeyNetworkBlocked)
+                value.cmekNotApproved != null -> generator.writeObject(value.cmekNotApproved)
                 value.compactionBlockAmbiguous != null ->
                     generator.writeObject(value.compactionBlockAmbiguous)
                 value.compactionBlockMisplaced != null ->
@@ -12059,7 +12059,6 @@ private constructor(
                     generator.writeObject(value.externalStorageInWorkspacePolicy)
                 value.storageVerificationFailed != null ->
                     generator.writeObject(value.storageVerificationFailed)
-                value.cmekNotApproved != null -> generator.writeObject(value.cmekNotApproved)
                 value.externalKeyNotFound != null ->
                     generator.writeObject(value.externalKeyNotFound)
                 value.externalKeyProviderMismatch != null ->
@@ -12235,6 +12234,8 @@ private constructor(
 
             @JvmField
             val CMEK_KEY_NETWORK_BLOCKED = ErrorCode(JsonField.of("cmek_key_network_blocked"))
+
+            @JvmField val CMEK_NOT_APPROVED = ErrorCode(JsonField.of("cmek_not_approved"))
 
             @JvmField
             val COMPACTION_BLOCK_AMBIGUOUS = ErrorCode(JsonField.of("compaction_block_ambiguous"))
@@ -12549,8 +12550,6 @@ private constructor(
             @JvmField
             val STORAGE_VERIFICATION_FAILED = ErrorCode(JsonField.of("storage_verification_failed"))
 
-            @JvmField val CMEK_NOT_APPROVED = ErrorCode(JsonField.of("cmek_not_approved"))
-
             @JvmField val EXTERNAL_KEY_NOT_FOUND = ErrorCode(JsonField.of("external_key_not_found"))
 
             @JvmField
@@ -12812,6 +12811,7 @@ private constructor(
                     "claude_code_version_too_old" -> CLAUDE_CODE_VERSION_TOO_OLD
                     "cmek_key_disabled" -> CMEK_KEY_DISABLED
                     "cmek_key_network_blocked" -> CMEK_KEY_NETWORK_BLOCKED
+                    "cmek_not_approved" -> CMEK_NOT_APPROVED
                     "compaction_block_ambiguous" -> COMPACTION_BLOCK_AMBIGUOUS
                     "compaction_block_misplaced" -> COMPACTION_BLOCK_MISPLACED
                     "compaction_content_mismatch" -> COMPACTION_CONTENT_MISMATCH
@@ -12919,7 +12919,6 @@ private constructor(
                     "external_storage_in_use" -> EXTERNAL_STORAGE_IN_USE
                     "external_storage_in_workspace_policy" -> EXTERNAL_STORAGE_IN_WORKSPACE_POLICY
                     "storage_verification_failed" -> STORAGE_VERIFICATION_FAILED
-                    "cmek_not_approved" -> CMEK_NOT_APPROVED
                     "external_key_not_found" -> EXTERNAL_KEY_NOT_FOUND
                     "external_key_provider_mismatch" -> EXTERNAL_KEY_PROVIDER_MISMATCH
                     "gcp_project_not_verified" -> GCP_PROJECT_NOT_VERIFIED
@@ -13024,6 +13023,7 @@ private constructor(
             CLAUDE_CODE_VERSION_TOO_OLD,
             CMEK_KEY_DISABLED,
             CMEK_KEY_NETWORK_BLOCKED,
+            CMEK_NOT_APPROVED,
             COMPACTION_BLOCK_AMBIGUOUS,
             COMPACTION_BLOCK_MISPLACED,
             COMPACTION_CONTENT_MISMATCH,
@@ -13127,7 +13127,6 @@ private constructor(
             EXTERNAL_STORAGE_IN_USE,
             EXTERNAL_STORAGE_IN_WORKSPACE_POLICY,
             STORAGE_VERIFICATION_FAILED,
-            CMEK_NOT_APPROVED,
             EXTERNAL_KEY_NOT_FOUND,
             EXTERNAL_KEY_PROVIDER_MISMATCH,
             GCP_PROJECT_NOT_VERIFIED,
@@ -13228,6 +13227,7 @@ private constructor(
             CLAUDE_CODE_VERSION_TOO_OLD,
             CMEK_KEY_DISABLED,
             CMEK_KEY_NETWORK_BLOCKED,
+            CMEK_NOT_APPROVED,
             COMPACTION_BLOCK_AMBIGUOUS,
             COMPACTION_BLOCK_MISPLACED,
             COMPACTION_CONTENT_MISMATCH,
@@ -13331,7 +13331,6 @@ private constructor(
             EXTERNAL_STORAGE_IN_USE,
             EXTERNAL_STORAGE_IN_WORKSPACE_POLICY,
             STORAGE_VERIFICATION_FAILED,
-            CMEK_NOT_APPROVED,
             EXTERNAL_KEY_NOT_FOUND,
             EXTERNAL_KEY_PROVIDER_MISMATCH,
             GCP_PROJECT_NOT_VERIFIED,
@@ -13435,6 +13434,7 @@ private constructor(
                 CLAUDE_CODE_VERSION_TOO_OLD -> Value.CLAUDE_CODE_VERSION_TOO_OLD
                 CMEK_KEY_DISABLED -> Value.CMEK_KEY_DISABLED
                 CMEK_KEY_NETWORK_BLOCKED -> Value.CMEK_KEY_NETWORK_BLOCKED
+                CMEK_NOT_APPROVED -> Value.CMEK_NOT_APPROVED
                 COMPACTION_BLOCK_AMBIGUOUS -> Value.COMPACTION_BLOCK_AMBIGUOUS
                 COMPACTION_BLOCK_MISPLACED -> Value.COMPACTION_BLOCK_MISPLACED
                 COMPACTION_CONTENT_MISMATCH -> Value.COMPACTION_CONTENT_MISMATCH
@@ -13542,7 +13542,6 @@ private constructor(
                 EXTERNAL_STORAGE_IN_USE -> Value.EXTERNAL_STORAGE_IN_USE
                 EXTERNAL_STORAGE_IN_WORKSPACE_POLICY -> Value.EXTERNAL_STORAGE_IN_WORKSPACE_POLICY
                 STORAGE_VERIFICATION_FAILED -> Value.STORAGE_VERIFICATION_FAILED
-                CMEK_NOT_APPROVED -> Value.CMEK_NOT_APPROVED
                 EXTERNAL_KEY_NOT_FOUND -> Value.EXTERNAL_KEY_NOT_FOUND
                 EXTERNAL_KEY_PROVIDER_MISMATCH -> Value.EXTERNAL_KEY_PROVIDER_MISMATCH
                 GCP_PROJECT_NOT_VERIFIED -> Value.GCP_PROJECT_NOT_VERIFIED
@@ -13650,6 +13649,7 @@ private constructor(
                 CLAUDE_CODE_VERSION_TOO_OLD -> Known.CLAUDE_CODE_VERSION_TOO_OLD
                 CMEK_KEY_DISABLED -> Known.CMEK_KEY_DISABLED
                 CMEK_KEY_NETWORK_BLOCKED -> Known.CMEK_KEY_NETWORK_BLOCKED
+                CMEK_NOT_APPROVED -> Known.CMEK_NOT_APPROVED
                 COMPACTION_BLOCK_AMBIGUOUS -> Known.COMPACTION_BLOCK_AMBIGUOUS
                 COMPACTION_BLOCK_MISPLACED -> Known.COMPACTION_BLOCK_MISPLACED
                 COMPACTION_CONTENT_MISMATCH -> Known.COMPACTION_CONTENT_MISMATCH
@@ -13757,7 +13757,6 @@ private constructor(
                 EXTERNAL_STORAGE_IN_USE -> Known.EXTERNAL_STORAGE_IN_USE
                 EXTERNAL_STORAGE_IN_WORKSPACE_POLICY -> Known.EXTERNAL_STORAGE_IN_WORKSPACE_POLICY
                 STORAGE_VERIFICATION_FAILED -> Known.STORAGE_VERIFICATION_FAILED
-                CMEK_NOT_APPROVED -> Known.CMEK_NOT_APPROVED
                 EXTERNAL_KEY_NOT_FOUND -> Known.EXTERNAL_KEY_NOT_FOUND
                 EXTERNAL_KEY_PROVIDER_MISMATCH -> Known.EXTERNAL_KEY_PROVIDER_MISMATCH
                 GCP_PROJECT_NOT_VERIFIED -> Known.GCP_PROJECT_NOT_VERIFIED
