@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.25.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.24.0...v3.25.0) (2026-12-18)
+
+### Features
+
+* **api:** add Claude Science to the product filter of the usage and cost reports
+* **api:** add connector file upload and download counts to user analytics
+* **api:** add images in MCP tool results
+
+  Send `mcp-client-2026-11-21` in place of earlier MCP beta headers. In the beta types, the items of `mcp_tool_result` content are now text or image blocks, so code that assumes text needs to check each item's type.
+
+* **api:** add none to Workspace safeguards_storage for zero data retention
+* **api:** add resource-named ID fields to Claude Tag delete responses and deprecate `id`
+* **api:** add the schema_compilation_rate_limit_exceeded error code
+
+
+### Bug Fixes
+
+* **api:** declare organization_mcp_servers_disabled and organization_media_urls_disabled as 403 errors
+* **client:** load profile credentials on interrupted threads on Java 11+
+
+
+### Chores
+
+* **internal:** remove unreleased code
+* **internal:** use newer TLS and SSH settings in the dev container
+* **internal:** use newer TLS settings in the dev container
+
+
+### Documentation
+
+* **api:** attaching safeguards storage turns retention on with zero data retention
+
 ## [3.24.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.23.0...v3.24.0) (2026-12-16)
 
 ### Features
