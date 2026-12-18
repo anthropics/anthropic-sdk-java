@@ -61,6 +61,7 @@ open module com.anthropic.core {
     exports com.anthropic.models.beta.messages.batches;
     exports com.anthropic.models.beta.models;
     exports com.anthropic.models.beta.organization;
+    exports com.anthropic.models.beta.organization.academy.enrollments;
     exports com.anthropic.models.beta.organization.analytics;
     exports com.anthropic.models.beta.organization.analytics.apps.chat.projects;
     exports com.anthropic.models.beta.organization.analytics.artifacts;
@@ -149,6 +150,7 @@ open module com.anthropic.core {
     exports com.anthropic.models.messages.batches;
     exports com.anthropic.models.models;
     exports com.anthropic.models.organization;
+    exports com.anthropic.models.organization.academy.enrollments;
     exports com.anthropic.models.organization.analytics;
     exports com.anthropic.models.organization.analytics.apps.chat.projects;
     exports com.anthropic.models.organization.analytics.artifacts;
@@ -204,6 +206,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.async.beta.memorystores;
     exports com.anthropic.services.async.beta.messages;
     exports com.anthropic.services.async.beta.organization;
+    exports com.anthropic.services.async.beta.organization.academy;
     exports com.anthropic.services.async.beta.organization.analytics;
     exports com.anthropic.services.async.beta.organization.analytics.apps;
     exports com.anthropic.services.async.beta.organization.analytics.apps.chat;
@@ -238,6 +241,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.async.beta.vaults;
     exports com.anthropic.services.async.messages;
     exports com.anthropic.services.async.organization;
+    exports com.anthropic.services.async.organization.academy;
     exports com.anthropic.services.async.organization.analytics;
     exports com.anthropic.services.async.organization.analytics.apps;
     exports com.anthropic.services.async.organization.analytics.apps.chat;
@@ -266,6 +270,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.blocking.beta.memorystores;
     exports com.anthropic.services.blocking.beta.messages;
     exports com.anthropic.services.blocking.beta.organization;
+    exports com.anthropic.services.blocking.beta.organization.academy;
     exports com.anthropic.services.blocking.beta.organization.analytics;
     exports com.anthropic.services.blocking.beta.organization.analytics.apps;
     exports com.anthropic.services.blocking.beta.organization.analytics.apps.chat;
@@ -300,6 +305,7 @@ open module com.anthropic.core {
     exports com.anthropic.services.blocking.beta.vaults;
     exports com.anthropic.services.blocking.messages;
     exports com.anthropic.services.blocking.organization;
+    exports com.anthropic.services.blocking.organization.academy;
     exports com.anthropic.services.blocking.organization.analytics;
     exports com.anthropic.services.blocking.organization.analytics.apps;
     exports com.anthropic.services.blocking.organization.analytics.apps.chat;

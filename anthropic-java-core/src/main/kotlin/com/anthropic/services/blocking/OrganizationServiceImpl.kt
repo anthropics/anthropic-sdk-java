@@ -16,6 +16,8 @@ import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.organization.OrganizationInfo
 import com.anthropic.models.organization.OrganizationRetrieveParams
+import com.anthropic.services.blocking.organization.AcademyService
+import com.anthropic.services.blocking.organization.AcademyServiceImpl
 import com.anthropic.services.blocking.organization.AnalyticsService
 import com.anthropic.services.blocking.organization.AnalyticsServiceImpl
 import com.anthropic.services.blocking.organization.ApiKeyService
@@ -95,6 +97,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
         TelemetryDestinationServiceImpl(clientOptions)
     }
 
+    private val academy: AcademyService by lazy { AcademyServiceImpl(clientOptions) }
+
     override fun withRawResponse(): OrganizationService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationService =
@@ -131,6 +135,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
     override fun pluginMarketplaces(): PluginMarketplaceService = pluginMarketplaces
 
     override fun telemetryDestinations(): TelemetryDestinationService = telemetryDestinations
+
+    override fun academy(): AcademyService = academy
 
     override fun retrieve(
         params: OrganizationRetrieveParams,
@@ -209,6 +215,10 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
             TelemetryDestinationServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val academy: AcademyService.WithRawResponse by lazy {
+            AcademyServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationService.WithRawResponse =
@@ -250,6 +260,8 @@ class OrganizationServiceImpl internal constructor(private val clientOptions: Cl
 
         override fun telemetryDestinations(): TelemetryDestinationService.WithRawResponse =
             telemetryDestinations
+
+        override fun academy(): AcademyService.WithRawResponse = academy
 
         private val retrieveHandler: Handler<OrganizationInfo> =
             jsonHandler<OrganizationInfo>(clientOptions.jsonMapper)

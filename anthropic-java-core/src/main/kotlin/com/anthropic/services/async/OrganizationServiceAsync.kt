@@ -5,6 +5,7 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.models.organization.OrganizationInfo
 import com.anthropic.models.organization.OrganizationRetrieveParams
+import com.anthropic.services.async.organization.AcademyServiceAsync
 import com.anthropic.services.async.organization.AnalyticsServiceAsync
 import com.anthropic.services.async.organization.ApiKeyServiceAsync
 import com.anthropic.services.async.organization.ComplianceSettingServiceAsync
@@ -69,6 +70,8 @@ interface OrganizationServiceAsync {
     fun pluginMarketplaces(): PluginMarketplaceServiceAsync
 
     fun telemetryDestinations(): TelemetryDestinationServiceAsync
+
+    fun academy(): AcademyServiceAsync
 
     /** Retrieve information about the organization associated with the authenticated API key. */
     fun retrieve(): CompletableFuture<OrganizationInfo> =
@@ -135,6 +138,8 @@ interface OrganizationServiceAsync {
         fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse
 
         fun telemetryDestinations(): TelemetryDestinationServiceAsync.WithRawResponse
+
+        fun academy(): AcademyServiceAsync.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `get /v1/organizations/me`, but is otherwise the same as

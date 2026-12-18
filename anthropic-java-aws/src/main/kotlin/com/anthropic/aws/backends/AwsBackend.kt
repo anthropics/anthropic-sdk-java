@@ -103,6 +103,14 @@ private constructor(
         val pathSegments = request.pathSegments
 
         if (
+            pathSegments.getOrNull(1) == "organizations" &&
+                pathSegments.getOrNull(2) == "academy" &&
+                pathSegments.getOrNull(3) == "enrollments"
+        ) {
+            throw AnthropicException("This endpoint is not supported for AWS.")
+        }
+
+        if (
             pathSegments.getOrNull(1) == "user_profiles" &&
                 pathSegments.getOrNull(3) == "action_urls"
         ) {

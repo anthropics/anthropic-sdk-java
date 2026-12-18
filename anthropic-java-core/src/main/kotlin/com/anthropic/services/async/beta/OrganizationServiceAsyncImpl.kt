@@ -16,6 +16,8 @@ import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.beta.organization.BetaOrganization
 import com.anthropic.models.beta.organization.OrganizationRetrieveParams
+import com.anthropic.services.async.beta.organization.AcademyServiceAsync
+import com.anthropic.services.async.beta.organization.AcademyServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.AnalyticsServiceAsync
 import com.anthropic.services.async.beta.organization.AnalyticsServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.ApiKeyServiceAsync
@@ -136,6 +138,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         PluginMarketplaceServiceAsyncImpl(clientOptions)
     }
 
+    private val academy: AcademyServiceAsync by lazy { AcademyServiceAsyncImpl(clientOptions) }
+
     private val connectors: ConnectorServiceAsync by lazy {
         ConnectorServiceAsyncImpl(clientOptions)
     }
@@ -204,6 +208,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun plugins(): PluginServiceAsync = plugins
 
     override fun pluginMarketplaces(): PluginMarketplaceServiceAsync = pluginMarketplaces
+
+    override fun academy(): AcademyServiceAsync = academy
 
     override fun connectors(): ConnectorServiceAsync = connectors
 
@@ -307,6 +313,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             PluginMarketplaceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val academy: AcademyServiceAsync.WithRawResponse by lazy {
+            AcademyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val connectors: ConnectorServiceAsync.WithRawResponse by lazy {
             ConnectorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -386,6 +396,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         override fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse =
             pluginMarketplaces
+
+        override fun academy(): AcademyServiceAsync.WithRawResponse = academy
 
         override fun connectors(): ConnectorServiceAsync.WithRawResponse = connectors
 
