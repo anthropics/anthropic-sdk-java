@@ -127,6 +127,7 @@ import com.anthropic.models.messages.DocumentTextLimitExceededErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
 import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
 import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
+import com.anthropic.models.messages.SchemaCompilationRateLimitExceededErrorDetails
 import com.anthropic.models.messages.ThreadAlreadyContinuedErrorDetails
 import com.anthropic.models.messages.ThreadContinueInFlightErrorDetails
 import com.anthropic.models.messages.ThreadFingerprintMismatchErrorDetails
@@ -670,37 +671,6 @@ internal class ErrorDetailsTest {
     }
 
     @Test
-    fun ofOrganizationMediaUrlsDisabled() {
-        val organizationMediaUrlsDisabled =
-            OrganizationMediaUrlsDisabledErrorDetails.builder().build()
-
-        val errorDetails =
-            ErrorDetails.ofOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(
-                mapOf("organizationMediaUrlsDisabled" to Optional.of(organizationMediaUrlsDisabled))
-            )
-    }
-
-    @Test
-    fun ofOrganizationMediaUrlsDisabledRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofOrganizationMediaUrlsDisabled(
-                OrganizationMediaUrlsDisabledErrorDetails.builder().build()
-            )
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
     fun ofOrganizationOnHold() {
         val organizationOnHold =
             OrganizationOnHoldErrorDetails.builder().appealUrl("appeal_url").build()
@@ -1141,6 +1111,37 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofOrganizationMediaUrlsDisabled() {
+        val organizationMediaUrlsDisabled =
+            OrganizationMediaUrlsDisabledErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("organizationMediaUrlsDisabled" to Optional.of(organizationMediaUrlsDisabled))
+            )
+    }
+
+    @Test
+    fun ofOrganizationMediaUrlsDisabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofOrganizationMediaUrlsDisabled(
+                OrganizationMediaUrlsDisabledErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofUserProfileBillingNotAuthorized() {
         val userProfileBillingNotAuthorized =
             UserProfileBillingNotAuthorizedErrorDetails.builder().build()
@@ -1360,6 +1361,40 @@ internal class ErrorDetailsTest {
         val jsonMapper = jsonMapper()
         val errorDetails =
             ErrorDetails.ofRampLimitExceeded(RampLimitExceededErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofSchemaCompilationRateLimitExceeded() {
+        val schemaCompilationRateLimitExceeded =
+            SchemaCompilationRateLimitExceededErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofSchemaCompilationRateLimitExceeded(schemaCompilationRateLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf(
+                    "schemaCompilationRateLimitExceeded" to
+                        Optional.of(schemaCompilationRateLimitExceeded)
+                )
+            )
+    }
+
+    @Test
+    fun ofSchemaCompilationRateLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofSchemaCompilationRateLimitExceeded(
+                SchemaCompilationRateLimitExceededErrorDetails.builder().build()
+            )
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -5708,7 +5743,6 @@ internal class ErrorDetailsTest {
                 "inferenceGeoRequired" to errorDetails.inferenceGeoRequired(),
                 "mediaDownloadFailed" to errorDetails.mediaDownloadFailed(),
                 "mediaProcessingFailed" to errorDetails.mediaProcessingFailed(),
-                "organizationMediaUrlsDisabled" to errorDetails.organizationMediaUrlsDisabled(),
                 "organizationOnHold" to errorDetails.organizationOnHold(),
                 "organizationUrlFetchDisabled" to errorDetails.organizationUrlFetchDisabled(),
                 "requestBodyEncodingInvalid" to errorDetails.requestBodyEncodingInvalid(),
@@ -5726,6 +5760,7 @@ internal class ErrorDetailsTest {
                 "linkedOrganizationSpendLimitReached" to
                     errorDetails.linkedOrganizationSpendLimitReached(),
                 "linkedBillingRequired" to errorDetails.linkedBillingRequired(),
+                "organizationMediaUrlsDisabled" to errorDetails.organizationMediaUrlsDisabled(),
                 "userProfileBillingNotAuthorized" to errorDetails.userProfileBillingNotAuthorized(),
                 "userProfileNotBillable" to errorDetails.userProfileNotBillable(),
                 "threadNotFound" to errorDetails.threadNotFound(),
@@ -5735,6 +5770,8 @@ internal class ErrorDetailsTest {
                 "contractSpendLimitReached" to errorDetails.contractSpendLimitReached(),
                 "enforcedSpendLimitReached" to errorDetails.enforcedSpendLimitReached(),
                 "rampLimitExceeded" to errorDetails.rampLimitExceeded(),
+                "schemaCompilationRateLimitExceeded" to
+                    errorDetails.schemaCompilationRateLimitExceeded(),
                 "cmekKeyUnreachable" to errorDetails.cmekKeyUnreachable(),
                 "storageNotReady" to errorDetails.storageNotReady(),
                 "compactionUnavailable" to errorDetails.compactionUnavailable(),

@@ -133,6 +133,7 @@ import com.anthropic.models.messages.DocumentTextLimitExceededErrorDetails
 import com.anthropic.models.messages.ImageDimensionsTooLargeErrorDetails
 import com.anthropic.models.messages.MediaDownloadFailedErrorDetails
 import com.anthropic.models.messages.MediaProcessingFailedErrorDetails
+import com.anthropic.models.messages.SchemaCompilationRateLimitExceededErrorDetails
 import com.anthropic.models.messages.ThreadAlreadyContinuedErrorDetails
 import com.anthropic.models.messages.ThreadContinueInFlightErrorDetails
 import com.anthropic.models.messages.ThreadFingerprintMismatchErrorDetails
@@ -211,7 +212,6 @@ private constructor(
     private val inferenceGeoRequired: InferenceGeoRequiredErrorDetails? = null,
     private val mediaDownloadFailed: MediaDownloadFailedErrorDetails? = null,
     private val mediaProcessingFailed: MediaProcessingFailedErrorDetails? = null,
-    private val organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails? = null,
     private val organizationOnHold: OrganizationOnHoldErrorDetails? = null,
     private val organizationUrlFetchDisabled: OrganizationUrlFetchDisabledErrorDetails? = null,
     private val requestBodyEncodingInvalid: RequestBodyEncodingInvalidErrorDetails? = null,
@@ -231,6 +231,7 @@ private constructor(
         LinkedOrganizationSpendLimitReachedErrorDetails? =
         null,
     private val linkedBillingRequired: LinkedBillingRequiredErrorDetails? = null,
+    private val organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails? = null,
     private val userProfileBillingNotAuthorized: UserProfileBillingNotAuthorizedErrorDetails? =
         null,
     private val userProfileNotBillable: UserProfileNotBillableErrorDetails? = null,
@@ -241,6 +242,9 @@ private constructor(
     private val contractSpendLimitReached: ContractSpendLimitReachedErrorDetails? = null,
     private val enforcedSpendLimitReached: EnforcedSpendLimitReachedErrorDetails? = null,
     private val rampLimitExceeded: RampLimitExceededErrorDetails? = null,
+    private val schemaCompilationRateLimitExceeded:
+        SchemaCompilationRateLimitExceededErrorDetails? =
+        null,
     private val cmekKeyUnreachable: CmekKeyUnreachableErrorDetails? = null,
     private val storageNotReady: StorageNotReadyErrorDetails? = null,
     private val compactionUnavailable: CompactionUnavailableErrorDetails? = null,
@@ -443,7 +447,6 @@ private constructor(
             inferenceGeoRequired != null -> ErrorCode.INFERENCE_GEO_REQUIRED
             mediaDownloadFailed != null -> ErrorCode.MEDIA_DOWNLOAD_FAILED
             mediaProcessingFailed != null -> ErrorCode.MEDIA_PROCESSING_FAILED
-            organizationMediaUrlsDisabled != null -> ErrorCode.ORGANIZATION_MEDIA_URLS_DISABLED
             organizationOnHold != null -> ErrorCode.ORGANIZATION_ON_HOLD
             organizationUrlFetchDisabled != null -> ErrorCode.ORGANIZATION_URL_FETCH_DISABLED
             requestBodyEncodingInvalid != null -> ErrorCode.REQUEST_BODY_ENCODING_INVALID
@@ -461,6 +464,7 @@ private constructor(
             linkedOrganizationSpendLimitReached != null ->
                 ErrorCode.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
             linkedBillingRequired != null -> ErrorCode.LINKED_BILLING_REQUIRED
+            organizationMediaUrlsDisabled != null -> ErrorCode.ORGANIZATION_MEDIA_URLS_DISABLED
             userProfileBillingNotAuthorized != null -> ErrorCode.USER_PROFILE_BILLING_NOT_AUTHORIZED
             userProfileNotBillable != null -> ErrorCode.USER_PROFILE_NOT_BILLABLE
             threadNotFound != null -> ErrorCode.THREAD_NOT_FOUND
@@ -470,6 +474,8 @@ private constructor(
             contractSpendLimitReached != null -> ErrorCode.CONTRACT_SPEND_LIMIT_REACHED
             enforcedSpendLimitReached != null -> ErrorCode.ENFORCED_SPEND_LIMIT_REACHED
             rampLimitExceeded != null -> ErrorCode.RAMP_LIMIT_EXCEEDED
+            schemaCompilationRateLimitExceeded != null ->
+                ErrorCode.SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
             cmekKeyUnreachable != null -> ErrorCode.CMEK_KEY_UNREACHABLE
             storageNotReady != null -> ErrorCode.STORAGE_NOT_READY
             compactionUnavailable != null -> ErrorCode.COMPACTION_UNAVAILABLE
@@ -655,7 +661,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.of(mediaDownloadFailed.paths())
             mediaProcessingFailed != null -> Optional.of(mediaProcessingFailed.paths())
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -671,6 +676,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -679,6 +685,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -851,7 +858,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -867,6 +873,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -875,6 +882,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1047,7 +1055,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1063,6 +1070,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1071,6 +1079,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1243,7 +1252,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1259,6 +1267,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1267,6 +1276,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1439,7 +1449,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1455,6 +1464,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1463,6 +1473,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1638,7 +1649,6 @@ private constructor(
             inferenceGeoRequired != null -> Optional.empty()
             mediaDownloadFailed != null -> Optional.empty()
             mediaProcessingFailed != null -> Optional.empty()
-            organizationMediaUrlsDisabled != null -> Optional.empty()
             organizationOnHold != null -> Optional.empty()
             organizationUrlFetchDisabled != null -> Optional.empty()
             requestBodyEncodingInvalid != null -> Optional.empty()
@@ -1654,6 +1664,7 @@ private constructor(
             linkedOrganizationBillingUnavailable != null -> Optional.empty()
             linkedOrganizationSpendLimitReached != null -> Optional.empty()
             linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
             userProfileBillingNotAuthorized != null -> Optional.empty()
             userProfileNotBillable != null -> Optional.empty()
             threadNotFound != null -> Optional.empty()
@@ -1662,6 +1673,7 @@ private constructor(
             contractSpendLimitReached != null -> Optional.empty()
             enforcedSpendLimitReached != null -> Optional.empty()
             rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
             cmekKeyUnreachable != null -> Optional.empty()
             storageNotReady != null -> Optional.empty()
             compactionUnavailable != null -> Optional.empty()
@@ -1917,13 +1929,6 @@ private constructor(
         Optional.ofNullable(mediaProcessingFailed)
 
     /**
-     * An admin of the organization has turned off URL sources in the Console, so the request cannot
-     * give an image or document by URL.
-     */
-    fun organizationMediaUrlsDisabled(): Optional<OrganizationMediaUrlsDisabledErrorDetails> =
-        Optional.ofNullable(organizationMediaUrlsDisabled)
-
-    /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
      * disabled for any other reason, such as billing, does not get this code. `appeal_url`, when
      * present, is where the organization can appeal.
@@ -2032,6 +2037,13 @@ private constructor(
         Optional.ofNullable(linkedBillingRequired)
 
     /**
+     * An admin of the organization has turned off URL sources in the Console, so the request cannot
+     * give an image or document by URL.
+     */
+    fun organizationMediaUrlsDisabled(): Optional<OrganizationMediaUrlsDisabledErrorDetails> =
+        Optional.ofNullable(organizationMediaUrlsDisabled)
+
+    /**
      * The customer that the request's user profile represents has not authorized the caller to bill
      * them, or the authorization that the request's credential uses has ended. The response does
      * not say which applies.
@@ -2077,6 +2089,14 @@ private constructor(
      */
     fun rampLimitExceeded(): Optional<RampLimitExceededErrorDetails> =
         Optional.ofNullable(rampLimitExceeded)
+
+    /**
+     * The request's JSON schemas can't be compiled now, usually because the organization reached
+     * its schema compilation limit. Retry after the time in the `retry-after` header.
+     */
+    fun schemaCompilationRateLimitExceeded():
+        Optional<SchemaCompilationRateLimitExceededErrorDetails> =
+        Optional.ofNullable(schemaCompilationRateLimitExceeded)
 
     /**
      * The workspace's customer-managed encryption key could not be reached. Retry the request; if
@@ -3090,8 +3110,6 @@ private constructor(
 
     fun isMediaProcessingFailed(): Boolean = mediaProcessingFailed != null
 
-    fun isOrganizationMediaUrlsDisabled(): Boolean = organizationMediaUrlsDisabled != null
-
     fun isOrganizationOnHold(): Boolean = organizationOnHold != null
 
     fun isOrganizationUrlFetchDisabled(): Boolean = organizationUrlFetchDisabled != null
@@ -3124,6 +3142,8 @@ private constructor(
 
     fun isLinkedBillingRequired(): Boolean = linkedBillingRequired != null
 
+    fun isOrganizationMediaUrlsDisabled(): Boolean = organizationMediaUrlsDisabled != null
+
     fun isUserProfileBillingNotAuthorized(): Boolean = userProfileBillingNotAuthorized != null
 
     fun isUserProfileNotBillable(): Boolean = userProfileNotBillable != null
@@ -3139,6 +3159,8 @@ private constructor(
     fun isEnforcedSpendLimitReached(): Boolean = enforcedSpendLimitReached != null
 
     fun isRampLimitExceeded(): Boolean = rampLimitExceeded != null
+
+    fun isSchemaCompilationRateLimitExceeded(): Boolean = schemaCompilationRateLimitExceeded != null
 
     fun isCmekKeyUnreachable(): Boolean = cmekKeyUnreachable != null
 
@@ -3547,13 +3569,6 @@ private constructor(
         mediaProcessingFailed.getOrThrow("mediaProcessingFailed")
 
     /**
-     * An admin of the organization has turned off URL sources in the Console, so the request cannot
-     * give an image or document by URL.
-     */
-    fun asOrganizationMediaUrlsDisabled(): OrganizationMediaUrlsDisabledErrorDetails =
-        organizationMediaUrlsDisabled.getOrThrow("organizationMediaUrlsDisabled")
-
-    /**
      * Anthropic has disabled the organization for trust and safety reasons. An organization
      * disabled for any other reason, such as billing, does not get this code. `appeal_url`, when
      * present, is where the organization can appeal.
@@ -3660,6 +3675,13 @@ private constructor(
         linkedBillingRequired.getOrThrow("linkedBillingRequired")
 
     /**
+     * An admin of the organization has turned off URL sources in the Console, so the request cannot
+     * give an image or document by URL.
+     */
+    fun asOrganizationMediaUrlsDisabled(): OrganizationMediaUrlsDisabledErrorDetails =
+        organizationMediaUrlsDisabled.getOrThrow("organizationMediaUrlsDisabled")
+
+    /**
      * The customer that the request's user profile represents has not authorized the caller to bill
      * them, or the authorization that the request's credential uses has ended. The response does
      * not say which applies.
@@ -3705,6 +3727,13 @@ private constructor(
      */
     fun asRampLimitExceeded(): RampLimitExceededErrorDetails =
         rampLimitExceeded.getOrThrow("rampLimitExceeded")
+
+    /**
+     * The request's JSON schemas can't be compiled now, usually because the organization reached
+     * its schema compilation limit. Retry after the time in the `retry-after` header.
+     */
+    fun asSchemaCompilationRateLimitExceeded(): SchemaCompilationRateLimitExceededErrorDetails =
+        schemaCompilationRateLimitExceeded.getOrThrow("schemaCompilationRateLimitExceeded")
 
     /**
      * The workspace's customer-managed encryption key could not be reached. Retry the request; if
@@ -4742,8 +4771,6 @@ private constructor(
             mediaDownloadFailed != null -> visitor.visitMediaDownloadFailed(mediaDownloadFailed)
             mediaProcessingFailed != null ->
                 visitor.visitMediaProcessingFailed(mediaProcessingFailed)
-            organizationMediaUrlsDisabled != null ->
-                visitor.visitOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
             organizationOnHold != null -> visitor.visitOrganizationOnHold(organizationOnHold)
             organizationUrlFetchDisabled != null ->
                 visitor.visitOrganizationUrlFetchDisabled(organizationUrlFetchDisabled)
@@ -4775,6 +4802,8 @@ private constructor(
                 )
             linkedBillingRequired != null ->
                 visitor.visitLinkedBillingRequired(linkedBillingRequired)
+            organizationMediaUrlsDisabled != null ->
+                visitor.visitOrganizationMediaUrlsDisabled(organizationMediaUrlsDisabled)
             userProfileBillingNotAuthorized != null ->
                 visitor.visitUserProfileBillingNotAuthorized(userProfileBillingNotAuthorized)
             userProfileNotBillable != null ->
@@ -4789,6 +4818,8 @@ private constructor(
             enforcedSpendLimitReached != null ->
                 visitor.visitEnforcedSpendLimitReached(enforcedSpendLimitReached)
             rampLimitExceeded != null -> visitor.visitRampLimitExceeded(rampLimitExceeded)
+            schemaCompilationRateLimitExceeded != null ->
+                visitor.visitSchemaCompilationRateLimitExceeded(schemaCompilationRateLimitExceeded)
             cmekKeyUnreachable != null -> visitor.visitCmekKeyUnreachable(cmekKeyUnreachable)
             storageNotReady != null -> visitor.visitStorageNotReady(storageNotReady)
             compactionUnavailable != null ->
@@ -5073,7 +5104,6 @@ private constructor(
             inferenceGeoRequired != null -> inferenceGeoRequired.validate()
             mediaDownloadFailed != null -> mediaDownloadFailed.validate()
             mediaProcessingFailed != null -> mediaProcessingFailed.validate()
-            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validate()
             organizationOnHold != null -> organizationOnHold.validate()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validate()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validate()
@@ -5091,6 +5121,7 @@ private constructor(
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validate()
             linkedBillingRequired != null -> linkedBillingRequired.validate()
+            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validate()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validate()
             userProfileNotBillable != null -> userProfileNotBillable.validate()
             threadNotFound != null -> threadNotFound.validate()
@@ -5099,6 +5130,8 @@ private constructor(
             contractSpendLimitReached != null -> contractSpendLimitReached.validate()
             enforcedSpendLimitReached != null -> enforcedSpendLimitReached.validate()
             rampLimitExceeded != null -> rampLimitExceeded.validate()
+            schemaCompilationRateLimitExceeded != null ->
+                schemaCompilationRateLimitExceeded.validate()
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validate()
             storageNotReady != null -> storageNotReady.validate()
             compactionUnavailable != null -> compactionUnavailable.validate()
@@ -5294,7 +5327,6 @@ private constructor(
             inferenceGeoRequired != null -> inferenceGeoRequired.validity()
             mediaDownloadFailed != null -> mediaDownloadFailed.validity()
             mediaProcessingFailed != null -> mediaProcessingFailed.validity()
-            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validity()
             organizationOnHold != null -> organizationOnHold.validity()
             organizationUrlFetchDisabled != null -> organizationUrlFetchDisabled.validity()
             requestBodyEncodingInvalid != null -> requestBodyEncodingInvalid.validity()
@@ -5312,6 +5344,7 @@ private constructor(
             linkedOrganizationSpendLimitReached != null ->
                 linkedOrganizationSpendLimitReached.validity()
             linkedBillingRequired != null -> linkedBillingRequired.validity()
+            organizationMediaUrlsDisabled != null -> organizationMediaUrlsDisabled.validity()
             userProfileBillingNotAuthorized != null -> userProfileBillingNotAuthorized.validity()
             userProfileNotBillable != null -> userProfileNotBillable.validity()
             threadNotFound != null -> threadNotFound.validity()
@@ -5320,6 +5353,8 @@ private constructor(
             contractSpendLimitReached != null -> contractSpendLimitReached.validity()
             enforcedSpendLimitReached != null -> enforcedSpendLimitReached.validity()
             rampLimitExceeded != null -> rampLimitExceeded.validity()
+            schemaCompilationRateLimitExceeded != null ->
+                schemaCompilationRateLimitExceeded.validity()
             cmekKeyUnreachable != null -> cmekKeyUnreachable.validity()
             storageNotReady != null -> storageNotReady.validity()
             compactionUnavailable != null -> compactionUnavailable.validity()
@@ -5503,7 +5538,6 @@ private constructor(
             inferenceGeoRequired == other.inferenceGeoRequired &&
             mediaDownloadFailed == other.mediaDownloadFailed &&
             mediaProcessingFailed == other.mediaProcessingFailed &&
-            organizationMediaUrlsDisabled == other.organizationMediaUrlsDisabled &&
             organizationOnHold == other.organizationOnHold &&
             organizationUrlFetchDisabled == other.organizationUrlFetchDisabled &&
             requestBodyEncodingInvalid == other.requestBodyEncodingInvalid &&
@@ -5519,6 +5553,7 @@ private constructor(
             linkedOrganizationBillingUnavailable == other.linkedOrganizationBillingUnavailable &&
             linkedOrganizationSpendLimitReached == other.linkedOrganizationSpendLimitReached &&
             linkedBillingRequired == other.linkedBillingRequired &&
+            organizationMediaUrlsDisabled == other.organizationMediaUrlsDisabled &&
             userProfileBillingNotAuthorized == other.userProfileBillingNotAuthorized &&
             userProfileNotBillable == other.userProfileNotBillable &&
             threadNotFound == other.threadNotFound &&
@@ -5527,6 +5562,7 @@ private constructor(
             contractSpendLimitReached == other.contractSpendLimitReached &&
             enforcedSpendLimitReached == other.enforcedSpendLimitReached &&
             rampLimitExceeded == other.rampLimitExceeded &&
+            schemaCompilationRateLimitExceeded == other.schemaCompilationRateLimitExceeded &&
             cmekKeyUnreachable == other.cmekKeyUnreachable &&
             storageNotReady == other.storageNotReady &&
             compactionUnavailable == other.compactionUnavailable &&
@@ -5700,7 +5736,6 @@ private constructor(
             inferenceGeoRequired,
             mediaDownloadFailed,
             mediaProcessingFailed,
-            organizationMediaUrlsDisabled,
             organizationOnHold,
             organizationUrlFetchDisabled,
             requestBodyEncodingInvalid,
@@ -5716,6 +5751,7 @@ private constructor(
             linkedOrganizationBillingUnavailable,
             linkedOrganizationSpendLimitReached,
             linkedBillingRequired,
+            organizationMediaUrlsDisabled,
             userProfileBillingNotAuthorized,
             userProfileNotBillable,
             threadNotFound,
@@ -5724,6 +5760,7 @@ private constructor(
             contractSpendLimitReached,
             enforcedSpendLimitReached,
             rampLimitExceeded,
+            schemaCompilationRateLimitExceeded,
             cmekKeyUnreachable,
             storageNotReady,
             compactionUnavailable,
@@ -5910,8 +5947,6 @@ private constructor(
             mediaDownloadFailed != null -> "ErrorDetails{mediaDownloadFailed=$mediaDownloadFailed}"
             mediaProcessingFailed != null ->
                 "ErrorDetails{mediaProcessingFailed=$mediaProcessingFailed}"
-            organizationMediaUrlsDisabled != null ->
-                "ErrorDetails{organizationMediaUrlsDisabled=$organizationMediaUrlsDisabled}"
             organizationOnHold != null -> "ErrorDetails{organizationOnHold=$organizationOnHold}"
             organizationUrlFetchDisabled != null ->
                 "ErrorDetails{organizationUrlFetchDisabled=$organizationUrlFetchDisabled}"
@@ -5939,6 +5974,8 @@ private constructor(
                 "ErrorDetails{linkedOrganizationSpendLimitReached=$linkedOrganizationSpendLimitReached}"
             linkedBillingRequired != null ->
                 "ErrorDetails{linkedBillingRequired=$linkedBillingRequired}"
+            organizationMediaUrlsDisabled != null ->
+                "ErrorDetails{organizationMediaUrlsDisabled=$organizationMediaUrlsDisabled}"
             userProfileBillingNotAuthorized != null ->
                 "ErrorDetails{userProfileBillingNotAuthorized=$userProfileBillingNotAuthorized}"
             userProfileNotBillable != null ->
@@ -5953,6 +5990,8 @@ private constructor(
             enforcedSpendLimitReached != null ->
                 "ErrorDetails{enforcedSpendLimitReached=$enforcedSpendLimitReached}"
             rampLimitExceeded != null -> "ErrorDetails{rampLimitExceeded=$rampLimitExceeded}"
+            schemaCompilationRateLimitExceeded != null ->
+                "ErrorDetails{schemaCompilationRateLimitExceeded=$schemaCompilationRateLimitExceeded}"
             cmekKeyUnreachable != null -> "ErrorDetails{cmekKeyUnreachable=$cmekKeyUnreachable}"
             storageNotReady != null -> "ErrorDetails{storageNotReady=$storageNotReady}"
             compactionUnavailable != null ->
@@ -6353,15 +6392,6 @@ private constructor(
             ofMediaProcessingFailed(MediaProcessingFailedErrorDetails.of(paths))
 
         /**
-         * An admin of the organization has turned off URL sources in the Console, so the request
-         * cannot give an image or document by URL.
-         */
-        @JvmStatic
-        fun ofOrganizationMediaUrlsDisabled(
-            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
-        ) = ErrorDetails(organizationMediaUrlsDisabled = organizationMediaUrlsDisabled)
-
-        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -6497,6 +6527,15 @@ private constructor(
             ErrorDetails(linkedBillingRequired = linkedBillingRequired)
 
         /**
+         * An admin of the organization has turned off URL sources in the Console, so the request
+         * cannot give an image or document by URL.
+         */
+        @JvmStatic
+        fun ofOrganizationMediaUrlsDisabled(
+            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
+        ) = ErrorDetails(organizationMediaUrlsDisabled = organizationMediaUrlsDisabled)
+
+        /**
          * The customer that the request's user profile represents has not authorized the caller to
          * bill them, or the authorization that the request's credential uses has ended. The
          * response does not say which applies.
@@ -6556,6 +6595,15 @@ private constructor(
         @JvmStatic
         fun ofRampLimitExceeded(rampLimitExceeded: RampLimitExceededErrorDetails) =
             ErrorDetails(rampLimitExceeded = rampLimitExceeded)
+
+        /**
+         * The request's JSON schemas can't be compiled now, usually because the organization
+         * reached its schema compilation limit. Retry after the time in the `retry-after` header.
+         */
+        @JvmStatic
+        fun ofSchemaCompilationRateLimitExceeded(
+            schemaCompilationRateLimitExceeded: SchemaCompilationRateLimitExceededErrorDetails
+        ) = ErrorDetails(schemaCompilationRateLimitExceeded = schemaCompilationRateLimitExceeded)
 
         /**
          * The workspace's customer-managed encryption key could not be reached. Retry the request;
@@ -8139,14 +8187,6 @@ private constructor(
         fun visitMediaProcessingFailed(mediaProcessingFailed: MediaProcessingFailedErrorDetails): T
 
         /**
-         * An admin of the organization has turned off URL sources in the Console, so the request
-         * cannot give an image or document by URL.
-         */
-        fun visitOrganizationMediaUrlsDisabled(
-            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
-        ): T
-
-        /**
          * Anthropic has disabled the organization for trust and safety reasons. An organization
          * disabled for any other reason, such as billing, does not get this code. `appeal_url`,
          * when present, is where the organization can appeal.
@@ -8262,6 +8302,14 @@ private constructor(
         fun visitLinkedBillingRequired(linkedBillingRequired: LinkedBillingRequiredErrorDetails): T
 
         /**
+         * An admin of the organization has turned off URL sources in the Console, so the request
+         * cannot give an image or document by URL.
+         */
+        fun visitOrganizationMediaUrlsDisabled(
+            organizationMediaUrlsDisabled: OrganizationMediaUrlsDisabledErrorDetails
+        ): T
+
+        /**
          * The customer that the request's user profile represents has not authorized the caller to
          * bill them, or the authorization that the request's credential uses has ended. The
          * response does not say which applies.
@@ -8312,6 +8360,14 @@ private constructor(
          * the time in the `retry-after` header.
          */
         fun visitRampLimitExceeded(rampLimitExceeded: RampLimitExceededErrorDetails): T
+
+        /**
+         * The request's JSON schemas can't be compiled now, usually because the organization
+         * reached its schema compilation limit. Retry after the time in the `retry-after` header.
+         */
+        fun visitSchemaCompilationRateLimitExceeded(
+            schemaCompilationRateLimitExceeded: SchemaCompilationRateLimitExceededErrorDetails
+        ): T
 
         /**
          * The workspace's customer-managed encryption key could not be reached. Retry the request;
@@ -9418,9 +9474,6 @@ private constructor(
                 "media_processing_failed" -> {
                     return deserializeMediaProcessingFailed(node, json)
                 }
-                "organization_media_urls_disabled" -> {
-                    return deserializeOrganizationMediaUrlsDisabled(node, json)
-                }
                 "organization_on_hold" -> {
                     return deserializeOrganizationOnHold(node, json)
                 }
@@ -9466,6 +9519,9 @@ private constructor(
                 "linked_billing_required" -> {
                     return deserializeLinkedBillingRequired(node, json)
                 }
+                "organization_media_urls_disabled" -> {
+                    return deserializeOrganizationMediaUrlsDisabled(node, json)
+                }
                 "user_profile_billing_not_authorized" -> {
                     return deserializeUserProfileBillingNotAuthorized(node, json)
                 }
@@ -9489,6 +9545,9 @@ private constructor(
                 }
                 "ramp_limit_exceeded" -> {
                     return deserializeRampLimitExceeded(node, json)
+                }
+                "schema_compilation_rate_limit_exceeded" -> {
+                    return deserializeSchemaCompilationRateLimitExceeded(node, json)
                 }
                 "cmek_key_unreachable" -> {
                     return deserializeCmekKeyUnreachable(node, json)
@@ -10101,15 +10160,6 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
-        private fun ObjectCodec.deserializeOrganizationMediaUrlsDisabled(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<OrganizationMediaUrlsDisabledErrorDetails>())
-                ?.let { ErrorDetails(organizationMediaUrlsDisabled = it, _json = json) }
-                ?: ErrorDetails(_json = json)
-        }
-
         private fun ObjectCodec.deserializeOrganizationOnHold(
             node: JsonNode,
             json: JsonValue,
@@ -10257,6 +10307,15 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeOrganizationMediaUrlsDisabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<OrganizationMediaUrlsDisabledErrorDetails>())
+                ?.let { ErrorDetails(organizationMediaUrlsDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeUserProfileBillingNotAuthorized(
             node: JsonNode,
             json: JsonValue,
@@ -10333,6 +10392,18 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<RampLimitExceededErrorDetails>())?.let {
                 ErrorDetails(rampLimitExceeded = it, _json = json)
             } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeSchemaCompilationRateLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<SchemaCompilationRateLimitExceededErrorDetails>(),
+                )
+                ?.let { ErrorDetails(schemaCompilationRateLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeCmekKeyUnreachable(
@@ -11829,8 +11900,6 @@ private constructor(
                     generator.writeObject(value.mediaDownloadFailed)
                 value.mediaProcessingFailed != null ->
                     generator.writeObject(value.mediaProcessingFailed)
-                value.organizationMediaUrlsDisabled != null ->
-                    generator.writeObject(value.organizationMediaUrlsDisabled)
                 value.organizationOnHold != null -> generator.writeObject(value.organizationOnHold)
                 value.organizationUrlFetchDisabled != null ->
                     generator.writeObject(value.organizationUrlFetchDisabled)
@@ -11859,6 +11928,8 @@ private constructor(
                     generator.writeObject(value.linkedOrganizationSpendLimitReached)
                 value.linkedBillingRequired != null ->
                     generator.writeObject(value.linkedBillingRequired)
+                value.organizationMediaUrlsDisabled != null ->
+                    generator.writeObject(value.organizationMediaUrlsDisabled)
                 value.userProfileBillingNotAuthorized != null ->
                     generator.writeObject(value.userProfileBillingNotAuthorized)
                 value.userProfileNotBillable != null ->
@@ -11873,6 +11944,8 @@ private constructor(
                 value.enforcedSpendLimitReached != null ->
                     generator.writeObject(value.enforcedSpendLimitReached)
                 value.rampLimitExceeded != null -> generator.writeObject(value.rampLimitExceeded)
+                value.schemaCompilationRateLimitExceeded != null ->
+                    generator.writeObject(value.schemaCompilationRateLimitExceeded)
                 value.cmekKeyUnreachable != null -> generator.writeObject(value.cmekKeyUnreachable)
                 value.storageNotReady != null -> generator.writeObject(value.storageNotReady)
                 value.compactionUnavailable != null ->
@@ -12201,10 +12274,6 @@ private constructor(
             @JvmField
             val MEDIA_PROCESSING_FAILED = ErrorCode(JsonField.of("media_processing_failed"))
 
-            @JvmField
-            val ORGANIZATION_MEDIA_URLS_DISABLED =
-                ErrorCode(JsonField.of("organization_media_urls_disabled"))
-
             @JvmField val ORGANIZATION_ON_HOLD = ErrorCode(JsonField.of("organization_on_hold"))
 
             @JvmField
@@ -12254,6 +12323,10 @@ private constructor(
             val LINKED_BILLING_REQUIRED = ErrorCode(JsonField.of("linked_billing_required"))
 
             @JvmField
+            val ORGANIZATION_MEDIA_URLS_DISABLED =
+                ErrorCode(JsonField.of("organization_media_urls_disabled"))
+
+            @JvmField
             val USER_PROFILE_BILLING_NOT_AUTHORIZED =
                 ErrorCode(JsonField.of("user_profile_billing_not_authorized"))
 
@@ -12279,6 +12352,10 @@ private constructor(
                 ErrorCode(JsonField.of("enforced_spend_limit_reached"))
 
             @JvmField val RAMP_LIMIT_EXCEEDED = ErrorCode(JsonField.of("ramp_limit_exceeded"))
+
+            @JvmField
+            val SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED =
+                ErrorCode(JsonField.of("schema_compilation_rate_limit_exceeded"))
 
             @JvmField val CMEK_KEY_UNREACHABLE = ErrorCode(JsonField.of("cmek_key_unreachable"))
 
@@ -12747,7 +12824,6 @@ private constructor(
                     "inference_geo_required" -> INFERENCE_GEO_REQUIRED
                     "media_download_failed" -> MEDIA_DOWNLOAD_FAILED
                     "media_processing_failed" -> MEDIA_PROCESSING_FAILED
-                    "organization_media_urls_disabled" -> ORGANIZATION_MEDIA_URLS_DISABLED
                     "organization_on_hold" -> ORGANIZATION_ON_HOLD
                     "organization_url_fetch_disabled" -> ORGANIZATION_URL_FETCH_DISABLED
                     "request_body_encoding_invalid" -> REQUEST_BODY_ENCODING_INVALID
@@ -12765,6 +12841,7 @@ private constructor(
                     "linked_organization_spend_limit_reached" ->
                         LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
                     "linked_billing_required" -> LINKED_BILLING_REQUIRED
+                    "organization_media_urls_disabled" -> ORGANIZATION_MEDIA_URLS_DISABLED
                     "user_profile_billing_not_authorized" -> USER_PROFILE_BILLING_NOT_AUTHORIZED
                     "user_profile_not_billable" -> USER_PROFILE_NOT_BILLABLE
                     "thread_not_found" -> THREAD_NOT_FOUND
@@ -12773,6 +12850,8 @@ private constructor(
                     "contract_spend_limit_reached" -> CONTRACT_SPEND_LIMIT_REACHED
                     "enforced_spend_limit_reached" -> ENFORCED_SPEND_LIMIT_REACHED
                     "ramp_limit_exceeded" -> RAMP_LIMIT_EXCEEDED
+                    "schema_compilation_rate_limit_exceeded" ->
+                        SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
                     "cmek_key_unreachable" -> CMEK_KEY_UNREACHABLE
                     "storage_not_ready" -> STORAGE_NOT_READY
                     "compaction_unavailable" -> COMPACTION_UNAVAILABLE
@@ -12957,7 +13036,6 @@ private constructor(
             INFERENCE_GEO_REQUIRED,
             MEDIA_DOWNLOAD_FAILED,
             MEDIA_PROCESSING_FAILED,
-            ORGANIZATION_MEDIA_URLS_DISABLED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -12973,6 +13051,7 @@ private constructor(
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
             LINKED_BILLING_REQUIRED,
+            ORGANIZATION_MEDIA_URLS_DISABLED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -12981,6 +13060,7 @@ private constructor(
             CONTRACT_SPEND_LIMIT_REACHED,
             ENFORCED_SPEND_LIMIT_REACHED,
             RAMP_LIMIT_EXCEEDED,
+            SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED,
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
@@ -13160,7 +13240,6 @@ private constructor(
             INFERENCE_GEO_REQUIRED,
             MEDIA_DOWNLOAD_FAILED,
             MEDIA_PROCESSING_FAILED,
-            ORGANIZATION_MEDIA_URLS_DISABLED,
             ORGANIZATION_ON_HOLD,
             ORGANIZATION_URL_FETCH_DISABLED,
             REQUEST_BODY_ENCODING_INVALID,
@@ -13176,6 +13255,7 @@ private constructor(
             LINKED_ORGANIZATION_BILLING_UNAVAILABLE,
             LINKED_ORGANIZATION_SPEND_LIMIT_REACHED,
             LINKED_BILLING_REQUIRED,
+            ORGANIZATION_MEDIA_URLS_DISABLED,
             USER_PROFILE_BILLING_NOT_AUTHORIZED,
             USER_PROFILE_NOT_BILLABLE,
             THREAD_NOT_FOUND,
@@ -13184,6 +13264,7 @@ private constructor(
             CONTRACT_SPEND_LIMIT_REACHED,
             ENFORCED_SPEND_LIMIT_REACHED,
             RAMP_LIMIT_EXCEEDED,
+            SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED,
             CMEK_KEY_UNREACHABLE,
             STORAGE_NOT_READY,
             COMPACTION_UNAVAILABLE,
@@ -13366,7 +13447,6 @@ private constructor(
                 INFERENCE_GEO_REQUIRED -> Value.INFERENCE_GEO_REQUIRED
                 MEDIA_DOWNLOAD_FAILED -> Value.MEDIA_DOWNLOAD_FAILED
                 MEDIA_PROCESSING_FAILED -> Value.MEDIA_PROCESSING_FAILED
-                ORGANIZATION_MEDIA_URLS_DISABLED -> Value.ORGANIZATION_MEDIA_URLS_DISABLED
                 ORGANIZATION_ON_HOLD -> Value.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Value.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Value.REQUEST_BODY_ENCODING_INVALID
@@ -13384,6 +13464,7 @@ private constructor(
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Value.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
                 LINKED_BILLING_REQUIRED -> Value.LINKED_BILLING_REQUIRED
+                ORGANIZATION_MEDIA_URLS_DISABLED -> Value.ORGANIZATION_MEDIA_URLS_DISABLED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Value.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Value.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Value.THREAD_NOT_FOUND
@@ -13392,6 +13473,8 @@ private constructor(
                 CONTRACT_SPEND_LIMIT_REACHED -> Value.CONTRACT_SPEND_LIMIT_REACHED
                 ENFORCED_SPEND_LIMIT_REACHED -> Value.ENFORCED_SPEND_LIMIT_REACHED
                 RAMP_LIMIT_EXCEEDED -> Value.RAMP_LIMIT_EXCEEDED
+                SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED ->
+                    Value.SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
                 CMEK_KEY_UNREACHABLE -> Value.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Value.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Value.COMPACTION_UNAVAILABLE
@@ -13579,7 +13662,6 @@ private constructor(
                 INFERENCE_GEO_REQUIRED -> Known.INFERENCE_GEO_REQUIRED
                 MEDIA_DOWNLOAD_FAILED -> Known.MEDIA_DOWNLOAD_FAILED
                 MEDIA_PROCESSING_FAILED -> Known.MEDIA_PROCESSING_FAILED
-                ORGANIZATION_MEDIA_URLS_DISABLED -> Known.ORGANIZATION_MEDIA_URLS_DISABLED
                 ORGANIZATION_ON_HOLD -> Known.ORGANIZATION_ON_HOLD
                 ORGANIZATION_URL_FETCH_DISABLED -> Known.ORGANIZATION_URL_FETCH_DISABLED
                 REQUEST_BODY_ENCODING_INVALID -> Known.REQUEST_BODY_ENCODING_INVALID
@@ -13597,6 +13679,7 @@ private constructor(
                 LINKED_ORGANIZATION_SPEND_LIMIT_REACHED ->
                     Known.LINKED_ORGANIZATION_SPEND_LIMIT_REACHED
                 LINKED_BILLING_REQUIRED -> Known.LINKED_BILLING_REQUIRED
+                ORGANIZATION_MEDIA_URLS_DISABLED -> Known.ORGANIZATION_MEDIA_URLS_DISABLED
                 USER_PROFILE_BILLING_NOT_AUTHORIZED -> Known.USER_PROFILE_BILLING_NOT_AUTHORIZED
                 USER_PROFILE_NOT_BILLABLE -> Known.USER_PROFILE_NOT_BILLABLE
                 THREAD_NOT_FOUND -> Known.THREAD_NOT_FOUND
@@ -13605,6 +13688,8 @@ private constructor(
                 CONTRACT_SPEND_LIMIT_REACHED -> Known.CONTRACT_SPEND_LIMIT_REACHED
                 ENFORCED_SPEND_LIMIT_REACHED -> Known.ENFORCED_SPEND_LIMIT_REACHED
                 RAMP_LIMIT_EXCEEDED -> Known.RAMP_LIMIT_EXCEEDED
+                SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED ->
+                    Known.SCHEMA_COMPILATION_RATE_LIMIT_EXCEEDED
                 CMEK_KEY_UNREACHABLE -> Known.CMEK_KEY_UNREACHABLE
                 STORAGE_NOT_READY -> Known.STORAGE_NOT_READY
                 COMPACTION_UNAVAILABLE -> Known.COMPACTION_UNAVAILABLE

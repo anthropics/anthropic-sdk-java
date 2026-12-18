@@ -235,7 +235,7 @@ private constructor(
          * `Content.ofBetaMcpToolResultBlockParam(betaMcpToolResultBlockParam)`.
          */
         fun contentOfBetaMcpToolResultBlockParam(
-            betaMcpToolResultBlockParam: List<BetaTextBlockParam>
+            betaMcpToolResultBlockParam: List<BetaMcpToolResultContentParam>
         ) = content(Content.ofBetaMcpToolResultBlockParam(betaMcpToolResultBlockParam))
 
         fun isError(isError: Boolean) = isError(JsonField.of(isError))
@@ -343,13 +343,13 @@ private constructor(
     class Content
     private constructor(
         private val string: String? = null,
-        private val betaMcpToolResultBlockParam: List<BetaTextBlockParam>? = null,
+        private val betaMcpToolResultBlockParam: List<BetaMcpToolResultContentParam>? = null,
         private val _json: JsonValue? = null,
     ) {
 
         fun string(): Optional<String> = Optional.ofNullable(string)
 
-        fun betaMcpToolResultBlockParam(): Optional<List<BetaTextBlockParam>> =
+        fun betaMcpToolResultBlockParam(): Optional<List<BetaMcpToolResultContentParam>> =
             Optional.ofNullable(betaMcpToolResultBlockParam)
 
         fun isString(): Boolean = string != null
@@ -358,7 +358,7 @@ private constructor(
 
         fun asString(): String = string.getOrThrow("string")
 
-        fun asBetaMcpToolResultBlockParam(): List<BetaTextBlockParam> =
+        fun asBetaMcpToolResultBlockParam(): List<BetaMcpToolResultContentParam> =
             betaMcpToolResultBlockParam.getOrThrow("betaMcpToolResultBlockParam")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
@@ -475,7 +475,7 @@ private constructor(
 
             @JvmStatic
             fun ofBetaMcpToolResultBlockParam(
-                betaMcpToolResultBlockParam: List<BetaTextBlockParam>
+                betaMcpToolResultBlockParam: List<BetaMcpToolResultContentParam>
             ) = Content(betaMcpToolResultBlockParam = betaMcpToolResultBlockParam.toImmutable())
         }
 
@@ -487,7 +487,7 @@ private constructor(
             fun visitString(string: String): T
 
             fun visitBetaMcpToolResultBlockParam(
-                betaMcpToolResultBlockParam: List<BetaTextBlockParam>
+                betaMcpToolResultBlockParam: List<BetaMcpToolResultContentParam>
             ): T
 
             /**
@@ -515,9 +515,11 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<String>())?.let {
                                 Content(string = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<List<BetaTextBlockParam>>())?.let {
-                                Content(betaMcpToolResultBlockParam = it, _json = json)
-                            },
+                            tryDeserialize(
+                                    node,
+                                    jacksonTypeRef<List<BetaMcpToolResultContentParam>>(),
+                                )
+                                ?.let { Content(betaMcpToolResultBlockParam = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }

@@ -75,6 +75,8 @@ internal class BetaAnalyticsUserActivityTest {
                         )
                         .build()
                 )
+                .connectorFileDownloadCount(0L)
+                .connectorFileUploadCount(0L)
                 .coworkMetrics(
                     BetaAnalyticsCoworkMetrics.builder()
                         .actionCount(0L)
@@ -277,6 +279,8 @@ internal class BetaAnalyticsUserActivityTest {
                     )
                     .build()
             )
+        assertThat(betaAnalyticsUserActivity.connectorFileDownloadCount()).contains(0L)
+        assertThat(betaAnalyticsUserActivity.connectorFileUploadCount()).contains(0L)
         assertThat(betaAnalyticsUserActivity.coworkMetrics())
             .isEqualTo(
                 BetaAnalyticsCoworkMetrics.builder()
@@ -490,6 +494,8 @@ internal class BetaAnalyticsUserActivityTest {
                         )
                         .build()
                 )
+                .connectorFileDownloadCount(0L)
+                .connectorFileUploadCount(0L)
                 .coworkMetrics(
                     BetaAnalyticsCoworkMetrics.builder()
                         .actionCount(0L)

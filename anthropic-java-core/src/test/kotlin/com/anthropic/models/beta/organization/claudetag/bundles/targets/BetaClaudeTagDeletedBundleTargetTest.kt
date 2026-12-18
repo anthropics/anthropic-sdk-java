@@ -9,15 +9,24 @@ internal class BetaClaudeTagDeletedBundleTargetTest {
 
     @Test
     fun create() {
-        val betaClaudeTagDeletedBundleTarget = BetaClaudeTagDeletedBundleTarget.of("id")
+        val betaClaudeTagDeletedBundleTarget =
+            BetaClaudeTagDeletedBundleTarget.builder()
+                .id("id")
+                .bundleTargetId("bundle_target_id")
+                .build()
 
         assertThat(betaClaudeTagDeletedBundleTarget.id()).isEqualTo("id")
+        assertThat(betaClaudeTagDeletedBundleTarget.bundleTargetId()).isEqualTo("bundle_target_id")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaClaudeTagDeletedBundleTarget = BetaClaudeTagDeletedBundleTarget.of("id")
+        val betaClaudeTagDeletedBundleTarget =
+            BetaClaudeTagDeletedBundleTarget.builder()
+                .id("id")
+                .bundleTargetId("bundle_target_id")
+                .build()
 
         val roundtrippedBetaClaudeTagDeletedBundleTarget =
             jsonMapper.readValue(

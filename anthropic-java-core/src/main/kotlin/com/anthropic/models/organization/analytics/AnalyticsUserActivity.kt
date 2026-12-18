@@ -23,6 +23,8 @@ private constructor(
     private val chatMetrics: JsonField<AnalyticsChatMetrics>,
     private val claudeAppsTaggedRequestCount: JsonField<Long>,
     private val claudeCodeMetrics: JsonField<AnalyticsClaudeCodeMetrics>,
+    private val connectorFileDownloadCount: JsonField<Long>,
+    private val connectorFileUploadCount: JsonField<Long>,
     private val coworkMetrics: JsonField<AnalyticsCoworkMetrics>,
     private val designMetrics: JsonField<AnalyticsDesignMetrics>,
     private val distinctUserCount: JsonField<Long>,
@@ -49,6 +51,12 @@ private constructor(
         @JsonProperty("claude_code_metrics")
         @ExcludeMissing
         claudeCodeMetrics: JsonField<AnalyticsClaudeCodeMetrics> = JsonMissing.of(),
+        @JsonProperty("connector_file_download_count")
+        @ExcludeMissing
+        connectorFileDownloadCount: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("connector_file_upload_count")
+        @ExcludeMissing
+        connectorFileUploadCount: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("cowork_metrics")
         @ExcludeMissing
         coworkMetrics: JsonField<AnalyticsCoworkMetrics> = JsonMissing.of(),
@@ -87,6 +95,8 @@ private constructor(
         chatMetrics,
         claudeAppsTaggedRequestCount,
         claudeCodeMetrics,
+        connectorFileDownloadCount,
+        connectorFileUploadCount,
         coworkMetrics,
         designMetrics,
         distinctUserCount,
@@ -131,6 +141,36 @@ private constructor(
      */
     fun claudeCodeMetrics(): AnalyticsClaudeCodeMetrics =
         claudeCodeMetrics.getRequired("claude_code_metrics")
+
+    /**
+     * Number of completed connector file downloads by the user, into any product. File content that
+     * a connector takes or returns inside a tool call does not count, which leaves out the Google
+     * Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other
+     * activity is not reported. Null if the organization has a customer-managed encryption key, on
+     * a row filtered by project, when no covered day was measured, and when the value cannot be
+     * read for the request. Counted from 2026-12-14; a date range that starts earlier covers only
+     * the days since.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun connectorFileDownloadCount(): Optional<Long> =
+        connectorFileDownloadCount.getOptional("connector_file_download_count")
+
+    /**
+     * Number of completed connector file uploads by the user, from any product. File content that a
+     * connector takes or returns inside a tool call does not count, which leaves out the Google
+     * Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other
+     * activity is not reported. Null if the organization has a customer-managed encryption key, on
+     * a row filtered by project, when no covered day was measured, and when the value cannot be
+     * read for the request. Counted from 2026-12-14; a date range that starts earlier covers only
+     * the days since.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun connectorFileUploadCount(): Optional<Long> =
+        connectorFileUploadCount.getOptional("connector_file_upload_count")
 
     /**
      * Cowork activity metrics for a single user on a given day.
@@ -278,6 +318,26 @@ private constructor(
     fun _claudeCodeMetrics(): JsonField<AnalyticsClaudeCodeMetrics> = claudeCodeMetrics
 
     /**
+     * Returns the raw JSON value of [connectorFileDownloadCount].
+     *
+     * Unlike [connectorFileDownloadCount], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("connector_file_download_count")
+    @ExcludeMissing
+    fun _connectorFileDownloadCount(): JsonField<Long> = connectorFileDownloadCount
+
+    /**
+     * Returns the raw JSON value of [connectorFileUploadCount].
+     *
+     * Unlike [connectorFileUploadCount], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("connector_file_upload_count")
+    @ExcludeMissing
+    fun _connectorFileUploadCount(): JsonField<Long> = connectorFileUploadCount
+
+    /**
      * Returns the raw JSON value of [coworkMetrics].
      *
      * Unlike [coworkMetrics], this method doesn't throw if the JSON field has an unexpected type.
@@ -410,6 +470,8 @@ private constructor(
          * .chatMetrics()
          * .claudeAppsTaggedRequestCount()
          * .claudeCodeMetrics()
+         * .connectorFileDownloadCount()
+         * .connectorFileUploadCount()
          * .coworkMetrics()
          * .designMetrics()
          * .distinctUserCount()
@@ -428,6 +490,8 @@ private constructor(
         private var chatMetrics: JsonField<AnalyticsChatMetrics>? = null
         private var claudeAppsTaggedRequestCount: JsonField<Long>? = null
         private var claudeCodeMetrics: JsonField<AnalyticsClaudeCodeMetrics>? = null
+        private var connectorFileDownloadCount: JsonField<Long>? = null
+        private var connectorFileUploadCount: JsonField<Long>? = null
         private var coworkMetrics: JsonField<AnalyticsCoworkMetrics>? = null
         private var designMetrics: JsonField<AnalyticsDesignMetrics>? = null
         private var distinctUserCount: JsonField<Long>? = null
@@ -448,6 +512,8 @@ private constructor(
             chatMetrics = analyticsUserActivity.chatMetrics
             claudeAppsTaggedRequestCount = analyticsUserActivity.claudeAppsTaggedRequestCount
             claudeCodeMetrics = analyticsUserActivity.claudeCodeMetrics
+            connectorFileDownloadCount = analyticsUserActivity.connectorFileDownloadCount
+            connectorFileUploadCount = analyticsUserActivity.connectorFileUploadCount
             coworkMetrics = analyticsUserActivity.coworkMetrics
             designMetrics = analyticsUserActivity.designMetrics
             distinctUserCount = analyticsUserActivity.distinctUserCount
@@ -526,6 +592,82 @@ private constructor(
          */
         fun claudeCodeMetrics(claudeCodeMetrics: JsonField<AnalyticsClaudeCodeMetrics>) = apply {
             this.claudeCodeMetrics = claudeCodeMetrics
+        }
+
+        /**
+         * Number of completed connector file downloads by the user, into any product. File content
+         * that a connector takes or returns inside a tool call does not count, which leaves out the
+         * Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had
+         * no other activity is not reported. Null if the organization has a customer-managed
+         * encryption key, on a row filtered by project, when no covered day was measured, and when
+         * the value cannot be read for the request. Counted from 2026-12-14; a date range that
+         * starts earlier covers only the days since.
+         */
+        fun connectorFileDownloadCount(connectorFileDownloadCount: Long?) =
+            connectorFileDownloadCount(JsonField.ofNullable(connectorFileDownloadCount))
+
+        /**
+         * Alias for [Builder.connectorFileDownloadCount].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun connectorFileDownloadCount(connectorFileDownloadCount: Long) =
+            connectorFileDownloadCount(connectorFileDownloadCount as Long?)
+
+        /**
+         * Alias for calling [Builder.connectorFileDownloadCount] with
+         * `connectorFileDownloadCount.orElse(null)`.
+         */
+        fun connectorFileDownloadCount(connectorFileDownloadCount: Optional<Long>) =
+            connectorFileDownloadCount(connectorFileDownloadCount.getOrNull())
+
+        /**
+         * Sets [Builder.connectorFileDownloadCount] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.connectorFileDownloadCount] with a well-typed [Long]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun connectorFileDownloadCount(connectorFileDownloadCount: JsonField<Long>) = apply {
+            this.connectorFileDownloadCount = connectorFileDownloadCount
+        }
+
+        /**
+         * Number of completed connector file uploads by the user, from any product. File content
+         * that a connector takes or returns inside a tool call does not count, which leaves out the
+         * Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had
+         * no other activity is not reported. Null if the organization has a customer-managed
+         * encryption key, on a row filtered by project, when no covered day was measured, and when
+         * the value cannot be read for the request. Counted from 2026-12-14; a date range that
+         * starts earlier covers only the days since.
+         */
+        fun connectorFileUploadCount(connectorFileUploadCount: Long?) =
+            connectorFileUploadCount(JsonField.ofNullable(connectorFileUploadCount))
+
+        /**
+         * Alias for [Builder.connectorFileUploadCount].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun connectorFileUploadCount(connectorFileUploadCount: Long) =
+            connectorFileUploadCount(connectorFileUploadCount as Long?)
+
+        /**
+         * Alias for calling [Builder.connectorFileUploadCount] with
+         * `connectorFileUploadCount.orElse(null)`.
+         */
+        fun connectorFileUploadCount(connectorFileUploadCount: Optional<Long>) =
+            connectorFileUploadCount(connectorFileUploadCount.getOrNull())
+
+        /**
+         * Sets [Builder.connectorFileUploadCount] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.connectorFileUploadCount] with a well-typed [Long] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun connectorFileUploadCount(connectorFileUploadCount: JsonField<Long>) = apply {
+            this.connectorFileUploadCount = connectorFileUploadCount
         }
 
         /** Cowork activity metrics for a single user on a given day. */
@@ -802,6 +944,8 @@ private constructor(
          * .chatMetrics()
          * .claudeAppsTaggedRequestCount()
          * .claudeCodeMetrics()
+         * .connectorFileDownloadCount()
+         * .connectorFileUploadCount()
          * .coworkMetrics()
          * .designMetrics()
          * .distinctUserCount()
@@ -818,6 +962,8 @@ private constructor(
                 checkRequired("chatMetrics", chatMetrics),
                 checkRequired("claudeAppsTaggedRequestCount", claudeAppsTaggedRequestCount),
                 checkRequired("claudeCodeMetrics", claudeCodeMetrics),
+                checkRequired("connectorFileDownloadCount", connectorFileDownloadCount),
+                checkRequired("connectorFileUploadCount", connectorFileUploadCount),
                 checkRequired("coworkMetrics", coworkMetrics),
                 checkRequired("designMetrics", designMetrics),
                 checkRequired("distinctUserCount", distinctUserCount),
@@ -852,6 +998,8 @@ private constructor(
         chatMetrics().validate()
         claudeAppsTaggedRequestCount()
         claudeCodeMetrics().validate()
+        connectorFileDownloadCount()
+        connectorFileUploadCount()
         coworkMetrics().validate()
         designMetrics().validate()
         distinctUserCount()
@@ -885,6 +1033,8 @@ private constructor(
         (chatMetrics.asKnown().getOrNull()?.validity() ?: 0) +
             (if (claudeAppsTaggedRequestCount.asKnown().isPresent) 1 else 0) +
             (claudeCodeMetrics.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (connectorFileDownloadCount.asKnown().isPresent) 1 else 0) +
+            (if (connectorFileUploadCount.asKnown().isPresent) 1 else 0) +
             (coworkMetrics.asKnown().getOrNull()?.validity() ?: 0) +
             (designMetrics.asKnown().getOrNull()?.validity() ?: 0) +
             (if (distinctUserCount.asKnown().isPresent) 1 else 0) +
@@ -907,6 +1057,8 @@ private constructor(
             chatMetrics == other.chatMetrics &&
             claudeAppsTaggedRequestCount == other.claudeAppsTaggedRequestCount &&
             claudeCodeMetrics == other.claudeCodeMetrics &&
+            connectorFileDownloadCount == other.connectorFileDownloadCount &&
+            connectorFileUploadCount == other.connectorFileUploadCount &&
             coworkMetrics == other.coworkMetrics &&
             designMetrics == other.designMetrics &&
             distinctUserCount == other.distinctUserCount &&
@@ -927,6 +1079,8 @@ private constructor(
             chatMetrics,
             claudeAppsTaggedRequestCount,
             claudeCodeMetrics,
+            connectorFileDownloadCount,
+            connectorFileUploadCount,
             coworkMetrics,
             designMetrics,
             distinctUserCount,
@@ -946,5 +1100,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "AnalyticsUserActivity{chatMetrics=$chatMetrics, claudeAppsTaggedRequestCount=$claudeAppsTaggedRequestCount, claudeCodeMetrics=$claudeCodeMetrics, coworkMetrics=$coworkMetrics, designMetrics=$designMetrics, distinctUserCount=$distinctUserCount, officeMetrics=$officeMetrics, scienceMetrics=$scienceMetrics, user=$user, webSearchCount=$webSearchCount, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, claudeTagMetrics=$claudeTagMetrics, lastActivityDate=$lastActivityDate, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, additionalProperties=$additionalProperties}"
+        "AnalyticsUserActivity{chatMetrics=$chatMetrics, claudeAppsTaggedRequestCount=$claudeAppsTaggedRequestCount, claudeCodeMetrics=$claudeCodeMetrics, connectorFileDownloadCount=$connectorFileDownloadCount, connectorFileUploadCount=$connectorFileUploadCount, coworkMetrics=$coworkMetrics, designMetrics=$designMetrics, distinctUserCount=$distinctUserCount, officeMetrics=$officeMetrics, scienceMetrics=$scienceMetrics, user=$user, webSearchCount=$webSearchCount, chatCoworkUnifiedMetrics=$chatCoworkUnifiedMetrics, claudeTagMetrics=$claudeTagMetrics, lastActivityDate=$lastActivityDate, rbacGroupId=$rbacGroupId, rbacGroupName=$rbacGroupName, additionalProperties=$additionalProperties}"
 }

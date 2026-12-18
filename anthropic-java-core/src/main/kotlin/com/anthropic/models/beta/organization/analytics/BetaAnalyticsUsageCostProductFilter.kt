@@ -15,7 +15,8 @@ import kotlin.jvm.optionals.getOrNull
  * account. Some of that work is reported under `claude_code` instead, including work from before
  * the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as
  * Claude using a member's connectors in a meeting, is reported as a member's own usage and not
- * under `claude_meetings`.
+ * under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat
+ * and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead.
  */
 class BetaAnalyticsUsageCostProductFilter
 private constructor(private val value: JsonField<String>) : Enum {
@@ -69,6 +70,8 @@ private constructor(private val value: JsonField<String>) : Enum {
         @JvmField
         val OFFICE_AGENT = BetaAnalyticsUsageCostProductFilter(JsonField.of("office_agent"))
 
+        @JvmField val SCIENCE = BetaAnalyticsUsageCostProductFilter(JsonField.of("science"))
+
         @JvmStatic
         fun of(value: String): BetaAnalyticsUsageCostProductFilter =
             // Intern known values so `==` works
@@ -86,6 +89,7 @@ private constructor(private val value: JsonField<String>) : Enum {
                 "message_batches_api" -> MESSAGE_BATCHES_API
                 "messages_api" -> MESSAGES_API
                 "office_agent" -> OFFICE_AGENT
+                "science" -> SCIENCE
                 else -> BetaAnalyticsUsageCostProductFilter(JsonField.of(value))
             }
 
@@ -111,6 +115,7 @@ private constructor(private val value: JsonField<String>) : Enum {
         MESSAGE_BATCHES_API,
         MESSAGES_API,
         OFFICE_AGENT,
+        SCIENCE,
     }
 
     /**
@@ -138,6 +143,7 @@ private constructor(private val value: JsonField<String>) : Enum {
         MESSAGE_BATCHES_API,
         MESSAGES_API,
         OFFICE_AGENT,
+        SCIENCE,
         /**
          * An enum member indicating that [BetaAnalyticsUsageCostProductFilter] was instantiated
          * with an unknown value.
@@ -167,6 +173,7 @@ private constructor(private val value: JsonField<String>) : Enum {
             MESSAGE_BATCHES_API -> Value.MESSAGE_BATCHES_API
             MESSAGES_API -> Value.MESSAGES_API
             OFFICE_AGENT -> Value.OFFICE_AGENT
+            SCIENCE -> Value.SCIENCE
             else -> Value._UNKNOWN
         }
 
@@ -193,6 +200,7 @@ private constructor(private val value: JsonField<String>) : Enum {
             MESSAGE_BATCHES_API -> Known.MESSAGE_BATCHES_API
             MESSAGES_API -> Known.MESSAGES_API
             OFFICE_AGENT -> Known.OFFICE_AGENT
+            SCIENCE -> Known.SCIENCE
             else ->
                 throw AnthropicInvalidDataException(
                     "Unknown BetaAnalyticsUsageCostProductFilter: $value"

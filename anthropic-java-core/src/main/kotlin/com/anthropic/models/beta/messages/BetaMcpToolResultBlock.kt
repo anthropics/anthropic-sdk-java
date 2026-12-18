@@ -188,8 +188,9 @@ private constructor(
          * Alias for calling [content] with
          * `Content.ofBetaMcpToolResultBlock(betaMcpToolResultBlock)`.
          */
-        fun contentOfBetaMcpToolResultBlock(betaMcpToolResultBlock: List<BetaTextBlock>) =
-            content(Content.ofBetaMcpToolResultBlock(betaMcpToolResultBlock))
+        fun contentOfBetaMcpToolResultBlock(
+            betaMcpToolResultBlock: List<BetaMcpToolResultContent>
+        ) = content(Content.ofBetaMcpToolResultBlock(betaMcpToolResultBlock))
 
         fun isError(isError: Boolean) = isError(JsonField.of(isError))
 
@@ -320,13 +321,13 @@ private constructor(
     class Content
     private constructor(
         private val string: String? = null,
-        private val betaMcpToolResultBlock: List<BetaTextBlock>? = null,
+        private val betaMcpToolResultBlock: List<BetaMcpToolResultContent>? = null,
         private val _json: JsonValue? = null,
     ) {
 
         fun string(): Optional<String> = Optional.ofNullable(string)
 
-        fun betaMcpToolResultBlock(): Optional<List<BetaTextBlock>> =
+        fun betaMcpToolResultBlock(): Optional<List<BetaMcpToolResultContent>> =
             Optional.ofNullable(betaMcpToolResultBlock)
 
         fun isString(): Boolean = string != null
@@ -335,7 +336,7 @@ private constructor(
 
         fun asString(): String = string.getOrThrow("string")
 
-        fun asBetaMcpToolResultBlock(): List<BetaTextBlock> =
+        fun asBetaMcpToolResultBlock(): List<BetaMcpToolResultContent> =
             betaMcpToolResultBlock.getOrThrow("betaMcpToolResultBlock")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
@@ -450,7 +451,7 @@ private constructor(
             @JvmStatic fun ofString(string: String) = Content(string = string)
 
             @JvmStatic
-            fun ofBetaMcpToolResultBlock(betaMcpToolResultBlock: List<BetaTextBlock>) =
+            fun ofBetaMcpToolResultBlock(betaMcpToolResultBlock: List<BetaMcpToolResultContent>) =
                 Content(betaMcpToolResultBlock = betaMcpToolResultBlock.toImmutable())
         }
 
@@ -461,7 +462,9 @@ private constructor(
 
             fun visitString(string: String): T
 
-            fun visitBetaMcpToolResultBlock(betaMcpToolResultBlock: List<BetaTextBlock>): T
+            fun visitBetaMcpToolResultBlock(
+                betaMcpToolResultBlock: List<BetaMcpToolResultContent>
+            ): T
 
             /**
              * Maps an unknown variant of [Content] to a value of type [T].
@@ -488,9 +491,8 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<String>())?.let {
                                 Content(string = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<List<BetaTextBlock>>())?.let {
-                                Content(betaMcpToolResultBlock = it, _json = json)
-                            },
+                            tryDeserialize(node, jacksonTypeRef<List<BetaMcpToolResultContent>>())
+                                ?.let { Content(betaMcpToolResultBlock = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }

@@ -179,6 +179,7 @@ import com.anthropic.models.messages.DocumentTextLimitExceededException
 import com.anthropic.models.messages.ImageDimensionsTooLargeException
 import com.anthropic.models.messages.MediaDownloadFailedException
 import com.anthropic.models.messages.MediaProcessingFailedException
+import com.anthropic.models.messages.SchemaCompilationRateLimitExceededException
 import com.anthropic.models.messages.ThreadAlreadyContinuedException
 import com.anthropic.models.messages.ThreadContinueInFlightException
 import com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -965,22 +966,6 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
-        (400 to "organization_mcp_servers_disabled") to
-            { headers, body, path ->
-                BetaOrganizationMcpServersDisabledException.builder()
-                    .headers(headers)
-                    .body(body)
-                    .path(path)
-                    .build()
-            },
-        (400 to "organization_media_urls_disabled") to
-            { headers, body, path ->
-                OrganizationMediaUrlsDisabledException.builder()
-                    .headers(headers)
-                    .body(body)
-                    .path(path)
-                    .build()
-            },
         (400 to "organization_not_eligible") to
             { headers, body, path ->
                 BetaOrganizationNotEligibleException.builder()
@@ -1565,6 +1550,22 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (403 to "organization_mcp_servers_disabled") to
+            { headers, body, path ->
+                BetaOrganizationMcpServersDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (403 to "organization_media_urls_disabled") to
+            { headers, body, path ->
+                OrganizationMediaUrlsDisabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (403 to "remote_sessions_not_enabled") to
             { headers, body, path ->
                 BetaRemoteSessionsNotEnabledException.builder()
@@ -1800,6 +1801,14 @@ private val errorCodeExceptions:
         (429 to "ramp_limit_exceeded") to
             { headers, body, path ->
                 RampLimitExceededException.builder().headers(headers).body(body).path(path).build()
+            },
+        (429 to "schema_compilation_rate_limit_exceeded") to
+            { headers, body, path ->
+                SchemaCompilationRateLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
             },
         (503 to "authorization_check_unavailable") to
             { headers, body, path ->
