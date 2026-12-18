@@ -1,5 +1,6 @@
 package com.anthropic.aws.backends
 
+import com.anthropic.aws.auth.AwsAuthUtil
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.http.HttpMethod
 import com.anthropic.core.http.HttpRequest
@@ -14,6 +15,8 @@ import java.io.OutputStream
 import java.lang.System.clearProperty
 import java.lang.System.setProperty
 import java.net.SocketException
+import java.nio.file.Path
+import kotlin.io.path.writeText
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatNoException
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -21,6 +24,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledIf
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.mockito.Mockito
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
@@ -44,6 +48,7 @@ internal class AwsBackendTest {
         private const val PROP_AWS_SECRET_ACCESS_KEY = "aws.secretAccessKey"
         private const val PROP_AWS_SESSION_TOKEN = "aws.sessionToken"
         private const val PROP_AWS_REGION = "aws.region"
+        private const val PROP_AWS_CONFIG_FILE = "aws.configFile"
 
         private const val ENV_API_KEY = "ANTHROPIC_AWS_API_KEY"
         private const val ENV_WORKSPACE_ID = "ANTHROPIC_AWS_WORKSPACE_ID"
@@ -159,7 +164,7 @@ internal class AwsBackendTest {
             AwsBackend.builder()
                 .withApiKeyEnvVar()
                 .fromEnv(
-                    AwsBackend.providerOf(
+                    AwsAuthUtil.providerOf(
                         AwsBasicCredentials.create(
                             "Alt:$AWS_ACCESS_KEY_ID",
                             "Alt:$AWS_SECRET_ACCESS_KEY",
@@ -248,7 +253,7 @@ internal class AwsBackendTest {
             AwsBackend.builder()
                 .withApiKeyEnvVar()
                 .awsCredentialsProvider(
-                    AwsBackend.providerOf(
+                    AwsAuthUtil.providerOf(
                         AwsBasicCredentials.create(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)
                     )
                 )
@@ -282,7 +287,7 @@ internal class AwsBackendTest {
         val backend =
             AwsBackend.builder()
                 .awsCredentialsProvider(
-                    AwsBackend.providerOf(
+                    AwsAuthUtil.providerOf(
                         AwsBasicCredentials.create(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)
                     )
                 )
@@ -667,6 +672,38 @@ internal class AwsBackendTest {
     }
 
     @Test
+    @DisabledIf("hasRegionInEnvironment")
+    fun fromEnvUsesRegionOfProfile(@TempDir directory: Path) {
+        val configFile = directory.resolve("config")
+        configFile.writeText(
+            """
+            [default]
+            region = us-east-1
+            [profile dev]
+            region = eu-west-1
+            [profile without-region]
+            output = json
+            """
+                .trimIndent()
+        )
+        setProperty(PROP_AWS_CONFIG_FILE, configFile.toString())
+
+        fun regionOf(profile: String) =
+            AwsBackend.builder()
+                .awsProfile(profile)
+                .withoutApiKeyEnvVar()
+                .fromEnv()
+                .build()
+                .region()
+
+        assertThat(regionOf("dev")).hasValue(Region.EU_WEST_1)
+        assertThat(regionOf("without-region")).hasValue(Region.US_EAST_1)
+
+        setProperty(PROP_AWS_REGION, "us-west-2")
+        assertThat(regionOf("dev")).hasValue(Region.US_WEST_2)
+    }
+
+    @Test
     fun skipAuthBuildWithoutCredentialsOrWorkspaceId() {
         val backend =
             AwsBackend.builder()
@@ -737,6 +774,7 @@ internal class AwsBackendTest {
     }
 
     private fun clearEnv() {
+        clearProperty(PROP_AWS_CONFIG_FILE)
         initEnv(
             isSetAccessKeyID = false,
             isSetSecretAccessKey = false,

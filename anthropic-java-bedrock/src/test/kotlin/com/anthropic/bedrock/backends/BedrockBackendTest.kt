@@ -1,5 +1,6 @@
 package com.anthropic.bedrock.backends
 
+import com.anthropic.aws.auth.AwsAuthUtil
 import com.anthropic.backends.Backend
 import com.anthropic.client.AnthropicClient
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
@@ -319,7 +320,7 @@ internal class BedrockBackendTest {
             BedrockBackend.builder()
                 .withApiKeyEnvVar()
                 .fromEnv(
-                    BedrockBackend.providerOf(
+                    AwsAuthUtil.providerOf(
                         AwsBasicCredentials.create(
                             "Alt:$AWS_ACCESS_KEY_ID",
                             "Alt:$AWS_SECRET_ACCESS_KEY",
@@ -436,7 +437,7 @@ internal class BedrockBackendTest {
     @Test
     fun awsCredentialsProviderExplicitWithRegion() {
         val awsCredentialsProvider =
-            BedrockBackend.providerOf(
+            AwsAuthUtil.providerOf(
                 AwsBasicCredentials.create(AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY)
             )
         val backend =
@@ -1411,7 +1412,7 @@ internal class BedrockBackendTest {
         // fatal condition.
         assertThatThrownBy { backend.authorizeRequest(request) }
             .isExactlyInstanceOf(AnthropicInvalidDataException::class.java)
-            .hasMessageStartingWith("No content type")
+            .hasMessageContaining("no content type")
     }
 
     @Test

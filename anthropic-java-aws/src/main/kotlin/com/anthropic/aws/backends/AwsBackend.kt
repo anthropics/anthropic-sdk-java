@@ -1,22 +1,15 @@
 package com.anthropic.aws.backends
 
 import com.anthropic.aws.auth.AwsAuthUtil
-import com.anthropic.aws.backends.AwsBackend.Companion.providerOf
 import com.anthropic.backends.Backend
 import com.anthropic.core.checkRequired
 import com.anthropic.core.http.HttpRequest
 import com.anthropic.errors.AnthropicException
-import com.anthropic.errors.AnthropicIoException
 import com.anthropic.internal.credentials.fetchCredentials
 import java.util.Optional
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.AwsCredentials
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider
-import software.amazon.awssdk.auth.credentials.AwsSessionCredentials
-import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider
 import software.amazon.awssdk.regions.Region
-import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain
 
 /**
  * The AWS backend that manages the AWS credentials or API key required to access Anthropic's AI
@@ -88,12 +81,6 @@ private constructor(
          * [Builder.fromEnv] for more details, or to configure a different provider.
          */
         @JvmStatic fun fromEnv() = builder().fromEnv().build()
-
-        @JvmSynthetic
-        internal fun providerOf(awsCredentials: AwsCredentials) =
-            object : AwsCredentialsProvider {
-                override fun resolveCredentials() = awsCredentials
-            }
     }
 
     /**
@@ -184,16 +171,9 @@ private constructor(
      * are set, an error will occur.
      */
     class Builder internal constructor() {
-        private var awsCredentialsProvider: AwsCredentialsProvider? = null
-        private var apiKey: String? = null
-        private var region: Region? = null
+        private val signIn = AwsSignInOptions()
         private var workspaceId: String? = null
         private var skipAuth: Boolean = false
-        private var baseUrlOverride: String? = null
-        private var awsAccessKey: String? = null
-        private var awsSecretAccessKey: String? = null
-        private var awsSessionToken: String? = null
-        private var awsProfile: String? = null
 
         /**
          * Resolves the AWS credentials from the environment, or other sources configured by the
@@ -211,8 +191,9 @@ private constructor(
          *    auth constructor args were provided)
          * 5. Default AWS credential chain → SigV4
          *
-         * The region is also resolved immediately using the default AWS region provider chain. Once
-         * resolved here, the region will not be changed again.
+         * The region is also resolved immediately using the default AWS region provider chain. If
+         * [awsProfile] is set, the region of that profile is used before that of the default
+         * profile. Once resolved here, the region will not be changed again.
          *
          * The workspace ID is resolved from the `ANTHROPIC_AWS_WORKSPACE_ID` environment variable
          * if set. The base URL is resolved from the `ANTHROPIC_AWS_BASE_URL` environment variable
@@ -227,53 +208,7 @@ private constructor(
          */
         @JvmOverloads
         fun fromEnv(awsCredentialsProvider: AwsCredentialsProvider? = null) = apply {
-            var effectiveCredentialsProvider = awsCredentialsProvider
-
-            if (effectiveCredentialsProvider == null) {
-                val hasExplicitAuth =
-                    this.awsCredentialsProvider != null ||
-                        this.apiKey != null ||
-                        (this.awsAccessKey != null && this.awsSecretAccessKey != null) ||
-                        this.awsProfile != null
-
-                if (!hasExplicitAuth) {
-                    val envApiKey = getEnv(ENV_API_KEY)
-
-                    if (envApiKey != null) {
-                        apiKey(envApiKey)
-                    } else {
-                        effectiveCredentialsProvider = DefaultCredentialsProvider.builder().build()
-                    }
-                }
-            }
-
-            if (effectiveCredentialsProvider != null) {
-                awsCredentialsProvider(effectiveCredentialsProvider)
-
-                try {
-                    fetchCredentials(effectiveCredentialsProvider::resolveCredentials)
-                } catch (e: AnthropicIoException) {
-                    throw e
-                } catch (e: Exception) {
-                    throw IllegalStateException(
-                        "No AWS access key ID or AWS secret access key found.",
-                        e,
-                    )
-                }
-            }
-
-            getEnv(ENV_BASE_URL)?.let { baseUrlOverride = it }
-
-            if (region == null) {
-                try {
-                    region = DefaultAwsRegionProviderChain.builder().build().region
-                } catch (e: Exception) {
-                    if (baseUrlOverride == null) {
-                        throw IllegalStateException("No AWS region found.", e)
-                    }
-                }
-            }
-
+            signIn.resolveFromEnv(awsCredentialsProvider, getEnv(ENV_API_KEY), getEnv(ENV_BASE_URL))
             getEnv(ENV_WORKSPACE_ID)?.let { workspaceId = it }
         }
 
@@ -293,7 +228,7 @@ private constructor(
          * credentials provider configured by [fromEnv].
          */
         fun awsCredentialsProvider(awsCredentialsProvider: AwsCredentialsProvider) = apply {
-            this.awsCredentialsProvider = awsCredentialsProvider
+            signIn.awsCredentialsProvider = awsCredentialsProvider
         }
 
         /**
@@ -302,20 +237,20 @@ private constructor(
          * any provider previously set by [awsCredentialsProvider] or [fromEnv].
          */
         fun awsCredentials(awsCredentials: AwsCredentials) =
-            awsCredentialsProvider(providerOf(awsCredentials))
+            awsCredentialsProvider(AwsAuthUtil.providerOf(awsCredentials))
 
         /**
          * Sets the AWS access key ID for SigV4 signing. Must be paired with [awsSecretAccessKey].
          * Conflicts with [apiKey].
          */
-        fun awsAccessKey(awsAccessKey: String) = apply { this.awsAccessKey = awsAccessKey }
+        fun awsAccessKey(awsAccessKey: String) = apply { signIn.awsAccessKey = awsAccessKey }
 
         /**
          * Sets the AWS secret access key for SigV4 signing. Must be paired with [awsAccessKey].
          * Conflicts with [apiKey].
          */
         fun awsSecretAccessKey(awsSecretAccessKey: String) = apply {
-            this.awsSecretAccessKey = awsSecretAccessKey
+            signIn.awsSecretAccessKey = awsSecretAccessKey
         }
 
         /**
@@ -323,28 +258,28 @@ private constructor(
          * and [awsSecretAccessKey] are also set.
          */
         fun awsSessionToken(awsSessionToken: String?) = apply {
-            this.awsSessionToken = awsSessionToken
+            signIn.awsSessionToken = awsSessionToken
         }
 
         /**
          * Sets a named AWS profile for credential resolution via SigV4 signing. Conflicts with
          * [apiKey].
          */
-        fun awsProfile(awsProfile: String) = apply { this.awsProfile = awsProfile }
+        fun awsProfile(awsProfile: String) = apply { signIn.awsProfile = awsProfile }
 
         /**
          * Sets the API key to use for authorization. This will be set automatically from the
          * `ANTHROPIC_AWS_API_KEY` environment variable if that variable is set when [fromEnv] is
          * called.
          */
-        fun apiKey(apiKey: String) = apply { this.apiKey = apiKey }
+        fun apiKey(apiKey: String) = apply { signIn.apiKey = apiKey }
 
         /**
          * Sets the AWS region to use when constructing the base URL for requests. Alternatively,
          * this may be resolved from the environment by calling [fromEnv]. If called after
          * [fromEnv], this overrides the region resolved by [fromEnv].
          */
-        fun region(region: Region) = apply { this.region = region }
+        fun region(region: Region) = apply { signIn.region = region }
 
         /**
          * Sets the workspace ID to send as the `anthropic-workspace-id` request header.
@@ -365,59 +300,23 @@ private constructor(
          * derived URL. Alternatively, this may be resolved from the `ANTHROPIC_AWS_BASE_URL`
          * environment variable by calling [fromEnv].
          */
-        fun baseUrl(baseUrl: String) = apply { this.baseUrlOverride = baseUrl }
+        fun baseUrl(baseUrl: String) = apply { signIn.baseUrl = baseUrl }
 
         fun build(): AwsBackend {
-            // Build a static credentials provider from explicit access key / secret key if set.
-            if (
-                awsCredentialsProvider == null && awsAccessKey != null && awsSecretAccessKey != null
-            ) {
-                val creds =
-                    if (awsSessionToken != null)
-                        AwsSessionCredentials.create(
-                            awsAccessKey!!,
-                            awsSecretAccessKey!!,
-                            awsSessionToken!!,
-                        )
-                    else AwsBasicCredentials.create(awsAccessKey!!, awsSecretAccessKey!!)
-                awsCredentialsProvider = providerOf(creds)
-            }
-            // Build a profile credentials provider if set.
-            if (awsCredentialsProvider == null && awsProfile != null) {
-                awsCredentialsProvider = ProfileCredentialsProvider.create(awsProfile!!)
-            }
-
+            signIn.complete(skipAuth)
             if (!skipAuth) {
-                if (awsCredentialsProvider != null && apiKey != null) {
-                    throw IllegalStateException(
-                        "An AWS credentials provider or an API key must be set, but not both."
-                    )
-                }
-                if (awsCredentialsProvider == null && apiKey == null) {
-                    throw IllegalStateException("No AWS credentials provider or API key was set.")
-                }
-                if (awsCredentialsProvider != null && region == null && baseUrlOverride == null) {
-                    throw IllegalStateException(
-                        "A region or base URL must be set when using AWS credentials."
-                    )
-                }
-                if (apiKey != null && region == null && baseUrlOverride == null) {
-                    throw IllegalStateException(
-                        "A region or base URL must be set when using an API key."
-                    )
-                }
                 checkNotNull(workspaceId) {
                     "No workspace ID found. Set workspaceId on the builder or the " +
                         "ANTHROPIC_AWS_WORKSPACE_ID environment variable."
                 }
             }
             return AwsBackend(
-                awsCredentialsProvider,
-                apiKey,
-                region,
+                signIn.awsCredentialsProvider,
+                signIn.apiKey,
+                signIn.region,
                 workspaceId,
                 skipAuth,
-                baseUrlOverride,
+                signIn.baseUrl,
             )
         }
     }
