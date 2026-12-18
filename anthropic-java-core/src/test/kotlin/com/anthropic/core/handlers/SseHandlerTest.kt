@@ -155,6 +155,70 @@ internal class SseHandlerTest {
     }
 
     @Test
+    fun rawHandlerDoesNotDispatchBlocksWithoutData() {
+        // A stray blank line or a comment block after an id-bearing message, and blocks
+        // holding only an event name, an id or a retry value, are not messages. The id
+        // still carries over to the next message, and the retry value does not.
+        val body =
+            buildString {
+                append("event: message_start\n")
+                append("data: {\"foo\":true}\n")
+                append("id: 1\n")
+                append("\n")
+                append("\n")
+                append(": keep-alive\n")
+                append("\n")
+                append("event: ping\n")
+                append("\n")
+                append("retry: 1000\n")
+                append("\n")
+                append("id: 2\n")
+                append("\n")
+                append("event: message_stop\n")
+                append("data: {\"bar\":false}\n")
+                append("\n")
+            }
+
+        val messages =
+            rawSseHandler(jsonMapper()).handle(httpResponse(body)).use {
+                it.stream().collect(toList())
+            }
+
+        assertThat(messages)
+            .containsExactly(
+                sseMessageBuilder()
+                    .event("message_start")
+                    .data("{\"foo\":true}")
+                    .id("1")
+                    .build(),
+                sseMessageBuilder()
+                    .event("message_stop")
+                    .data("{\"bar\":false}")
+                    .id("2")
+                    .build(),
+            )
+    }
+
+    @Test
+    fun rawHandlerDispatchesEmptyDataLine() {
+        // A data line with an empty value is still a message, unlike a block with no
+        // data lines at all.
+        val body =
+            buildString {
+                append("event: event\n")
+                append("data:\n")
+                append("\n")
+            }
+
+        val messages =
+            rawSseHandler(jsonMapper()).handle(httpResponse(body)).use {
+                it.stream().collect(toList())
+            }
+
+        assertThat(messages).containsExactly(sseMessageBuilder().event("event").data("").build())
+    }
+
+    @Test
     fun cannotReuseStream() {
         val response = httpResponse("body")
         val streamResponse = sseHandler(jsonMapper()).handle(response)
