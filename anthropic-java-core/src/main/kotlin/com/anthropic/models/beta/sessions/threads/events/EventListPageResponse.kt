@@ -12,8 +12,6 @@ import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionUsageEvent
 import com.anthropic.models.beta.sessions.BetaManagedAgentsSystemMessageEvent
 import com.anthropic.models.beta.sessions.BetaManagedAgentsUserToolResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentCustomToolUseEvent
-import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpSkillReadEvent
-import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpSkillReadResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpToolResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMcpToolUseEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsAgentMessageEvent
@@ -43,7 +41,6 @@ import com.anthropic.models.beta.sessions.events.BetaManagedAgentsSpanOutcomeEva
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserCustomToolResultEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserDefineOutcomeEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserInterruptEvent
-import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserMcpSkillConfirmationEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserMessageEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserToolConfirmationEvent
 import com.anthropic.models.beta.sessions.events.BetaManagedAgentsWorkflowRunCreatedEvent
@@ -469,31 +466,6 @@ private constructor(
          */
         fun addData(sessionUsage: BetaManagedAgentsSessionUsageEvent) =
             addData(BetaManagedAgentsSessionEvent.ofSessionUsage(sessionUsage))
-
-        /**
-         * Alias for calling [addData] with
-         * `BetaManagedAgentsSessionEvent.ofAgentMcpSkillRead(agentMcpSkillRead)`.
-         */
-        fun addData(agentMcpSkillRead: BetaManagedAgentsAgentMcpSkillReadEvent) =
-            addData(BetaManagedAgentsSessionEvent.ofAgentMcpSkillRead(agentMcpSkillRead))
-
-        /**
-         * Alias for calling [addData] with
-         * `BetaManagedAgentsSessionEvent.ofAgentMcpSkillReadResult(agentMcpSkillReadResult)`.
-         */
-        fun addData(agentMcpSkillReadResult: BetaManagedAgentsAgentMcpSkillReadResultEvent) =
-            addData(
-                BetaManagedAgentsSessionEvent.ofAgentMcpSkillReadResult(agentMcpSkillReadResult)
-            )
-
-        /**
-         * Alias for calling [addData] with
-         * `BetaManagedAgentsSessionEvent.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)`.
-         */
-        fun addData(userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent) =
-            addData(
-                BetaManagedAgentsSessionEvent.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)
-            )
 
         /**
          * Alias for calling [addData] with

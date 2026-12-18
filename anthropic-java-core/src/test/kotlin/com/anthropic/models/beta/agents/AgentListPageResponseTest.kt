@@ -25,7 +25,6 @@ internal class AgentListPageResponseTest {
                         .addMcpServer(
                             BetaManagedAgentsMcpServerUrlDefinition.builder()
                                 .name("example-mcp")
-                                .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                                 .url("https://example-server.modelcontextprotocol.io/sse")
                                 .build()
                         )
@@ -92,7 +91,6 @@ internal class AgentListPageResponseTest {
                     .addMcpServer(
                         BetaManagedAgentsMcpServerUrlDefinition.builder()
                             .name("example-mcp")
-                            .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                             .url("https://example-server.modelcontextprotocol.io/sse")
                             .build()
                     )
@@ -163,7 +161,6 @@ internal class AgentListPageResponseTest {
                         .addMcpServer(
                             BetaManagedAgentsMcpServerUrlDefinition.builder()
                                 .name("example-mcp")
-                                .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                                 .url("https://example-server.modelcontextprotocol.io/sse")
                                 .build()
                         )

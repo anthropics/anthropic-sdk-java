@@ -12,8 +12,6 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
-import java.util.Optional
-import kotlin.jvm.optionals.getOrNull
 
 /** URL-based MCP server connection. */
 class BetaManagedAgentsUrlMcpServerParams
@@ -22,7 +20,6 @@ private constructor(
     private val name: JsonField<String>,
     private val type: JsonValue,
     private val url: JsonField<String>,
-    private val skills: JsonField<BetaManagedAgentsMcpSkillsParams>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -31,10 +28,7 @@ private constructor(
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("skills")
-        @ExcludeMissing
-        skills: JsonField<BetaManagedAgentsMcpSkillsParams> = JsonMissing.of(),
-    ) : this(name, type, url, skills, mutableMapOf())
+    ) : this(name, type, url, mutableMapOf())
 
     /**
      * Unique name for this server, referenced by mcp_toolset configurations. 1-255 characters.
@@ -64,14 +58,6 @@ private constructor(
     fun url(): String = url.getRequired("url")
 
     /**
-     * Whether the agent can read this server's skills. Defaults to disabled.
-     *
-     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun skills(): Optional<BetaManagedAgentsMcpSkillsParams> = skills.getOptional("skills")
-
-    /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
@@ -84,15 +70,6 @@ private constructor(
      * Unlike [url], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("url") @ExcludeMissing fun _url(): JsonField<String> = url
-
-    /**
-     * Returns the raw JSON value of [skills].
-     *
-     * Unlike [skills], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("skills")
-    @ExcludeMissing
-    fun _skills(): JsonField<BetaManagedAgentsMcpSkillsParams> = skills
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -127,7 +104,6 @@ private constructor(
         private var name: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("url")
         private var url: JsonField<String>? = null
-        private var skills: JsonField<BetaManagedAgentsMcpSkillsParams> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -137,7 +113,6 @@ private constructor(
             name = betaManagedAgentsUrlMcpServerParams.name
             type = betaManagedAgentsUrlMcpServerParams.type
             url = betaManagedAgentsUrlMcpServerParams.url
-            skills = betaManagedAgentsUrlMcpServerParams.skills
             additionalProperties =
                 betaManagedAgentsUrlMcpServerParams.additionalProperties.toMutableMap()
         }
@@ -180,35 +155,6 @@ private constructor(
          */
         fun url(url: JsonField<String>) = apply { this.url = url }
 
-        /** Whether the agent can read this server's skills. Defaults to disabled. */
-        fun skills(skills: BetaManagedAgentsMcpSkillsParams?) = skills(JsonField.ofNullable(skills))
-
-        /** Alias for calling [Builder.skills] with `skills.orElse(null)`. */
-        fun skills(skills: Optional<BetaManagedAgentsMcpSkillsParams>) = skills(skills.getOrNull())
-
-        /**
-         * Sets [Builder.skills] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.skills] with a well-typed
-         * [BetaManagedAgentsMcpSkillsParams] value instead. This method is primarily for setting
-         * the field to an undocumented or not yet supported value.
-         */
-        fun skills(skills: JsonField<BetaManagedAgentsMcpSkillsParams>) = apply {
-            this.skills = skills
-        }
-
-        /**
-         * Alias for calling [skills] with `BetaManagedAgentsMcpSkillsParams.ofEnabled(enabled)`.
-         */
-        fun skills(enabled: BetaManagedAgentsMcpSkillsEnabledParams) =
-            skills(BetaManagedAgentsMcpSkillsParams.ofEnabled(enabled))
-
-        /**
-         * Alias for calling [skills] with `BetaManagedAgentsMcpSkillsParams.ofDisabled(disabled)`.
-         */
-        fun skills(disabled: BetaManagedAgentsMcpSkillsDisabledParams) =
-            skills(BetaManagedAgentsMcpSkillsParams.ofDisabled(disabled))
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -246,7 +192,6 @@ private constructor(
                 checkRequired("name", name),
                 type,
                 checkRequired("url", url),
-                skills,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -273,7 +218,6 @@ private constructor(
             }
         }
         url()
-        skills().ifPresent { it.validate() }
         validated = true
     }
 
@@ -294,8 +238,7 @@ private constructor(
     internal fun validity(): Int =
         (if (name.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("url")) 1 else 0 } +
-            (if (url.asKnown().isPresent) 1 else 0) +
-            (skills.asKnown().getOrNull()?.validity() ?: 0)
+            (if (url.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -306,16 +249,13 @@ private constructor(
             name == other.name &&
             type == other.type &&
             url == other.url &&
-            skills == other.skills &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(name, type, url, skills, additionalProperties)
-    }
+    private val hashCode: Int by lazy { Objects.hash(name, type, url, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsUrlMcpServerParams{name=$name, type=$type, url=REDACTED, skills=$skills, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsUrlMcpServerParams{name=$name, type=$type, url=REDACTED, additionalProperties=$additionalProperties}"
 }

@@ -108,65 +108,6 @@ internal class BetaManagedAgentsAgentToolEvaluationTest {
             .isEqualTo(betaManagedAgentsAgentToolEvaluation)
     }
 
-    @Test
-    fun ofPreviouslyConfirmed() {
-        val previouslyConfirmed =
-            BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed.of("confirmation_id")
-
-        val betaManagedAgentsAgentToolEvaluation =
-            BetaManagedAgentsAgentToolEvaluation.ofPreviouslyConfirmed(previouslyConfirmed)
-
-        assertThat(presentVariants(betaManagedAgentsAgentToolEvaluation))
-            .isEqualTo(mapOf("previouslyConfirmed" to Optional.of(previouslyConfirmed)))
-    }
-
-    @Test
-    fun ofPreviouslyConfirmedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val betaManagedAgentsAgentToolEvaluation =
-            BetaManagedAgentsAgentToolEvaluation.ofPreviouslyConfirmed(
-                BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed.of("confirmation_id")
-            )
-
-        val roundtrippedBetaManagedAgentsAgentToolEvaluation =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(betaManagedAgentsAgentToolEvaluation),
-                jacksonTypeRef<BetaManagedAgentsAgentToolEvaluation>(),
-            )
-
-        assertThat(roundtrippedBetaManagedAgentsAgentToolEvaluation)
-            .isEqualTo(betaManagedAgentsAgentToolEvaluation)
-    }
-
-    @Test
-    fun ofAskOnce() {
-        val askOnce = BetaManagedAgentsAgentToolEvaluationAskOnce.builder().build()
-
-        val betaManagedAgentsAgentToolEvaluation =
-            BetaManagedAgentsAgentToolEvaluation.ofAskOnce(askOnce)
-
-        assertThat(presentVariants(betaManagedAgentsAgentToolEvaluation))
-            .isEqualTo(mapOf("askOnce" to Optional.of(askOnce)))
-    }
-
-    @Test
-    fun ofAskOnceRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val betaManagedAgentsAgentToolEvaluation =
-            BetaManagedAgentsAgentToolEvaluation.ofAskOnce(
-                BetaManagedAgentsAgentToolEvaluationAskOnce.builder().build()
-            )
-
-        val roundtrippedBetaManagedAgentsAgentToolEvaluation =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(betaManagedAgentsAgentToolEvaluation),
-                jacksonTypeRef<BetaManagedAgentsAgentToolEvaluation>(),
-            )
-
-        assertThat(roundtrippedBetaManagedAgentsAgentToolEvaluation)
-            .isEqualTo(betaManagedAgentsAgentToolEvaluation)
-    }
-
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -199,8 +140,6 @@ internal class BetaManagedAgentsAgentToolEvaluationTest {
                 "alwaysAllow" to betaManagedAgentsAgentToolEvaluation.alwaysAllow(),
                 "alwaysAsk" to betaManagedAgentsAgentToolEvaluation.alwaysAsk(),
                 "auto" to betaManagedAgentsAgentToolEvaluation.auto(),
-                "previouslyConfirmed" to betaManagedAgentsAgentToolEvaluation.previouslyConfirmed(),
-                "askOnce" to betaManagedAgentsAgentToolEvaluation.askOnce(),
             )
             .filterValues { it.isPresent }
 }

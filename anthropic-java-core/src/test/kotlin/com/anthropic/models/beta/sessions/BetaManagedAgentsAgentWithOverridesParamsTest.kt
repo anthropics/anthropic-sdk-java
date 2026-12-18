@@ -6,8 +6,6 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsAgentToolsetDefaultConf
 import com.anthropic.models.beta.agents.BetaManagedAgentsAlwaysAllowPolicy
 import com.anthropic.models.beta.agents.BetaManagedAgentsAnthropicSkillParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsBashToolConfigParams
-import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsDefaultConfigParams
-import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsEnabledParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsModel
 import com.anthropic.models.beta.agents.BetaManagedAgentsModelConfigParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsSkillParams
@@ -28,17 +26,6 @@ internal class BetaManagedAgentsAgentWithOverridesParamsTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
-                        .skills(
-                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                                .defaultConfig(
-                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                        .permissionPolicy(
-                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
                         .build()
                 )
                 .model(
@@ -89,17 +76,6 @@ internal class BetaManagedAgentsAgentWithOverridesParamsTest {
                 BetaManagedAgentsUrlMcpServerParams.builder()
                     .name("example-mcp")
                     .url("https://example-server.modelcontextprotocol.io/sse")
-                    .skills(
-                        BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                            .defaultConfig(
-                                BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                    .permissionPolicy(
-                                        BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                    )
-                                    .build()
-                            )
-                            .build()
-                    )
                     .build()
             )
         assertThat(betaManagedAgentsAgentWithOverridesParams.model())
@@ -167,17 +143,6 @@ internal class BetaManagedAgentsAgentWithOverridesParamsTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
-                        .skills(
-                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                                .defaultConfig(
-                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                        .permissionPolicy(
-                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
                         .build()
                 )
                 .addSkill(
@@ -218,17 +183,6 @@ internal class BetaManagedAgentsAgentWithOverridesParamsTest {
                 BetaManagedAgentsUrlMcpServerParams.builder()
                     .name("example-mcp")
                     .url("https://example-server.modelcontextprotocol.io/sse")
-                    .skills(
-                        BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                            .defaultConfig(
-                                BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                    .permissionPolicy(
-                                        BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                    )
-                                    .build()
-                            )
-                            .build()
-                    )
                     .build()
             )
         assertThat(betaManagedAgentsAgentWithOverridesParams.skills().getOrNull())
@@ -276,17 +230,6 @@ internal class BetaManagedAgentsAgentWithOverridesParamsTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
-                        .skills(
-                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                                .defaultConfig(
-                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                        .permissionPolicy(
-                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
                         .build()
                 )
                 .model(

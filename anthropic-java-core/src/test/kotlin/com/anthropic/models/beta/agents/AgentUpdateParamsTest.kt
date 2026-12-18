@@ -23,17 +23,6 @@ internal class AgentUpdateParamsTest {
                 BetaManagedAgentsUrlMcpServerParams.builder()
                     .name("example-mcp")
                     .url("https://example-server.modelcontextprotocol.io/sse")
-                    .skills(
-                        BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                            .defaultConfig(
-                                BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                    .permissionPolicy(
-                                        BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                    )
-                                    .build()
-                            )
-                            .build()
-                    )
                     .build()
             )
             .metadata(
@@ -111,17 +100,6 @@ internal class AgentUpdateParamsTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
-                        .skills(
-                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                                .defaultConfig(
-                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                        .permissionPolicy(
-                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
                         .build()
                 )
                 .metadata(
@@ -221,17 +199,6 @@ internal class AgentUpdateParamsTest {
                     BetaManagedAgentsUrlMcpServerParams.builder()
                         .name("example-mcp")
                         .url("https://example-server.modelcontextprotocol.io/sse")
-                        .skills(
-                            BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                                .defaultConfig(
-                                    BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                        .permissionPolicy(
-                                            BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                        )
-                                        .build()
-                                )
-                                .build()
-                        )
                         .build()
                 )
                 .metadata(
@@ -308,17 +275,6 @@ internal class AgentUpdateParamsTest {
                 BetaManagedAgentsUrlMcpServerParams.builder()
                     .name("example-mcp")
                     .url("https://example-server.modelcontextprotocol.io/sse")
-                    .skills(
-                        BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                            .defaultConfig(
-                                BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                    .permissionPolicy(
-                                        BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                    )
-                                    .build()
-                            )
-                            .build()
-                    )
                     .build()
             )
         assertThat(body.metadata())

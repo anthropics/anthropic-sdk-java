@@ -442,39 +442,6 @@ private constructor(
             )
 
         /**
-         * Alias for calling [evaluation] with
-         * `BetaManagedAgentsAgentToolEvaluation.ofPreviouslyConfirmed(previouslyConfirmed)`.
-         */
-        fun evaluation(
-            previouslyConfirmed: BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed
-        ) =
-            evaluation(
-                BetaManagedAgentsAgentToolEvaluation.ofPreviouslyConfirmed(previouslyConfirmed)
-            )
-
-        /**
-         * Alias for calling [evaluation] with the following:
-         * ```java
-         * BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed.builder()
-         *     .confirmationId(confirmationId)
-         *     .build()
-         * ```
-         */
-        fun previouslyConfirmedEvaluation(confirmationId: String) =
-            evaluation(
-                BetaManagedAgentsAgentToolEvaluationPreviouslyConfirmed.builder()
-                    .confirmationId(confirmationId)
-                    .build()
-            )
-
-        /**
-         * Alias for calling [evaluation] with
-         * `BetaManagedAgentsAgentToolEvaluation.ofAskOnce(askOnce)`.
-         */
-        fun evaluation(askOnce: BetaManagedAgentsAgentToolEvaluationAskOnce) =
-            evaluation(BetaManagedAgentsAgentToolEvaluation.ofAskOnce(askOnce))
-
-        /**
          * When set, this event was cross-posted from a subagent's thread to surface its permission
          * request on the primary thread's stream. Empty on the thread's own events. Informational
          * only: the server routes the matching `user.tool_confirmation` or `user.tool_result` by

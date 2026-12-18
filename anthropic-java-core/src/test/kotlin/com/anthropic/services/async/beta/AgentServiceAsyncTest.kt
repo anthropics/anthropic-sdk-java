@@ -14,8 +14,6 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsAgentToolsetDefaultConf
 import com.anthropic.models.beta.agents.BetaManagedAgentsAlwaysAllowPolicy
 import com.anthropic.models.beta.agents.BetaManagedAgentsAnthropicSkillParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsBashToolConfigParams
-import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsDefaultConfigParams
-import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsEnabledParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsModel
 import com.anthropic.models.beta.agents.BetaManagedAgentsModelConfigParams
 import com.anthropic.models.beta.agents.BetaManagedAgentsMultiagent20261001Params
@@ -69,17 +67,6 @@ internal class AgentServiceAsyncTest {
                         BetaManagedAgentsUrlMcpServerParams.builder()
                             .name("example-mcp")
                             .url("https://example-server.modelcontextprotocol.io/sse")
-                            .skills(
-                                BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                                    .defaultConfig(
-                                        BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                            .permissionPolicy(
-                                                BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                            )
-                                            .build()
-                                    )
-                                    .build()
-                            )
                             .build()
                     )
                     .metadata(
@@ -192,17 +179,6 @@ internal class AgentServiceAsyncTest {
                         BetaManagedAgentsUrlMcpServerParams.builder()
                             .name("example-mcp")
                             .url("https://example-server.modelcontextprotocol.io/sse")
-                            .skills(
-                                BetaManagedAgentsMcpSkillsEnabledParams.builder()
-                                    .defaultConfig(
-                                        BetaManagedAgentsMcpSkillsDefaultConfigParams.builder()
-                                            .permissionPolicy(
-                                                BetaManagedAgentsAlwaysAllowPolicy.builder().build()
-                                            )
-                                            .build()
-                                    )
-                                    .build()
-                            )
                             .build()
                     )
                     .metadata(

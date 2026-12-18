@@ -268,10 +268,6 @@ private constructor(
         fun error(mediaRejected: BetaManagedAgentsMediaRejectedError) =
             error(Error.ofMediaRejected(mediaRejected))
 
-        /** Alias for calling [error] with `Error.ofMcpSkillsSkipped(mcpSkillsSkipped)`. */
-        fun error(mcpSkillsSkipped: BetaManagedAgentsMcpSkillsSkippedError) =
-            error(Error.ofMcpSkillsSkipped(mcpSkillsSkipped))
-
         /** Timestamp when the error occurred. */
         fun processedAt(processedAt: OffsetDateTime) = processedAt(JsonField.of(processedAt))
 
@@ -415,7 +411,6 @@ private constructor(
         private val imageDimensionsTooLarge: BetaManagedAgentsImageDimensionsTooLargeError? = null,
         private val fileNotFound: BetaManagedAgentsFileNotFoundError? = null,
         private val mediaRejected: BetaManagedAgentsMediaRejectedError? = null,
-        private val mcpSkillsSkipped: BetaManagedAgentsMcpSkillsSkippedError? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -441,7 +436,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> Type.IMAGE_DIMENSIONS_TOO_LARGE_ERROR
                 fileNotFound != null -> Type.FILE_NOT_FOUND_ERROR
                 mediaRejected != null -> Type.MEDIA_REJECTED_ERROR
-                mcpSkillsSkipped != null -> Type.MCP_SKILLS_SKIPPED_ERROR
                 else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
             }
 
@@ -467,7 +461,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> imageDimensionsTooLarge.message()
                 fileNotFound != null -> fileNotFound.message()
                 mediaRejected != null -> mediaRejected.message()
-                mcpSkillsSkipped != null -> mcpSkillsSkipped.message()
                 else -> _json.getProperty<String>("message").getRequired("message")
             }
 
@@ -494,7 +487,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> Optional.empty()
                 fileNotFound != null -> Optional.empty()
                 mediaRejected != null -> Optional.empty()
-                mcpSkillsSkipped != null -> Optional.of(mcpSkillsSkipped.mcpServerName())
                 else -> _json.getProperty<String>("mcp_server_name").asKnown()
             }
 
@@ -520,7 +512,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> Optional.empty()
                 fileNotFound != null -> Optional.empty()
                 mediaRejected != null -> Optional.empty()
-                mcpSkillsSkipped != null -> Optional.empty()
                 else -> _json.getProperty<String>("repository_url").asKnown()
             }
 
@@ -546,7 +537,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> imageDimensionsTooLarge.contentIndex()
                 fileNotFound != null -> fileNotFound.contentIndex()
                 mediaRejected != null -> mediaRejected.contentIndex()
-                mcpSkillsSkipped != null -> Optional.empty()
                 else -> _json.getProperty<Int>("content_index").asKnown()
             }
 
@@ -572,7 +562,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> imageDimensionsTooLarge.eventId()
                 fileNotFound != null -> fileNotFound.eventId()
                 mediaRejected != null -> mediaRejected.eventId()
-                mcpSkillsSkipped != null -> Optional.empty()
                 else -> _json.getProperty<String>("event_id").asKnown()
             }
 
@@ -697,13 +686,6 @@ private constructor(
         fun mediaRejected(): Optional<BetaManagedAgentsMediaRejectedError> =
             Optional.ofNullable(mediaRejected)
 
-        /**
-         * The agent is missing some or all of an MCP server's skills. The server's tools aren't
-         * affected.
-         */
-        fun mcpSkillsSkipped(): Optional<BetaManagedAgentsMcpSkillsSkippedError> =
-            Optional.ofNullable(mcpSkillsSkipped)
-
         fun isUnknown(): Boolean = unknown != null
 
         fun isModelOverloaded(): Boolean = modelOverloaded != null
@@ -743,8 +725,6 @@ private constructor(
         fun isFileNotFound(): Boolean = fileNotFound != null
 
         fun isMediaRejected(): Boolean = mediaRejected != null
-
-        fun isMcpSkillsSkipped(): Boolean = mcpSkillsSkipped != null
 
         /**
          * An unknown or unexpected error occurred during session execution. A fallback variant;
@@ -867,13 +847,6 @@ private constructor(
         fun asMediaRejected(): BetaManagedAgentsMediaRejectedError =
             mediaRejected.getOrThrow("mediaRejected")
 
-        /**
-         * The agent is missing some or all of an MCP server's skills. The server's tools aren't
-         * affected.
-         */
-        fun asMcpSkillsSkipped(): BetaManagedAgentsMcpSkillsSkippedError =
-            mcpSkillsSkipped.getOrThrow("mcpSkillsSkipped")
-
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
         /**
@@ -933,7 +906,6 @@ private constructor(
                     visitor.visitImageDimensionsTooLarge(imageDimensionsTooLarge)
                 fileNotFound != null -> visitor.visitFileNotFound(fileNotFound)
                 mediaRejected != null -> visitor.visitMediaRejected(mediaRejected)
-                mcpSkillsSkipped != null -> visitor.visitMcpSkillsSkipped(mcpSkillsSkipped)
                 else -> visitor.unknown(_json)
             }
 
@@ -974,7 +946,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validate()
                 fileNotFound != null -> fileNotFound.validate()
                 mediaRejected != null -> mediaRejected.validate()
-                mcpSkillsSkipped != null -> mcpSkillsSkipped.validate()
                 else -> throw AnthropicInvalidDataException("Unknown Error: $_json")
             }
             validated = true
@@ -1017,7 +988,6 @@ private constructor(
                 imageDimensionsTooLarge != null -> imageDimensionsTooLarge.validity()
                 fileNotFound != null -> fileNotFound.validity()
                 mediaRejected != null -> mediaRejected.validity()
-                mcpSkillsSkipped != null -> mcpSkillsSkipped.validity()
                 else -> 0
             }
 
@@ -1046,8 +1016,7 @@ private constructor(
                 mediaProcessingFailed == other.mediaProcessingFailed &&
                 imageDimensionsTooLarge == other.imageDimensionsTooLarge &&
                 fileNotFound == other.fileNotFound &&
-                mediaRejected == other.mediaRejected &&
-                mcpSkillsSkipped == other.mcpSkillsSkipped
+                mediaRejected == other.mediaRejected
         }
 
         override fun hashCode(): Int =
@@ -1072,7 +1041,6 @@ private constructor(
                 imageDimensionsTooLarge,
                 fileNotFound,
                 mediaRejected,
-                mcpSkillsSkipped,
             )
 
         override fun toString(): String =
@@ -1103,7 +1071,6 @@ private constructor(
                     "Error{imageDimensionsTooLarge=$imageDimensionsTooLarge}"
                 fileNotFound != null -> "Error{fileNotFound=$fileNotFound}"
                 mediaRejected != null -> "Error{mediaRejected=$mediaRejected}"
-                mcpSkillsSkipped != null -> "Error{mcpSkillsSkipped=$mcpSkillsSkipped}"
                 _json != null -> "Error{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Error")
             }
@@ -1263,14 +1230,6 @@ private constructor(
             @JvmStatic
             fun ofMediaRejected(mediaRejected: BetaManagedAgentsMediaRejectedError) =
                 Error(mediaRejected = mediaRejected)
-
-            /**
-             * The agent is missing some or all of an MCP server's skills. The server's tools aren't
-             * affected.
-             */
-            @JvmStatic
-            fun ofMcpSkillsSkipped(mcpSkillsSkipped: BetaManagedAgentsMcpSkillsSkippedError) =
-                Error(mcpSkillsSkipped = mcpSkillsSkipped)
         }
 
         /** An interface that defines how to map each variant of [Error] to a value of type [T]. */
@@ -1407,12 +1366,6 @@ private constructor(
              * for a cause that has no type of its own. The image or document may be fine.
              */
             fun visitMediaRejected(mediaRejected: BetaManagedAgentsMediaRejectedError): T
-
-            /**
-             * The agent is missing some or all of an MCP server's skills. The server's tools aren't
-             * affected.
-             */
-            fun visitMcpSkillsSkipped(mcpSkillsSkipped: BetaManagedAgentsMcpSkillsSkippedError): T
 
             /**
              * Maps an unknown variant of [Error] to a value of type [T].
@@ -1586,14 +1539,6 @@ private constructor(
                             )
                             ?.let { Error(mediaRejected = it, _json = json) } ?: Error(_json = json)
                     }
-                    "mcp_skills_skipped_error" -> {
-                        return tryDeserialize(
-                                node,
-                                jacksonTypeRef<BetaManagedAgentsMcpSkillsSkippedError>(),
-                            )
-                            ?.let { Error(mcpSkillsSkipped = it, _json = json) }
-                            ?: Error(_json = json)
-                    }
                 }
 
                 return Error(_json = json)
@@ -1641,7 +1586,6 @@ private constructor(
                         generator.writeObject(value.imageDimensionsTooLarge)
                     value.fileNotFound != null -> generator.writeObject(value.fileNotFound)
                     value.mediaRejected != null -> generator.writeObject(value.mediaRejected)
-                    value.mcpSkillsSkipped != null -> generator.writeObject(value.mcpSkillsSkipped)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Error")
                 }
@@ -1723,9 +1667,6 @@ private constructor(
 
                 @JvmField val MEDIA_REJECTED_ERROR = Type(JsonField.of("media_rejected_error"))
 
-                @JvmField
-                val MCP_SKILLS_SKIPPED_ERROR = Type(JsonField.of("mcp_skills_skipped_error"))
-
                 @JvmStatic
                 fun of(value: String): Type =
                     // Intern known values so `==` works
@@ -1750,7 +1691,6 @@ private constructor(
                         "image_dimensions_too_large_error" -> IMAGE_DIMENSIONS_TOO_LARGE_ERROR
                         "file_not_found_error" -> FILE_NOT_FOUND_ERROR
                         "media_rejected_error" -> MEDIA_REJECTED_ERROR
-                        "mcp_skills_skipped_error" -> MCP_SKILLS_SKIPPED_ERROR
                         else -> Type(JsonField.of(value))
                     }
 
@@ -1782,7 +1722,6 @@ private constructor(
                 IMAGE_DIMENSIONS_TOO_LARGE_ERROR,
                 FILE_NOT_FOUND_ERROR,
                 MEDIA_REJECTED_ERROR,
-                MCP_SKILLS_SKIPPED_ERROR,
             }
 
             /**
@@ -1815,7 +1754,6 @@ private constructor(
                 IMAGE_DIMENSIONS_TOO_LARGE_ERROR,
                 FILE_NOT_FOUND_ERROR,
                 MEDIA_REJECTED_ERROR,
-                MCP_SKILLS_SKIPPED_ERROR,
                 /** An enum member indicating that [Type] was instantiated with an unknown value. */
                 _UNKNOWN,
             }
@@ -1849,7 +1787,6 @@ private constructor(
                     IMAGE_DIMENSIONS_TOO_LARGE_ERROR -> Value.IMAGE_DIMENSIONS_TOO_LARGE_ERROR
                     FILE_NOT_FOUND_ERROR -> Value.FILE_NOT_FOUND_ERROR
                     MEDIA_REJECTED_ERROR -> Value.MEDIA_REJECTED_ERROR
-                    MCP_SKILLS_SKIPPED_ERROR -> Value.MCP_SKILLS_SKIPPED_ERROR
                     else -> Value._UNKNOWN
                 }
 
@@ -1884,7 +1821,6 @@ private constructor(
                     IMAGE_DIMENSIONS_TOO_LARGE_ERROR -> Known.IMAGE_DIMENSIONS_TOO_LARGE_ERROR
                     FILE_NOT_FOUND_ERROR -> Known.FILE_NOT_FOUND_ERROR
                     MEDIA_REJECTED_ERROR -> Known.MEDIA_REJECTED_ERROR
-                    MCP_SKILLS_SKIPPED_ERROR -> Known.MCP_SKILLS_SKIPPED_ERROR
                     else -> throw AnthropicInvalidDataException("Unknown Type: $value")
                 }
 

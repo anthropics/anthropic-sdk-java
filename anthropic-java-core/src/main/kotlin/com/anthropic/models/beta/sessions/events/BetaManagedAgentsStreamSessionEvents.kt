@@ -83,9 +83,6 @@ private constructor(
     private val eventDelta: BetaManagedAgentsDeltaEvent? = null,
     private val systemMessage: BetaManagedAgentsSystemMessageEvent? = null,
     private val sessionUsage: BetaManagedAgentsSessionUsageEvent? = null,
-    private val agentMcpSkillRead: BetaManagedAgentsAgentMcpSkillReadEvent? = null,
-    private val agentMcpSkillReadResult: BetaManagedAgentsAgentMcpSkillReadResultEvent? = null,
-    private val userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent? = null,
     private val workflowRunCreated: BetaManagedAgentsWorkflowRunCreatedEvent? = null,
     private val workflowRunStatusEnded: BetaManagedAgentsWorkflowRunStatusEndedEvent? = null,
     private val workflowRunPhaseStarted: BetaManagedAgentsWorkflowRunPhaseStartedEvent? = null,
@@ -135,9 +132,6 @@ private constructor(
             eventDelta != null -> Type.EVENT_DELTA
             systemMessage != null -> Type.SYSTEM_MESSAGE
             sessionUsage != null -> Type.SESSION_USAGE
-            agentMcpSkillRead != null -> Type.AGENT_MCP_SKILL_READ
-            agentMcpSkillReadResult != null -> Type.AGENT_MCP_SKILL_READ_RESULT
-            userMcpSkillConfirmation != null -> Type.USER_MCP_SKILL_CONFIRMATION
             workflowRunCreated != null -> Type.WORKFLOW_RUN_CREATED
             workflowRunStatusEnded != null -> Type.WORKFLOW_RUN_STATUS_ENDED
             workflowRunPhaseStarted != null -> Type.WORKFLOW_RUN_PHASE_STARTED
@@ -188,9 +182,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.of(systemMessage.id())
             sessionUsage != null -> Optional.of(sessionUsage.id())
-            agentMcpSkillRead != null -> Optional.of(agentMcpSkillRead.id())
-            agentMcpSkillReadResult != null -> Optional.of(agentMcpSkillReadResult.id())
-            userMcpSkillConfirmation != null -> Optional.of(userMcpSkillConfirmation.id())
             workflowRunCreated != null -> Optional.of(workflowRunCreated.id())
             workflowRunStatusEnded != null -> Optional.of(workflowRunStatusEnded.id())
             workflowRunPhaseStarted != null -> Optional.of(workflowRunPhaseStarted.id())
@@ -247,9 +238,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> systemMessage.processedAt()
             sessionUsage != null -> Optional.of(sessionUsage.processedAt())
-            agentMcpSkillRead != null -> Optional.of(agentMcpSkillRead.processedAt())
-            agentMcpSkillReadResult != null -> Optional.of(agentMcpSkillReadResult.processedAt())
-            userMcpSkillConfirmation != null -> userMcpSkillConfirmation.processedAt()
             workflowRunCreated != null -> Optional.of(workflowRunCreated.processedAt())
             workflowRunStatusEnded != null -> Optional.of(workflowRunStatusEnded.processedAt())
             workflowRunPhaseStarted != null -> Optional.of(workflowRunPhaseStarted.processedAt())
@@ -303,9 +291,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> agentMcpSkillRead.sessionThreadId()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> userMcpSkillConfirmation.sessionThreadId()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -355,9 +340,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -407,9 +389,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.of(agentMcpSkillReadResult.isError())
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -459,9 +438,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.of(workflowRunCreated.name())
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -511,9 +487,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.of(agentMcpSkillRead.evaluatedPermission())
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -566,9 +539,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> agentMcpSkillRead.evaluation()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -577,58 +547,6 @@ private constructor(
             workflowRunStatusIdle != null -> Optional.empty()
             workflowRunError != null -> Optional.empty()
             else -> _json.getProperty<BetaManagedAgentsAgentToolEvaluation>("evaluation").asKnown()
-        }
-
-    fun mcpServerName(): Optional<String> =
-        when {
-            userMessage != null -> Optional.empty()
-            userInterrupt != null -> Optional.empty()
-            userToolConfirmation != null -> Optional.empty()
-            userCustomToolResult != null -> Optional.empty()
-            agentCustomToolUse != null -> Optional.empty()
-            agentMessage != null -> Optional.empty()
-            agentThinking != null -> Optional.empty()
-            agentMcpToolUse != null -> Optional.of(agentMcpToolUse.mcpServerName())
-            agentMcpToolResult != null -> Optional.empty()
-            agentToolUse != null -> Optional.empty()
-            agentToolResult != null -> Optional.empty()
-            agentThreadMessageReceived != null -> Optional.empty()
-            agentThreadMessageSent != null -> Optional.empty()
-            agentThreadContextCompacted != null -> Optional.empty()
-            sessionError != null -> Optional.empty()
-            sessionStatusRescheduled != null -> Optional.empty()
-            sessionStatusRunning != null -> Optional.empty()
-            sessionStatusIdle != null -> Optional.empty()
-            sessionStatusTerminated != null -> Optional.empty()
-            sessionThreadCreated != null -> Optional.empty()
-            spanOutcomeEvaluationStart != null -> Optional.empty()
-            spanOutcomeEvaluationEnd != null -> Optional.empty()
-            spanModelRequestStart != null -> Optional.empty()
-            spanModelRequestEnd != null -> Optional.empty()
-            spanOutcomeEvaluationOngoing != null -> Optional.empty()
-            userDefineOutcome != null -> Optional.empty()
-            sessionDeleted != null -> Optional.empty()
-            sessionThreadStatusRunning != null -> Optional.empty()
-            sessionThreadStatusIdle != null -> Optional.empty()
-            sessionThreadStatusTerminated != null -> Optional.empty()
-            userToolResult != null -> Optional.empty()
-            sessionThreadStatusRescheduled != null -> Optional.empty()
-            sessionUpdated != null -> Optional.empty()
-            eventStart != null -> Optional.empty()
-            eventDelta != null -> Optional.empty()
-            systemMessage != null -> Optional.empty()
-            sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.of(agentMcpSkillRead.mcpServerName())
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
-            workflowRunCreated != null -> Optional.empty()
-            workflowRunStatusEnded != null -> Optional.empty()
-            workflowRunPhaseStarted != null -> Optional.empty()
-            workflowRunPhaseEnded != null -> Optional.empty()
-            workflowRunStatusRunning != null -> Optional.empty()
-            workflowRunStatusIdle != null -> Optional.empty()
-            workflowRunError != null -> Optional.empty()
-            else -> _json.getProperty<String>("mcp_server_name").asKnown()
         }
 
     fun stopDetails(): Optional<BetaManagedAgentsSessionRefusalStopDetails> =
@@ -670,9 +588,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -728,9 +643,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -780,9 +692,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.of(workflowRunCreated.workflowRunId())
             workflowRunStatusEnded != null -> Optional.of(workflowRunStatusEnded.workflowRunId())
             workflowRunPhaseStarted != null -> Optional.of(workflowRunPhaseStarted.workflowRunId())
@@ -835,9 +744,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -889,9 +795,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -941,9 +844,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> workflowRunCreated.description()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -993,9 +893,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> sessionUsage.budget()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null -> Optional.empty()
@@ -1004,59 +901,6 @@ private constructor(
             workflowRunStatusIdle != null -> Optional.empty()
             workflowRunError != null -> Optional.empty()
             else -> _json.getProperty<BetaManagedAgentsBudgetLimit>("budget").asKnown()
-        }
-
-    fun mcpSkillReadId(): Optional<String> =
-        when {
-            userMessage != null -> Optional.empty()
-            userInterrupt != null -> Optional.empty()
-            userToolConfirmation != null -> Optional.empty()
-            userCustomToolResult != null -> Optional.empty()
-            agentCustomToolUse != null -> Optional.empty()
-            agentMessage != null -> Optional.empty()
-            agentThinking != null -> Optional.empty()
-            agentMcpToolUse != null -> Optional.empty()
-            agentMcpToolResult != null -> Optional.empty()
-            agentToolUse != null -> Optional.empty()
-            agentToolResult != null -> Optional.empty()
-            agentThreadMessageReceived != null -> Optional.empty()
-            agentThreadMessageSent != null -> Optional.empty()
-            agentThreadContextCompacted != null -> Optional.empty()
-            sessionError != null -> Optional.empty()
-            sessionStatusRescheduled != null -> Optional.empty()
-            sessionStatusRunning != null -> Optional.empty()
-            sessionStatusIdle != null -> Optional.empty()
-            sessionStatusTerminated != null -> Optional.empty()
-            sessionThreadCreated != null -> Optional.empty()
-            spanOutcomeEvaluationStart != null -> Optional.empty()
-            spanOutcomeEvaluationEnd != null -> Optional.empty()
-            spanModelRequestStart != null -> Optional.empty()
-            spanModelRequestEnd != null -> Optional.empty()
-            spanOutcomeEvaluationOngoing != null -> Optional.empty()
-            userDefineOutcome != null -> Optional.empty()
-            sessionDeleted != null -> Optional.empty()
-            sessionThreadStatusRunning != null -> Optional.empty()
-            sessionThreadStatusIdle != null -> Optional.empty()
-            sessionThreadStatusTerminated != null -> Optional.empty()
-            userToolResult != null -> Optional.empty()
-            sessionThreadStatusRescheduled != null -> Optional.empty()
-            sessionUpdated != null -> Optional.empty()
-            eventStart != null -> Optional.empty()
-            eventDelta != null -> Optional.empty()
-            systemMessage != null -> Optional.empty()
-            sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.of(agentMcpSkillReadResult.mcpSkillReadId())
-            userMcpSkillConfirmation != null ->
-                Optional.of(userMcpSkillConfirmation.mcpSkillReadId())
-            workflowRunCreated != null -> Optional.empty()
-            workflowRunStatusEnded != null -> Optional.empty()
-            workflowRunPhaseStarted != null -> Optional.empty()
-            workflowRunPhaseEnded != null -> Optional.empty()
-            workflowRunStatusRunning != null -> Optional.empty()
-            workflowRunStatusIdle != null -> Optional.empty()
-            workflowRunError != null -> Optional.empty()
-            else -> _json.getProperty<String>("mcp_skill_read_id").asKnown()
         }
 
     fun workflowRunPhaseId(): Optional<String> =
@@ -1098,9 +942,6 @@ private constructor(
             eventDelta != null -> Optional.empty()
             systemMessage != null -> Optional.empty()
             sessionUsage != null -> Optional.empty()
-            agentMcpSkillRead != null -> Optional.empty()
-            agentMcpSkillReadResult != null -> Optional.empty()
-            userMcpSkillConfirmation != null -> Optional.empty()
             workflowRunCreated != null -> Optional.empty()
             workflowRunStatusEnded != null -> Optional.empty()
             workflowRunPhaseStarted != null ->
@@ -1335,21 +1176,6 @@ private constructor(
     fun sessionUsage(): Optional<BetaManagedAgentsSessionUsageEvent> =
         Optional.ofNullable(sessionUsage)
 
-    /** Event emitted when the agent asks to read one file of a skill from an MCP server. */
-    fun agentMcpSkillRead(): Optional<BetaManagedAgentsAgentMcpSkillReadEvent> =
-        Optional.ofNullable(agentMcpSkillRead)
-
-    /** Event representing the result of reading one file of a skill from an MCP server. */
-    fun agentMcpSkillReadResult(): Optional<BetaManagedAgentsAgentMcpSkillReadResultEvent> =
-        Optional.ofNullable(agentMcpSkillReadResult)
-
-    /**
-     * An event that approves or denies the agent's pending request to read a skill from an MCP
-     * server.
-     */
-    fun userMcpSkillConfirmation(): Optional<BetaManagedAgentsUserMcpSkillConfirmationEvent> =
-        Optional.ofNullable(userMcpSkillConfirmation)
-
     /**
      * A workflow run was created. A workflow run is background work that the session's agent
      * starts. Emitted once per run, before the run's other `workflow_run.*` events.
@@ -1471,12 +1297,6 @@ private constructor(
     fun isSystemMessage(): Boolean = systemMessage != null
 
     fun isSessionUsage(): Boolean = sessionUsage != null
-
-    fun isAgentMcpSkillRead(): Boolean = agentMcpSkillRead != null
-
-    fun isAgentMcpSkillReadResult(): Boolean = agentMcpSkillReadResult != null
-
-    fun isUserMcpSkillConfirmation(): Boolean = userMcpSkillConfirmation != null
 
     fun isWorkflowRunCreated(): Boolean = workflowRunCreated != null
 
@@ -1711,21 +1531,6 @@ private constructor(
     fun asSessionUsage(): BetaManagedAgentsSessionUsageEvent =
         sessionUsage.getOrThrow("sessionUsage")
 
-    /** Event emitted when the agent asks to read one file of a skill from an MCP server. */
-    fun asAgentMcpSkillRead(): BetaManagedAgentsAgentMcpSkillReadEvent =
-        agentMcpSkillRead.getOrThrow("agentMcpSkillRead")
-
-    /** Event representing the result of reading one file of a skill from an MCP server. */
-    fun asAgentMcpSkillReadResult(): BetaManagedAgentsAgentMcpSkillReadResultEvent =
-        agentMcpSkillReadResult.getOrThrow("agentMcpSkillReadResult")
-
-    /**
-     * An event that approves or denies the agent's pending request to read a skill from an MCP
-     * server.
-     */
-    fun asUserMcpSkillConfirmation(): BetaManagedAgentsUserMcpSkillConfirmationEvent =
-        userMcpSkillConfirmation.getOrThrow("userMcpSkillConfirmation")
-
     /**
      * A workflow run was created. A workflow run is background work that the session's agent
      * starts. Emitted once per run, before the run's other `workflow_run.*` events.
@@ -1857,11 +1662,6 @@ private constructor(
             eventDelta != null -> visitor.visitEventDelta(eventDelta)
             systemMessage != null -> visitor.visitSystemMessage(systemMessage)
             sessionUsage != null -> visitor.visitSessionUsage(sessionUsage)
-            agentMcpSkillRead != null -> visitor.visitAgentMcpSkillRead(agentMcpSkillRead)
-            agentMcpSkillReadResult != null ->
-                visitor.visitAgentMcpSkillReadResult(agentMcpSkillReadResult)
-            userMcpSkillConfirmation != null ->
-                visitor.visitUserMcpSkillConfirmation(userMcpSkillConfirmation)
             workflowRunCreated != null -> visitor.visitWorkflowRunCreated(workflowRunCreated)
             workflowRunStatusEnded != null ->
                 visitor.visitWorkflowRunStatusEnded(workflowRunStatusEnded)
@@ -1930,9 +1730,6 @@ private constructor(
             eventDelta != null -> eventDelta.validate()
             systemMessage != null -> systemMessage.validate()
             sessionUsage != null -> sessionUsage.validate()
-            agentMcpSkillRead != null -> agentMcpSkillRead.validate()
-            agentMcpSkillReadResult != null -> agentMcpSkillReadResult.validate()
-            userMcpSkillConfirmation != null -> userMcpSkillConfirmation.validate()
             workflowRunCreated != null -> workflowRunCreated.validate()
             workflowRunStatusEnded != null -> workflowRunStatusEnded.validate()
             workflowRunPhaseStarted != null -> workflowRunPhaseStarted.validate()
@@ -2001,9 +1798,6 @@ private constructor(
             eventDelta != null -> eventDelta.validity()
             systemMessage != null -> systemMessage.validity()
             sessionUsage != null -> sessionUsage.validity()
-            agentMcpSkillRead != null -> agentMcpSkillRead.validity()
-            agentMcpSkillReadResult != null -> agentMcpSkillReadResult.validity()
-            userMcpSkillConfirmation != null -> userMcpSkillConfirmation.validity()
             workflowRunCreated != null -> workflowRunCreated.validity()
             workflowRunStatusEnded != null -> workflowRunStatusEnded.validity()
             workflowRunPhaseStarted != null -> workflowRunPhaseStarted.validity()
@@ -2057,9 +1851,6 @@ private constructor(
             eventDelta == other.eventDelta &&
             systemMessage == other.systemMessage &&
             sessionUsage == other.sessionUsage &&
-            agentMcpSkillRead == other.agentMcpSkillRead &&
-            agentMcpSkillReadResult == other.agentMcpSkillReadResult &&
-            userMcpSkillConfirmation == other.userMcpSkillConfirmation &&
             workflowRunCreated == other.workflowRunCreated &&
             workflowRunStatusEnded == other.workflowRunStatusEnded &&
             workflowRunPhaseStarted == other.workflowRunPhaseStarted &&
@@ -2108,9 +1899,6 @@ private constructor(
             eventDelta,
             systemMessage,
             sessionUsage,
-            agentMcpSkillRead,
-            agentMcpSkillReadResult,
-            userMcpSkillConfirmation,
             workflowRunCreated,
             workflowRunStatusEnded,
             workflowRunPhaseStarted,
@@ -2193,12 +1981,6 @@ private constructor(
                 "BetaManagedAgentsStreamSessionEvents{systemMessage=$systemMessage}"
             sessionUsage != null ->
                 "BetaManagedAgentsStreamSessionEvents{sessionUsage=$sessionUsage}"
-            agentMcpSkillRead != null ->
-                "BetaManagedAgentsStreamSessionEvents{agentMcpSkillRead=$agentMcpSkillRead}"
-            agentMcpSkillReadResult != null ->
-                "BetaManagedAgentsStreamSessionEvents{agentMcpSkillReadResult=$agentMcpSkillReadResult}"
-            userMcpSkillConfirmation != null ->
-                "BetaManagedAgentsStreamSessionEvents{userMcpSkillConfirmation=$userMcpSkillConfirmation}"
             workflowRunCreated != null ->
                 "BetaManagedAgentsStreamSessionEvents{workflowRunCreated=$workflowRunCreated}"
             workflowRunStatusEnded != null ->
@@ -2558,29 +2340,6 @@ private constructor(
         fun ofSessionUsage(sessionUsage: BetaManagedAgentsSessionUsageEvent) =
             BetaManagedAgentsStreamSessionEvents(sessionUsage = sessionUsage)
 
-        /** Event emitted when the agent asks to read one file of a skill from an MCP server. */
-        @JvmStatic
-        fun ofAgentMcpSkillRead(agentMcpSkillRead: BetaManagedAgentsAgentMcpSkillReadEvent) =
-            BetaManagedAgentsStreamSessionEvents(agentMcpSkillRead = agentMcpSkillRead)
-
-        /** Event representing the result of reading one file of a skill from an MCP server. */
-        @JvmStatic
-        fun ofAgentMcpSkillReadResult(
-            agentMcpSkillReadResult: BetaManagedAgentsAgentMcpSkillReadResultEvent
-        ) = BetaManagedAgentsStreamSessionEvents(agentMcpSkillReadResult = agentMcpSkillReadResult)
-
-        /**
-         * An event that approves or denies the agent's pending request to read a skill from an MCP
-         * server.
-         */
-        @JvmStatic
-        fun ofUserMcpSkillConfirmation(
-            userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent
-        ) =
-            BetaManagedAgentsStreamSessionEvents(
-                userMcpSkillConfirmation = userMcpSkillConfirmation
-            )
-
         /**
          * A workflow run was created. A workflow run is background work that the session's agent
          * starts. Emitted once per run, before the run's other `workflow_run.*` events.
@@ -2877,22 +2636,6 @@ private constructor(
         /** Periodic snapshot of the session's cumulative usage and tracked list cost. */
         fun visitSessionUsage(sessionUsage: BetaManagedAgentsSessionUsageEvent): T
 
-        /** Event emitted when the agent asks to read one file of a skill from an MCP server. */
-        fun visitAgentMcpSkillRead(agentMcpSkillRead: BetaManagedAgentsAgentMcpSkillReadEvent): T
-
-        /** Event representing the result of reading one file of a skill from an MCP server. */
-        fun visitAgentMcpSkillReadResult(
-            agentMcpSkillReadResult: BetaManagedAgentsAgentMcpSkillReadResultEvent
-        ): T
-
-        /**
-         * An event that approves or denies the agent's pending request to read a skill from an MCP
-         * server.
-         */
-        fun visitUserMcpSkillConfirmation(
-            userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent
-        ): T
-
         /**
          * A workflow run was created. A workflow run is background work that the session's agent
          * starts. Emitted once per run, before the run's other `workflow_run.*` events.
@@ -3082,15 +2825,6 @@ private constructor(
                 }
                 "session.usage" -> {
                     return deserializeSessionUsage(node, json)
-                }
-                "agent.mcp_skill_read" -> {
-                    return deserializeAgentMcpSkillRead(node, json)
-                }
-                "agent.mcp_skill_read_result" -> {
-                    return deserializeAgentMcpSkillReadResult(node, json)
-                }
-                "user.mcp_skill_confirmation" -> {
-                    return deserializeUserMcpSkillConfirmation(node, json)
                 }
                 "workflow_run.created" -> {
                     return deserializeWorkflowRunCreated(node, json)
@@ -3549,44 +3283,6 @@ private constructor(
             } ?: BetaManagedAgentsStreamSessionEvents(_json = json)
         }
 
-        private fun ObjectCodec.deserializeAgentMcpSkillRead(
-            node: JsonNode,
-            json: JsonValue,
-        ): BetaManagedAgentsStreamSessionEvents {
-            return tryDeserialize(node, jacksonTypeRef<BetaManagedAgentsAgentMcpSkillReadEvent>())
-                ?.let { BetaManagedAgentsStreamSessionEvents(agentMcpSkillRead = it, _json = json) }
-                ?: BetaManagedAgentsStreamSessionEvents(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeAgentMcpSkillReadResult(
-            node: JsonNode,
-            json: JsonValue,
-        ): BetaManagedAgentsStreamSessionEvents {
-            return tryDeserialize(
-                    node,
-                    jacksonTypeRef<BetaManagedAgentsAgentMcpSkillReadResultEvent>(),
-                )
-                ?.let {
-                    BetaManagedAgentsStreamSessionEvents(agentMcpSkillReadResult = it, _json = json)
-                } ?: BetaManagedAgentsStreamSessionEvents(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeUserMcpSkillConfirmation(
-            node: JsonNode,
-            json: JsonValue,
-        ): BetaManagedAgentsStreamSessionEvents {
-            return tryDeserialize(
-                    node,
-                    jacksonTypeRef<BetaManagedAgentsUserMcpSkillConfirmationEvent>(),
-                )
-                ?.let {
-                    BetaManagedAgentsStreamSessionEvents(
-                        userMcpSkillConfirmation = it,
-                        _json = json,
-                    )
-                } ?: BetaManagedAgentsStreamSessionEvents(_json = json)
-        }
-
         private fun ObjectCodec.deserializeWorkflowRunCreated(
             node: JsonNode,
             json: JsonValue,
@@ -3741,11 +3437,6 @@ private constructor(
                 value.eventDelta != null -> generator.writeObject(value.eventDelta)
                 value.systemMessage != null -> generator.writeObject(value.systemMessage)
                 value.sessionUsage != null -> generator.writeObject(value.sessionUsage)
-                value.agentMcpSkillRead != null -> generator.writeObject(value.agentMcpSkillRead)
-                value.agentMcpSkillReadResult != null ->
-                    generator.writeObject(value.agentMcpSkillReadResult)
-                value.userMcpSkillConfirmation != null ->
-                    generator.writeObject(value.userMcpSkillConfirmation)
                 value.workflowRunCreated != null -> generator.writeObject(value.workflowRunCreated)
                 value.workflowRunStatusEnded != null ->
                     generator.writeObject(value.workflowRunStatusEnded)
@@ -3868,14 +3559,6 @@ private constructor(
 
             @JvmField val SESSION_USAGE = Type(JsonField.of("session.usage"))
 
-            @JvmField val AGENT_MCP_SKILL_READ = Type(JsonField.of("agent.mcp_skill_read"))
-
-            @JvmField
-            val AGENT_MCP_SKILL_READ_RESULT = Type(JsonField.of("agent.mcp_skill_read_result"))
-
-            @JvmField
-            val USER_MCP_SKILL_CONFIRMATION = Type(JsonField.of("user.mcp_skill_confirmation"))
-
             @JvmField val WORKFLOW_RUN_CREATED = Type(JsonField.of("workflow_run.created"))
 
             @JvmField
@@ -3934,9 +3617,6 @@ private constructor(
                     "event_delta" -> EVENT_DELTA
                     "system.message" -> SYSTEM_MESSAGE
                     "session.usage" -> SESSION_USAGE
-                    "agent.mcp_skill_read" -> AGENT_MCP_SKILL_READ
-                    "agent.mcp_skill_read_result" -> AGENT_MCP_SKILL_READ_RESULT
-                    "user.mcp_skill_confirmation" -> USER_MCP_SKILL_CONFIRMATION
                     "workflow_run.created" -> WORKFLOW_RUN_CREATED
                     "workflow_run.status_ended" -> WORKFLOW_RUN_STATUS_ENDED
                     "workflow_run.phase_started" -> WORKFLOW_RUN_PHASE_STARTED
@@ -3992,9 +3672,6 @@ private constructor(
             EVENT_DELTA,
             SYSTEM_MESSAGE,
             SESSION_USAGE,
-            AGENT_MCP_SKILL_READ,
-            AGENT_MCP_SKILL_READ_RESULT,
-            USER_MCP_SKILL_CONFIRMATION,
             WORKFLOW_RUN_CREATED,
             WORKFLOW_RUN_STATUS_ENDED,
             WORKFLOW_RUN_PHASE_STARTED,
@@ -4051,9 +3728,6 @@ private constructor(
             EVENT_DELTA,
             SYSTEM_MESSAGE,
             SESSION_USAGE,
-            AGENT_MCP_SKILL_READ,
-            AGENT_MCP_SKILL_READ_RESULT,
-            USER_MCP_SKILL_CONFIRMATION,
             WORKFLOW_RUN_CREATED,
             WORKFLOW_RUN_STATUS_ENDED,
             WORKFLOW_RUN_PHASE_STARTED,
@@ -4111,9 +3785,6 @@ private constructor(
                 EVENT_DELTA -> Value.EVENT_DELTA
                 SYSTEM_MESSAGE -> Value.SYSTEM_MESSAGE
                 SESSION_USAGE -> Value.SESSION_USAGE
-                AGENT_MCP_SKILL_READ -> Value.AGENT_MCP_SKILL_READ
-                AGENT_MCP_SKILL_READ_RESULT -> Value.AGENT_MCP_SKILL_READ_RESULT
-                USER_MCP_SKILL_CONFIRMATION -> Value.USER_MCP_SKILL_CONFIRMATION
                 WORKFLOW_RUN_CREATED -> Value.WORKFLOW_RUN_CREATED
                 WORKFLOW_RUN_STATUS_ENDED -> Value.WORKFLOW_RUN_STATUS_ENDED
                 WORKFLOW_RUN_PHASE_STARTED -> Value.WORKFLOW_RUN_PHASE_STARTED
@@ -4172,9 +3843,6 @@ private constructor(
                 EVENT_DELTA -> Known.EVENT_DELTA
                 SYSTEM_MESSAGE -> Known.SYSTEM_MESSAGE
                 SESSION_USAGE -> Known.SESSION_USAGE
-                AGENT_MCP_SKILL_READ -> Known.AGENT_MCP_SKILL_READ
-                AGENT_MCP_SKILL_READ_RESULT -> Known.AGENT_MCP_SKILL_READ_RESULT
-                USER_MCP_SKILL_CONFIRMATION -> Known.USER_MCP_SKILL_CONFIRMATION
                 WORKFLOW_RUN_CREATED -> Known.WORKFLOW_RUN_CREATED
                 WORKFLOW_RUN_STATUS_ENDED -> Known.WORKFLOW_RUN_STATUS_ENDED
                 WORKFLOW_RUN_PHASE_STARTED -> Known.WORKFLOW_RUN_PHASE_STARTED

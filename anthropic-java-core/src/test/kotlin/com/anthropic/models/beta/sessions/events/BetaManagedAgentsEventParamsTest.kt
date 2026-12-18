@@ -261,41 +261,6 @@ internal class BetaManagedAgentsEventParamsTest {
     }
 
     @Test
-    fun ofUserMcpSkillConfirmation() {
-        val userMcpSkillConfirmation =
-            BetaManagedAgentsUserMcpSkillConfirmationEventParams.builder()
-                .decision(BetaManagedAgentsMcpSkillDecisionAllowParams.builder().build())
-                .mcpSkillReadId("x")
-                .build()
-
-        val betaManagedAgentsEventParams =
-            BetaManagedAgentsEventParams.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)
-
-        assertThat(presentVariants(betaManagedAgentsEventParams))
-            .isEqualTo(mapOf("userMcpSkillConfirmation" to Optional.of(userMcpSkillConfirmation)))
-    }
-
-    @Test
-    fun ofUserMcpSkillConfirmationRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val betaManagedAgentsEventParams =
-            BetaManagedAgentsEventParams.ofUserMcpSkillConfirmation(
-                BetaManagedAgentsUserMcpSkillConfirmationEventParams.builder()
-                    .decision(BetaManagedAgentsMcpSkillDecisionAllowParams.builder().build())
-                    .mcpSkillReadId("x")
-                    .build()
-            )
-
-        val roundtrippedBetaManagedAgentsEventParams =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(betaManagedAgentsEventParams),
-                jacksonTypeRef<BetaManagedAgentsEventParams>(),
-            )
-
-        assertThat(roundtrippedBetaManagedAgentsEventParams).isEqualTo(betaManagedAgentsEventParams)
-    }
-
-    @Test
     fun unknownVariantCommonProperties() {
         val betaManagedAgentsEventParams =
             jsonMapper()
@@ -364,8 +329,6 @@ internal class BetaManagedAgentsEventParamsTest {
                 "userDefineOutcome" to betaManagedAgentsEventParams.userDefineOutcome(),
                 "userToolResult" to betaManagedAgentsEventParams.userToolResult(),
                 "systemMessage" to betaManagedAgentsEventParams.systemMessage(),
-                "userMcpSkillConfirmation" to
-                    betaManagedAgentsEventParams.userMcpSkillConfirmation(),
             )
             .filterValues { it.isPresent }
 }

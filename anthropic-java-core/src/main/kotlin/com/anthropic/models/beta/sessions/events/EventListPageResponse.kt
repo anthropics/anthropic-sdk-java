@@ -430,31 +430,6 @@ private constructor(
 
         /**
          * Alias for calling [addData] with
-         * `BetaManagedAgentsSessionEvent.ofAgentMcpSkillRead(agentMcpSkillRead)`.
-         */
-        fun addData(agentMcpSkillRead: BetaManagedAgentsAgentMcpSkillReadEvent) =
-            addData(BetaManagedAgentsSessionEvent.ofAgentMcpSkillRead(agentMcpSkillRead))
-
-        /**
-         * Alias for calling [addData] with
-         * `BetaManagedAgentsSessionEvent.ofAgentMcpSkillReadResult(agentMcpSkillReadResult)`.
-         */
-        fun addData(agentMcpSkillReadResult: BetaManagedAgentsAgentMcpSkillReadResultEvent) =
-            addData(
-                BetaManagedAgentsSessionEvent.ofAgentMcpSkillReadResult(agentMcpSkillReadResult)
-            )
-
-        /**
-         * Alias for calling [addData] with
-         * `BetaManagedAgentsSessionEvent.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)`.
-         */
-        fun addData(userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent) =
-            addData(
-                BetaManagedAgentsSessionEvent.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)
-            )
-
-        /**
-         * Alias for calling [addData] with
          * `BetaManagedAgentsSessionEvent.ofWorkflowRunCreated(workflowRunCreated)`.
          */
         fun addData(workflowRunCreated: BetaManagedAgentsWorkflowRunCreatedEvent) =

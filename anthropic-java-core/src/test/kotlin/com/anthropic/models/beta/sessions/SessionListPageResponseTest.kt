@@ -10,7 +10,6 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsAnthropicSkill
 import com.anthropic.models.beta.agents.BetaManagedAgentsCustomSkill
 import com.anthropic.models.beta.agents.BetaManagedAgentsEffortLow
 import com.anthropic.models.beta.agents.BetaManagedAgentsMcpServerUrlDefinition
-import com.anthropic.models.beta.agents.BetaManagedAgentsMcpSkillsDisabled
 import com.anthropic.models.beta.agents.BetaManagedAgentsModel
 import com.anthropic.models.beta.agents.BetaManagedAgentsModelConfig
 import com.anthropic.models.beta.agents.BetaManagedAgentsServiceAccountExecutionIdentity
@@ -42,9 +41,6 @@ internal class SessionListPageResponseTest {
                                 .addMcpServer(
                                     BetaManagedAgentsMcpServerUrlDefinition.builder()
                                         .name("example-mcp")
-                                        .skills(
-                                            BetaManagedAgentsMcpSkillsDisabled.builder().build()
-                                        )
                                         .url("https://example-server.modelcontextprotocol.io/sse")
                                         .build()
                                 )
@@ -182,7 +178,6 @@ internal class SessionListPageResponseTest {
                             .addMcpServer(
                                 BetaManagedAgentsMcpServerUrlDefinition.builder()
                                     .name("example-mcp")
-                                    .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                                     .url("https://example-server.modelcontextprotocol.io/sse")
                                     .build()
                             )
@@ -326,9 +321,6 @@ internal class SessionListPageResponseTest {
                                 .addMcpServer(
                                     BetaManagedAgentsMcpServerUrlDefinition.builder()
                                         .name("example-mcp")
-                                        .skills(
-                                            BetaManagedAgentsMcpSkillsDisabled.builder().build()
-                                        )
                                         .url("https://example-server.modelcontextprotocol.io/sse")
                                         .build()
                                 )
@@ -464,7 +456,6 @@ internal class SessionListPageResponseTest {
                             .addMcpServer(
                                 BetaManagedAgentsMcpServerUrlDefinition.builder()
                                     .name("example-mcp")
-                                    .skills(BetaManagedAgentsMcpSkillsDisabled.builder().build())
                                     .url("https://example-server.modelcontextprotocol.io/sse")
                                     .build()
                             )
@@ -604,9 +595,6 @@ internal class SessionListPageResponseTest {
                                 .addMcpServer(
                                     BetaManagedAgentsMcpServerUrlDefinition.builder()
                                         .name("example-mcp")
-                                        .skills(
-                                            BetaManagedAgentsMcpSkillsDisabled.builder().build()
-                                        )
                                         .url("https://example-server.modelcontextprotocol.io/sse")
                                         .build()
                                 )

@@ -161,13 +161,6 @@ private constructor(
         fun addData(systemMessage: BetaManagedAgentsSystemMessageEvent) =
             addData(Data.ofSystemMessage(systemMessage))
 
-        /**
-         * Alias for calling [addData] with
-         * `Data.ofUserMcpSkillConfirmation(userMcpSkillConfirmation)`.
-         */
-        fun addData(userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent) =
-            addData(Data.ofUserMcpSkillConfirmation(userMcpSkillConfirmation))
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -247,8 +240,6 @@ private constructor(
         private val userDefineOutcome: BetaManagedAgentsUserDefineOutcomeEvent? = null,
         private val userToolResult: BetaManagedAgentsUserToolResultEvent? = null,
         private val systemMessage: BetaManagedAgentsSystemMessageEvent? = null,
-        private val userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent? =
-            null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -261,7 +252,6 @@ private constructor(
                 userDefineOutcome != null -> Type.USER_DEFINE_OUTCOME
                 userToolResult != null -> Type.USER_TOOL_RESULT
                 systemMessage != null -> Type.SYSTEM_MESSAGE
-                userMcpSkillConfirmation != null -> Type.USER_MCP_SKILL_CONFIRMATION
                 else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
             }
 
@@ -274,7 +264,6 @@ private constructor(
                 userDefineOutcome != null -> userDefineOutcome.id()
                 userToolResult != null -> userToolResult.id()
                 systemMessage != null -> systemMessage.id()
-                userMcpSkillConfirmation != null -> userMcpSkillConfirmation.id()
                 else -> _json.getProperty<String>("id").getRequired("id")
             }
 
@@ -287,7 +276,6 @@ private constructor(
                 userDefineOutcome != null -> Optional.of(userDefineOutcome.processedAt())
                 userToolResult != null -> userToolResult.processedAt()
                 systemMessage != null -> systemMessage.processedAt()
-                userMcpSkillConfirmation != null -> userMcpSkillConfirmation.processedAt()
                 else -> _json.getProperty<OffsetDateTime>("processed_at").asKnown()
             }
 
@@ -300,7 +288,6 @@ private constructor(
                 userDefineOutcome != null -> Optional.empty()
                 userToolResult != null -> userToolResult.sessionThreadId()
                 systemMessage != null -> Optional.empty()
-                userMcpSkillConfirmation != null -> userMcpSkillConfirmation.sessionThreadId()
                 else -> _json.getProperty<String>("session_thread_id").asKnown()
             }
 
@@ -313,7 +300,6 @@ private constructor(
                 userDefineOutcome != null -> Optional.empty()
                 userToolResult != null -> Optional.of(userToolResult.toolUseId())
                 systemMessage != null -> Optional.empty()
-                userMcpSkillConfirmation != null -> Optional.empty()
                 else -> _json.getProperty<String>("tool_use_id").asKnown()
             }
 
@@ -326,7 +312,6 @@ private constructor(
                 userDefineOutcome != null -> Optional.empty()
                 userToolResult != null -> userToolResult.isError()
                 systemMessage != null -> Optional.empty()
-                userMcpSkillConfirmation != null -> Optional.empty()
                 else -> _json.getProperty<Boolean>("is_error").asKnown()
             }
 
@@ -368,13 +353,6 @@ private constructor(
         fun systemMessage(): Optional<BetaManagedAgentsSystemMessageEvent> =
             Optional.ofNullable(systemMessage)
 
-        /**
-         * An event that approves or denies the agent's pending request to read a skill from an MCP
-         * server.
-         */
-        fun userMcpSkillConfirmation(): Optional<BetaManagedAgentsUserMcpSkillConfirmationEvent> =
-            Optional.ofNullable(userMcpSkillConfirmation)
-
         fun isUserMessage(): Boolean = userMessage != null
 
         fun isUserInterrupt(): Boolean = userInterrupt != null
@@ -388,8 +366,6 @@ private constructor(
         fun isUserToolResult(): Boolean = userToolResult != null
 
         fun isSystemMessage(): Boolean = systemMessage != null
-
-        fun isUserMcpSkillConfirmation(): Boolean = userMcpSkillConfirmation != null
 
         /** A user message event in the session conversation. */
         fun asUserMessage(): BetaManagedAgentsUserMessageEvent =
@@ -428,13 +404,6 @@ private constructor(
          */
         fun asSystemMessage(): BetaManagedAgentsSystemMessageEvent =
             systemMessage.getOrThrow("systemMessage")
-
-        /**
-         * An event that approves or denies the agent's pending request to read a skill from an MCP
-         * server.
-         */
-        fun asUserMcpSkillConfirmation(): BetaManagedAgentsUserMcpSkillConfirmationEvent =
-            userMcpSkillConfirmation.getOrThrow("userMcpSkillConfirmation")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -478,8 +447,6 @@ private constructor(
                 userDefineOutcome != null -> visitor.visitUserDefineOutcome(userDefineOutcome)
                 userToolResult != null -> visitor.visitUserToolResult(userToolResult)
                 systemMessage != null -> visitor.visitSystemMessage(systemMessage)
-                userMcpSkillConfirmation != null ->
-                    visitor.visitUserMcpSkillConfirmation(userMcpSkillConfirmation)
                 else -> visitor.unknown(_json)
             }
 
@@ -507,7 +474,6 @@ private constructor(
                 userDefineOutcome != null -> userDefineOutcome.validate()
                 userToolResult != null -> userToolResult.validate()
                 systemMessage != null -> systemMessage.validate()
-                userMcpSkillConfirmation != null -> userMcpSkillConfirmation.validate()
                 else -> throw AnthropicInvalidDataException("Unknown Data: $_json")
             }
             validated = true
@@ -537,7 +503,6 @@ private constructor(
                 userDefineOutcome != null -> userDefineOutcome.validity()
                 userToolResult != null -> userToolResult.validity()
                 systemMessage != null -> systemMessage.validity()
-                userMcpSkillConfirmation != null -> userMcpSkillConfirmation.validity()
                 else -> 0
             }
 
@@ -553,8 +518,7 @@ private constructor(
                 userCustomToolResult == other.userCustomToolResult &&
                 userDefineOutcome == other.userDefineOutcome &&
                 userToolResult == other.userToolResult &&
-                systemMessage == other.systemMessage &&
-                userMcpSkillConfirmation == other.userMcpSkillConfirmation
+                systemMessage == other.systemMessage
         }
 
         override fun hashCode(): Int =
@@ -566,7 +530,6 @@ private constructor(
                 userDefineOutcome,
                 userToolResult,
                 systemMessage,
-                userMcpSkillConfirmation,
             )
 
         override fun toString(): String =
@@ -578,8 +541,6 @@ private constructor(
                 userDefineOutcome != null -> "Data{userDefineOutcome=$userDefineOutcome}"
                 userToolResult != null -> "Data{userToolResult=$userToolResult}"
                 systemMessage != null -> "Data{systemMessage=$systemMessage}"
-                userMcpSkillConfirmation != null ->
-                    "Data{userMcpSkillConfirmation=$userMcpSkillConfirmation}"
                 _json != null -> "Data{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Data")
             }
@@ -640,15 +601,6 @@ private constructor(
             @JvmStatic
             fun ofSystemMessage(systemMessage: BetaManagedAgentsSystemMessageEvent) =
                 Data(systemMessage = systemMessage)
-
-            /**
-             * An event that approves or denies the agent's pending request to read a skill from an
-             * MCP server.
-             */
-            @JvmStatic
-            fun ofUserMcpSkillConfirmation(
-                userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent
-            ) = Data(userMcpSkillConfirmation = userMcpSkillConfirmation)
         }
 
         /** An interface that defines how to map each variant of [Data] to a value of type [T]. */
@@ -690,14 +642,6 @@ private constructor(
              * to the session as a `role: "system"` turn.
              */
             fun visitSystemMessage(systemMessage: BetaManagedAgentsSystemMessageEvent): T
-
-            /**
-             * An event that approves or denies the agent's pending request to read a skill from an
-             * MCP server.
-             */
-            fun visitUserMcpSkillConfirmation(
-                userMcpSkillConfirmation: BetaManagedAgentsUserMcpSkillConfirmationEvent
-            ): T
 
             /**
              * Maps an unknown variant of [Data] to a value of type [T].
@@ -772,14 +716,6 @@ private constructor(
                             )
                             ?.let { Data(systemMessage = it, _json = json) } ?: Data(_json = json)
                     }
-                    "user.mcp_skill_confirmation" -> {
-                        return tryDeserialize(
-                                node,
-                                jacksonTypeRef<BetaManagedAgentsUserMcpSkillConfirmationEvent>(),
-                            )
-                            ?.let { Data(userMcpSkillConfirmation = it, _json = json) }
-                            ?: Data(_json = json)
-                    }
                 }
 
                 return Data(_json = json)
@@ -804,8 +740,6 @@ private constructor(
                         generator.writeObject(value.userDefineOutcome)
                     value.userToolResult != null -> generator.writeObject(value.userToolResult)
                     value.systemMessage != null -> generator.writeObject(value.systemMessage)
-                    value.userMcpSkillConfirmation != null ->
-                        generator.writeObject(value.userMcpSkillConfirmation)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Data")
                 }
@@ -841,9 +775,6 @@ private constructor(
 
                 @JvmField val SYSTEM_MESSAGE = Type(JsonField.of("system.message"))
 
-                @JvmField
-                val USER_MCP_SKILL_CONFIRMATION = Type(JsonField.of("user.mcp_skill_confirmation"))
-
                 @JvmStatic
                 fun of(value: String): Type =
                     // Intern known values so `==` works
@@ -855,7 +786,6 @@ private constructor(
                         "user.define_outcome" -> USER_DEFINE_OUTCOME
                         "user.tool_result" -> USER_TOOL_RESULT
                         "system.message" -> SYSTEM_MESSAGE
-                        "user.mcp_skill_confirmation" -> USER_MCP_SKILL_CONFIRMATION
                         else -> Type(JsonField.of(value))
                     }
 
@@ -874,7 +804,6 @@ private constructor(
                 USER_DEFINE_OUTCOME,
                 USER_TOOL_RESULT,
                 SYSTEM_MESSAGE,
-                USER_MCP_SKILL_CONFIRMATION,
             }
 
             /**
@@ -894,7 +823,6 @@ private constructor(
                 USER_DEFINE_OUTCOME,
                 USER_TOOL_RESULT,
                 SYSTEM_MESSAGE,
-                USER_MCP_SKILL_CONFIRMATION,
                 /** An enum member indicating that [Type] was instantiated with an unknown value. */
                 _UNKNOWN,
             }
@@ -915,7 +843,6 @@ private constructor(
                     USER_DEFINE_OUTCOME -> Value.USER_DEFINE_OUTCOME
                     USER_TOOL_RESULT -> Value.USER_TOOL_RESULT
                     SYSTEM_MESSAGE -> Value.SYSTEM_MESSAGE
-                    USER_MCP_SKILL_CONFIRMATION -> Value.USER_MCP_SKILL_CONFIRMATION
                     else -> Value._UNKNOWN
                 }
 
@@ -937,7 +864,6 @@ private constructor(
                     USER_DEFINE_OUTCOME -> Known.USER_DEFINE_OUTCOME
                     USER_TOOL_RESULT -> Known.USER_TOOL_RESULT
                     SYSTEM_MESSAGE -> Known.SYSTEM_MESSAGE
-                    USER_MCP_SKILL_CONFIRMATION -> Known.USER_MCP_SKILL_CONFIRMATION
                     else -> throw AnthropicInvalidDataException("Unknown Type: $value")
                 }
 
