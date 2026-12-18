@@ -56,15 +56,4 @@ internal class ApiKeyServiceAsyncTest {
         val page = pageFuture.get()
         page.response().validate()
     }
-
-    @Test
-    fun delete() {
-        val apiKeyServiceAsync =
-            client.beta().organization().apiKeys().withOptions { it.putQueryParam("beta", "true") }
-
-        val betaDeletedApiKeyFuture = apiKeyServiceAsync.delete("api_key_id")
-
-        val betaDeletedApiKey = betaDeletedApiKeyFuture.get()
-        betaDeletedApiKey.validate()
-    }
 }

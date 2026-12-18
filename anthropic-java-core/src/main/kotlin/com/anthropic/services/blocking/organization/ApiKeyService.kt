@@ -4,12 +4,10 @@ import com.anthropic.core.ClientOptions
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.models.organization.apikeys.ApiKey
-import com.anthropic.models.organization.apikeys.ApiKeyDeleteParams
 import com.anthropic.models.organization.apikeys.ApiKeyListPage
 import com.anthropic.models.organization.apikeys.ApiKeyListParams
 import com.anthropic.models.organization.apikeys.ApiKeyRetrieveParams
 import com.anthropic.models.organization.apikeys.ApiKeyUpdateParams
-import com.anthropic.models.organization.apikeys.DeletedApiKey
 import com.google.errorprone.annotations.MustBeClosed
 import java.util.function.Consumer
 
@@ -106,41 +104,6 @@ interface ApiKeyService {
     /** @see list */
     fun list(requestOptions: RequestOptions): ApiKeyListPage =
         list(ApiKeyListParams.none(), requestOptions)
-
-    /**
-     * Only an Admin API key can be deleted. Archive any other API key instead.
-     *
-     * Requires an API key that acts as a user or service account.
-     *
-     * @throws com.anthropic.models.SandboxEgressRestrictedException
-     */
-    fun delete(apiKeyId: String): DeletedApiKey = delete(apiKeyId, ApiKeyDeleteParams.none())
-
-    /** @see delete */
-    fun delete(
-        apiKeyId: String,
-        params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): DeletedApiKey = delete(params.toBuilder().apiKeyId(apiKeyId).build(), requestOptions)
-
-    /** @see delete */
-    fun delete(
-        apiKeyId: String,
-        params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
-    ): DeletedApiKey = delete(apiKeyId, params, RequestOptions.none())
-
-    /** @see delete */
-    fun delete(
-        params: ApiKeyDeleteParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): DeletedApiKey
-
-    /** @see delete */
-    fun delete(params: ApiKeyDeleteParams): DeletedApiKey = delete(params, RequestOptions.none())
-
-    /** @see delete */
-    fun delete(apiKeyId: String, requestOptions: RequestOptions): DeletedApiKey =
-        delete(apiKeyId, ApiKeyDeleteParams.none(), requestOptions)
 
     /** A view of [ApiKeyService] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
@@ -257,49 +220,5 @@ interface ApiKeyService {
         @MustBeClosed
         fun list(requestOptions: RequestOptions): HttpResponseFor<ApiKeyListPage> =
             list(ApiKeyListParams.none(), requestOptions)
-
-        /**
-         * Returns a raw HTTP response for `delete /v1/organizations/api_keys/{api_key_id}`, but is
-         * otherwise the same as [ApiKeyService.delete].
-         */
-        @MustBeClosed
-        fun delete(apiKeyId: String): HttpResponseFor<DeletedApiKey> =
-            delete(apiKeyId, ApiKeyDeleteParams.none())
-
-        /** @see delete */
-        @MustBeClosed
-        fun delete(
-            apiKeyId: String,
-            params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<DeletedApiKey> =
-            delete(params.toBuilder().apiKeyId(apiKeyId).build(), requestOptions)
-
-        /** @see delete */
-        @MustBeClosed
-        fun delete(
-            apiKeyId: String,
-            params: ApiKeyDeleteParams = ApiKeyDeleteParams.none(),
-        ): HttpResponseFor<DeletedApiKey> = delete(apiKeyId, params, RequestOptions.none())
-
-        /** @see delete */
-        @MustBeClosed
-        fun delete(
-            params: ApiKeyDeleteParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<DeletedApiKey>
-
-        /** @see delete */
-        @MustBeClosed
-        fun delete(params: ApiKeyDeleteParams): HttpResponseFor<DeletedApiKey> =
-            delete(params, RequestOptions.none())
-
-        /** @see delete */
-        @MustBeClosed
-        fun delete(
-            apiKeyId: String,
-            requestOptions: RequestOptions,
-        ): HttpResponseFor<DeletedApiKey> =
-            delete(apiKeyId, ApiKeyDeleteParams.none(), requestOptions)
     }
 }
