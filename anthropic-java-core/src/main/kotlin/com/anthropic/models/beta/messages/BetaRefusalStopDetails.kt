@@ -532,7 +532,10 @@ private constructor(
              */
             @JvmField val BIO = Category(JsonField.of("bio"))
 
-            /** The request may involve work that could speed up frontier AI development. */
+            /**
+             * The request may involve work that could speed up frontier AI development. Adjacent AI
+             * research work can also trigger this category.
+             */
             @JvmField val FRONTIER_LLM = Category(JsonField.of("frontier_llm"))
 
             /**
@@ -587,7 +590,10 @@ private constructor(
              * life sciences work can also trigger this category.
              */
             BIO,
-            /** The request may involve work that could speed up frontier AI development. */
+            /**
+             * The request may involve work that could speed up frontier AI development. Adjacent AI
+             * research work can also trigger this category.
+             */
             FRONTIER_LLM,
             /**
              * The request asks the model to reproduce its internal reasoning in the response text.
@@ -629,7 +635,10 @@ private constructor(
              * life sciences work can also trigger this category.
              */
             BIO,
-            /** The request may involve work that could speed up frontier AI development. */
+            /**
+             * The request may involve work that could speed up frontier AI development. Adjacent AI
+             * research work can also trigger this category.
+             */
             FRONTIER_LLM,
             /**
              * The request asks the model to reproduce its internal reasoning in the response text.
