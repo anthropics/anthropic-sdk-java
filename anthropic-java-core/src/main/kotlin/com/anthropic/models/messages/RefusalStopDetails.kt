@@ -292,12 +292,7 @@ private constructor(
              */
             @JvmField val BIO = Category(JsonField.of("bio"))
 
-            /**
-             * The request could assist the development of competing AI models, which is restricted
-             * under
-             * [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms).
-             * Benign machine learning work can also trigger this category.
-             */
+            /** The request may involve work that could speed up frontier AI development. */
             @JvmField val FRONTIER_LLM = Category(JsonField.of("frontier_llm"))
 
             /**
@@ -352,12 +347,7 @@ private constructor(
              * life sciences work can also trigger this category.
              */
             BIO,
-            /**
-             * The request could assist the development of competing AI models, which is restricted
-             * under
-             * [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms).
-             * Benign machine learning work can also trigger this category.
-             */
+            /** The request may involve work that could speed up frontier AI development. */
             FRONTIER_LLM,
             /**
              * The request asks the model to reproduce its internal reasoning in the response text.
@@ -399,12 +389,7 @@ private constructor(
              * life sciences work can also trigger this category.
              */
             BIO,
-            /**
-             * The request could assist the development of competing AI models, which is restricted
-             * under
-             * [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms).
-             * Benign machine learning work can also trigger this category.
-             */
+            /** The request may involve work that could speed up frontier AI development. */
             FRONTIER_LLM,
             /**
              * The request asks the model to reproduce its internal reasoning in the response text.
