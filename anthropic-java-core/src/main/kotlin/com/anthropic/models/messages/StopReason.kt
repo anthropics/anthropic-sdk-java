@@ -35,6 +35,9 @@ class StopReason private constructor(private val value: JsonField<String>) : Enu
         val MODEL_CONTEXT_WINDOW_EXCEEDED =
             StopReason(JsonField.of("model_context_window_exceeded"))
 
+        @JvmField
+        val SCHEMA_ENFORCEMENT_FAILED = StopReason(JsonField.of("schema_enforcement_failed"))
+
         @JvmStatic
         fun of(value: String): StopReason =
             // Intern known values so `==` works
@@ -46,6 +49,7 @@ class StopReason private constructor(private val value: JsonField<String>) : Enu
                 "pause_turn" -> PAUSE_TURN
                 "refusal" -> REFUSAL
                 "model_context_window_exceeded" -> MODEL_CONTEXT_WINDOW_EXCEEDED
+                "schema_enforcement_failed" -> SCHEMA_ENFORCEMENT_FAILED
                 else -> StopReason(JsonField.of(value))
             }
 
@@ -64,6 +68,7 @@ class StopReason private constructor(private val value: JsonField<String>) : Enu
         PAUSE_TURN,
         REFUSAL,
         MODEL_CONTEXT_WINDOW_EXCEEDED,
+        SCHEMA_ENFORCEMENT_FAILED,
     }
 
     /**
@@ -83,6 +88,7 @@ class StopReason private constructor(private val value: JsonField<String>) : Enu
         PAUSE_TURN,
         REFUSAL,
         MODEL_CONTEXT_WINDOW_EXCEEDED,
+        SCHEMA_ENFORCEMENT_FAILED,
         /** An enum member indicating that [StopReason] was instantiated with an unknown value. */
         _UNKNOWN,
     }
@@ -103,6 +109,7 @@ class StopReason private constructor(private val value: JsonField<String>) : Enu
             PAUSE_TURN -> Value.PAUSE_TURN
             REFUSAL -> Value.REFUSAL
             MODEL_CONTEXT_WINDOW_EXCEEDED -> Value.MODEL_CONTEXT_WINDOW_EXCEEDED
+            SCHEMA_ENFORCEMENT_FAILED -> Value.SCHEMA_ENFORCEMENT_FAILED
             else -> Value._UNKNOWN
         }
 
@@ -123,6 +130,7 @@ class StopReason private constructor(private val value: JsonField<String>) : Enu
             PAUSE_TURN -> Known.PAUSE_TURN
             REFUSAL -> Known.REFUSAL
             MODEL_CONTEXT_WINDOW_EXCEEDED -> Known.MODEL_CONTEXT_WINDOW_EXCEEDED
+            SCHEMA_ENFORCEMENT_FAILED -> Known.SCHEMA_ENFORCEMENT_FAILED
             else -> throw AnthropicInvalidDataException("Unknown StopReason: $value")
         }
 

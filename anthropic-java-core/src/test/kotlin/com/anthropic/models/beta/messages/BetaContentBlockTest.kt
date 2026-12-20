@@ -712,8 +712,8 @@ internal class BetaContentBlockTest {
     fun ofFallback() {
         val fallback =
             BetaFallbackBlock.builder()
-                .from(BetaFallbackInfo.of(Model.CLAUDE_FABLE_5_2))
-                .to(BetaFallbackInfo.of(Model.CLAUDE_FABLE_5_2))
+                .from(BetaFallbackInfo.of(Model.CLAUDE_OPUS_5_6))
+                .to(BetaFallbackInfo.of(Model.CLAUDE_OPUS_5_6))
                 .trigger(BetaFallbackRefusalTrigger.of(BetaFallbackRefusalTrigger.Category.CYBER))
                 .build()
 
@@ -729,8 +729,8 @@ internal class BetaContentBlockTest {
         val betaContentBlock =
             BetaContentBlock.ofFallback(
                 BetaFallbackBlock.builder()
-                    .from(BetaFallbackInfo.of(Model.CLAUDE_FABLE_5_2))
-                    .to(BetaFallbackInfo.of(Model.CLAUDE_FABLE_5_2))
+                    .from(BetaFallbackInfo.of(Model.CLAUDE_OPUS_5_6))
+                    .to(BetaFallbackInfo.of(Model.CLAUDE_OPUS_5_6))
                     .trigger(
                         BetaFallbackRefusalTrigger.of(BetaFallbackRefusalTrigger.Category.CYBER)
                     )

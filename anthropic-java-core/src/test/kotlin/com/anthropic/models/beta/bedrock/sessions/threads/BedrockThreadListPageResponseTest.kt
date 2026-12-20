@@ -36,7 +36,7 @@ internal class BedrockThreadListPageResponseTest {
                                 .mcpServers(listOf())
                                 .model(
                                     BetaManagedAgentsModelConfig.builder()
-                                        .id(BetaManagedAgentsModel.CLAUDE_FABLE_5_2)
+                                        .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                                         .effort(BetaManagedAgentsEffortLow.builder().build())
                                         .inferenceGeo("inference_geo")
                                         .speed(BetaManagedAgentsModelConfig.Speed.STANDARD)
@@ -119,7 +119,7 @@ internal class BedrockThreadListPageResponseTest {
                             .mcpServers(listOf())
                             .model(
                                 BetaManagedAgentsModelConfig.builder()
-                                    .id(BetaManagedAgentsModel.CLAUDE_FABLE_5_2)
+                                    .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                                     .effort(BetaManagedAgentsEffortLow.builder().build())
                                     .inferenceGeo("inference_geo")
                                     .speed(BetaManagedAgentsModelConfig.Speed.STANDARD)
@@ -205,7 +205,7 @@ internal class BedrockThreadListPageResponseTest {
                                 .mcpServers(listOf())
                                 .model(
                                     BetaManagedAgentsModelConfig.builder()
-                                        .id(BetaManagedAgentsModel.CLAUDE_FABLE_5_2)
+                                        .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                                         .effort(BetaManagedAgentsEffortLow.builder().build())
                                         .inferenceGeo("inference_geo")
                                         .speed(BetaManagedAgentsModelConfig.Speed.STANDARD)

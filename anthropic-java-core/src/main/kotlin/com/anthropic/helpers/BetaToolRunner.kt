@@ -731,6 +731,7 @@ internal constructor(
             BetaStopReason.Value.STOP_SEQUENCE,
             BetaStopReason.Value.REFUSAL,
             BetaStopReason.Value.MODEL_CONTEXT_WINDOW_EXCEEDED,
+            BetaStopReason.Value.SCHEMA_ENFORCEMENT_FAILED,
             // A stop reason newer than this SDK stops the loop rather than throwing.
             BetaStopReason.Value._UNKNOWN -> NextStep.STOP
         }

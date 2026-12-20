@@ -25,6 +25,12 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
 
     companion object {
 
+        /** Powerful intelligence for coding, knowledge work, and long-running agents */
+        @JvmField val CLAUDE_OPUS_5_6 = Model(JsonField.of("claude-opus-5-6"))
+
+        /** Efficient model for coding and agents */
+        @JvmField val CLAUDE_SONNET_5_6 = Model(JsonField.of("claude-sonnet-5-6"))
+
         /** Built for the most ambitious work in coding, enterprise workflows, and the sciences */
         @JvmField val CLAUDE_FABLE_5_2 = Model(JsonField.of("claude-fable-5-2"))
 
@@ -101,6 +107,8 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
         fun of(value: String): Model =
             // Intern known values so `==` works
             when (value) {
+                "claude-opus-5-6" -> CLAUDE_OPUS_5_6
+                "claude-sonnet-5-6" -> CLAUDE_SONNET_5_6
                 "claude-fable-5-2" -> CLAUDE_FABLE_5_2
                 "claude-mythos-5-2" -> CLAUDE_MYTHOS_5_2
                 "claude-haiku-5-5" -> CLAUDE_HAIKU_5_5
@@ -131,6 +139,10 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
 
     /** An enum containing [Model]'s known values. */
     enum class Known {
+        /** Powerful intelligence for coding, knowledge work, and long-running agents */
+        CLAUDE_OPUS_5_6,
+        /** Efficient model for coding and agents */
+        CLAUDE_SONNET_5_6,
         /** Built for the most ambitious work in coding, enterprise workflows, and the sciences */
         CLAUDE_FABLE_5_2,
         /**
@@ -194,6 +206,10 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
      * - It was constructed with an arbitrary value using the [of] method.
      */
     enum class Value {
+        /** Powerful intelligence for coding, knowledge work, and long-running agents */
+        CLAUDE_OPUS_5_6,
+        /** Efficient model for coding and agents */
+        CLAUDE_SONNET_5_6,
         /** Built for the most ambitious work in coding, enterprise workflows, and the sciences */
         CLAUDE_FABLE_5_2,
         /**
@@ -258,6 +274,8 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
      */
     fun value(): Value =
         when (this) {
+            CLAUDE_OPUS_5_6 -> Value.CLAUDE_OPUS_5_6
+            CLAUDE_SONNET_5_6 -> Value.CLAUDE_SONNET_5_6
             CLAUDE_FABLE_5_2 -> Value.CLAUDE_FABLE_5_2
             CLAUDE_MYTHOS_5_2 -> Value.CLAUDE_MYTHOS_5_2
             CLAUDE_HAIKU_5_5 -> Value.CLAUDE_HAIKU_5_5
@@ -290,6 +308,8 @@ class Model private constructor(private val value: JsonField<String>) : Enum {
      */
     fun known(): Known =
         when (this) {
+            CLAUDE_OPUS_5_6 -> Known.CLAUDE_OPUS_5_6
+            CLAUDE_SONNET_5_6 -> Known.CLAUDE_SONNET_5_6
             CLAUDE_FABLE_5_2 -> Known.CLAUDE_FABLE_5_2
             CLAUDE_MYTHOS_5_2 -> Known.CLAUDE_MYTHOS_5_2
             CLAUDE_HAIKU_5_5 -> Known.CLAUDE_HAIKU_5_5

@@ -37,6 +37,9 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
         val MODEL_CONTEXT_WINDOW_EXCEEDED =
             BetaStopReason(JsonField.of("model_context_window_exceeded"))
 
+        @JvmField
+        val SCHEMA_ENFORCEMENT_FAILED = BetaStopReason(JsonField.of("schema_enforcement_failed"))
+
         @JvmStatic
         fun of(value: String): BetaStopReason =
             // Intern known values so `==` works
@@ -49,6 +52,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
                 "compaction" -> COMPACTION
                 "refusal" -> REFUSAL
                 "model_context_window_exceeded" -> MODEL_CONTEXT_WINDOW_EXCEEDED
+                "schema_enforcement_failed" -> SCHEMA_ENFORCEMENT_FAILED
                 else -> BetaStopReason(JsonField.of(value))
             }
 
@@ -68,6 +72,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
         COMPACTION,
         REFUSAL,
         MODEL_CONTEXT_WINDOW_EXCEEDED,
+        SCHEMA_ENFORCEMENT_FAILED,
     }
 
     /**
@@ -88,6 +93,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
         COMPACTION,
         REFUSAL,
         MODEL_CONTEXT_WINDOW_EXCEEDED,
+        SCHEMA_ENFORCEMENT_FAILED,
         /**
          * An enum member indicating that [BetaStopReason] was instantiated with an unknown value.
          */
@@ -111,6 +117,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
             COMPACTION -> Value.COMPACTION
             REFUSAL -> Value.REFUSAL
             MODEL_CONTEXT_WINDOW_EXCEEDED -> Value.MODEL_CONTEXT_WINDOW_EXCEEDED
+            SCHEMA_ENFORCEMENT_FAILED -> Value.SCHEMA_ENFORCEMENT_FAILED
             else -> Value._UNKNOWN
         }
 
@@ -132,6 +139,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
             COMPACTION -> Known.COMPACTION
             REFUSAL -> Known.REFUSAL
             MODEL_CONTEXT_WINDOW_EXCEEDED -> Known.MODEL_CONTEXT_WINDOW_EXCEEDED
+            SCHEMA_ENFORCEMENT_FAILED -> Known.SCHEMA_ENFORCEMENT_FAILED
             else -> throw AnthropicInvalidDataException("Unknown BetaStopReason: $value")
         }
 

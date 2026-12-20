@@ -19,7 +19,7 @@ internal class BetaFallbacksParamTest {
         val fallbackParams =
             listOf(
                 BetaFallbackParam.builder()
-                    .model(Model.CLAUDE_FABLE_5_2)
+                    .model(Model.CLAUDE_OPUS_5_6)
                     .maxTokens(0L)
                     .outputConfig(
                         BetaOutputConfig.builder()
@@ -66,7 +66,7 @@ internal class BetaFallbacksParamTest {
             BetaFallbacksParam.ofFallbackParams(
                 listOf(
                     BetaFallbackParam.builder()
-                        .model(Model.CLAUDE_FABLE_5_2)
+                        .model(Model.CLAUDE_OPUS_5_6)
                         .maxTokens(0L)
                         .outputConfig(
                             BetaOutputConfig.builder()
