@@ -21,10 +21,11 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Change a Bundle's instructions. The update is partial: a field left out is unchanged, and
- * `instructions` sent as null or as an empty string clears them. The later of two updates wins.
- * Sessions that start after the change use the new instructions; sessions already running keep the
- * ones they started with. Some Bundles are managed in claude.ai, and an update of one returns 400.
+ * Change a Bundle's name, description, or instructions. The update is partial: a field left out is
+ * unchanged. To clear `description` or `instructions`, send null or an empty string. The later of
+ * two updates wins. Sessions that start after the change use the new instructions; sessions already
+ * running keep the ones they started with. Some Bundles are managed in claude.ai, and an update of
+ * one returns 400.
  */
 class BundleUpdateParams
 private constructor(
@@ -45,6 +46,24 @@ private constructor(
     fun betas(): Optional<List<AnthropicBeta>> = Optional.ofNullable(betas)
 
     /**
+     * What the Bundle is for, up to 2,000 bytes (UTF-8). Leading and trailing white space is
+     * removed. Null or blank clears it.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun description(): Optional<String> = body.description()
+
+    /**
+     * The Bundle's name: a single line of up to 200 bytes (UTF-8) that is not blank. Another Bundle
+     * can have the same name.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun displayName(): Optional<String> = body.displayName()
+
+    /**
      * Instructions for Claude, up to 10,000 bytes (UTF-8), added to the instructions of every
      * session that can use the Bundle. Null or an empty string clears them.
      *
@@ -52,6 +71,20 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun instructions(): Optional<String> = body.instructions()
+
+    /**
+     * Returns the raw JSON value of [description].
+     *
+     * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _description(): JsonField<String> = body._description()
+
+    /**
+     * Returns the raw JSON value of [displayName].
+     *
+     * Unlike [displayName], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _displayName(): JsonField<String> = body._displayName()
 
     /**
      * Returns the raw JSON value of [instructions].
@@ -134,9 +167,44 @@ private constructor(
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
+         * - [description]
+         * - [displayName]
          * - [instructions]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
+
+        /**
+         * What the Bundle is for, up to 2,000 bytes (UTF-8). Leading and trailing white space is
+         * removed. Null or blank clears it.
+         */
+        fun description(description: String?) = apply { body.description(description) }
+
+        /** Alias for calling [Builder.description] with `description.orElse(null)`. */
+        fun description(description: Optional<String>) = description(description.getOrNull())
+
+        /**
+         * Sets [Builder.description] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.description] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun description(description: JsonField<String>) = apply { body.description(description) }
+
+        /**
+         * The Bundle's name: a single line of up to 200 bytes (UTF-8) that is not blank. Another
+         * Bundle can have the same name.
+         */
+        fun displayName(displayName: String) = apply { body.displayName(displayName) }
+
+        /**
+         * Sets [Builder.displayName] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.displayName] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun displayName(displayName: JsonField<String>) = apply { body.displayName(displayName) }
 
         /**
          * Instructions for Claude, up to 10,000 bytes (UTF-8), added to the instructions of every
@@ -327,16 +395,42 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val description: JsonField<String>,
+        private val displayName: JsonField<String>,
         private val instructions: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
+            @JsonProperty("description")
+            @ExcludeMissing
+            description: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("display_name")
+            @ExcludeMissing
+            displayName: JsonField<String> = JsonMissing.of(),
             @JsonProperty("instructions")
             @ExcludeMissing
-            instructions: JsonField<String> = JsonMissing.of()
-        ) : this(instructions, mutableMapOf())
+            instructions: JsonField<String> = JsonMissing.of(),
+        ) : this(description, displayName, instructions, mutableMapOf())
+
+        /**
+         * What the Bundle is for, up to 2,000 bytes (UTF-8). Leading and trailing white space is
+         * removed. Null or blank clears it.
+         *
+         * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun description(): Optional<String> = description.getOptional("description")
+
+        /**
+         * The Bundle's name: a single line of up to 200 bytes (UTF-8) that is not blank. Another
+         * Bundle can have the same name.
+         *
+         * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun displayName(): Optional<String> = displayName.getOptional("display_name")
 
         /**
          * Instructions for Claude, up to 10,000 bytes (UTF-8), added to the instructions of every
@@ -346,6 +440,24 @@ private constructor(
          *   the server responded with an unexpected value).
          */
         fun instructions(): Optional<String> = instructions.getOptional("instructions")
+
+        /**
+         * Returns the raw JSON value of [description].
+         *
+         * Unlike [description], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("description")
+        @ExcludeMissing
+        fun _description(): JsonField<String> = description
+
+        /**
+         * Returns the raw JSON value of [displayName].
+         *
+         * Unlike [displayName], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("display_name")
+        @ExcludeMissing
+        fun _displayName(): JsonField<String> = displayName
 
         /**
          * Returns the raw JSON value of [instructions].
@@ -378,13 +490,54 @@ private constructor(
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
+            private var description: JsonField<String> = JsonMissing.of()
+            private var displayName: JsonField<String> = JsonMissing.of()
             private var instructions: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
+                description = body.description
+                displayName = body.displayName
                 instructions = body.instructions
                 additionalProperties = body.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * What the Bundle is for, up to 2,000 bytes (UTF-8). Leading and trailing white space
+             * is removed. Null or blank clears it.
+             */
+            fun description(description: String?) = description(JsonField.ofNullable(description))
+
+            /** Alias for calling [Builder.description] with `description.orElse(null)`. */
+            fun description(description: Optional<String>) = description(description.getOrNull())
+
+            /**
+             * Sets [Builder.description] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.description] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun description(description: JsonField<String>) = apply {
+                this.description = description
+            }
+
+            /**
+             * The Bundle's name: a single line of up to 200 bytes (UTF-8) that is not blank.
+             * Another Bundle can have the same name.
+             */
+            fun displayName(displayName: String) = displayName(JsonField.of(displayName))
+
+            /**
+             * Sets [Builder.displayName] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.displayName] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun displayName(displayName: JsonField<String>) = apply {
+                this.displayName = displayName
             }
 
             /**
@@ -433,7 +586,8 @@ private constructor(
              *
              * Further updates to this [Builder] will not mutate the returned instance.
              */
-            fun build(): Body = Body(instructions, additionalProperties.toMutableMap())
+            fun build(): Body =
+                Body(description, displayName, instructions, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
@@ -452,6 +606,8 @@ private constructor(
                 return@apply
             }
 
+            description()
+            displayName()
             instructions()
             validated = true
         }
@@ -471,7 +627,10 @@ private constructor(
          * Used for best match union deserialization.
          */
         @JvmSynthetic
-        internal fun validity(): Int = (if (instructions.asKnown().isPresent) 1 else 0)
+        internal fun validity(): Int =
+            (if (description.asKnown().isPresent) 1 else 0) +
+                (if (displayName.asKnown().isPresent) 1 else 0) +
+                (if (instructions.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -479,16 +638,20 @@ private constructor(
             }
 
             return other is Body &&
+                description == other.description &&
+                displayName == other.displayName &&
                 instructions == other.instructions &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(instructions, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(description, displayName, instructions, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{instructions=$instructions, additionalProperties=$additionalProperties}"
+            "Body{description=$description, displayName=$displayName, instructions=$instructions, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -48,6 +48,7 @@ import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSet
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSettingsHistoryLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
@@ -5314,50 +5315,22 @@ internal class ErrorDetailsTest {
     }
 
     @Test
-    fun ofBundleAttachmentNotSupported() {
-        val bundleAttachmentNotSupported =
-            BetaBundleAttachmentNotSupportedErrorDetails.builder().build()
+    fun ofBundleLimitExceeded() {
+        val bundleLimitExceeded = BetaBundleLimitExceededErrorDetails.builder().build()
 
-        val errorDetails = ErrorDetails.ofBundleAttachmentNotSupported(bundleAttachmentNotSupported)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(
-                mapOf("bundleAttachmentNotSupported" to Optional.of(bundleAttachmentNotSupported))
-            )
-    }
-
-    @Test
-    fun ofBundleAttachmentNotSupportedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofBundleAttachmentNotSupported(
-                BetaBundleAttachmentNotSupportedErrorDetails.builder().build()
-            )
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofBundleOnCall() {
-        val bundleOnCall = BetaBundleOnCallErrorDetails.builder().build()
-
-        val errorDetails = ErrorDetails.ofBundleOnCall(bundleOnCall)
+        val errorDetails = ErrorDetails.ofBundleLimitExceeded(bundleLimitExceeded)
 
         assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("bundleOnCall" to Optional.of(bundleOnCall)))
+            .isEqualTo(mapOf("bundleLimitExceeded" to Optional.of(bundleLimitExceeded)))
     }
 
     @Test
-    fun ofBundleOnCallRoundtrip() {
+    fun ofBundleLimitExceededRoundtrip() {
         val jsonMapper = jsonMapper()
         val errorDetails =
-            ErrorDetails.ofBundleOnCall(BetaBundleOnCallErrorDetails.builder().build())
+            ErrorDetails.ofBundleLimitExceeded(
+                BetaBundleLimitExceededErrorDetails.builder().build()
+            )
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -5421,6 +5394,88 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofRemoteSessionsNotEnabled() {
+        val remoteSessionsNotEnabled = BetaRemoteSessionsNotEnabledErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofRemoteSessionsNotEnabled(remoteSessionsNotEnabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("remoteSessionsNotEnabled" to Optional.of(remoteSessionsNotEnabled)))
+    }
+
+    @Test
+    fun ofRemoteSessionsNotEnabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofRemoteSessionsNotEnabled(
+                BetaRemoteSessionsNotEnabledErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofBundleAttachmentNotSupported() {
+        val bundleAttachmentNotSupported =
+            BetaBundleAttachmentNotSupportedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofBundleAttachmentNotSupported(bundleAttachmentNotSupported)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf("bundleAttachmentNotSupported" to Optional.of(bundleAttachmentNotSupported))
+            )
+    }
+
+    @Test
+    fun ofBundleAttachmentNotSupportedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofBundleAttachmentNotSupported(
+                BetaBundleAttachmentNotSupportedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofBundleOnCall() {
+        val bundleOnCall = BetaBundleOnCallErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofBundleOnCall(bundleOnCall)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("bundleOnCall" to Optional.of(bundleOnCall)))
+    }
+
+    @Test
+    fun ofBundleOnCallRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofBundleOnCall(BetaBundleOnCallErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofPluginLimitExceeded() {
         val pluginLimitExceeded = BetaPluginLimitExceededErrorDetails.builder().build()
 
@@ -5464,33 +5519,6 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofPluginNotAvailable(
                 BetaPluginNotAvailableErrorDetails.builder().addPluginId("string").build()
-            )
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
-    fun ofRemoteSessionsNotEnabled() {
-        val remoteSessionsNotEnabled = BetaRemoteSessionsNotEnabledErrorDetails.builder().build()
-
-        val errorDetails = ErrorDetails.ofRemoteSessionsNotEnabled(remoteSessionsNotEnabled)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("remoteSessionsNotEnabled" to Optional.of(remoteSessionsNotEnabled)))
-    }
-
-    @Test
-    fun ofRemoteSessionsNotEnabledRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofRemoteSessionsNotEnabled(
-                BetaRemoteSessionsNotEnabledErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -5921,13 +5949,14 @@ internal class ErrorDetailsTest {
                     errorDetails.slackChannelSetUpEnvironmentNotFound(),
                 "slackChannelSetUpSettingsConflict" to
                     errorDetails.slackChannelSetUpSettingsConflict(),
-                "bundleAttachmentNotSupported" to errorDetails.bundleAttachmentNotSupported(),
-                "bundleOnCall" to errorDetails.bundleOnCall(),
+                "bundleLimitExceeded" to errorDetails.bundleLimitExceeded(),
                 "cmekNotRuledOut" to errorDetails.cmekNotRuledOut(),
                 "cmekOperationUnsupported" to errorDetails.cmekOperationUnsupported(),
+                "remoteSessionsNotEnabled" to errorDetails.remoteSessionsNotEnabled(),
+                "bundleAttachmentNotSupported" to errorDetails.bundleAttachmentNotSupported(),
+                "bundleOnCall" to errorDetails.bundleOnCall(),
                 "pluginLimitExceeded" to errorDetails.pluginLimitExceeded(),
                 "pluginNotAvailable" to errorDetails.pluginNotAvailable(),
-                "remoteSessionsNotEnabled" to errorDetails.remoteSessionsNotEnabled(),
                 "repositoryLimitExceeded" to errorDetails.repositoryLimitExceeded(),
                 "repositoryNotAvailable" to errorDetails.repositoryNotAvailable(),
                 "repositoryReadOnly" to errorDetails.repositoryReadOnly(),

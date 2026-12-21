@@ -18,6 +18,7 @@ import com.anthropic.core.http.parseable
 import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepare
 import com.anthropic.models.beta.organization.claudetag.bundles.BetaClaudeTagBundle
+import com.anthropic.models.beta.organization.claudetag.bundles.BundleCreateParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPage
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPageResponse
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
@@ -59,6 +60,13 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
     override fun repositories(): RepositoryService = repositories
 
     override fun targets(): TargetService = targets
+
+    override fun create(
+        params: BundleCreateParams,
+        requestOptions: RequestOptions,
+    ): BetaClaudeTagBundle =
+        // post /v1/organizations/claude_tag/bundles
+        withRawResponse.createCall(params, requestOptions).read()
 
     override fun retrieve(
         params: BundleRetrieveParams,
@@ -108,6 +116,52 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun repositories(): RepositoryService.WithRawResponse = repositories
 
         override fun targets(): TargetService.WithRawResponse = targets
+
+        private val createHandler: Handler<BetaClaudeTagBundle> =
+            jsonHandler<BetaClaudeTagBundle>(clientOptions.jsonMapper)
+
+        override fun create(
+            params: BundleCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<BetaClaudeTagBundle> = createCall(params, requestOptions).send()
+
+        @JvmSynthetic
+        internal fun createCall(
+            params: BundleCreateParams,
+            requestOptions: RequestOptions,
+        ): HttpCall<BetaClaudeTagBundle> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("v1", "organizations", "claude_tag", "bundles")
+                    .putAllHeaders(DEFAULT_HEADERS)
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions =
+                requestOptions
+                    .applyDefaults(RequestOptions.from(clientOptions))
+                    .withQualifiers(mapOf("beta" to "true"))
+            val client = ApiCallClient(clientOptions, params)
+            return HttpCall(client, request, requestOptions) { response ->
+                errorHandler.handle(response).parseable {
+                    response
+                        .use { createHandler.handle(it) }
+                        .also {
+                            if (requestOptions.responseValidation().get()) {
+                                it.validate()
+                            }
+                        }
+                        .also {
+                            client.recordCreatedId(
+                                "anthropic.organization.claude_tag.bundle.id",
+                                it._id(),
+                            )
+                        }
+                }
+            }
+        }
 
         private val retrieveHandler: Handler<BetaClaudeTagBundle> =
             jsonHandler<BetaClaudeTagBundle>(clientOptions.jsonMapper)

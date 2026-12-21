@@ -103,6 +103,7 @@ import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSet
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSettingsHistoryLimitExceededException
 import com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
 import com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedException
+import com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededException
 import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallException
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledException
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedException
@@ -477,6 +478,14 @@ private val errorCodeExceptions:
         (400 to "bundle_attachment_not_supported") to
             { headers, body, path ->
                 BetaBundleAttachmentNotSupportedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "bundle_limit_exceeded") to
+            { headers, body, path ->
+                BetaBundleLimitExceededException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

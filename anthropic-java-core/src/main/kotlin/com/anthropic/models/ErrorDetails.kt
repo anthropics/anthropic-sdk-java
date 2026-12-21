@@ -54,6 +54,7 @@ import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSet
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSettingsHistoryLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
@@ -412,13 +413,14 @@ private constructor(
     private val slackChannelSetUpSettingsConflict:
         BetaSlackChannelSetUpSettingsConflictErrorDetails? =
         null,
-    private val bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails? = null,
-    private val bundleOnCall: BetaBundleOnCallErrorDetails? = null,
+    private val bundleLimitExceeded: BetaBundleLimitExceededErrorDetails? = null,
     private val cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails? = null,
     private val cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails? = null,
+    private val remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails? = null,
+    private val bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails? = null,
+    private val bundleOnCall: BetaBundleOnCallErrorDetails? = null,
     private val pluginLimitExceeded: BetaPluginLimitExceededErrorDetails? = null,
     private val pluginNotAvailable: BetaPluginNotAvailableErrorDetails? = null,
-    private val remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails? = null,
     private val repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails? = null,
     private val repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails? = null,
     private val repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails? = null,
@@ -625,13 +627,14 @@ private constructor(
                 ErrorCode.SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
             slackChannelSetUpSettingsConflict != null ->
                 ErrorCode.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-            bundleAttachmentNotSupported != null -> ErrorCode.BUNDLE_ATTACHMENT_NOT_SUPPORTED
-            bundleOnCall != null -> ErrorCode.BUNDLE_ON_CALL
+            bundleLimitExceeded != null -> ErrorCode.BUNDLE_LIMIT_EXCEEDED
             cmekNotRuledOut != null -> ErrorCode.CMEK_NOT_RULED_OUT
             cmekOperationUnsupported != null -> ErrorCode.CMEK_OPERATION_UNSUPPORTED
+            remoteSessionsNotEnabled != null -> ErrorCode.REMOTE_SESSIONS_NOT_ENABLED
+            bundleAttachmentNotSupported != null -> ErrorCode.BUNDLE_ATTACHMENT_NOT_SUPPORTED
+            bundleOnCall != null -> ErrorCode.BUNDLE_ON_CALL
             pluginLimitExceeded != null -> ErrorCode.PLUGIN_LIMIT_EXCEEDED
             pluginNotAvailable != null -> ErrorCode.PLUGIN_NOT_AVAILABLE
-            remoteSessionsNotEnabled != null -> ErrorCode.REMOTE_SESSIONS_NOT_ENABLED
             repositoryLimitExceeded != null -> ErrorCode.REPOSITORY_LIMIT_EXCEEDED
             repositoryNotAvailable != null -> ErrorCode.REPOSITORY_NOT_AVAILABLE
             repositoryReadOnly != null -> ErrorCode.REPOSITORY_READ_ONLY
@@ -823,13 +826,14 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
@@ -1020,13 +1024,14 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
@@ -1217,13 +1222,14 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
@@ -1414,13 +1420,14 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
@@ -1614,13 +1621,14 @@ private constructor(
                 Optional.of(slackChannelSetUpEnvironmentNotFound.slackChannelId())
             slackChannelSetUpSettingsConflict != null ->
                 Optional.of(slackChannelSetUpSettingsConflict.slackChannelId())
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
@@ -1811,13 +1819,14 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.of(repositoryNotAvailable.repositories())
             repositoryReadOnly != null -> Optional.of(repositoryReadOnly.repositories())
@@ -3014,15 +3023,9 @@ private constructor(
         Optional<BetaSlackChannelSetUpSettingsConflictErrorDetails> =
         Optional.ofNullable(slackChannelSetUpSettingsConflict)
 
-    /**
-     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
-     * only in claude.ai.
-     */
-    fun bundleAttachmentNotSupported(): Optional<BetaBundleAttachmentNotSupportedErrorDetails> =
-        Optional.ofNullable(bundleAttachmentNotSupported)
-
-    /** This Bundle is managed in claude.ai and can't be changed through the API. */
-    fun bundleOnCall(): Optional<BetaBundleOnCallErrorDetails> = Optional.ofNullable(bundleOnCall)
+    /** The organization has reached the limit on Bundles. */
+    fun bundleLimitExceeded(): Optional<BetaBundleLimitExceededErrorDetails> =
+        Optional.ofNullable(bundleLimitExceeded)
 
     /**
      * The request is not supported for an organization that may use customer-managed encryption
@@ -3037,6 +3040,20 @@ private constructor(
     fun cmekOperationUnsupported(): Optional<BetaCmekOperationUnsupportedErrorDetails> =
         Optional.ofNullable(cmekOperationUnsupported)
 
+    /** Remote sessions are not enabled for the organization. */
+    fun remoteSessionsNotEnabled(): Optional<BetaRemoteSessionsNotEnabledErrorDetails> =
+        Optional.ofNullable(remoteSessionsNotEnabled)
+
+    /**
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
+     */
+    fun bundleAttachmentNotSupported(): Optional<BetaBundleAttachmentNotSupportedErrorDetails> =
+        Optional.ofNullable(bundleAttachmentNotSupported)
+
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
+    fun bundleOnCall(): Optional<BetaBundleOnCallErrorDetails> = Optional.ofNullable(bundleOnCall)
+
     /** The update adds an entry, and the list would hold more distinct entries than the limit. */
     fun pluginLimitExceeded(): Optional<BetaPluginLimitExceededErrorDetails> =
         Optional.ofNullable(pluginLimitExceeded)
@@ -3044,10 +3061,6 @@ private constructor(
     /** The update adds a Plugin that is not available to the organization. */
     fun pluginNotAvailable(): Optional<BetaPluginNotAvailableErrorDetails> =
         Optional.ofNullable(pluginNotAvailable)
-
-    /** Remote sessions are not enabled for the organization. */
-    fun remoteSessionsNotEnabled(): Optional<BetaRemoteSessionsNotEnabledErrorDetails> =
-        Optional.ofNullable(remoteSessionsNotEnabled)
 
     /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
     fun repositoryLimitExceeded(): Optional<BetaRepositoryLimitExceededErrorDetails> =
@@ -3442,19 +3455,21 @@ private constructor(
 
     fun isSlackChannelSetUpSettingsConflict(): Boolean = slackChannelSetUpSettingsConflict != null
 
-    fun isBundleAttachmentNotSupported(): Boolean = bundleAttachmentNotSupported != null
-
-    fun isBundleOnCall(): Boolean = bundleOnCall != null
+    fun isBundleLimitExceeded(): Boolean = bundleLimitExceeded != null
 
     fun isCmekNotRuledOut(): Boolean = cmekNotRuledOut != null
 
     fun isCmekOperationUnsupported(): Boolean = cmekOperationUnsupported != null
 
+    fun isRemoteSessionsNotEnabled(): Boolean = remoteSessionsNotEnabled != null
+
+    fun isBundleAttachmentNotSupported(): Boolean = bundleAttachmentNotSupported != null
+
+    fun isBundleOnCall(): Boolean = bundleOnCall != null
+
     fun isPluginLimitExceeded(): Boolean = pluginLimitExceeded != null
 
     fun isPluginNotAvailable(): Boolean = pluginNotAvailable != null
-
-    fun isRemoteSessionsNotEnabled(): Boolean = remoteSessionsNotEnabled != null
 
     fun isRepositoryLimitExceeded(): Boolean = repositoryLimitExceeded != null
 
@@ -4645,15 +4660,9 @@ private constructor(
     fun asSlackChannelSetUpSettingsConflict(): BetaSlackChannelSetUpSettingsConflictErrorDetails =
         slackChannelSetUpSettingsConflict.getOrThrow("slackChannelSetUpSettingsConflict")
 
-    /**
-     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
-     * only in claude.ai.
-     */
-    fun asBundleAttachmentNotSupported(): BetaBundleAttachmentNotSupportedErrorDetails =
-        bundleAttachmentNotSupported.getOrThrow("bundleAttachmentNotSupported")
-
-    /** This Bundle is managed in claude.ai and can't be changed through the API. */
-    fun asBundleOnCall(): BetaBundleOnCallErrorDetails = bundleOnCall.getOrThrow("bundleOnCall")
+    /** The organization has reached the limit on Bundles. */
+    fun asBundleLimitExceeded(): BetaBundleLimitExceededErrorDetails =
+        bundleLimitExceeded.getOrThrow("bundleLimitExceeded")
 
     /**
      * The request is not supported for an organization that may use customer-managed encryption
@@ -4668,6 +4677,20 @@ private constructor(
     fun asCmekOperationUnsupported(): BetaCmekOperationUnsupportedErrorDetails =
         cmekOperationUnsupported.getOrThrow("cmekOperationUnsupported")
 
+    /** Remote sessions are not enabled for the organization. */
+    fun asRemoteSessionsNotEnabled(): BetaRemoteSessionsNotEnabledErrorDetails =
+        remoteSessionsNotEnabled.getOrThrow("remoteSessionsNotEnabled")
+
+    /**
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
+     */
+    fun asBundleAttachmentNotSupported(): BetaBundleAttachmentNotSupportedErrorDetails =
+        bundleAttachmentNotSupported.getOrThrow("bundleAttachmentNotSupported")
+
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
+    fun asBundleOnCall(): BetaBundleOnCallErrorDetails = bundleOnCall.getOrThrow("bundleOnCall")
+
     /** The update adds an entry, and the list would hold more distinct entries than the limit. */
     fun asPluginLimitExceeded(): BetaPluginLimitExceededErrorDetails =
         pluginLimitExceeded.getOrThrow("pluginLimitExceeded")
@@ -4675,10 +4698,6 @@ private constructor(
     /** The update adds a Plugin that is not available to the organization. */
     fun asPluginNotAvailable(): BetaPluginNotAvailableErrorDetails =
         pluginNotAvailable.getOrThrow("pluginNotAvailable")
-
-    /** Remote sessions are not enabled for the organization. */
-    fun asRemoteSessionsNotEnabled(): BetaRemoteSessionsNotEnabledErrorDetails =
-        remoteSessionsNotEnabled.getOrThrow("remoteSessionsNotEnabled")
 
     /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
     fun asRepositoryLimitExceeded(): BetaRepositoryLimitExceededErrorDetails =
@@ -5050,16 +5069,17 @@ private constructor(
                 )
             slackChannelSetUpSettingsConflict != null ->
                 visitor.visitSlackChannelSetUpSettingsConflict(slackChannelSetUpSettingsConflict)
-            bundleAttachmentNotSupported != null ->
-                visitor.visitBundleAttachmentNotSupported(bundleAttachmentNotSupported)
-            bundleOnCall != null -> visitor.visitBundleOnCall(bundleOnCall)
+            bundleLimitExceeded != null -> visitor.visitBundleLimitExceeded(bundleLimitExceeded)
             cmekNotRuledOut != null -> visitor.visitCmekNotRuledOut(cmekNotRuledOut)
             cmekOperationUnsupported != null ->
                 visitor.visitCmekOperationUnsupported(cmekOperationUnsupported)
-            pluginLimitExceeded != null -> visitor.visitPluginLimitExceeded(pluginLimitExceeded)
-            pluginNotAvailable != null -> visitor.visitPluginNotAvailable(pluginNotAvailable)
             remoteSessionsNotEnabled != null ->
                 visitor.visitRemoteSessionsNotEnabled(remoteSessionsNotEnabled)
+            bundleAttachmentNotSupported != null ->
+                visitor.visitBundleAttachmentNotSupported(bundleAttachmentNotSupported)
+            bundleOnCall != null -> visitor.visitBundleOnCall(bundleOnCall)
+            pluginLimitExceeded != null -> visitor.visitPluginLimitExceeded(pluginLimitExceeded)
+            pluginNotAvailable != null -> visitor.visitPluginNotAvailable(pluginNotAvailable)
             repositoryLimitExceeded != null ->
                 visitor.visitRepositoryLimitExceeded(repositoryLimitExceeded)
             repositoryNotAvailable != null ->
@@ -5276,13 +5296,14 @@ private constructor(
                 slackChannelSetUpEnvironmentNotFound.validate()
             slackChannelSetUpSettingsConflict != null ->
                 slackChannelSetUpSettingsConflict.validate()
-            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validate()
-            bundleOnCall != null -> bundleOnCall.validate()
+            bundleLimitExceeded != null -> bundleLimitExceeded.validate()
             cmekNotRuledOut != null -> cmekNotRuledOut.validate()
             cmekOperationUnsupported != null -> cmekOperationUnsupported.validate()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validate()
+            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validate()
+            bundleOnCall != null -> bundleOnCall.validate()
             pluginLimitExceeded != null -> pluginLimitExceeded.validate()
             pluginNotAvailable != null -> pluginNotAvailable.validate()
-            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validate()
             repositoryLimitExceeded != null -> repositoryLimitExceeded.validate()
             repositoryNotAvailable != null -> repositoryNotAvailable.validate()
             repositoryReadOnly != null -> repositoryReadOnly.validate()
@@ -5499,13 +5520,14 @@ private constructor(
                 slackChannelSetUpEnvironmentNotFound.validity()
             slackChannelSetUpSettingsConflict != null ->
                 slackChannelSetUpSettingsConflict.validity()
-            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validity()
-            bundleOnCall != null -> bundleOnCall.validity()
+            bundleLimitExceeded != null -> bundleLimitExceeded.validity()
             cmekNotRuledOut != null -> cmekNotRuledOut.validity()
             cmekOperationUnsupported != null -> cmekOperationUnsupported.validity()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validity()
+            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validity()
+            bundleOnCall != null -> bundleOnCall.validity()
             pluginLimitExceeded != null -> pluginLimitExceeded.validity()
             pluginNotAvailable != null -> pluginNotAvailable.validity()
-            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validity()
             repositoryLimitExceeded != null -> repositoryLimitExceeded.validity()
             repositoryNotAvailable != null -> repositoryNotAvailable.validity()
             repositoryReadOnly != null -> repositoryReadOnly.validity()
@@ -5702,13 +5724,14 @@ private constructor(
             environmentNotFound == other.environmentNotFound &&
             slackChannelSetUpEnvironmentNotFound == other.slackChannelSetUpEnvironmentNotFound &&
             slackChannelSetUpSettingsConflict == other.slackChannelSetUpSettingsConflict &&
-            bundleAttachmentNotSupported == other.bundleAttachmentNotSupported &&
-            bundleOnCall == other.bundleOnCall &&
+            bundleLimitExceeded == other.bundleLimitExceeded &&
             cmekNotRuledOut == other.cmekNotRuledOut &&
             cmekOperationUnsupported == other.cmekOperationUnsupported &&
+            remoteSessionsNotEnabled == other.remoteSessionsNotEnabled &&
+            bundleAttachmentNotSupported == other.bundleAttachmentNotSupported &&
+            bundleOnCall == other.bundleOnCall &&
             pluginLimitExceeded == other.pluginLimitExceeded &&
             pluginNotAvailable == other.pluginNotAvailable &&
-            remoteSessionsNotEnabled == other.remoteSessionsNotEnabled &&
             repositoryLimitExceeded == other.repositoryLimitExceeded &&
             repositoryNotAvailable == other.repositoryNotAvailable &&
             repositoryReadOnly == other.repositoryReadOnly &&
@@ -5898,13 +5921,14 @@ private constructor(
             environmentNotFound,
             slackChannelSetUpEnvironmentNotFound,
             slackChannelSetUpSettingsConflict,
-            bundleAttachmentNotSupported,
-            bundleOnCall,
+            bundleLimitExceeded,
             cmekNotRuledOut,
             cmekOperationUnsupported,
+            remoteSessionsNotEnabled,
+            bundleAttachmentNotSupported,
+            bundleOnCall,
             pluginLimitExceeded,
             pluginNotAvailable,
-            remoteSessionsNotEnabled,
             repositoryLimitExceeded,
             repositoryNotAvailable,
             repositoryReadOnly,
@@ -6218,16 +6242,17 @@ private constructor(
                 "ErrorDetails{slackChannelSetUpEnvironmentNotFound=$slackChannelSetUpEnvironmentNotFound}"
             slackChannelSetUpSettingsConflict != null ->
                 "ErrorDetails{slackChannelSetUpSettingsConflict=$slackChannelSetUpSettingsConflict}"
-            bundleAttachmentNotSupported != null ->
-                "ErrorDetails{bundleAttachmentNotSupported=$bundleAttachmentNotSupported}"
-            bundleOnCall != null -> "ErrorDetails{bundleOnCall=$bundleOnCall}"
+            bundleLimitExceeded != null -> "ErrorDetails{bundleLimitExceeded=$bundleLimitExceeded}"
             cmekNotRuledOut != null -> "ErrorDetails{cmekNotRuledOut=$cmekNotRuledOut}"
             cmekOperationUnsupported != null ->
                 "ErrorDetails{cmekOperationUnsupported=$cmekOperationUnsupported}"
-            pluginLimitExceeded != null -> "ErrorDetails{pluginLimitExceeded=$pluginLimitExceeded}"
-            pluginNotAvailable != null -> "ErrorDetails{pluginNotAvailable=$pluginNotAvailable}"
             remoteSessionsNotEnabled != null ->
                 "ErrorDetails{remoteSessionsNotEnabled=$remoteSessionsNotEnabled}"
+            bundleAttachmentNotSupported != null ->
+                "ErrorDetails{bundleAttachmentNotSupported=$bundleAttachmentNotSupported}"
+            bundleOnCall != null -> "ErrorDetails{bundleOnCall=$bundleOnCall}"
+            pluginLimitExceeded != null -> "ErrorDetails{pluginLimitExceeded=$pluginLimitExceeded}"
+            pluginNotAvailable != null -> "ErrorDetails{pluginNotAvailable=$pluginNotAvailable}"
             repositoryLimitExceeded != null ->
                 "ErrorDetails{repositoryLimitExceeded=$repositoryLimitExceeded}"
             repositoryNotAvailable != null ->
@@ -7942,19 +7967,10 @@ private constructor(
                 BetaSlackChannelSetUpSettingsConflictErrorDetails.of(slackChannelId)
             )
 
-        /**
-         * The Bundle has an attachment this API does not support editing, so the Bundle can be
-         * changed only in claude.ai.
-         */
+        /** The organization has reached the limit on Bundles. */
         @JvmStatic
-        fun ofBundleAttachmentNotSupported(
-            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
-        ) = ErrorDetails(bundleAttachmentNotSupported = bundleAttachmentNotSupported)
-
-        /** This Bundle is managed in claude.ai and can't be changed through the API. */
-        @JvmStatic
-        fun ofBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails) =
-            ErrorDetails(bundleOnCall = bundleOnCall)
+        fun ofBundleLimitExceeded(bundleLimitExceeded: BetaBundleLimitExceededErrorDetails) =
+            ErrorDetails(bundleLimitExceeded = bundleLimitExceeded)
 
         /**
          * The request is not supported for an organization that may use customer-managed encryption
@@ -7972,6 +7988,26 @@ private constructor(
         fun ofCmekOperationUnsupported(
             cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
         ) = ErrorDetails(cmekOperationUnsupported = cmekOperationUnsupported)
+
+        /** Remote sessions are not enabled for the organization. */
+        @JvmStatic
+        fun ofRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ) = ErrorDetails(remoteSessionsNotEnabled = remoteSessionsNotEnabled)
+
+        /**
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
+         */
+        @JvmStatic
+        fun ofBundleAttachmentNotSupported(
+            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
+        ) = ErrorDetails(bundleAttachmentNotSupported = bundleAttachmentNotSupported)
+
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
+        @JvmStatic
+        fun ofBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails) =
+            ErrorDetails(bundleOnCall = bundleOnCall)
 
         /**
          * The update adds an entry, and the list would hold more distinct entries than the limit.
@@ -7992,12 +8028,6 @@ private constructor(
         @JvmStatic
         fun ofPluginNotAvailable(pluginIds: List<String>) =
             ofPluginNotAvailable(BetaPluginNotAvailableErrorDetails.of(pluginIds))
-
-        /** Remote sessions are not enabled for the organization. */
-        @JvmStatic
-        fun ofRemoteSessionsNotEnabled(
-            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
-        ) = ErrorDetails(remoteSessionsNotEnabled = remoteSessionsNotEnabled)
 
         /**
          * The update adds an entry, and the request or the Bundle would hold more than the limit.
@@ -9334,16 +9364,8 @@ private constructor(
             slackChannelSetUpSettingsConflict: BetaSlackChannelSetUpSettingsConflictErrorDetails
         ): T
 
-        /**
-         * The Bundle has an attachment this API does not support editing, so the Bundle can be
-         * changed only in claude.ai.
-         */
-        fun visitBundleAttachmentNotSupported(
-            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
-        ): T
-
-        /** This Bundle is managed in claude.ai and can't be changed through the API. */
-        fun visitBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails): T
+        /** The organization has reached the limit on Bundles. */
+        fun visitBundleLimitExceeded(bundleLimitExceeded: BetaBundleLimitExceededErrorDetails): T
 
         /**
          * The request is not supported for an organization that may use customer-managed encryption
@@ -9359,6 +9381,22 @@ private constructor(
             cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
         ): T
 
+        /** Remote sessions are not enabled for the organization. */
+        fun visitRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ): T
+
+        /**
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
+         */
+        fun visitBundleAttachmentNotSupported(
+            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
+        ): T
+
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
+        fun visitBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails): T
+
         /**
          * The update adds an entry, and the list would hold more distinct entries than the limit.
          */
@@ -9366,11 +9404,6 @@ private constructor(
 
         /** The update adds a Plugin that is not available to the organization. */
         fun visitPluginNotAvailable(pluginNotAvailable: BetaPluginNotAvailableErrorDetails): T
-
-        /** Remote sessions are not enabled for the organization. */
-        fun visitRemoteSessionsNotEnabled(
-            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
-        ): T
 
         /**
          * The update adds an entry, and the request or the Bundle would hold more than the limit.
@@ -9962,11 +9995,8 @@ private constructor(
                 "slack_channel_set_up_settings_conflict" -> {
                     return deserializeSlackChannelSetUpSettingsConflict(node, json)
                 }
-                "bundle_attachment_not_supported" -> {
-                    return deserializeBundleAttachmentNotSupported(node, json)
-                }
-                "bundle_on_call" -> {
-                    return deserializeBundleOnCall(node, json)
+                "bundle_limit_exceeded" -> {
+                    return deserializeBundleLimitExceeded(node, json)
                 }
                 "cmek_not_ruled_out" -> {
                     return deserializeCmekNotRuledOut(node, json)
@@ -9974,14 +10004,20 @@ private constructor(
                 "cmek_operation_unsupported" -> {
                     return deserializeCmekOperationUnsupported(node, json)
                 }
+                "remote_sessions_not_enabled" -> {
+                    return deserializeRemoteSessionsNotEnabled(node, json)
+                }
+                "bundle_attachment_not_supported" -> {
+                    return deserializeBundleAttachmentNotSupported(node, json)
+                }
+                "bundle_on_call" -> {
+                    return deserializeBundleOnCall(node, json)
+                }
                 "plugin_limit_exceeded" -> {
                     return deserializePluginLimitExceeded(node, json)
                 }
                 "plugin_not_available" -> {
                     return deserializePluginNotAvailable(node, json)
-                }
-                "remote_sessions_not_enabled" -> {
-                    return deserializeRemoteSessionsNotEnabled(node, json)
                 }
                 "repository_limit_exceeded" -> {
                     return deserializeRepositoryLimitExceeded(node, json)
@@ -11746,6 +11782,42 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeBundleLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaBundleLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(bundleLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekNotRuledOut(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotRuledOutErrorDetails>())?.let {
+                ErrorDetails(cmekNotRuledOut = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekOperationUnsupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekOperationUnsupportedErrorDetails>())
+                ?.let { ErrorDetails(cmekOperationUnsupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRemoteSessionsNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRemoteSessionsNotEnabledErrorDetails>())
+                ?.let { ErrorDetails(remoteSessionsNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeBundleAttachmentNotSupported(
             node: JsonNode,
             json: JsonValue,
@@ -11767,24 +11839,6 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
-        private fun ObjectCodec.deserializeCmekNotRuledOut(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotRuledOutErrorDetails>())?.let {
-                ErrorDetails(cmekNotRuledOut = it, _json = json)
-            } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeCmekOperationUnsupported(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaCmekOperationUnsupportedErrorDetails>())
-                ?.let { ErrorDetails(cmekOperationUnsupported = it, _json = json) }
-                ?: ErrorDetails(_json = json)
-        }
-
         private fun ObjectCodec.deserializePluginLimitExceeded(
             node: JsonNode,
             json: JsonValue,
@@ -11801,15 +11855,6 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<BetaPluginNotAvailableErrorDetails>())?.let {
                 ErrorDetails(pluginNotAvailable = it, _json = json)
             } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeRemoteSessionsNotEnabled(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaRemoteSessionsNotEnabledErrorDetails>())
-                ?.let { ErrorDetails(remoteSessionsNotEnabled = it, _json = json) }
-                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeRepositoryLimitExceeded(
@@ -12181,17 +12226,19 @@ private constructor(
                     generator.writeObject(value.slackChannelSetUpEnvironmentNotFound)
                 value.slackChannelSetUpSettingsConflict != null ->
                     generator.writeObject(value.slackChannelSetUpSettingsConflict)
-                value.bundleAttachmentNotSupported != null ->
-                    generator.writeObject(value.bundleAttachmentNotSupported)
-                value.bundleOnCall != null -> generator.writeObject(value.bundleOnCall)
+                value.bundleLimitExceeded != null ->
+                    generator.writeObject(value.bundleLimitExceeded)
                 value.cmekNotRuledOut != null -> generator.writeObject(value.cmekNotRuledOut)
                 value.cmekOperationUnsupported != null ->
                     generator.writeObject(value.cmekOperationUnsupported)
+                value.remoteSessionsNotEnabled != null ->
+                    generator.writeObject(value.remoteSessionsNotEnabled)
+                value.bundleAttachmentNotSupported != null ->
+                    generator.writeObject(value.bundleAttachmentNotSupported)
+                value.bundleOnCall != null -> generator.writeObject(value.bundleOnCall)
                 value.pluginLimitExceeded != null ->
                     generator.writeObject(value.pluginLimitExceeded)
                 value.pluginNotAvailable != null -> generator.writeObject(value.pluginNotAvailable)
-                value.remoteSessionsNotEnabled != null ->
-                    generator.writeObject(value.remoteSessionsNotEnabled)
                 value.repositoryLimitExceeded != null ->
                     generator.writeObject(value.repositoryLimitExceeded)
                 value.repositoryNotAvailable != null ->
@@ -12772,23 +12819,25 @@ private constructor(
             val SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT =
                 ErrorCode(JsonField.of("slack_channel_set_up_settings_conflict"))
 
-            @JvmField
-            val BUNDLE_ATTACHMENT_NOT_SUPPORTED =
-                ErrorCode(JsonField.of("bundle_attachment_not_supported"))
-
-            @JvmField val BUNDLE_ON_CALL = ErrorCode(JsonField.of("bundle_on_call"))
+            @JvmField val BUNDLE_LIMIT_EXCEEDED = ErrorCode(JsonField.of("bundle_limit_exceeded"))
 
             @JvmField val CMEK_NOT_RULED_OUT = ErrorCode(JsonField.of("cmek_not_ruled_out"))
 
             @JvmField
             val CMEK_OPERATION_UNSUPPORTED = ErrorCode(JsonField.of("cmek_operation_unsupported"))
 
+            @JvmField
+            val REMOTE_SESSIONS_NOT_ENABLED = ErrorCode(JsonField.of("remote_sessions_not_enabled"))
+
+            @JvmField
+            val BUNDLE_ATTACHMENT_NOT_SUPPORTED =
+                ErrorCode(JsonField.of("bundle_attachment_not_supported"))
+
+            @JvmField val BUNDLE_ON_CALL = ErrorCode(JsonField.of("bundle_on_call"))
+
             @JvmField val PLUGIN_LIMIT_EXCEEDED = ErrorCode(JsonField.of("plugin_limit_exceeded"))
 
             @JvmField val PLUGIN_NOT_AVAILABLE = ErrorCode(JsonField.of("plugin_not_available"))
-
-            @JvmField
-            val REMOTE_SESSIONS_NOT_ENABLED = ErrorCode(JsonField.of("remote_sessions_not_enabled"))
 
             @JvmField
             val REPOSITORY_LIMIT_EXCEEDED = ErrorCode(JsonField.of("repository_limit_exceeded"))
@@ -12995,13 +13044,14 @@ private constructor(
                         SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
                     "slack_channel_set_up_settings_conflict" ->
                         SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-                    "bundle_attachment_not_supported" -> BUNDLE_ATTACHMENT_NOT_SUPPORTED
-                    "bundle_on_call" -> BUNDLE_ON_CALL
+                    "bundle_limit_exceeded" -> BUNDLE_LIMIT_EXCEEDED
                     "cmek_not_ruled_out" -> CMEK_NOT_RULED_OUT
                     "cmek_operation_unsupported" -> CMEK_OPERATION_UNSUPPORTED
+                    "remote_sessions_not_enabled" -> REMOTE_SESSIONS_NOT_ENABLED
+                    "bundle_attachment_not_supported" -> BUNDLE_ATTACHMENT_NOT_SUPPORTED
+                    "bundle_on_call" -> BUNDLE_ON_CALL
                     "plugin_limit_exceeded" -> PLUGIN_LIMIT_EXCEEDED
                     "plugin_not_available" -> PLUGIN_NOT_AVAILABLE
-                    "remote_sessions_not_enabled" -> REMOTE_SESSIONS_NOT_ENABLED
                     "repository_limit_exceeded" -> REPOSITORY_LIMIT_EXCEEDED
                     "repository_not_available" -> REPOSITORY_NOT_AVAILABLE
                     "repository_read_only" -> REPOSITORY_READ_ONLY
@@ -13198,13 +13248,14 @@ private constructor(
             ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
-            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
-            BUNDLE_ON_CALL,
+            BUNDLE_LIMIT_EXCEEDED,
             CMEK_NOT_RULED_OUT,
             CMEK_OPERATION_UNSUPPORTED,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
+            BUNDLE_ON_CALL,
             PLUGIN_LIMIT_EXCEEDED,
             PLUGIN_NOT_AVAILABLE,
-            REMOTE_SESSIONS_NOT_ENABLED,
             REPOSITORY_LIMIT_EXCEEDED,
             REPOSITORY_NOT_AVAILABLE,
             REPOSITORY_READ_ONLY,
@@ -13402,13 +13453,14 @@ private constructor(
             ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
-            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
-            BUNDLE_ON_CALL,
+            BUNDLE_LIMIT_EXCEEDED,
             CMEK_NOT_RULED_OUT,
             CMEK_OPERATION_UNSUPPORTED,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
+            BUNDLE_ON_CALL,
             PLUGIN_LIMIT_EXCEEDED,
             PLUGIN_NOT_AVAILABLE,
-            REMOTE_SESSIONS_NOT_ENABLED,
             REPOSITORY_LIMIT_EXCEEDED,
             REPOSITORY_NOT_AVAILABLE,
             REPOSITORY_READ_ONLY,
@@ -13618,13 +13670,14 @@ private constructor(
                     Value.SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
                 SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT ->
                     Value.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Value.BUNDLE_ATTACHMENT_NOT_SUPPORTED
-                BUNDLE_ON_CALL -> Value.BUNDLE_ON_CALL
+                BUNDLE_LIMIT_EXCEEDED -> Value.BUNDLE_LIMIT_EXCEEDED
                 CMEK_NOT_RULED_OUT -> Value.CMEK_NOT_RULED_OUT
                 CMEK_OPERATION_UNSUPPORTED -> Value.CMEK_OPERATION_UNSUPPORTED
+                REMOTE_SESSIONS_NOT_ENABLED -> Value.REMOTE_SESSIONS_NOT_ENABLED
+                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Value.BUNDLE_ATTACHMENT_NOT_SUPPORTED
+                BUNDLE_ON_CALL -> Value.BUNDLE_ON_CALL
                 PLUGIN_LIMIT_EXCEEDED -> Value.PLUGIN_LIMIT_EXCEEDED
                 PLUGIN_NOT_AVAILABLE -> Value.PLUGIN_NOT_AVAILABLE
-                REMOTE_SESSIONS_NOT_ENABLED -> Value.REMOTE_SESSIONS_NOT_ENABLED
                 REPOSITORY_LIMIT_EXCEEDED -> Value.REPOSITORY_LIMIT_EXCEEDED
                 REPOSITORY_NOT_AVAILABLE -> Value.REPOSITORY_NOT_AVAILABLE
                 REPOSITORY_READ_ONLY -> Value.REPOSITORY_READ_ONLY
@@ -13833,13 +13886,14 @@ private constructor(
                     Known.SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
                 SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT ->
                     Known.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Known.BUNDLE_ATTACHMENT_NOT_SUPPORTED
-                BUNDLE_ON_CALL -> Known.BUNDLE_ON_CALL
+                BUNDLE_LIMIT_EXCEEDED -> Known.BUNDLE_LIMIT_EXCEEDED
                 CMEK_NOT_RULED_OUT -> Known.CMEK_NOT_RULED_OUT
                 CMEK_OPERATION_UNSUPPORTED -> Known.CMEK_OPERATION_UNSUPPORTED
+                REMOTE_SESSIONS_NOT_ENABLED -> Known.REMOTE_SESSIONS_NOT_ENABLED
+                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Known.BUNDLE_ATTACHMENT_NOT_SUPPORTED
+                BUNDLE_ON_CALL -> Known.BUNDLE_ON_CALL
                 PLUGIN_LIMIT_EXCEEDED -> Known.PLUGIN_LIMIT_EXCEEDED
                 PLUGIN_NOT_AVAILABLE -> Known.PLUGIN_NOT_AVAILABLE
-                REMOTE_SESSIONS_NOT_ENABLED -> Known.REMOTE_SESSIONS_NOT_ENABLED
                 REPOSITORY_LIMIT_EXCEEDED -> Known.REPOSITORY_LIMIT_EXCEEDED
                 REPOSITORY_NOT_AVAILABLE -> Known.REPOSITORY_NOT_AVAILABLE
                 REPOSITORY_READ_ONLY -> Known.REPOSITORY_READ_ONLY
