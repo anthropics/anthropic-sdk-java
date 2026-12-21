@@ -9,6 +9,8 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPageAs
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.async.beta.organization.claudetag.bundles.CredentialServiceAsync
+import com.anthropic.services.async.beta.organization.claudetag.bundles.DomainServiceAsync
 import com.anthropic.services.async.beta.organization.claudetag.bundles.PluginServiceAsync
 import com.anthropic.services.async.beta.organization.claudetag.bundles.RepositoryServiceAsync
 import com.anthropic.services.async.beta.organization.claudetag.bundles.TargetServiceAsync
@@ -32,6 +34,10 @@ interface BundleServiceAsync {
     fun plugins(): PluginServiceAsync
 
     fun repositories(): RepositoryServiceAsync
+
+    fun credentials(): CredentialServiceAsync
+
+    fun domains(): DomainServiceAsync
 
     fun targets(): TargetServiceAsync
 
@@ -63,8 +69,9 @@ interface BundleServiceAsync {
     ): CompletableFuture<BetaClaudeTagBundle>
 
     /**
-     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle
-     * Repositories return its Plugins and repositories.
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins, Get Bundle
+     * Repositories, List Bundle Credentials, and List Bundle Domains return its Plugins,
+     * repositories, credentials (without any secret), and domains.
      *
      * @throws com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
      * @throws
@@ -211,6 +218,10 @@ interface BundleServiceAsync {
         fun plugins(): PluginServiceAsync.WithRawResponse
 
         fun repositories(): RepositoryServiceAsync.WithRawResponse
+
+        fun credentials(): CredentialServiceAsync.WithRawResponse
+
+        fun domains(): DomainServiceAsync.WithRawResponse
 
         fun targets(): TargetServiceAsync.WithRawResponse
 

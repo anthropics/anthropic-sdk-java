@@ -24,6 +24,10 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPageRe
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.CredentialService
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.CredentialServiceImpl
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.DomainService
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.DomainServiceImpl
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.PluginService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.PluginServiceImpl
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.RepositoryService
@@ -48,6 +52,10 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
 
     private val repositories: RepositoryService by lazy { RepositoryServiceImpl(clientOptions) }
 
+    private val credentials: CredentialService by lazy { CredentialServiceImpl(clientOptions) }
+
+    private val domains: DomainService by lazy { DomainServiceImpl(clientOptions) }
+
     private val targets: TargetService by lazy { TargetServiceImpl(clientOptions) }
 
     override fun withRawResponse(): BundleService.WithRawResponse = withRawResponse
@@ -58,6 +66,10 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
     override fun plugins(): PluginService = plugins
 
     override fun repositories(): RepositoryService = repositories
+
+    override fun credentials(): CredentialService = credentials
+
+    override fun domains(): DomainService = domains
 
     override fun targets(): TargetService = targets
 
@@ -100,6 +112,14 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
             RepositoryServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val credentials: CredentialService.WithRawResponse by lazy {
+            CredentialServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val domains: DomainService.WithRawResponse by lazy {
+            DomainServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val targets: TargetService.WithRawResponse by lazy {
             TargetServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -114,6 +134,10 @@ class BundleServiceImpl internal constructor(private val clientOptions: ClientOp
         override fun plugins(): PluginService.WithRawResponse = plugins
 
         override fun repositories(): RepositoryService.WithRawResponse = repositories
+
+        override fun credentials(): CredentialService.WithRawResponse = credentials
+
+        override fun domains(): DomainService.WithRawResponse = domains
 
         override fun targets(): TargetService.WithRawResponse = targets
 

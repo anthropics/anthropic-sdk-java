@@ -5,6 +5,13 @@ import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
 import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
+import com.anthropic.models.beta.BetaCredentialAlreadyExistsErrorDetails
+import com.anthropic.models.beta.BetaCredentialAuthRequiredErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostInUseErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostNotAllowedErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostRestrictedErrorDetails
+import com.anthropic.models.beta.BetaCredentialLimitExceededErrorDetails
+import com.anthropic.models.beta.BetaCredentialReadOnlyErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
@@ -50,8 +57,12 @@ import com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingEr
 import com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagCredentialsNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainAlreadyExistsErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainReadOnlyErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableErrorDetails
@@ -5678,6 +5689,303 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofCredentialAuthRequired() {
+        val credentialAuthRequired = BetaCredentialAuthRequiredErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCredentialAuthRequired(credentialAuthRequired)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("credentialAuthRequired" to Optional.of(credentialAuthRequired)))
+    }
+
+    @Test
+    fun ofCredentialAuthRequiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCredentialAuthRequired(
+                BetaCredentialAuthRequiredErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCredentialHostNotAllowed() {
+        val credentialHostNotAllowed = BetaCredentialHostNotAllowedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCredentialHostNotAllowed(credentialHostNotAllowed)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("credentialHostNotAllowed" to Optional.of(credentialHostNotAllowed)))
+    }
+
+    @Test
+    fun ofCredentialHostNotAllowedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCredentialHostNotAllowed(
+                BetaCredentialHostNotAllowedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCredentialHostRestricted() {
+        val credentialHostRestricted = BetaCredentialHostRestrictedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCredentialHostRestricted(credentialHostRestricted)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("credentialHostRestricted" to Optional.of(credentialHostRestricted)))
+    }
+
+    @Test
+    fun ofCredentialHostRestrictedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCredentialHostRestricted(
+                BetaCredentialHostRestrictedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCredentialLimitExceeded() {
+        val credentialLimitExceeded = BetaCredentialLimitExceededErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCredentialLimitExceeded(credentialLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("credentialLimitExceeded" to Optional.of(credentialLimitExceeded)))
+    }
+
+    @Test
+    fun ofCredentialLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCredentialLimitExceeded(
+                BetaCredentialLimitExceededErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCredentialAlreadyExists() {
+        val credentialAlreadyExists = BetaCredentialAlreadyExistsErrorDetails.of("credential_id")
+
+        val errorDetails = ErrorDetails.ofCredentialAlreadyExists(credentialAlreadyExists)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("credentialAlreadyExists" to Optional.of(credentialAlreadyExists)))
+    }
+
+    @Test
+    fun ofCredentialAlreadyExistsRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCredentialAlreadyExists(
+                BetaCredentialAlreadyExistsErrorDetails.of("credential_id")
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCredentialHostInUse() {
+        val credentialHostInUse = BetaCredentialHostInUseErrorDetails.of("credential_id")
+
+        val errorDetails = ErrorDetails.ofCredentialHostInUse(credentialHostInUse)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("credentialHostInUse" to Optional.of(credentialHostInUse)))
+    }
+
+    @Test
+    fun ofCredentialHostInUseRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCredentialHostInUse(
+                BetaCredentialHostInUseErrorDetails.of("credential_id")
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCredentialReadOnly() {
+        val credentialReadOnly = BetaCredentialReadOnlyErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCredentialReadOnly(credentialReadOnly)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("credentialReadOnly" to Optional.of(credentialReadOnly)))
+    }
+
+    @Test
+    fun ofCredentialReadOnlyRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCredentialReadOnly(BetaCredentialReadOnlyErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofClaudeTagCredentialsNotEnabled() {
+        val claudeTagCredentialsNotEnabled =
+            BetaClaudeTagCredentialsNotEnabledErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofClaudeTagCredentialsNotEnabled(claudeTagCredentialsNotEnabled)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf(
+                    "claudeTagCredentialsNotEnabled" to Optional.of(claudeTagCredentialsNotEnabled)
+                )
+            )
+    }
+
+    @Test
+    fun ofClaudeTagCredentialsNotEnabledRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofClaudeTagCredentialsNotEnabled(
+                BetaClaudeTagCredentialsNotEnabledErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofDomainLimitExceeded() {
+        val domainLimitExceeded = BetaDomainLimitExceededErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofDomainLimitExceeded(domainLimitExceeded)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("domainLimitExceeded" to Optional.of(domainLimitExceeded)))
+    }
+
+    @Test
+    fun ofDomainLimitExceededRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofDomainLimitExceeded(
+                BetaDomainLimitExceededErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofDomainAlreadyExists() {
+        val domainAlreadyExists = BetaDomainAlreadyExistsErrorDetails.of("domain_id")
+
+        val errorDetails = ErrorDetails.ofDomainAlreadyExists(domainAlreadyExists)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("domainAlreadyExists" to Optional.of(domainAlreadyExists)))
+    }
+
+    @Test
+    fun ofDomainAlreadyExistsRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofDomainAlreadyExists(BetaDomainAlreadyExistsErrorDetails.of("domain_id"))
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofDomainReadOnly() {
+        val domainReadOnly = BetaDomainReadOnlyErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofDomainReadOnly(domainReadOnly)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("domainReadOnly" to Optional.of(domainReadOnly)))
+    }
+
+    @Test
+    fun ofDomainReadOnlyRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofDomainReadOnly(BetaDomainReadOnlyErrorDetails.builder().build())
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun unknownVariantCommonProperties() {
         val errorDetails =
             jsonMapper()
@@ -5691,6 +5999,7 @@ internal class ErrorDetailsTest {
                             "ip_range" to "ip_range",
                             "slack_channel_id" to "slack_channel_id",
                             "repositories" to listOf("string"),
+                            "credential_id" to "credential_id",
                         )
                     ),
                     jacksonTypeRef<ErrorDetails>(),
@@ -5705,6 +6014,7 @@ internal class ErrorDetailsTest {
         assertThat(errorDetails.ipRange()).contains("ip_range")
         assertThat(errorDetails.slackChannelId()).contains("slack_channel_id")
         assertThat(errorDetails.repositories().getOrNull()).containsExactly("string")
+        assertThat(errorDetails.credentialId()).contains("credential_id")
 
         val mismatchedErrorDetails =
             jsonMapper()
@@ -5716,6 +6026,7 @@ internal class ErrorDetailsTest {
                             "plugin_version_id" to listOf("invalid"),
                             "ip_range" to listOf("invalid"),
                             "slack_channel_id" to listOf("invalid"),
+                            "credential_id" to listOf("invalid"),
                         )
                     ),
                     jacksonTypeRef<ErrorDetails>(),
@@ -5725,6 +6036,7 @@ internal class ErrorDetailsTest {
         assertThat(mismatchedErrorDetails.pluginVersionId()).isEmpty
         assertThat(mismatchedErrorDetails.ipRange()).isEmpty
         assertThat(mismatchedErrorDetails.slackChannelId()).isEmpty
+        assertThat(mismatchedErrorDetails.credentialId()).isEmpty
     }
 
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
@@ -5749,6 +6061,7 @@ internal class ErrorDetailsTest {
         assertThat(errorDetails.ipRange()).isEmpty
         assertThat(errorDetails.slackChannelId()).isEmpty
         assertThat(errorDetails.repositories()).isEmpty
+        assertThat(errorDetails.credentialId()).isEmpty
     }
 
     private fun presentVariants(errorDetails: ErrorDetails): Map<String, Optional<*>> =
@@ -5962,6 +6275,17 @@ internal class ErrorDetailsTest {
                 "repositoryReadOnly" to errorDetails.repositoryReadOnly(),
                 "repositoryRenamed" to errorDetails.repositoryRenamed(),
                 "repositoryWritable" to errorDetails.repositoryWritable(),
+                "credentialAuthRequired" to errorDetails.credentialAuthRequired(),
+                "credentialHostNotAllowed" to errorDetails.credentialHostNotAllowed(),
+                "credentialHostRestricted" to errorDetails.credentialHostRestricted(),
+                "credentialLimitExceeded" to errorDetails.credentialLimitExceeded(),
+                "credentialAlreadyExists" to errorDetails.credentialAlreadyExists(),
+                "credentialHostInUse" to errorDetails.credentialHostInUse(),
+                "credentialReadOnly" to errorDetails.credentialReadOnly(),
+                "claudeTagCredentialsNotEnabled" to errorDetails.claudeTagCredentialsNotEnabled(),
+                "domainLimitExceeded" to errorDetails.domainLimitExceeded(),
+                "domainAlreadyExists" to errorDetails.domainAlreadyExists(),
+                "domainReadOnly" to errorDetails.domainReadOnly(),
             )
             .filterValues { it.isPresent }
 }

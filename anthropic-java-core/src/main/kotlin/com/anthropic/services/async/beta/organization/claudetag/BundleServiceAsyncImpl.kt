@@ -24,6 +24,10 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPageRe
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.async.beta.organization.claudetag.bundles.CredentialServiceAsync
+import com.anthropic.services.async.beta.organization.claudetag.bundles.CredentialServiceAsyncImpl
+import com.anthropic.services.async.beta.organization.claudetag.bundles.DomainServiceAsync
+import com.anthropic.services.async.beta.organization.claudetag.bundles.DomainServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.claudetag.bundles.PluginServiceAsync
 import com.anthropic.services.async.beta.organization.claudetag.bundles.PluginServiceAsyncImpl
 import com.anthropic.services.async.beta.organization.claudetag.bundles.RepositoryServiceAsync
@@ -51,6 +55,12 @@ class BundleServiceAsyncImpl internal constructor(private val clientOptions: Cli
         RepositoryServiceAsyncImpl(clientOptions)
     }
 
+    private val credentials: CredentialServiceAsync by lazy {
+        CredentialServiceAsyncImpl(clientOptions)
+    }
+
+    private val domains: DomainServiceAsync by lazy { DomainServiceAsyncImpl(clientOptions) }
+
     private val targets: TargetServiceAsync by lazy { TargetServiceAsyncImpl(clientOptions) }
 
     override fun withRawResponse(): BundleServiceAsync.WithRawResponse = withRawResponse
@@ -61,6 +71,10 @@ class BundleServiceAsyncImpl internal constructor(private val clientOptions: Cli
     override fun plugins(): PluginServiceAsync = plugins
 
     override fun repositories(): RepositoryServiceAsync = repositories
+
+    override fun credentials(): CredentialServiceAsync = credentials
+
+    override fun domains(): DomainServiceAsync = domains
 
     override fun targets(): TargetServiceAsync = targets
 
@@ -106,6 +120,14 @@ class BundleServiceAsyncImpl internal constructor(private val clientOptions: Cli
             RepositoryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val credentials: CredentialServiceAsync.WithRawResponse by lazy {
+            CredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val domains: DomainServiceAsync.WithRawResponse by lazy {
+            DomainServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val targets: TargetServiceAsync.WithRawResponse by lazy {
             TargetServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
@@ -120,6 +142,10 @@ class BundleServiceAsyncImpl internal constructor(private val clientOptions: Cli
         override fun plugins(): PluginServiceAsync.WithRawResponse = plugins
 
         override fun repositories(): RepositoryServiceAsync.WithRawResponse = repositories
+
+        override fun credentials(): CredentialServiceAsync.WithRawResponse = credentials
+
+        override fun domains(): DomainServiceAsync.WithRawResponse = domains
 
         override fun targets(): TargetServiceAsync.WithRawResponse = targets
 

@@ -9,6 +9,8 @@ import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPage
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.CredentialService
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.DomainService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.PluginService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.RepositoryService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.TargetService
@@ -32,6 +34,10 @@ interface BundleService {
     fun plugins(): PluginService
 
     fun repositories(): RepositoryService
+
+    fun credentials(): CredentialService
+
+    fun domains(): DomainService
 
     fun targets(): TargetService
 
@@ -63,8 +69,9 @@ interface BundleService {
     ): BetaClaudeTagBundle
 
     /**
-     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle
-     * Repositories return its Plugins and repositories.
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins, Get Bundle
+     * Repositories, List Bundle Credentials, and List Bundle Domains return its Plugins,
+     * repositories, credentials (without any secret), and domains.
      *
      * @throws com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
      * @throws
@@ -197,6 +204,10 @@ interface BundleService {
         fun plugins(): PluginService.WithRawResponse
 
         fun repositories(): RepositoryService.WithRawResponse
+
+        fun credentials(): CredentialService.WithRawResponse
+
+        fun domains(): DomainService.WithRawResponse
 
         fun targets(): TargetService.WithRawResponse
 

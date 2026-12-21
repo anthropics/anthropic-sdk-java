@@ -11,6 +11,13 @@ import com.anthropic.core.getProperty
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
 import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
+import com.anthropic.models.beta.BetaCredentialAlreadyExistsErrorDetails
+import com.anthropic.models.beta.BetaCredentialAuthRequiredErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostInUseErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostNotAllowedErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostRestrictedErrorDetails
+import com.anthropic.models.beta.BetaCredentialLimitExceededErrorDetails
+import com.anthropic.models.beta.BetaCredentialReadOnlyErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
@@ -56,8 +63,12 @@ import com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingEr
 import com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagCredentialsNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainAlreadyExistsErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainReadOnlyErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableErrorDetails
@@ -426,6 +437,18 @@ private constructor(
     private val repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails? = null,
     private val repositoryRenamed: BetaRepositoryRenamedErrorDetails? = null,
     private val repositoryWritable: BetaRepositoryWritableErrorDetails? = null,
+    private val credentialAuthRequired: BetaCredentialAuthRequiredErrorDetails? = null,
+    private val credentialHostNotAllowed: BetaCredentialHostNotAllowedErrorDetails? = null,
+    private val credentialHostRestricted: BetaCredentialHostRestrictedErrorDetails? = null,
+    private val credentialLimitExceeded: BetaCredentialLimitExceededErrorDetails? = null,
+    private val credentialAlreadyExists: BetaCredentialAlreadyExistsErrorDetails? = null,
+    private val credentialHostInUse: BetaCredentialHostInUseErrorDetails? = null,
+    private val credentialReadOnly: BetaCredentialReadOnlyErrorDetails? = null,
+    private val claudeTagCredentialsNotEnabled: BetaClaudeTagCredentialsNotEnabledErrorDetails? =
+        null,
+    private val domainLimitExceeded: BetaDomainLimitExceededErrorDetails? = null,
+    private val domainAlreadyExists: BetaDomainAlreadyExistsErrorDetails? = null,
+    private val domainReadOnly: BetaDomainReadOnlyErrorDetails? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -640,6 +663,17 @@ private constructor(
             repositoryReadOnly != null -> ErrorCode.REPOSITORY_READ_ONLY
             repositoryRenamed != null -> ErrorCode.REPOSITORY_RENAMED
             repositoryWritable != null -> ErrorCode.REPOSITORY_WRITABLE
+            credentialAuthRequired != null -> ErrorCode.CREDENTIAL_AUTH_REQUIRED
+            credentialHostNotAllowed != null -> ErrorCode.CREDENTIAL_HOST_NOT_ALLOWED
+            credentialHostRestricted != null -> ErrorCode.CREDENTIAL_HOST_RESTRICTED
+            credentialLimitExceeded != null -> ErrorCode.CREDENTIAL_LIMIT_EXCEEDED
+            credentialAlreadyExists != null -> ErrorCode.CREDENTIAL_ALREADY_EXISTS
+            credentialHostInUse != null -> ErrorCode.CREDENTIAL_HOST_IN_USE
+            credentialReadOnly != null -> ErrorCode.CREDENTIAL_READ_ONLY
+            claudeTagCredentialsNotEnabled != null -> ErrorCode.CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+            domainLimitExceeded != null -> ErrorCode.DOMAIN_LIMIT_EXCEEDED
+            domainAlreadyExists != null -> ErrorCode.DOMAIN_ALREADY_EXISTS
+            domainReadOnly != null -> ErrorCode.DOMAIN_READ_ONLY
             else ->
                 ErrorCode.of(_json?.asObject()?.getOrNull()?.get("error_code") ?: JsonMissing.of())
         }
@@ -839,6 +873,17 @@ private constructor(
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("paths").asKnown()
         }
 
@@ -1037,6 +1082,17 @@ private constructor(
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_id").asKnown()
         }
 
@@ -1235,6 +1291,17 @@ private constructor(
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_version_id").asKnown()
         }
 
@@ -1433,6 +1500,17 @@ private constructor(
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("ip_range").asKnown()
         }
 
@@ -1634,6 +1712,17 @@ private constructor(
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("slack_channel_id").asKnown()
         }
 
@@ -1832,7 +1921,227 @@ private constructor(
             repositoryReadOnly != null -> Optional.of(repositoryReadOnly.repositories())
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.of(repositoryWritable.repositories())
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("repositories").asKnown()
+        }
+
+    fun credentialId(): Optional<String> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.of(credentialAlreadyExists.credentialId())
+            credentialHostInUse != null -> Optional.of(credentialHostInUse.credentialId())
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
+            else -> _json.getProperty<String>("credential_id").asKnown()
         }
 
     /** The tools available after a message exceed a limit on their number or their size. */
@@ -3088,6 +3397,59 @@ private constructor(
     fun repositoryWritable(): Optional<BetaRepositoryWritableErrorDetails> =
         Optional.ofNullable(repositoryWritable)
 
+    /**
+     * The update lets the credential match a request that it did not match before, or changes a
+     * setting in `auth`, and leaves the secret out.
+     */
+    fun credentialAuthRequired(): Optional<BetaCredentialAuthRequiredErrorDetails> =
+        Optional.ofNullable(credentialAuthRequired)
+
+    /** The request includes a host that no credential may reach. */
+    fun credentialHostNotAllowed(): Optional<BetaCredentialHostNotAllowedErrorDetails> =
+        Optional.ofNullable(credentialHostNotAllowed)
+
+    /**
+     * The organization has a network rule that blocks requests to a host in the request or requires
+     * approval for them.
+     */
+    fun credentialHostRestricted(): Optional<BetaCredentialHostRestrictedErrorDetails> =
+        Optional.ofNullable(credentialHostRestricted)
+
+    /** The Bundle holds as many credentials as it can. Only a create returns this. */
+    fun credentialLimitExceeded(): Optional<BetaCredentialLimitExceededErrorDetails> =
+        Optional.ofNullable(credentialLimitExceeded)
+
+    /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+    fun credentialAlreadyExists(): Optional<BetaCredentialAlreadyExistsErrorDetails> =
+        Optional.ofNullable(credentialAlreadyExists)
+
+    /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+    fun credentialHostInUse(): Optional<BetaCredentialHostInUseErrorDetails> =
+        Optional.ofNullable(credentialHostInUse)
+
+    /** The credential is read-only: it is changed in claude.ai. */
+    fun credentialReadOnly(): Optional<BetaCredentialReadOnlyErrorDetails> =
+        Optional.ofNullable(credentialReadOnly)
+
+    /**
+     * Bundle Credentials are not enabled for the organization. An organization owner can delete the
+     * credential in claude.ai.
+     */
+    fun claudeTagCredentialsNotEnabled(): Optional<BetaClaudeTagCredentialsNotEnabledErrorDetails> =
+        Optional.ofNullable(claudeTagCredentialsNotEnabled)
+
+    /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+    fun domainLimitExceeded(): Optional<BetaDomainLimitExceededErrorDetails> =
+        Optional.ofNullable(domainLimitExceeded)
+
+    /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+    fun domainAlreadyExists(): Optional<BetaDomainAlreadyExistsErrorDetails> =
+        Optional.ofNullable(domainAlreadyExists)
+
+    /** The Bundle Domain is read-only. */
+    fun domainReadOnly(): Optional<BetaDomainReadOnlyErrorDetails> =
+        Optional.ofNullable(domainReadOnly)
+
     fun isAvailableToolsLimitExceeded(): Boolean = availableToolsLimitExceeded != null
 
     fun isClaudeCodeKeyCreatorNotMember(): Boolean = claudeCodeKeyCreatorNotMember != null
@@ -3480,6 +3842,28 @@ private constructor(
     fun isRepositoryRenamed(): Boolean = repositoryRenamed != null
 
     fun isRepositoryWritable(): Boolean = repositoryWritable != null
+
+    fun isCredentialAuthRequired(): Boolean = credentialAuthRequired != null
+
+    fun isCredentialHostNotAllowed(): Boolean = credentialHostNotAllowed != null
+
+    fun isCredentialHostRestricted(): Boolean = credentialHostRestricted != null
+
+    fun isCredentialLimitExceeded(): Boolean = credentialLimitExceeded != null
+
+    fun isCredentialAlreadyExists(): Boolean = credentialAlreadyExists != null
+
+    fun isCredentialHostInUse(): Boolean = credentialHostInUse != null
+
+    fun isCredentialReadOnly(): Boolean = credentialReadOnly != null
+
+    fun isClaudeTagCredentialsNotEnabled(): Boolean = claudeTagCredentialsNotEnabled != null
+
+    fun isDomainLimitExceeded(): Boolean = domainLimitExceeded != null
+
+    fun isDomainAlreadyExists(): Boolean = domainAlreadyExists != null
+
+    fun isDomainReadOnly(): Boolean = domainReadOnly != null
 
     /** The tools available after a message exceed a limit on their number or their size. */
     fun asAvailableToolsLimitExceeded(): AvailableToolsLimitExceededErrorDetails =
@@ -4725,6 +5109,59 @@ private constructor(
     fun asRepositoryWritable(): BetaRepositoryWritableErrorDetails =
         repositoryWritable.getOrThrow("repositoryWritable")
 
+    /**
+     * The update lets the credential match a request that it did not match before, or changes a
+     * setting in `auth`, and leaves the secret out.
+     */
+    fun asCredentialAuthRequired(): BetaCredentialAuthRequiredErrorDetails =
+        credentialAuthRequired.getOrThrow("credentialAuthRequired")
+
+    /** The request includes a host that no credential may reach. */
+    fun asCredentialHostNotAllowed(): BetaCredentialHostNotAllowedErrorDetails =
+        credentialHostNotAllowed.getOrThrow("credentialHostNotAllowed")
+
+    /**
+     * The organization has a network rule that blocks requests to a host in the request or requires
+     * approval for them.
+     */
+    fun asCredentialHostRestricted(): BetaCredentialHostRestrictedErrorDetails =
+        credentialHostRestricted.getOrThrow("credentialHostRestricted")
+
+    /** The Bundle holds as many credentials as it can. Only a create returns this. */
+    fun asCredentialLimitExceeded(): BetaCredentialLimitExceededErrorDetails =
+        credentialLimitExceeded.getOrThrow("credentialLimitExceeded")
+
+    /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+    fun asCredentialAlreadyExists(): BetaCredentialAlreadyExistsErrorDetails =
+        credentialAlreadyExists.getOrThrow("credentialAlreadyExists")
+
+    /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+    fun asCredentialHostInUse(): BetaCredentialHostInUseErrorDetails =
+        credentialHostInUse.getOrThrow("credentialHostInUse")
+
+    /** The credential is read-only: it is changed in claude.ai. */
+    fun asCredentialReadOnly(): BetaCredentialReadOnlyErrorDetails =
+        credentialReadOnly.getOrThrow("credentialReadOnly")
+
+    /**
+     * Bundle Credentials are not enabled for the organization. An organization owner can delete the
+     * credential in claude.ai.
+     */
+    fun asClaudeTagCredentialsNotEnabled(): BetaClaudeTagCredentialsNotEnabledErrorDetails =
+        claudeTagCredentialsNotEnabled.getOrThrow("claudeTagCredentialsNotEnabled")
+
+    /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+    fun asDomainLimitExceeded(): BetaDomainLimitExceededErrorDetails =
+        domainLimitExceeded.getOrThrow("domainLimitExceeded")
+
+    /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+    fun asDomainAlreadyExists(): BetaDomainAlreadyExistsErrorDetails =
+        domainAlreadyExists.getOrThrow("domainAlreadyExists")
+
+    /** The Bundle Domain is read-only. */
+    fun asDomainReadOnly(): BetaDomainReadOnlyErrorDetails =
+        domainReadOnly.getOrThrow("domainReadOnly")
+
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
     /**
@@ -5087,6 +5524,23 @@ private constructor(
             repositoryReadOnly != null -> visitor.visitRepositoryReadOnly(repositoryReadOnly)
             repositoryRenamed != null -> visitor.visitRepositoryRenamed(repositoryRenamed)
             repositoryWritable != null -> visitor.visitRepositoryWritable(repositoryWritable)
+            credentialAuthRequired != null ->
+                visitor.visitCredentialAuthRequired(credentialAuthRequired)
+            credentialHostNotAllowed != null ->
+                visitor.visitCredentialHostNotAllowed(credentialHostNotAllowed)
+            credentialHostRestricted != null ->
+                visitor.visitCredentialHostRestricted(credentialHostRestricted)
+            credentialLimitExceeded != null ->
+                visitor.visitCredentialLimitExceeded(credentialLimitExceeded)
+            credentialAlreadyExists != null ->
+                visitor.visitCredentialAlreadyExists(credentialAlreadyExists)
+            credentialHostInUse != null -> visitor.visitCredentialHostInUse(credentialHostInUse)
+            credentialReadOnly != null -> visitor.visitCredentialReadOnly(credentialReadOnly)
+            claudeTagCredentialsNotEnabled != null ->
+                visitor.visitClaudeTagCredentialsNotEnabled(claudeTagCredentialsNotEnabled)
+            domainLimitExceeded != null -> visitor.visitDomainLimitExceeded(domainLimitExceeded)
+            domainAlreadyExists != null -> visitor.visitDomainAlreadyExists(domainAlreadyExists)
+            domainReadOnly != null -> visitor.visitDomainReadOnly(domainReadOnly)
             else -> visitor.unknown(_json)
         }
 
@@ -5309,6 +5763,17 @@ private constructor(
             repositoryReadOnly != null -> repositoryReadOnly.validate()
             repositoryRenamed != null -> repositoryRenamed.validate()
             repositoryWritable != null -> repositoryWritable.validate()
+            credentialAuthRequired != null -> credentialAuthRequired.validate()
+            credentialHostNotAllowed != null -> credentialHostNotAllowed.validate()
+            credentialHostRestricted != null -> credentialHostRestricted.validate()
+            credentialLimitExceeded != null -> credentialLimitExceeded.validate()
+            credentialAlreadyExists != null -> credentialAlreadyExists.validate()
+            credentialHostInUse != null -> credentialHostInUse.validate()
+            credentialReadOnly != null -> credentialReadOnly.validate()
+            claudeTagCredentialsNotEnabled != null -> claudeTagCredentialsNotEnabled.validate()
+            domainLimitExceeded != null -> domainLimitExceeded.validate()
+            domainAlreadyExists != null -> domainAlreadyExists.validate()
+            domainReadOnly != null -> domainReadOnly.validate()
             else -> throw AnthropicInvalidDataException("Unknown ErrorDetails: $_json")
         }
         validated = true
@@ -5533,6 +5998,17 @@ private constructor(
             repositoryReadOnly != null -> repositoryReadOnly.validity()
             repositoryRenamed != null -> repositoryRenamed.validity()
             repositoryWritable != null -> repositoryWritable.validity()
+            credentialAuthRequired != null -> credentialAuthRequired.validity()
+            credentialHostNotAllowed != null -> credentialHostNotAllowed.validity()
+            credentialHostRestricted != null -> credentialHostRestricted.validity()
+            credentialLimitExceeded != null -> credentialLimitExceeded.validity()
+            credentialAlreadyExists != null -> credentialAlreadyExists.validity()
+            credentialHostInUse != null -> credentialHostInUse.validity()
+            credentialReadOnly != null -> credentialReadOnly.validity()
+            claudeTagCredentialsNotEnabled != null -> claudeTagCredentialsNotEnabled.validity()
+            domainLimitExceeded != null -> domainLimitExceeded.validity()
+            domainAlreadyExists != null -> domainAlreadyExists.validity()
+            domainReadOnly != null -> domainReadOnly.validity()
             else -> 0
         }
 
@@ -5736,7 +6212,18 @@ private constructor(
             repositoryNotAvailable == other.repositoryNotAvailable &&
             repositoryReadOnly == other.repositoryReadOnly &&
             repositoryRenamed == other.repositoryRenamed &&
-            repositoryWritable == other.repositoryWritable
+            repositoryWritable == other.repositoryWritable &&
+            credentialAuthRequired == other.credentialAuthRequired &&
+            credentialHostNotAllowed == other.credentialHostNotAllowed &&
+            credentialHostRestricted == other.credentialHostRestricted &&
+            credentialLimitExceeded == other.credentialLimitExceeded &&
+            credentialAlreadyExists == other.credentialAlreadyExists &&
+            credentialHostInUse == other.credentialHostInUse &&
+            credentialReadOnly == other.credentialReadOnly &&
+            claudeTagCredentialsNotEnabled == other.claudeTagCredentialsNotEnabled &&
+            domainLimitExceeded == other.domainLimitExceeded &&
+            domainAlreadyExists == other.domainAlreadyExists &&
+            domainReadOnly == other.domainReadOnly
     }
 
     override fun hashCode(): Int =
@@ -5934,6 +6421,17 @@ private constructor(
             repositoryReadOnly,
             repositoryRenamed,
             repositoryWritable,
+            credentialAuthRequired,
+            credentialHostNotAllowed,
+            credentialHostRestricted,
+            credentialLimitExceeded,
+            credentialAlreadyExists,
+            credentialHostInUse,
+            credentialReadOnly,
+            claudeTagCredentialsNotEnabled,
+            domainLimitExceeded,
+            domainAlreadyExists,
+            domainReadOnly,
         )
 
     override fun toString(): String =
@@ -6260,6 +6758,23 @@ private constructor(
             repositoryReadOnly != null -> "ErrorDetails{repositoryReadOnly=$repositoryReadOnly}"
             repositoryRenamed != null -> "ErrorDetails{repositoryRenamed=$repositoryRenamed}"
             repositoryWritable != null -> "ErrorDetails{repositoryWritable=$repositoryWritable}"
+            credentialAuthRequired != null ->
+                "ErrorDetails{credentialAuthRequired=$credentialAuthRequired}"
+            credentialHostNotAllowed != null ->
+                "ErrorDetails{credentialHostNotAllowed=$credentialHostNotAllowed}"
+            credentialHostRestricted != null ->
+                "ErrorDetails{credentialHostRestricted=$credentialHostRestricted}"
+            credentialLimitExceeded != null ->
+                "ErrorDetails{credentialLimitExceeded=$credentialLimitExceeded}"
+            credentialAlreadyExists != null ->
+                "ErrorDetails{credentialAlreadyExists=$credentialAlreadyExists}"
+            credentialHostInUse != null -> "ErrorDetails{credentialHostInUse=$credentialHostInUse}"
+            credentialReadOnly != null -> "ErrorDetails{credentialReadOnly=$credentialReadOnly}"
+            claudeTagCredentialsNotEnabled != null ->
+                "ErrorDetails{claudeTagCredentialsNotEnabled=$claudeTagCredentialsNotEnabled}"
+            domainLimitExceeded != null -> "ErrorDetails{domainLimitExceeded=$domainLimitExceeded}"
+            domainAlreadyExists != null -> "ErrorDetails{domainAlreadyExists=$domainAlreadyExists}"
+            domainReadOnly != null -> "ErrorDetails{domainReadOnly=$domainReadOnly}"
             _json != null -> "ErrorDetails{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ErrorDetails")
         }
@@ -8097,6 +8612,100 @@ private constructor(
         @JvmStatic
         fun ofRepositoryWritable(repositories: List<String>) =
             ofRepositoryWritable(BetaRepositoryWritableErrorDetails.of(repositories))
+
+        /**
+         * The update lets the credential match a request that it did not match before, or changes a
+         * setting in `auth`, and leaves the secret out.
+         */
+        @JvmStatic
+        fun ofCredentialAuthRequired(
+            credentialAuthRequired: BetaCredentialAuthRequiredErrorDetails
+        ) = ErrorDetails(credentialAuthRequired = credentialAuthRequired)
+
+        /** The request includes a host that no credential may reach. */
+        @JvmStatic
+        fun ofCredentialHostNotAllowed(
+            credentialHostNotAllowed: BetaCredentialHostNotAllowedErrorDetails
+        ) = ErrorDetails(credentialHostNotAllowed = credentialHostNotAllowed)
+
+        /**
+         * The organization has a network rule that blocks requests to a host in the request or
+         * requires approval for them.
+         */
+        @JvmStatic
+        fun ofCredentialHostRestricted(
+            credentialHostRestricted: BetaCredentialHostRestrictedErrorDetails
+        ) = ErrorDetails(credentialHostRestricted = credentialHostRestricted)
+
+        /** The Bundle holds as many credentials as it can. Only a create returns this. */
+        @JvmStatic
+        fun ofCredentialLimitExceeded(
+            credentialLimitExceeded: BetaCredentialLimitExceededErrorDetails
+        ) = ErrorDetails(credentialLimitExceeded = credentialLimitExceeded)
+
+        /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+        @JvmStatic
+        fun ofCredentialAlreadyExists(
+            credentialAlreadyExists: BetaCredentialAlreadyExistsErrorDetails
+        ) = ErrorDetails(credentialAlreadyExists = credentialAlreadyExists)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofCredentialAlreadyExists] variant
+         * is built from the given required [credentialId].
+         */
+        @JvmStatic
+        fun ofCredentialAlreadyExists(credentialId: String) =
+            ofCredentialAlreadyExists(BetaCredentialAlreadyExistsErrorDetails.of(credentialId))
+
+        /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+        @JvmStatic
+        fun ofCredentialHostInUse(credentialHostInUse: BetaCredentialHostInUseErrorDetails) =
+            ErrorDetails(credentialHostInUse = credentialHostInUse)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofCredentialHostInUse] variant is
+         * built from the given required [credentialId].
+         */
+        @JvmStatic
+        fun ofCredentialHostInUse(credentialId: String) =
+            ofCredentialHostInUse(BetaCredentialHostInUseErrorDetails.of(credentialId))
+
+        /** The credential is read-only: it is changed in claude.ai. */
+        @JvmStatic
+        fun ofCredentialReadOnly(credentialReadOnly: BetaCredentialReadOnlyErrorDetails) =
+            ErrorDetails(credentialReadOnly = credentialReadOnly)
+
+        /**
+         * Bundle Credentials are not enabled for the organization. An organization owner can delete
+         * the credential in claude.ai.
+         */
+        @JvmStatic
+        fun ofClaudeTagCredentialsNotEnabled(
+            claudeTagCredentialsNotEnabled: BetaClaudeTagCredentialsNotEnabledErrorDetails
+        ) = ErrorDetails(claudeTagCredentialsNotEnabled = claudeTagCredentialsNotEnabled)
+
+        /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+        @JvmStatic
+        fun ofDomainLimitExceeded(domainLimitExceeded: BetaDomainLimitExceededErrorDetails) =
+            ErrorDetails(domainLimitExceeded = domainLimitExceeded)
+
+        /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+        @JvmStatic
+        fun ofDomainAlreadyExists(domainAlreadyExists: BetaDomainAlreadyExistsErrorDetails) =
+            ErrorDetails(domainAlreadyExists = domainAlreadyExists)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofDomainAlreadyExists] variant is
+         * built from the given required [domainId].
+         */
+        @JvmStatic
+        fun ofDomainAlreadyExists(domainId: String) =
+            ofDomainAlreadyExists(BetaDomainAlreadyExistsErrorDetails.of(domainId))
+
+        /** The Bundle Domain is read-only. */
+        @JvmStatic
+        fun ofDomainReadOnly(domainReadOnly: BetaDomainReadOnlyErrorDetails) =
+            ErrorDetails(domainReadOnly = domainReadOnly)
     }
 
     /**
@@ -9435,6 +10044,60 @@ private constructor(
         fun visitRepositoryWritable(repositoryWritable: BetaRepositoryWritableErrorDetails): T
 
         /**
+         * The update lets the credential match a request that it did not match before, or changes a
+         * setting in `auth`, and leaves the secret out.
+         */
+        fun visitCredentialAuthRequired(
+            credentialAuthRequired: BetaCredentialAuthRequiredErrorDetails
+        ): T
+
+        /** The request includes a host that no credential may reach. */
+        fun visitCredentialHostNotAllowed(
+            credentialHostNotAllowed: BetaCredentialHostNotAllowedErrorDetails
+        ): T
+
+        /**
+         * The organization has a network rule that blocks requests to a host in the request or
+         * requires approval for them.
+         */
+        fun visitCredentialHostRestricted(
+            credentialHostRestricted: BetaCredentialHostRestrictedErrorDetails
+        ): T
+
+        /** The Bundle holds as many credentials as it can. Only a create returns this. */
+        fun visitCredentialLimitExceeded(
+            credentialLimitExceeded: BetaCredentialLimitExceededErrorDetails
+        ): T
+
+        /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+        fun visitCredentialAlreadyExists(
+            credentialAlreadyExists: BetaCredentialAlreadyExistsErrorDetails
+        ): T
+
+        /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+        fun visitCredentialHostInUse(credentialHostInUse: BetaCredentialHostInUseErrorDetails): T
+
+        /** The credential is read-only: it is changed in claude.ai. */
+        fun visitCredentialReadOnly(credentialReadOnly: BetaCredentialReadOnlyErrorDetails): T
+
+        /**
+         * Bundle Credentials are not enabled for the organization. An organization owner can delete
+         * the credential in claude.ai.
+         */
+        fun visitClaudeTagCredentialsNotEnabled(
+            claudeTagCredentialsNotEnabled: BetaClaudeTagCredentialsNotEnabledErrorDetails
+        ): T
+
+        /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+        fun visitDomainLimitExceeded(domainLimitExceeded: BetaDomainLimitExceededErrorDetails): T
+
+        /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+        fun visitDomainAlreadyExists(domainAlreadyExists: BetaDomainAlreadyExistsErrorDetails): T
+
+        /** The Bundle Domain is read-only. */
+        fun visitDomainReadOnly(domainReadOnly: BetaDomainReadOnlyErrorDetails): T
+
+        /**
          * Maps an unknown variant of [ErrorDetails] to a value of type [T].
          *
          * An instance of [ErrorDetails] can contain an unknown variant if it was deserialized from
@@ -10033,6 +10696,39 @@ private constructor(
                 }
                 "repository_writable" -> {
                     return deserializeRepositoryWritable(node, json)
+                }
+                "credential_auth_required" -> {
+                    return deserializeCredentialAuthRequired(node, json)
+                }
+                "credential_host_not_allowed" -> {
+                    return deserializeCredentialHostNotAllowed(node, json)
+                }
+                "credential_host_restricted" -> {
+                    return deserializeCredentialHostRestricted(node, json)
+                }
+                "credential_limit_exceeded" -> {
+                    return deserializeCredentialLimitExceeded(node, json)
+                }
+                "credential_already_exists" -> {
+                    return deserializeCredentialAlreadyExists(node, json)
+                }
+                "credential_host_in_use" -> {
+                    return deserializeCredentialHostInUse(node, json)
+                }
+                "credential_read_only" -> {
+                    return deserializeCredentialReadOnly(node, json)
+                }
+                "claude_tag_credentials_not_enabled" -> {
+                    return deserializeClaudeTagCredentialsNotEnabled(node, json)
+                }
+                "domain_limit_exceeded" -> {
+                    return deserializeDomainLimitExceeded(node, json)
+                }
+                "domain_already_exists" -> {
+                    return deserializeDomainAlreadyExists(node, json)
+                }
+                "domain_read_only" -> {
+                    return deserializeDomainReadOnly(node, json)
                 }
             }
 
@@ -11901,6 +12597,108 @@ private constructor(
                 ErrorDetails(repositoryWritable = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
+
+        private fun ObjectCodec.deserializeCredentialAuthRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialAuthRequiredErrorDetails>())
+                ?.let { ErrorDetails(credentialAuthRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialHostNotAllowed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialHostNotAllowedErrorDetails>())
+                ?.let { ErrorDetails(credentialHostNotAllowed = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialHostRestricted(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialHostRestrictedErrorDetails>())
+                ?.let { ErrorDetails(credentialHostRestricted = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(credentialLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialAlreadyExists(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialAlreadyExistsErrorDetails>())
+                ?.let { ErrorDetails(credentialAlreadyExists = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialHostInUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialHostInUseErrorDetails>())
+                ?.let { ErrorDetails(credentialHostInUse = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialReadOnly(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialReadOnlyErrorDetails>())?.let {
+                ErrorDetails(credentialReadOnly = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeClaudeTagCredentialsNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaClaudeTagCredentialsNotEnabledErrorDetails>(),
+                )
+                ?.let { ErrorDetails(claudeTagCredentialsNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDomainLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaDomainLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(domainLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDomainAlreadyExists(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaDomainAlreadyExistsErrorDetails>())
+                ?.let { ErrorDetails(domainAlreadyExists = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDomainReadOnly(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaDomainReadOnlyErrorDetails>())?.let {
+                ErrorDetails(domainReadOnly = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
     }
 
     internal class Serializer : BaseSerializer<ErrorDetails>(ErrorDetails::class) {
@@ -12246,6 +13044,26 @@ private constructor(
                 value.repositoryReadOnly != null -> generator.writeObject(value.repositoryReadOnly)
                 value.repositoryRenamed != null -> generator.writeObject(value.repositoryRenamed)
                 value.repositoryWritable != null -> generator.writeObject(value.repositoryWritable)
+                value.credentialAuthRequired != null ->
+                    generator.writeObject(value.credentialAuthRequired)
+                value.credentialHostNotAllowed != null ->
+                    generator.writeObject(value.credentialHostNotAllowed)
+                value.credentialHostRestricted != null ->
+                    generator.writeObject(value.credentialHostRestricted)
+                value.credentialLimitExceeded != null ->
+                    generator.writeObject(value.credentialLimitExceeded)
+                value.credentialAlreadyExists != null ->
+                    generator.writeObject(value.credentialAlreadyExists)
+                value.credentialHostInUse != null ->
+                    generator.writeObject(value.credentialHostInUse)
+                value.credentialReadOnly != null -> generator.writeObject(value.credentialReadOnly)
+                value.claudeTagCredentialsNotEnabled != null ->
+                    generator.writeObject(value.claudeTagCredentialsNotEnabled)
+                value.domainLimitExceeded != null ->
+                    generator.writeObject(value.domainLimitExceeded)
+                value.domainAlreadyExists != null ->
+                    generator.writeObject(value.domainAlreadyExists)
+                value.domainReadOnly != null -> generator.writeObject(value.domainReadOnly)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ErrorDetails")
             }
@@ -12851,6 +13669,35 @@ private constructor(
 
             @JvmField val REPOSITORY_WRITABLE = ErrorCode(JsonField.of("repository_writable"))
 
+            @JvmField
+            val CREDENTIAL_AUTH_REQUIRED = ErrorCode(JsonField.of("credential_auth_required"))
+
+            @JvmField
+            val CREDENTIAL_HOST_NOT_ALLOWED = ErrorCode(JsonField.of("credential_host_not_allowed"))
+
+            @JvmField
+            val CREDENTIAL_HOST_RESTRICTED = ErrorCode(JsonField.of("credential_host_restricted"))
+
+            @JvmField
+            val CREDENTIAL_LIMIT_EXCEEDED = ErrorCode(JsonField.of("credential_limit_exceeded"))
+
+            @JvmField
+            val CREDENTIAL_ALREADY_EXISTS = ErrorCode(JsonField.of("credential_already_exists"))
+
+            @JvmField val CREDENTIAL_HOST_IN_USE = ErrorCode(JsonField.of("credential_host_in_use"))
+
+            @JvmField val CREDENTIAL_READ_ONLY = ErrorCode(JsonField.of("credential_read_only"))
+
+            @JvmField
+            val CLAUDE_TAG_CREDENTIALS_NOT_ENABLED =
+                ErrorCode(JsonField.of("claude_tag_credentials_not_enabled"))
+
+            @JvmField val DOMAIN_LIMIT_EXCEEDED = ErrorCode(JsonField.of("domain_limit_exceeded"))
+
+            @JvmField val DOMAIN_ALREADY_EXISTS = ErrorCode(JsonField.of("domain_already_exists"))
+
+            @JvmField val DOMAIN_READ_ONLY = ErrorCode(JsonField.of("domain_read_only"))
+
             @JvmStatic
             fun of(value: String): ErrorCode =
                 // Intern known values so `==` works
@@ -13057,6 +13904,17 @@ private constructor(
                     "repository_read_only" -> REPOSITORY_READ_ONLY
                     "repository_renamed" -> REPOSITORY_RENAMED
                     "repository_writable" -> REPOSITORY_WRITABLE
+                    "credential_auth_required" -> CREDENTIAL_AUTH_REQUIRED
+                    "credential_host_not_allowed" -> CREDENTIAL_HOST_NOT_ALLOWED
+                    "credential_host_restricted" -> CREDENTIAL_HOST_RESTRICTED
+                    "credential_limit_exceeded" -> CREDENTIAL_LIMIT_EXCEEDED
+                    "credential_already_exists" -> CREDENTIAL_ALREADY_EXISTS
+                    "credential_host_in_use" -> CREDENTIAL_HOST_IN_USE
+                    "credential_read_only" -> CREDENTIAL_READ_ONLY
+                    "claude_tag_credentials_not_enabled" -> CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+                    "domain_limit_exceeded" -> DOMAIN_LIMIT_EXCEEDED
+                    "domain_already_exists" -> DOMAIN_ALREADY_EXISTS
+                    "domain_read_only" -> DOMAIN_READ_ONLY
                     else -> ErrorCode(JsonField.of(value))
                 }
 
@@ -13261,6 +14119,17 @@ private constructor(
             REPOSITORY_READ_ONLY,
             REPOSITORY_RENAMED,
             REPOSITORY_WRITABLE,
+            CREDENTIAL_AUTH_REQUIRED,
+            CREDENTIAL_HOST_NOT_ALLOWED,
+            CREDENTIAL_HOST_RESTRICTED,
+            CREDENTIAL_LIMIT_EXCEEDED,
+            CREDENTIAL_ALREADY_EXISTS,
+            CREDENTIAL_HOST_IN_USE,
+            CREDENTIAL_READ_ONLY,
+            CLAUDE_TAG_CREDENTIALS_NOT_ENABLED,
+            DOMAIN_LIMIT_EXCEEDED,
+            DOMAIN_ALREADY_EXISTS,
+            DOMAIN_READ_ONLY,
         }
 
         /**
@@ -13466,6 +14335,17 @@ private constructor(
             REPOSITORY_READ_ONLY,
             REPOSITORY_RENAMED,
             REPOSITORY_WRITABLE,
+            CREDENTIAL_AUTH_REQUIRED,
+            CREDENTIAL_HOST_NOT_ALLOWED,
+            CREDENTIAL_HOST_RESTRICTED,
+            CREDENTIAL_LIMIT_EXCEEDED,
+            CREDENTIAL_ALREADY_EXISTS,
+            CREDENTIAL_HOST_IN_USE,
+            CREDENTIAL_READ_ONLY,
+            CLAUDE_TAG_CREDENTIALS_NOT_ENABLED,
+            DOMAIN_LIMIT_EXCEEDED,
+            DOMAIN_ALREADY_EXISTS,
+            DOMAIN_READ_ONLY,
             /**
              * An enum member indicating that [ErrorCode] was instantiated with an unknown value.
              */
@@ -13683,6 +14563,17 @@ private constructor(
                 REPOSITORY_READ_ONLY -> Value.REPOSITORY_READ_ONLY
                 REPOSITORY_RENAMED -> Value.REPOSITORY_RENAMED
                 REPOSITORY_WRITABLE -> Value.REPOSITORY_WRITABLE
+                CREDENTIAL_AUTH_REQUIRED -> Value.CREDENTIAL_AUTH_REQUIRED
+                CREDENTIAL_HOST_NOT_ALLOWED -> Value.CREDENTIAL_HOST_NOT_ALLOWED
+                CREDENTIAL_HOST_RESTRICTED -> Value.CREDENTIAL_HOST_RESTRICTED
+                CREDENTIAL_LIMIT_EXCEEDED -> Value.CREDENTIAL_LIMIT_EXCEEDED
+                CREDENTIAL_ALREADY_EXISTS -> Value.CREDENTIAL_ALREADY_EXISTS
+                CREDENTIAL_HOST_IN_USE -> Value.CREDENTIAL_HOST_IN_USE
+                CREDENTIAL_READ_ONLY -> Value.CREDENTIAL_READ_ONLY
+                CLAUDE_TAG_CREDENTIALS_NOT_ENABLED -> Value.CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+                DOMAIN_LIMIT_EXCEEDED -> Value.DOMAIN_LIMIT_EXCEEDED
+                DOMAIN_ALREADY_EXISTS -> Value.DOMAIN_ALREADY_EXISTS
+                DOMAIN_READ_ONLY -> Value.DOMAIN_READ_ONLY
                 else -> Value._UNKNOWN
             }
 
@@ -13899,6 +14790,17 @@ private constructor(
                 REPOSITORY_READ_ONLY -> Known.REPOSITORY_READ_ONLY
                 REPOSITORY_RENAMED -> Known.REPOSITORY_RENAMED
                 REPOSITORY_WRITABLE -> Known.REPOSITORY_WRITABLE
+                CREDENTIAL_AUTH_REQUIRED -> Known.CREDENTIAL_AUTH_REQUIRED
+                CREDENTIAL_HOST_NOT_ALLOWED -> Known.CREDENTIAL_HOST_NOT_ALLOWED
+                CREDENTIAL_HOST_RESTRICTED -> Known.CREDENTIAL_HOST_RESTRICTED
+                CREDENTIAL_LIMIT_EXCEEDED -> Known.CREDENTIAL_LIMIT_EXCEEDED
+                CREDENTIAL_ALREADY_EXISTS -> Known.CREDENTIAL_ALREADY_EXISTS
+                CREDENTIAL_HOST_IN_USE -> Known.CREDENTIAL_HOST_IN_USE
+                CREDENTIAL_READ_ONLY -> Known.CREDENTIAL_READ_ONLY
+                CLAUDE_TAG_CREDENTIALS_NOT_ENABLED -> Known.CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+                DOMAIN_LIMIT_EXCEEDED -> Known.DOMAIN_LIMIT_EXCEEDED
+                DOMAIN_ALREADY_EXISTS -> Known.DOMAIN_ALREADY_EXISTS
+                DOMAIN_READ_ONLY -> Known.DOMAIN_READ_ONLY
                 else -> throw AnthropicInvalidDataException("Unknown ErrorCode: $value")
             }
 
