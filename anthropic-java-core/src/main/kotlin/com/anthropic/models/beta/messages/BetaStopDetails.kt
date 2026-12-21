@@ -33,6 +33,7 @@ private constructor(
     private val stopSequence: BetaStopSequenceStopDetails? = null,
     private val compaction: BetaCompactionStopDetails? = null,
     private val modelContextWindowExceeded: BetaModelContextWindowExceededStopDetails? = null,
+    private val schemaEnforcementFailed: BetaSchemaEnforcementFailedStopDetails? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -47,6 +48,7 @@ private constructor(
             stopSequence != null -> Type.STOP_SEQUENCE
             compaction != null -> Type.COMPACTION
             modelContextWindowExceeded != null -> Type.MODEL_CONTEXT_WINDOW_EXCEEDED
+            schemaEnforcementFailed != null -> Type.SCHEMA_ENFORCEMENT_FAILED
             else -> Type.of(_json?.asObject()?.getOrNull()?.get("type") ?: JsonMissing.of())
         }
 
@@ -82,6 +84,10 @@ private constructor(
     fun modelContextWindowExceeded(): Optional<BetaModelContextWindowExceededStopDetails> =
         Optional.ofNullable(modelContextWindowExceeded)
 
+    /** The model's output didn't match your schema. */
+    fun schemaEnforcementFailed(): Optional<BetaSchemaEnforcementFailedStopDetails> =
+        Optional.ofNullable(schemaEnforcementFailed)
+
     fun isRefusal(): Boolean = refusal != null
 
     fun isPauseTurn(): Boolean = pauseTurn != null
@@ -99,6 +105,8 @@ private constructor(
     fun isCompaction(): Boolean = compaction != null
 
     fun isModelContextWindowExceeded(): Boolean = modelContextWindowExceeded != null
+
+    fun isSchemaEnforcementFailed(): Boolean = schemaEnforcementFailed != null
 
     /** Structured information about a refusal. */
     fun asRefusal(): BetaRefusalStopDetails = refusal.getOrThrow("refusal")
@@ -131,6 +139,10 @@ private constructor(
     /** The turn filled the model's context window. */
     fun asModelContextWindowExceeded(): BetaModelContextWindowExceededStopDetails =
         modelContextWindowExceeded.getOrThrow("modelContextWindowExceeded")
+
+    /** The model's output didn't match your schema. */
+    fun asSchemaEnforcementFailed(): BetaSchemaEnforcementFailedStopDetails =
+        schemaEnforcementFailed.getOrThrow("schemaEnforcementFailed")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -175,6 +187,8 @@ private constructor(
             compaction != null -> visitor.visitCompaction(compaction)
             modelContextWindowExceeded != null ->
                 visitor.visitModelContextWindowExceeded(modelContextWindowExceeded)
+            schemaEnforcementFailed != null ->
+                visitor.visitSchemaEnforcementFailed(schemaEnforcementFailed)
             else -> visitor.unknown(_json)
         }
 
@@ -203,6 +217,7 @@ private constructor(
             stopSequence != null -> stopSequence.validate()
             compaction != null -> compaction.validate()
             modelContextWindowExceeded != null -> modelContextWindowExceeded.validate()
+            schemaEnforcementFailed != null -> schemaEnforcementFailed.validate()
             else -> throw AnthropicInvalidDataException("Unknown BetaStopDetails: $_json")
         }
         validated = true
@@ -233,6 +248,7 @@ private constructor(
             stopSequence != null -> stopSequence.validity()
             compaction != null -> compaction.validity()
             modelContextWindowExceeded != null -> modelContextWindowExceeded.validity()
+            schemaEnforcementFailed != null -> schemaEnforcementFailed.validity()
             else -> 0
         }
 
@@ -250,7 +266,8 @@ private constructor(
             toolUse == other.toolUse &&
             stopSequence == other.stopSequence &&
             compaction == other.compaction &&
-            modelContextWindowExceeded == other.modelContextWindowExceeded
+            modelContextWindowExceeded == other.modelContextWindowExceeded &&
+            schemaEnforcementFailed == other.schemaEnforcementFailed
     }
 
     override fun hashCode(): Int =
@@ -264,6 +281,7 @@ private constructor(
             stopSequence,
             compaction,
             modelContextWindowExceeded,
+            schemaEnforcementFailed,
         )
 
     override fun toString(): String =
@@ -278,6 +296,8 @@ private constructor(
             compaction != null -> "BetaStopDetails{compaction=$compaction}"
             modelContextWindowExceeded != null ->
                 "BetaStopDetails{modelContextWindowExceeded=$modelContextWindowExceeded}"
+            schemaEnforcementFailed != null ->
+                "BetaStopDetails{schemaEnforcementFailed=$schemaEnforcementFailed}"
             _json != null -> "BetaStopDetails{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid BetaStopDetails")
         }
@@ -399,6 +419,12 @@ private constructor(
         fun ofModelContextWindowExceeded(
             modelContextWindowExceeded: BetaModelContextWindowExceededStopDetails
         ) = BetaStopDetails(modelContextWindowExceeded = modelContextWindowExceeded)
+
+        /** The model's output didn't match your schema. */
+        @JvmStatic
+        fun ofSchemaEnforcementFailed(
+            schemaEnforcementFailed: BetaSchemaEnforcementFailedStopDetails
+        ) = BetaStopDetails(schemaEnforcementFailed = schemaEnforcementFailed)
     }
 
     /**
@@ -438,6 +464,11 @@ private constructor(
         /** The turn filled the model's context window. */
         fun visitModelContextWindowExceeded(
             modelContextWindowExceeded: BetaModelContextWindowExceededStopDetails
+        ): T
+
+        /** The model's output didn't match your schema. */
+        fun visitSchemaEnforcementFailed(
+            schemaEnforcementFailed: BetaSchemaEnforcementFailedStopDetails
         ): T
 
         /**
@@ -510,6 +541,14 @@ private constructor(
                         ?.let { BetaStopDetails(modelContextWindowExceeded = it, _json = json) }
                         ?: BetaStopDetails(_json = json)
                 }
+                "schema_enforcement_failed" -> {
+                    return tryDeserialize(
+                            node,
+                            jacksonTypeRef<BetaSchemaEnforcementFailedStopDetails>(),
+                        )
+                        ?.let { BetaStopDetails(schemaEnforcementFailed = it, _json = json) }
+                        ?: BetaStopDetails(_json = json)
+                }
             }
 
             return BetaStopDetails(_json = json)
@@ -534,6 +573,8 @@ private constructor(
                 value.compaction != null -> generator.writeObject(value.compaction)
                 value.modelContextWindowExceeded != null ->
                     generator.writeObject(value.modelContextWindowExceeded)
+                value.schemaEnforcementFailed != null ->
+                    generator.writeObject(value.schemaEnforcementFailed)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid BetaStopDetails")
             }
@@ -573,6 +614,9 @@ private constructor(
             @JvmField
             val MODEL_CONTEXT_WINDOW_EXCEEDED = Type(JsonField.of("model_context_window_exceeded"))
 
+            @JvmField
+            val SCHEMA_ENFORCEMENT_FAILED = Type(JsonField.of("schema_enforcement_failed"))
+
             @JvmStatic
             fun of(value: String): Type =
                 // Intern known values so `==` works
@@ -586,6 +630,7 @@ private constructor(
                     "stop_sequence" -> STOP_SEQUENCE
                     "compaction" -> COMPACTION
                     "model_context_window_exceeded" -> MODEL_CONTEXT_WINDOW_EXCEEDED
+                    "schema_enforcement_failed" -> SCHEMA_ENFORCEMENT_FAILED
                     else -> Type(JsonField.of(value))
                 }
 
@@ -606,6 +651,7 @@ private constructor(
             STOP_SEQUENCE,
             COMPACTION,
             MODEL_CONTEXT_WINDOW_EXCEEDED,
+            SCHEMA_ENFORCEMENT_FAILED,
         }
 
         /**
@@ -627,6 +673,7 @@ private constructor(
             STOP_SEQUENCE,
             COMPACTION,
             MODEL_CONTEXT_WINDOW_EXCEEDED,
+            SCHEMA_ENFORCEMENT_FAILED,
             /** An enum member indicating that [Type] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -649,6 +696,7 @@ private constructor(
                 STOP_SEQUENCE -> Value.STOP_SEQUENCE
                 COMPACTION -> Value.COMPACTION
                 MODEL_CONTEXT_WINDOW_EXCEEDED -> Value.MODEL_CONTEXT_WINDOW_EXCEEDED
+                SCHEMA_ENFORCEMENT_FAILED -> Value.SCHEMA_ENFORCEMENT_FAILED
                 else -> Value._UNKNOWN
             }
 
@@ -672,6 +720,7 @@ private constructor(
                 STOP_SEQUENCE -> Known.STOP_SEQUENCE
                 COMPACTION -> Known.COMPACTION
                 MODEL_CONTEXT_WINDOW_EXCEEDED -> Known.MODEL_CONTEXT_WINDOW_EXCEEDED
+                SCHEMA_ENFORCEMENT_FAILED -> Known.SCHEMA_ENFORCEMENT_FAILED
                 else -> throw AnthropicInvalidDataException("Unknown Type: $value")
             }
 

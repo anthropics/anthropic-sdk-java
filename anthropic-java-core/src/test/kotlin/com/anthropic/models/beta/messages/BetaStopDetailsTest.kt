@@ -269,6 +269,33 @@ internal class BetaStopDetailsTest {
         assertThat(roundtrippedBetaStopDetails).isEqualTo(betaStopDetails)
     }
 
+    @Test
+    fun ofSchemaEnforcementFailed() {
+        val schemaEnforcementFailed = BetaSchemaEnforcementFailedStopDetails.builder().build()
+
+        val betaStopDetails = BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed)
+
+        assertThat(presentVariants(betaStopDetails))
+            .isEqualTo(mapOf("schemaEnforcementFailed" to Optional.of(schemaEnforcementFailed)))
+    }
+
+    @Test
+    fun ofSchemaEnforcementFailedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val betaStopDetails =
+            BetaStopDetails.ofSchemaEnforcementFailed(
+                BetaSchemaEnforcementFailedStopDetails.builder().build()
+            )
+
+        val roundtrippedBetaStopDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(betaStopDetails),
+                jacksonTypeRef<BetaStopDetails>(),
+            )
+
+        assertThat(roundtrippedBetaStopDetails).isEqualTo(betaStopDetails)
+    }
+
     enum class IncompatibleJsonShapeTestCase(val value: JsonValue) {
         BOOLEAN(JsonValue.from(false)),
         STRING(JsonValue.from("invalid")),
@@ -298,6 +325,7 @@ internal class BetaStopDetailsTest {
                 "stopSequence" to betaStopDetails.stopSequence(),
                 "compaction" to betaStopDetails.compaction(),
                 "modelContextWindowExceeded" to betaStopDetails.modelContextWindowExceeded(),
+                "schemaEnforcementFailed" to betaStopDetails.schemaEnforcementFailed(),
             )
             .filterValues { it.isPresent }
 }

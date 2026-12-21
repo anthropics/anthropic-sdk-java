@@ -774,6 +774,13 @@ private constructor(
                     BetaStopDetails.ofModelContextWindowExceeded(modelContextWindowExceeded)
                 )
 
+            /**
+             * Alias for calling [stopDetails] with
+             * `BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed)`.
+             */
+            fun stopDetails(schemaEnforcementFailed: BetaSchemaEnforcementFailedStopDetails) =
+                stopDetails(BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed))
+
             fun stopReason(stopReason: BetaStopReason?) =
                 stopReason(JsonField.ofNullable(stopReason))
 

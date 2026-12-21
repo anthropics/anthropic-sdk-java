@@ -699,6 +699,14 @@ internal constructor(
                 delegate.stopDetails(modelContextWindowExceeded)
             }
 
+        /**
+         * Alias for calling [stopDetails] with
+         * `BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed)`.
+         */
+        fun stopDetails(schemaEnforcementFailed: BetaSchemaEnforcementFailedStopDetails) = apply {
+            delegate.stopDetails(schemaEnforcementFailed)
+        }
+
         /** @see BetaMessage.Builder.stopReason */
         fun stopReason(stopReason: BetaStopReason?) = apply { delegate.stopReason(stopReason) }
 

@@ -969,6 +969,13 @@ private constructor(
             stopDetails(BetaStopDetails.ofModelContextWindowExceeded(modelContextWindowExceeded))
 
         /**
+         * Alias for calling [stopDetails] with
+         * `BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed)`.
+         */
+        fun stopDetails(schemaEnforcementFailed: BetaSchemaEnforcementFailedStopDetails) =
+            stopDetails(BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed))
+
+        /**
          * The reason the response stopped.
          *
          * Possible values:
