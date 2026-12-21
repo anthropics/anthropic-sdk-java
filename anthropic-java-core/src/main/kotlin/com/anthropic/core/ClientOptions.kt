@@ -14,6 +14,7 @@ import com.anthropic.core.http.RetryingHttpClient
 import com.anthropic.core.http.intercept
 import com.anthropic.core.opentelemetry.OpenTelemetryOptions
 import com.anthropic.core.opentelemetry.TracingHttpClient
+import com.anthropic.helpers.BetaAutoResumeInterceptor
 import com.anthropic.internal.core.http.AuthorizingHttpClient
 import com.anthropic.internal.core.http.HeaderAuthHttpClient
 import com.fasterxml.jackson.databind.json.JsonMapper
@@ -724,11 +725,15 @@ private constructor(
             headers.replaceAll(this.headers.build())
             queryParams.replaceAll(this.queryParams.build())
 
+            // Wraps the retries and the credentials too, so that each resume has its own.
+            val (autoResumeInterceptors, attemptInterceptors) =
+                interceptors.partition { it is BetaAutoResumeInterceptor }
+
             // The 1p auth layer wraps the interceptors so that they observe the logical
             // credentials, while 3p backend adaptation (URL rewriting, request signing, response
             // normalization) stays below them in the transport.
             val interceptedHttpClient =
-                interceptors.intercept(
+                attemptInterceptors.intercept(
                     LoggingHttpClient.builder()
                         // The tracing client is the innermost that acts on requests: on every
                         // attempt it restores the call's context, which async steps above it lose,
@@ -768,7 +773,8 @@ private constructor(
                     .sleeper(CompletionExecutorSleeper(sleeper, completionExecutor))
                     .clock(clock)
                     .maxRetries(maxRetries)
-                    .build(),
+                    .build()
+                    .let { autoResumeInterceptors.takeLast(1).intercept(it) },
                 interceptors.toImmutable(),
                 checkJacksonVersionCompatibility,
                 backend,

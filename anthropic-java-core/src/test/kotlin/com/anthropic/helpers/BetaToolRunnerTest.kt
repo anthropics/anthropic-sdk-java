@@ -2266,6 +2266,7 @@ internal class BetaToolRunnerTest {
         COMPACTION(BetaStopReason.COMPACTION, requests = 2, runsTool = false),
         END_TURN(BetaStopReason.END_TURN, requests = 1, runsTool = false),
         MAX_TOKENS(BetaStopReason.MAX_TOKENS, requests = 1, runsTool = false),
+        SERVER_TIMEOUT(BetaStopReason.SERVER_TIMEOUT, requests = 1, runsTool = false),
         STOP_SEQUENCE(BetaStopReason.STOP_SEQUENCE, requests = 1, runsTool = false),
         REFUSAL(BetaStopReason.REFUSAL, requests = 1, runsTool = false),
         MODEL_CONTEXT_WINDOW_EXCEEDED(

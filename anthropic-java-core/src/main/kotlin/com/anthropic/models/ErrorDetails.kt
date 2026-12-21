@@ -39,6 +39,11 @@ import com.anthropic.models.beta.environments.BetaInvalidConfigTypeChangeErrorDe
 import com.anthropic.models.beta.environments.BetaInvalidMetadataErrorDetails
 import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFailedErrorDetails
 import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
+import com.anthropic.models.beta.messages.BetaResumptionRequestChangedErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenInvalidErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenRequiredErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenUnusableErrorDetails
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
@@ -307,7 +312,13 @@ private constructor(
     private val scanFailed: ScanFailedErrorDetails? = null,
     private val scanPending: ScanPendingErrorDetails? = null,
     private val mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails? = null,
+    private val resumptionRequestChanged: BetaResumptionRequestChangedErrorDetails? = null,
+    private val resumptionTokenInvalid: BetaResumptionTokenInvalidErrorDetails? = null,
+    private val resumptionTokenRequired: BetaResumptionTokenRequiredErrorDetails? = null,
+    private val resumptionTokenUnusable: BetaResumptionTokenUnusableErrorDetails? = null,
     private val organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails? =
+        null,
+    private val resumptionTokenCheckUnavailable: BetaResumptionTokenCheckUnavailableErrorDetails? =
         null,
     private val environmentCreateDisabled: BetaEnvironmentCreateDisabledErrorDetails? = null,
     private val environmentArchived: BetaEnvironmentArchivedErrorDetails? = null,
@@ -549,7 +560,12 @@ private constructor(
             scanFailed != null -> ErrorCode.SCAN_FAILED
             scanPending != null -> ErrorCode.SCAN_PENDING
             mcpServerNameInvalid != null -> ErrorCode.MCP_SERVER_NAME_INVALID
+            resumptionRequestChanged != null -> ErrorCode.RESUMPTION_REQUEST_CHANGED
+            resumptionTokenInvalid != null -> ErrorCode.RESUMPTION_TOKEN_INVALID
+            resumptionTokenRequired != null -> ErrorCode.RESUMPTION_TOKEN_REQUIRED
+            resumptionTokenUnusable != null -> ErrorCode.RESUMPTION_TOKEN_UNUSABLE
             organizationMcpServersDisabled != null -> ErrorCode.ORGANIZATION_MCP_SERVERS_DISABLED
+            resumptionTokenCheckUnavailable != null -> ErrorCode.RESUMPTION_TOKEN_CHECK_UNAVAILABLE
             environmentCreateDisabled != null -> ErrorCode.ENVIRONMENT_CREATE_DISABLED
             environmentArchived != null -> ErrorCode.ENVIRONMENT_ARCHIVED
             invalidConfigTypeChange != null -> ErrorCode.INVALID_CONFIG_TYPE_CHANGE
@@ -770,7 +786,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -979,7 +1000,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1188,7 +1214,12 @@ private constructor(
             scanFailed != null -> Optional.of(scanFailed.pluginVersionId())
             scanPending != null -> Optional.of(scanPending.pluginVersionId())
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1397,7 +1428,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1606,7 +1642,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1818,7 +1859,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -2027,7 +2073,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -2731,11 +2782,48 @@ private constructor(
         Optional.ofNullable(mcpServerNameInvalid)
 
     /**
+     * The request differs from the paused request in a field that it must keep, or the blocks you
+     * appended are not the complete blocks returned before the pause. The message names the first
+     * field that differs. Send the same value, or the complete blocks.
+     */
+    fun resumptionRequestChanged(): Optional<BetaResumptionRequestChangedErrorDetails> =
+        Optional.ofNullable(resumptionRequestChanged)
+
+    /**
+     * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+     * paused response, unchanged.
+     */
+    fun resumptionTokenInvalid(): Optional<BetaResumptionTokenInvalidErrorDetails> =
+        Optional.ofNullable(resumptionTokenInvalid)
+
+    /**
+     * With `resumption` enabled, only a token can continue this response. Send the token from the
+     * paused response. If it has no token, start a new turn or disable `resumption`.
+     */
+    fun resumptionTokenRequired(): Optional<BetaResumptionTokenRequiredErrorDetails> =
+        Optional.ofNullable(resumptionTokenRequired)
+
+    /**
+     * The request could not continue from `resumption.token`. To start a new turn, remove the token
+     * and the blocks you appended, or on a Thread, create a new Thread.
+     */
+    fun resumptionTokenUnusable(): Optional<BetaResumptionTokenUnusableErrorDetails> =
+        Optional.ofNullable(resumptionTokenUnusable)
+
+    /**
      * An admin of the organization has turned off MCP servers in the Console, so the request cannot
      * use `mcp_servers`.
      */
     fun organizationMcpServersDisabled(): Optional<BetaOrganizationMcpServersDisabledErrorDetails> =
         Optional.ofNullable(organizationMcpServersDisabled)
+
+    /**
+     * The server cannot check `resumption.token`, for a temporary reason. The token stays usable.
+     * Send the same request again.
+     */
+    fun resumptionTokenCheckUnavailable():
+        Optional<BetaResumptionTokenCheckUnavailableErrorDetails> =
+        Optional.ofNullable(resumptionTokenCheckUnavailable)
 
     /**
      * Anthropic has turned off creating environments for this organization. Existing environments
@@ -3633,7 +3721,17 @@ private constructor(
 
     fun isMcpServerNameInvalid(): Boolean = mcpServerNameInvalid != null
 
+    fun isResumptionRequestChanged(): Boolean = resumptionRequestChanged != null
+
+    fun isResumptionTokenInvalid(): Boolean = resumptionTokenInvalid != null
+
+    fun isResumptionTokenRequired(): Boolean = resumptionTokenRequired != null
+
+    fun isResumptionTokenUnusable(): Boolean = resumptionTokenUnusable != null
+
     fun isOrganizationMcpServersDisabled(): Boolean = organizationMcpServersDisabled != null
+
+    fun isResumptionTokenCheckUnavailable(): Boolean = resumptionTokenCheckUnavailable != null
 
     fun isEnvironmentCreateDisabled(): Boolean = environmentCreateDisabled != null
 
@@ -4451,11 +4549,47 @@ private constructor(
         mcpServerNameInvalid.getOrThrow("mcpServerNameInvalid")
 
     /**
+     * The request differs from the paused request in a field that it must keep, or the blocks you
+     * appended are not the complete blocks returned before the pause. The message names the first
+     * field that differs. Send the same value, or the complete blocks.
+     */
+    fun asResumptionRequestChanged(): BetaResumptionRequestChangedErrorDetails =
+        resumptionRequestChanged.getOrThrow("resumptionRequestChanged")
+
+    /**
+     * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+     * paused response, unchanged.
+     */
+    fun asResumptionTokenInvalid(): BetaResumptionTokenInvalidErrorDetails =
+        resumptionTokenInvalid.getOrThrow("resumptionTokenInvalid")
+
+    /**
+     * With `resumption` enabled, only a token can continue this response. Send the token from the
+     * paused response. If it has no token, start a new turn or disable `resumption`.
+     */
+    fun asResumptionTokenRequired(): BetaResumptionTokenRequiredErrorDetails =
+        resumptionTokenRequired.getOrThrow("resumptionTokenRequired")
+
+    /**
+     * The request could not continue from `resumption.token`. To start a new turn, remove the token
+     * and the blocks you appended, or on a Thread, create a new Thread.
+     */
+    fun asResumptionTokenUnusable(): BetaResumptionTokenUnusableErrorDetails =
+        resumptionTokenUnusable.getOrThrow("resumptionTokenUnusable")
+
+    /**
      * An admin of the organization has turned off MCP servers in the Console, so the request cannot
      * use `mcp_servers`.
      */
     fun asOrganizationMcpServersDisabled(): BetaOrganizationMcpServersDisabledErrorDetails =
         organizationMcpServersDisabled.getOrThrow("organizationMcpServersDisabled")
+
+    /**
+     * The server cannot check `resumption.token`, for a temporary reason. The token stays usable.
+     * Send the same request again.
+     */
+    fun asResumptionTokenCheckUnavailable(): BetaResumptionTokenCheckUnavailableErrorDetails =
+        resumptionTokenCheckUnavailable.getOrThrow("resumptionTokenCheckUnavailable")
 
     /**
      * Anthropic has turned off creating environments for this organization. Existing environments
@@ -5351,8 +5485,18 @@ private constructor(
             scanFailed != null -> visitor.visitScanFailed(scanFailed)
             scanPending != null -> visitor.visitScanPending(scanPending)
             mcpServerNameInvalid != null -> visitor.visitMcpServerNameInvalid(mcpServerNameInvalid)
+            resumptionRequestChanged != null ->
+                visitor.visitResumptionRequestChanged(resumptionRequestChanged)
+            resumptionTokenInvalid != null ->
+                visitor.visitResumptionTokenInvalid(resumptionTokenInvalid)
+            resumptionTokenRequired != null ->
+                visitor.visitResumptionTokenRequired(resumptionTokenRequired)
+            resumptionTokenUnusable != null ->
+                visitor.visitResumptionTokenUnusable(resumptionTokenUnusable)
             organizationMcpServersDisabled != null ->
                 visitor.visitOrganizationMcpServersDisabled(organizationMcpServersDisabled)
+            resumptionTokenCheckUnavailable != null ->
+                visitor.visitResumptionTokenCheckUnavailable(resumptionTokenCheckUnavailable)
             environmentCreateDisabled != null ->
                 visitor.visitEnvironmentCreateDisabled(environmentCreateDisabled)
             environmentArchived != null -> visitor.visitEnvironmentArchived(environmentArchived)
@@ -5654,7 +5798,12 @@ private constructor(
             scanFailed != null -> scanFailed.validate()
             scanPending != null -> scanPending.validate()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validate()
+            resumptionRequestChanged != null -> resumptionRequestChanged.validate()
+            resumptionTokenInvalid != null -> resumptionTokenInvalid.validate()
+            resumptionTokenRequired != null -> resumptionTokenRequired.validate()
+            resumptionTokenUnusable != null -> resumptionTokenUnusable.validate()
             organizationMcpServersDisabled != null -> organizationMcpServersDisabled.validate()
+            resumptionTokenCheckUnavailable != null -> resumptionTokenCheckUnavailable.validate()
             environmentCreateDisabled != null -> environmentCreateDisabled.validate()
             environmentArchived != null -> environmentArchived.validate()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validate()
@@ -5889,7 +6038,12 @@ private constructor(
             scanFailed != null -> scanFailed.validity()
             scanPending != null -> scanPending.validity()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validity()
+            resumptionRequestChanged != null -> resumptionRequestChanged.validity()
+            resumptionTokenInvalid != null -> resumptionTokenInvalid.validity()
+            resumptionTokenRequired != null -> resumptionTokenRequired.validity()
+            resumptionTokenUnusable != null -> resumptionTokenUnusable.validity()
             organizationMcpServersDisabled != null -> organizationMcpServersDisabled.validity()
+            resumptionTokenCheckUnavailable != null -> resumptionTokenCheckUnavailable.validity()
             environmentCreateDisabled != null -> environmentCreateDisabled.validity()
             environmentArchived != null -> environmentArchived.validity()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validity()
@@ -6109,7 +6263,12 @@ private constructor(
             scanFailed == other.scanFailed &&
             scanPending == other.scanPending &&
             mcpServerNameInvalid == other.mcpServerNameInvalid &&
+            resumptionRequestChanged == other.resumptionRequestChanged &&
+            resumptionTokenInvalid == other.resumptionTokenInvalid &&
+            resumptionTokenRequired == other.resumptionTokenRequired &&
+            resumptionTokenUnusable == other.resumptionTokenUnusable &&
             organizationMcpServersDisabled == other.organizationMcpServersDisabled &&
+            resumptionTokenCheckUnavailable == other.resumptionTokenCheckUnavailable &&
             environmentCreateDisabled == other.environmentCreateDisabled &&
             environmentArchived == other.environmentArchived &&
             invalidConfigTypeChange == other.invalidConfigTypeChange &&
@@ -6318,7 +6477,12 @@ private constructor(
             scanFailed,
             scanPending,
             mcpServerNameInvalid,
+            resumptionRequestChanged,
+            resumptionTokenInvalid,
+            resumptionTokenRequired,
+            resumptionTokenUnusable,
             organizationMcpServersDisabled,
+            resumptionTokenCheckUnavailable,
             environmentCreateDisabled,
             environmentArchived,
             invalidConfigTypeChange,
@@ -6590,8 +6754,18 @@ private constructor(
             scanPending != null -> "ErrorDetails{scanPending=$scanPending}"
             mcpServerNameInvalid != null ->
                 "ErrorDetails{mcpServerNameInvalid=$mcpServerNameInvalid}"
+            resumptionRequestChanged != null ->
+                "ErrorDetails{resumptionRequestChanged=$resumptionRequestChanged}"
+            resumptionTokenInvalid != null ->
+                "ErrorDetails{resumptionTokenInvalid=$resumptionTokenInvalid}"
+            resumptionTokenRequired != null ->
+                "ErrorDetails{resumptionTokenRequired=$resumptionTokenRequired}"
+            resumptionTokenUnusable != null ->
+                "ErrorDetails{resumptionTokenUnusable=$resumptionTokenUnusable}"
             organizationMcpServersDisabled != null ->
                 "ErrorDetails{organizationMcpServersDisabled=$organizationMcpServersDisabled}"
+            resumptionTokenCheckUnavailable != null ->
+                "ErrorDetails{resumptionTokenCheckUnavailable=$resumptionTokenCheckUnavailable}"
             environmentCreateDisabled != null ->
                 "ErrorDetails{environmentCreateDisabled=$environmentCreateDisabled}"
             environmentArchived != null -> "ErrorDetails{environmentArchived=$environmentArchived}"
@@ -7591,6 +7765,43 @@ private constructor(
             ErrorDetails(mcpServerNameInvalid = mcpServerNameInvalid)
 
         /**
+         * The request differs from the paused request in a field that it must keep, or the blocks
+         * you appended are not the complete blocks returned before the pause. The message names the
+         * first field that differs. Send the same value, or the complete blocks.
+         */
+        @JvmStatic
+        fun ofResumptionRequestChanged(
+            resumptionRequestChanged: BetaResumptionRequestChangedErrorDetails
+        ) = ErrorDetails(resumptionRequestChanged = resumptionRequestChanged)
+
+        /**
+         * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+         * paused response, unchanged.
+         */
+        @JvmStatic
+        fun ofResumptionTokenInvalid(
+            resumptionTokenInvalid: BetaResumptionTokenInvalidErrorDetails
+        ) = ErrorDetails(resumptionTokenInvalid = resumptionTokenInvalid)
+
+        /**
+         * With `resumption` enabled, only a token can continue this response. Send the token from
+         * the paused response. If it has no token, start a new turn or disable `resumption`.
+         */
+        @JvmStatic
+        fun ofResumptionTokenRequired(
+            resumptionTokenRequired: BetaResumptionTokenRequiredErrorDetails
+        ) = ErrorDetails(resumptionTokenRequired = resumptionTokenRequired)
+
+        /**
+         * The request could not continue from `resumption.token`. To start a new turn, remove the
+         * token and the blocks you appended, or on a Thread, create a new Thread.
+         */
+        @JvmStatic
+        fun ofResumptionTokenUnusable(
+            resumptionTokenUnusable: BetaResumptionTokenUnusableErrorDetails
+        ) = ErrorDetails(resumptionTokenUnusable = resumptionTokenUnusable)
+
+        /**
          * An admin of the organization has turned off MCP servers in the Console, so the request
          * cannot use `mcp_servers`.
          */
@@ -7598,6 +7809,15 @@ private constructor(
         fun ofOrganizationMcpServersDisabled(
             organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails
         ) = ErrorDetails(organizationMcpServersDisabled = organizationMcpServersDisabled)
+
+        /**
+         * The server cannot check `resumption.token`, for a temporary reason. The token stays
+         * usable. Send the same request again.
+         */
+        @JvmStatic
+        fun ofResumptionTokenCheckUnavailable(
+            resumptionTokenCheckUnavailable: BetaResumptionTokenCheckUnavailableErrorDetails
+        ) = ErrorDetails(resumptionTokenCheckUnavailable = resumptionTokenCheckUnavailable)
 
         /**
          * Anthropic has turned off creating environments for this organization. Existing
@@ -9337,11 +9557,52 @@ private constructor(
         fun visitMcpServerNameInvalid(mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails): T
 
         /**
+         * The request differs from the paused request in a field that it must keep, or the blocks
+         * you appended are not the complete blocks returned before the pause. The message names the
+         * first field that differs. Send the same value, or the complete blocks.
+         */
+        fun visitResumptionRequestChanged(
+            resumptionRequestChanged: BetaResumptionRequestChangedErrorDetails
+        ): T
+
+        /**
+         * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+         * paused response, unchanged.
+         */
+        fun visitResumptionTokenInvalid(
+            resumptionTokenInvalid: BetaResumptionTokenInvalidErrorDetails
+        ): T
+
+        /**
+         * With `resumption` enabled, only a token can continue this response. Send the token from
+         * the paused response. If it has no token, start a new turn or disable `resumption`.
+         */
+        fun visitResumptionTokenRequired(
+            resumptionTokenRequired: BetaResumptionTokenRequiredErrorDetails
+        ): T
+
+        /**
+         * The request could not continue from `resumption.token`. To start a new turn, remove the
+         * token and the blocks you appended, or on a Thread, create a new Thread.
+         */
+        fun visitResumptionTokenUnusable(
+            resumptionTokenUnusable: BetaResumptionTokenUnusableErrorDetails
+        ): T
+
+        /**
          * An admin of the organization has turned off MCP servers in the Console, so the request
          * cannot use `mcp_servers`.
          */
         fun visitOrganizationMcpServersDisabled(
             organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails
+        ): T
+
+        /**
+         * The server cannot check `resumption.token`, for a temporary reason. The token stays
+         * usable. Send the same request again.
+         */
+        fun visitResumptionTokenCheckUnavailable(
+            resumptionTokenCheckUnavailable: BetaResumptionTokenCheckUnavailableErrorDetails
         ): T
 
         /**
@@ -10388,8 +10649,23 @@ private constructor(
                 "mcp_server_name_invalid" -> {
                     return deserializeMcpServerNameInvalid(node, json)
                 }
+                "resumption_request_changed" -> {
+                    return deserializeResumptionRequestChanged(node, json)
+                }
+                "resumption_token_invalid" -> {
+                    return deserializeResumptionTokenInvalid(node, json)
+                }
+                "resumption_token_required" -> {
+                    return deserializeResumptionTokenRequired(node, json)
+                }
+                "resumption_token_unusable" -> {
+                    return deserializeResumptionTokenUnusable(node, json)
+                }
                 "organization_mcp_servers_disabled" -> {
                     return deserializeOrganizationMcpServersDisabled(node, json)
+                }
+                "resumption_token_check_unavailable" -> {
+                    return deserializeResumptionTokenCheckUnavailable(node, json)
                 }
                 "environment_create_disabled" -> {
                     return deserializeEnvironmentCreateDisabled(node, json)
@@ -11575,6 +11851,42 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeResumptionRequestChanged(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionRequestChangedErrorDetails>())
+                ?.let { ErrorDetails(resumptionRequestChanged = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenInvalid(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionTokenInvalidErrorDetails>())
+                ?.let { ErrorDetails(resumptionTokenInvalid = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionTokenRequiredErrorDetails>())
+                ?.let { ErrorDetails(resumptionTokenRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenUnusable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionTokenUnusableErrorDetails>())
+                ?.let { ErrorDetails(resumptionTokenUnusable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeOrganizationMcpServersDisabled(
             node: JsonNode,
             json: JsonValue,
@@ -11584,6 +11896,18 @@ private constructor(
                     jacksonTypeRef<BetaOrganizationMcpServersDisabledErrorDetails>(),
                 )
                 ?.let { ErrorDetails(organizationMcpServersDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenCheckUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaResumptionTokenCheckUnavailableErrorDetails>(),
+                )
+                ?.let { ErrorDetails(resumptionTokenCheckUnavailable = it, _json = json) }
                 ?: ErrorDetails(_json = json)
         }
 
@@ -12869,8 +13193,18 @@ private constructor(
                 value.scanPending != null -> generator.writeObject(value.scanPending)
                 value.mcpServerNameInvalid != null ->
                     generator.writeObject(value.mcpServerNameInvalid)
+                value.resumptionRequestChanged != null ->
+                    generator.writeObject(value.resumptionRequestChanged)
+                value.resumptionTokenInvalid != null ->
+                    generator.writeObject(value.resumptionTokenInvalid)
+                value.resumptionTokenRequired != null ->
+                    generator.writeObject(value.resumptionTokenRequired)
+                value.resumptionTokenUnusable != null ->
+                    generator.writeObject(value.resumptionTokenUnusable)
                 value.organizationMcpServersDisabled != null ->
                     generator.writeObject(value.organizationMcpServersDisabled)
+                value.resumptionTokenCheckUnavailable != null ->
+                    generator.writeObject(value.resumptionTokenCheckUnavailable)
                 value.environmentCreateDisabled != null ->
                     generator.writeObject(value.environmentCreateDisabled)
                 value.environmentArchived != null ->
@@ -13360,8 +13694,24 @@ private constructor(
             val MCP_SERVER_NAME_INVALID = ErrorCode(JsonField.of("mcp_server_name_invalid"))
 
             @JvmField
+            val RESUMPTION_REQUEST_CHANGED = ErrorCode(JsonField.of("resumption_request_changed"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_INVALID = ErrorCode(JsonField.of("resumption_token_invalid"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_REQUIRED = ErrorCode(JsonField.of("resumption_token_required"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_UNUSABLE = ErrorCode(JsonField.of("resumption_token_unusable"))
+
+            @JvmField
             val ORGANIZATION_MCP_SERVERS_DISABLED =
                 ErrorCode(JsonField.of("organization_mcp_servers_disabled"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_CHECK_UNAVAILABLE =
+                ErrorCode(JsonField.of("resumption_token_check_unavailable"))
 
             @JvmField
             val ENVIRONMENT_CREATE_DISABLED = ErrorCode(JsonField.of("environment_create_disabled"))
@@ -13796,7 +14146,12 @@ private constructor(
                     "scan_failed" -> SCAN_FAILED
                     "scan_pending" -> SCAN_PENDING
                     "mcp_server_name_invalid" -> MCP_SERVER_NAME_INVALID
+                    "resumption_request_changed" -> RESUMPTION_REQUEST_CHANGED
+                    "resumption_token_invalid" -> RESUMPTION_TOKEN_INVALID
+                    "resumption_token_required" -> RESUMPTION_TOKEN_REQUIRED
+                    "resumption_token_unusable" -> RESUMPTION_TOKEN_UNUSABLE
                     "organization_mcp_servers_disabled" -> ORGANIZATION_MCP_SERVERS_DISABLED
+                    "resumption_token_check_unavailable" -> RESUMPTION_TOKEN_CHECK_UNAVAILABLE
                     "environment_create_disabled" -> ENVIRONMENT_CREATE_DISABLED
                     "environment_archived" -> ENVIRONMENT_ARCHIVED
                     "invalid_config_type_change" -> INVALID_CONFIG_TYPE_CHANGE
@@ -14016,7 +14371,12 @@ private constructor(
             SCAN_FAILED,
             SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
+            RESUMPTION_REQUEST_CHANGED,
+            RESUMPTION_TOKEN_INVALID,
+            RESUMPTION_TOKEN_REQUIRED,
+            RESUMPTION_TOKEN_UNUSABLE,
             ORGANIZATION_MCP_SERVERS_DISABLED,
+            RESUMPTION_TOKEN_CHECK_UNAVAILABLE,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -14232,7 +14592,12 @@ private constructor(
             SCAN_FAILED,
             SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
+            RESUMPTION_REQUEST_CHANGED,
+            RESUMPTION_TOKEN_INVALID,
+            RESUMPTION_TOKEN_REQUIRED,
+            RESUMPTION_TOKEN_UNUSABLE,
             ORGANIZATION_MCP_SERVERS_DISABLED,
+            RESUMPTION_TOKEN_CHECK_UNAVAILABLE,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -14455,7 +14820,12 @@ private constructor(
                 SCAN_FAILED -> Value.SCAN_FAILED
                 SCAN_PENDING -> Value.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Value.MCP_SERVER_NAME_INVALID
+                RESUMPTION_REQUEST_CHANGED -> Value.RESUMPTION_REQUEST_CHANGED
+                RESUMPTION_TOKEN_INVALID -> Value.RESUMPTION_TOKEN_INVALID
+                RESUMPTION_TOKEN_REQUIRED -> Value.RESUMPTION_TOKEN_REQUIRED
+                RESUMPTION_TOKEN_UNUSABLE -> Value.RESUMPTION_TOKEN_UNUSABLE
                 ORGANIZATION_MCP_SERVERS_DISABLED -> Value.ORGANIZATION_MCP_SERVERS_DISABLED
+                RESUMPTION_TOKEN_CHECK_UNAVAILABLE -> Value.RESUMPTION_TOKEN_CHECK_UNAVAILABLE
                 ENVIRONMENT_CREATE_DISABLED -> Value.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Value.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Value.INVALID_CONFIG_TYPE_CHANGE
@@ -14682,7 +15052,12 @@ private constructor(
                 SCAN_FAILED -> Known.SCAN_FAILED
                 SCAN_PENDING -> Known.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Known.MCP_SERVER_NAME_INVALID
+                RESUMPTION_REQUEST_CHANGED -> Known.RESUMPTION_REQUEST_CHANGED
+                RESUMPTION_TOKEN_INVALID -> Known.RESUMPTION_TOKEN_INVALID
+                RESUMPTION_TOKEN_REQUIRED -> Known.RESUMPTION_TOKEN_REQUIRED
+                RESUMPTION_TOKEN_UNUSABLE -> Known.RESUMPTION_TOKEN_UNUSABLE
                 ORGANIZATION_MCP_SERVERS_DISABLED -> Known.ORGANIZATION_MCP_SERVERS_DISABLED
+                RESUMPTION_TOKEN_CHECK_UNAVAILABLE -> Known.RESUMPTION_TOKEN_CHECK_UNAVAILABLE
                 ENVIRONMENT_CREATE_DISABLED -> Known.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Known.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Known.INVALID_CONFIG_TYPE_CHANGE

@@ -15,6 +15,7 @@ import com.anthropic.core.http.Headers
  * lowercase.
  */
 internal enum class StainlessHelperHeaderValue(@JvmSynthetic internal val value: String) {
+    AUTO_RESUME_MIDDLEWARE("auto-resume-middleware"),
     BETA_TOOL_RUNNER("BetaToolRunner"),
     FALLBACK_REFUSAL_MIDDLEWARE("fallback-refusal-middleware"),
     MESSAGE_THREAD("message-thread");

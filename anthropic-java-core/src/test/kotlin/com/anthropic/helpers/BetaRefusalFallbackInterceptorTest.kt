@@ -21,6 +21,7 @@ import com.anthropic.models.beta.messages.BetaMessage
 import com.anthropic.models.beta.messages.BetaMessageContentParam
 import com.anthropic.models.beta.messages.BetaMessageParam
 import com.anthropic.models.beta.messages.BetaOutputConfig
+import com.anthropic.models.beta.messages.BetaResumptionEnabled
 import com.anthropic.models.beta.messages.BetaTextBlockParam
 import com.anthropic.models.beta.messages.BetaThinkingBlockParam
 import com.anthropic.models.beta.messages.BetaToolUseBlockParam
@@ -33,6 +34,7 @@ import java.io.OutputStream
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.api.parallel.Resources
 import org.junit.jupiter.params.ParameterizedTest
@@ -1255,6 +1257,25 @@ internal class BetaRefusalFallbackInterceptorTest {
             .hasMessage(
                 "Sending the `fallbacks:` request param is not supported when using the `BetaRefusalFallbackInterceptor`. You should either remove the middleware and send `fallbacks:` with the `server-side-fallback-2026-07-01` beta header to let the API handle refusal fallbacks, or omit the `fallbacks:` param if you'd like `BetaRefusalFallbackInterceptor` to handle fallbacks on the client side."
             )
+        assertThat(httpClient.requests).isEmpty()
+    }
+
+    @Test
+    fun throwsOnRequestsThatEnableResumption() {
+        val httpClient = FakeHttpClient(message("primary-model"))
+        val interceptedClient =
+            BetaRefusalFallbackInterceptor.builder()
+                .addFallback(fallback("fallback-model"))
+                .build()
+                .intercept(httpClient)
+        val body =
+            messagesBody().toBuilder().resumption(BetaResumptionEnabled.builder().build()).build()
+
+        assertThatThrownBy {
+                interceptedClient.execute(messagesRequest(body), RequestOptions.none(), false)
+            }
+            .isInstanceOf(AnthropicException::class.java)
+            .hasMessageContaining("does not support `resumption`")
         assertThat(httpClient.requests).isEmpty()
     }
 

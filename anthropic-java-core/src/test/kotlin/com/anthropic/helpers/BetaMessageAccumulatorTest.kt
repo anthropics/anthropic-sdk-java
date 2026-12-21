@@ -1546,6 +1546,63 @@ internal class BetaMessageAccumulatorTest {
     }
 
     @Test
+    fun incompleteToolUseBlockHasToolUseId() {
+        val accumulator = BetaMessageAccumulator.create()
+
+        accumulator.accumulate(messageStartEvent())
+        accumulator.accumulate(toolUseContentBlockStartEvent(0L))
+        accumulator.accumulate(contentBlockStopEvent(0L, incomplete = true))
+        accumulator.accumulate(messageDeltaEvent())
+        accumulator.accumulate(messageStopEvent())
+
+        val block = accumulator.message().incompleteContent().get().single().asIncompleteToolUse()
+        assertThat(block.toolUseId()).isEqualTo("tool-id")
+        assertThat(block._additionalProperties()).isEmpty()
+    }
+
+    @Test
+    fun incompleteContentBlockTypesAreAllHandled() {
+        assertThat(BetaIncompleteContentBlock.Type.Known.values())
+            .describedAs("types handled by BetaMessageAccumulator.toIncompleteContentBlock")
+            .hasSize(5)
+    }
+
+    @Test
+    fun incompleteContentBlockOfUnknownTypeIsLeftOut() {
+        val accumulator = BetaMessageAccumulator.create()
+
+        accumulator.accumulate(messageStartEvent())
+        accumulator.accumulate(
+            contentBlockStartEvent(
+                0L,
+                jsonMapper().readValue("""{"type":"new_block"}""", ContentBlock::class.java),
+            )
+        )
+        accumulator.accumulate(contentBlockStopEvent(0L, incomplete = true))
+        accumulator.accumulate(messageDeltaEvent())
+        accumulator.accumulate(messageStopEvent())
+
+        assertThat(accumulator.message().content()).isEmpty()
+        assertThat(accumulator.message().incompleteContent().get()).isEmpty()
+    }
+
+    @Test
+    fun blockAfterIncompleteContentBlockReplacesIt() {
+        val accumulator = BetaMessageAccumulator.create()
+
+        accumulator.accumulate(messageStartEvent())
+        accumulator.accumulate(textContentBlockStartEvent(0L, "ONE."))
+        accumulator.accumulate(contentBlockStopEvent(0L, incomplete = true))
+        accumulator.accumulate(textContentBlockStartEvent(0L, "TWO."))
+        accumulator.accumulate(contentBlockStopEvent(0L))
+        accumulator.accumulate(messageDeltaEvent())
+        accumulator.accumulate(messageStopEvent())
+
+        assertThat(accumulator.message().content().single().asText().text()).isEqualTo("TWO.")
+        assertThat(accumulator.message().incompleteContent().get()).isEmpty()
+    }
+
+    @Test
     fun accumulateDeltasOfUnknownTypes() {
         val events =
             """
@@ -2004,9 +2061,9 @@ internal class BetaMessageAccumulatorTest {
         )
 
     // One type of `content_block_stop` event that is common to all types of content blocks.
-    private fun contentBlockStopEvent(index: Long) =
+    private fun contentBlockStopEvent(index: Long, incomplete: Boolean = false) =
         BetaRawMessageStreamEvent.ofContentBlockStop(
-            BetaRawContentBlockStopEvent.builder().index(index).build()
+            BetaRawContentBlockStopEvent.builder().index(index).incomplete(incomplete).build()
         )
 
     /** Accumulates a message that streams [contentBlock] whole, and returns its only block. */

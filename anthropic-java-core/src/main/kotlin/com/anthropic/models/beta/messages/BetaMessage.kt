@@ -28,11 +28,12 @@ private constructor(
     private val diagnostics: JsonField<BetaDiagnostics>,
     private val model: JsonField<Model>,
     private val role: JsonValue,
-    private val stopDetails: JsonField<BetaRefusalStopDetails>,
+    private val stopDetails: JsonField<BetaStopDetails>,
     private val stopReason: JsonField<BetaStopReason>,
     private val stopSequence: JsonField<String>,
     private val type: JsonValue,
     private val usage: JsonField<BetaUsage>,
+    private val incompleteContent: JsonField<List<BetaIncompleteContentBlock>>,
     private val inputTransformations: JsonField<List<BetaInputTransformation>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -56,7 +57,7 @@ private constructor(
         @JsonProperty("role") @ExcludeMissing role: JsonValue = JsonMissing.of(),
         @JsonProperty("stop_details")
         @ExcludeMissing
-        stopDetails: JsonField<BetaRefusalStopDetails> = JsonMissing.of(),
+        stopDetails: JsonField<BetaStopDetails> = JsonMissing.of(),
         @JsonProperty("stop_reason")
         @ExcludeMissing
         stopReason: JsonField<BetaStopReason> = JsonMissing.of(),
@@ -65,6 +66,9 @@ private constructor(
         stopSequence: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
         @JsonProperty("usage") @ExcludeMissing usage: JsonField<BetaUsage> = JsonMissing.of(),
+        @JsonProperty("incomplete_content")
+        @ExcludeMissing
+        incompleteContent: JsonField<List<BetaIncompleteContentBlock>> = JsonMissing.of(),
         @JsonProperty("input_transformations")
         @ExcludeMissing
         inputTransformations: JsonField<List<BetaInputTransformation>> = JsonMissing.of(),
@@ -81,6 +85,7 @@ private constructor(
         stopSequence,
         type,
         usage,
+        incompleteContent,
         inputTransformations,
         mutableMapOf(),
     )
@@ -201,7 +206,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun stopDetails(): Optional<BetaRefusalStopDetails> = stopDetails.getOptional("stop_details")
+    fun stopDetails(): Optional<BetaStopDetails> = stopDetails.getOptional("stop_details")
 
     /**
      * The reason the response stopped.
@@ -270,6 +275,18 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun usage(): BetaUsage = usage.getRequired("usage")
+
+    /**
+     * The block that was left out of `content` because the response stopped before the block
+     * finished. `[]` when no block was left out or the block is not shown, and in `message_start`:
+     * a streaming client builds the list from the block that closes with `incomplete: true`. Do not
+     * send an item back in a request.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun incompleteContent(): Optional<List<BetaIncompleteContentBlock>> =
+        incompleteContent.getOptional("incomplete_content")
 
     /**
      * Changes the API made to the request's input before showing it to the model, and blocks that
@@ -354,7 +371,7 @@ private constructor(
      */
     @JsonProperty("stop_details")
     @ExcludeMissing
-    fun _stopDetails(): JsonField<BetaRefusalStopDetails> = stopDetails
+    fun _stopDetails(): JsonField<BetaStopDetails> = stopDetails
 
     /**
      * Returns the raw JSON value of [stopReason].
@@ -380,6 +397,16 @@ private constructor(
      * Unlike [usage], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("usage") @ExcludeMissing fun _usage(): JsonField<BetaUsage> = usage
+
+    /**
+     * Returns the raw JSON value of [incompleteContent].
+     *
+     * Unlike [incompleteContent], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("incomplete_content")
+    @ExcludeMissing
+    fun _incompleteContent(): JsonField<List<BetaIncompleteContentBlock>> = incompleteContent
 
     /**
      * Returns the raw JSON value of [inputTransformations].
@@ -435,11 +462,12 @@ private constructor(
         private var diagnostics: JsonField<BetaDiagnostics>? = null
         private var model: JsonField<Model>? = null
         private var role: JsonValue = JsonValue.from("assistant")
-        private var stopDetails: JsonField<BetaRefusalStopDetails>? = null
+        private var stopDetails: JsonField<BetaStopDetails>? = null
         private var stopReason: JsonField<BetaStopReason>? = null
         private var stopSequence: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("message")
         private var usage: JsonField<BetaUsage>? = null
+        private var incompleteContent: JsonField<MutableList<BetaIncompleteContentBlock>>? = null
         private var inputTransformations: JsonField<MutableList<BetaInputTransformation>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -457,6 +485,10 @@ private constructor(
             stopSequence = betaMessage.stopSequence
             type = betaMessage.type
             usage = betaMessage.usage
+            incompleteContent =
+                betaMessage.incompleteContent
+                    .map { it.toMutableList() }
+                    .takeUnless { it.isMissing() }
             inputTransformations =
                 betaMessage.inputTransformations
                     .map { it.toMutableList() }
@@ -769,23 +801,172 @@ private constructor(
          *
          * This is `null` when the `stop_reason` has no additional detail to report.
          */
-        fun stopDetails(stopDetails: BetaRefusalStopDetails?) =
+        fun stopDetails(stopDetails: BetaStopDetails?) =
             stopDetails(JsonField.ofNullable(stopDetails))
 
         /** Alias for calling [Builder.stopDetails] with `stopDetails.orElse(null)`. */
-        fun stopDetails(stopDetails: Optional<BetaRefusalStopDetails>) =
+        fun stopDetails(stopDetails: Optional<BetaStopDetails>) =
             stopDetails(stopDetails.getOrNull())
 
         /**
          * Sets [Builder.stopDetails] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.stopDetails] with a well-typed [BetaRefusalStopDetails]
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.stopDetails] with a well-typed [BetaStopDetails] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun stopDetails(stopDetails: JsonField<BetaRefusalStopDetails>) = apply {
+        fun stopDetails(stopDetails: JsonField<BetaStopDetails>) = apply {
             this.stopDetails = stopDetails
         }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofRefusal(refusal)`. */
+        fun stopDetails(refusal: BetaRefusalStopDetails) =
+            stopDetails(BetaStopDetails.ofRefusal(refusal))
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofPauseTurn(pauseTurn)`. */
+        fun stopDetails(pauseTurn: BetaPauseStopDetails) =
+            stopDetails(BetaStopDetails.ofPauseTurn(pauseTurn))
+
+        /**
+         * Alias for calling [stopDetails] with the following:
+         * ```java
+         * BetaPauseStopDetails.builder()
+         *     .resumption(resumption)
+         *     .build()
+         * ```
+         */
+        fun pauseTurnStopDetails(resumption: BetaStopDetailsResumption) =
+            stopDetails(BetaPauseStopDetails.builder().resumption(resumption).build())
+
+        /**
+         * Alias for calling [pauseTurnStopDetails] with
+         * `BetaStopDetailsResumption.ofAvailable(available)`.
+         */
+        fun pauseTurnStopDetails(available: BetaResumptionAvailable) =
+            pauseTurnStopDetails(BetaStopDetailsResumption.ofAvailable(available))
+
+        /**
+         * Alias for calling [pauseTurnStopDetails] with the following:
+         * ```java
+         * BetaResumptionAvailable.builder()
+         *     .token(token)
+         *     .build()
+         * ```
+         */
+        fun availablePauseTurnStopDetails(token: String) =
+            pauseTurnStopDetails(BetaResumptionAvailable.builder().token(token).build())
+
+        /**
+         * Alias for calling [pauseTurnStopDetails] with
+         * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+         */
+        fun pauseTurnStopDetails(unavailable: BetaResumptionUnavailable) =
+            pauseTurnStopDetails(BetaStopDetailsResumption.ofUnavailable(unavailable))
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofMaxTokens(maxTokens)`. */
+        fun stopDetails(maxTokens: BetaMaxTokensStopDetails) =
+            stopDetails(BetaStopDetails.ofMaxTokens(maxTokens))
+
+        /**
+         * Alias for calling [stopDetails] with the following:
+         * ```java
+         * BetaMaxTokensStopDetails.builder()
+         *     .resumption(resumption)
+         *     .build()
+         * ```
+         */
+        fun maxTokensStopDetails(resumption: BetaStopDetailsResumption) =
+            stopDetails(BetaMaxTokensStopDetails.builder().resumption(resumption).build())
+
+        /**
+         * Alias for calling [maxTokensStopDetails] with
+         * `BetaStopDetailsResumption.ofAvailable(available)`.
+         */
+        fun maxTokensStopDetails(available: BetaResumptionAvailable) =
+            maxTokensStopDetails(BetaStopDetailsResumption.ofAvailable(available))
+
+        /**
+         * Alias for calling [maxTokensStopDetails] with the following:
+         * ```java
+         * BetaResumptionAvailable.builder()
+         *     .token(token)
+         *     .build()
+         * ```
+         */
+        fun availableMaxTokensStopDetails(token: String) =
+            maxTokensStopDetails(BetaResumptionAvailable.builder().token(token).build())
+
+        /**
+         * Alias for calling [maxTokensStopDetails] with
+         * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+         */
+        fun maxTokensStopDetails(unavailable: BetaResumptionUnavailable) =
+            maxTokensStopDetails(BetaStopDetailsResumption.ofUnavailable(unavailable))
+
+        /**
+         * Alias for calling [stopDetails] with `BetaStopDetails.ofServerTimeout(serverTimeout)`.
+         */
+        fun stopDetails(serverTimeout: BetaServerTimeoutStopDetails) =
+            stopDetails(BetaStopDetails.ofServerTimeout(serverTimeout))
+
+        /**
+         * Alias for calling [stopDetails] with the following:
+         * ```java
+         * BetaServerTimeoutStopDetails.builder()
+         *     .resumption(resumption)
+         *     .build()
+         * ```
+         */
+        fun serverTimeoutStopDetails(resumption: BetaStopDetailsResumption) =
+            stopDetails(BetaServerTimeoutStopDetails.builder().resumption(resumption).build())
+
+        /**
+         * Alias for calling [serverTimeoutStopDetails] with
+         * `BetaStopDetailsResumption.ofAvailable(available)`.
+         */
+        fun serverTimeoutStopDetails(available: BetaResumptionAvailable) =
+            serverTimeoutStopDetails(BetaStopDetailsResumption.ofAvailable(available))
+
+        /**
+         * Alias for calling [serverTimeoutStopDetails] with the following:
+         * ```java
+         * BetaResumptionAvailable.builder()
+         *     .token(token)
+         *     .build()
+         * ```
+         */
+        fun availableServerTimeoutStopDetails(token: String) =
+            serverTimeoutStopDetails(BetaResumptionAvailable.builder().token(token).build())
+
+        /**
+         * Alias for calling [serverTimeoutStopDetails] with
+         * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+         */
+        fun serverTimeoutStopDetails(unavailable: BetaResumptionUnavailable) =
+            serverTimeoutStopDetails(BetaStopDetailsResumption.ofUnavailable(unavailable))
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofEndTurn(endTurn)`. */
+        fun stopDetails(endTurn: BetaEndTurnStopDetails) =
+            stopDetails(BetaStopDetails.ofEndTurn(endTurn))
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofToolUse(toolUse)`. */
+        fun stopDetails(toolUse: BetaToolUseStopDetails) =
+            stopDetails(BetaStopDetails.ofToolUse(toolUse))
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofStopSequence(stopSequence)`. */
+        fun stopDetails(stopSequence: BetaStopSequenceStopDetails) =
+            stopDetails(BetaStopDetails.ofStopSequence(stopSequence))
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofCompaction(compaction)`. */
+        fun stopDetails(compaction: BetaCompactionStopDetails) =
+            stopDetails(BetaStopDetails.ofCompaction(compaction))
+
+        /**
+         * Alias for calling [stopDetails] with
+         * `BetaStopDetails.ofModelContextWindowExceeded(modelContextWindowExceeded)`.
+         */
+        fun stopDetails(modelContextWindowExceeded: BetaModelContextWindowExceededStopDetails) =
+            stopDetails(BetaStopDetails.ofModelContextWindowExceeded(modelContextWindowExceeded))
 
         /**
          * The reason the response stopped.
@@ -881,6 +1062,91 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun usage(usage: JsonField<BetaUsage>) = apply { this.usage = usage }
+
+        /**
+         * The block that was left out of `content` because the response stopped before the block
+         * finished. `[]` when no block was left out or the block is not shown, and in
+         * `message_start`: a streaming client builds the list from the block that closes with
+         * `incomplete: true`. Do not send an item back in a request.
+         */
+        fun incompleteContent(incompleteContent: List<BetaIncompleteContentBlock>) =
+            incompleteContent(JsonField.of(incompleteContent))
+
+        /**
+         * Sets [Builder.incompleteContent] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.incompleteContent] with a well-typed
+         * `List<BetaIncompleteContentBlock>` value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun incompleteContent(incompleteContent: JsonField<List<BetaIncompleteContentBlock>>) =
+            apply {
+                this.incompleteContent = incompleteContent.map { it.toMutableList() }
+            }
+
+        /**
+         * Adds a single [BetaIncompleteContentBlock] to [Builder.incompleteContent].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addIncompleteContent(incompleteContent: BetaIncompleteContentBlock) = apply {
+            this.incompleteContent =
+                (this.incompleteContent ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("incompleteContent", it).add(incompleteContent)
+                }
+        }
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteText(incompleteText)`.
+         */
+        fun addIncompleteContent(incompleteText: BetaIncompleteTextBlock) =
+            addIncompleteContent(BetaIncompleteContentBlock.ofIncompleteText(incompleteText))
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteThinking(incompleteThinking)`.
+         */
+        fun addIncompleteContent(incompleteThinking: BetaIncompleteThinkingBlock) =
+            addIncompleteContent(
+                BetaIncompleteContentBlock.ofIncompleteThinking(incompleteThinking)
+            )
+
+        /**
+         * Alias for calling [addIncompleteContent] with the following:
+         * ```java
+         * BetaIncompleteThinkingBlock.builder()
+         *     .thinking(thinking)
+         *     .build()
+         * ```
+         */
+        fun addIncompleteThinkingIncompleteContent(thinking: String) =
+            addIncompleteContent(BetaIncompleteThinkingBlock.builder().thinking(thinking).build())
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteToolUse(incompleteToolUse)`.
+         */
+        fun addIncompleteContent(incompleteToolUse: BetaIncompleteToolUseBlock) =
+            addIncompleteContent(BetaIncompleteContentBlock.ofIncompleteToolUse(incompleteToolUse))
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteServerToolUse(incompleteServerToolUse)`.
+         */
+        fun addIncompleteContent(incompleteServerToolUse: BetaIncompleteServerToolUseBlock) =
+            addIncompleteContent(
+                BetaIncompleteContentBlock.ofIncompleteServerToolUse(incompleteServerToolUse)
+            )
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteMcpToolUse(incompleteMcpToolUse)`.
+         */
+        fun addIncompleteContent(incompleteMcpToolUse: BetaIncompleteMcpToolUseBlock) =
+            addIncompleteContent(
+                BetaIncompleteContentBlock.ofIncompleteMcpToolUse(incompleteMcpToolUse)
+            )
 
         /**
          * Changes the API made to the request's input before showing it to the model, and blocks
@@ -1009,6 +1275,7 @@ private constructor(
                 checkRequired("stopSequence", stopSequence),
                 type,
                 checkRequired("usage", usage),
+                (incompleteContent ?: JsonMissing.of()).map { it.toImmutable() },
                 (inputTransformations ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
@@ -1049,6 +1316,7 @@ private constructor(
             }
         }
         usage().validate()
+        incompleteContent().ifPresent { it.forEach { it.validate() } }
         inputTransformations().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
@@ -1080,6 +1348,7 @@ private constructor(
             (if (stopSequence.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("message")) 1 else 0 } +
             (usage.asKnown().getOrNull()?.validity() ?: 0) +
+            (incompleteContent.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (inputTransformations.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
@@ -1100,6 +1369,7 @@ private constructor(
             stopSequence == other.stopSequence &&
             type == other.type &&
             usage == other.usage &&
+            incompleteContent == other.incompleteContent &&
             inputTransformations == other.inputTransformations &&
             additionalProperties == other.additionalProperties
     }
@@ -1118,6 +1388,7 @@ private constructor(
             stopSequence,
             type,
             usage,
+            incompleteContent,
             inputTransformations,
             additionalProperties,
         )
@@ -1126,5 +1397,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaMessage{id=$id, container=$container, content=$content, contextManagement=$contextManagement, diagnostics=$diagnostics, model=$model, role=$role, stopDetails=$stopDetails, stopReason=$stopReason, stopSequence=$stopSequence, type=$type, usage=$usage, inputTransformations=$inputTransformations, additionalProperties=$additionalProperties}"
+        "BetaMessage{id=$id, container=$container, content=$content, contextManagement=$contextManagement, diagnostics=$diagnostics, model=$model, role=$role, stopDetails=$stopDetails, stopReason=$stopReason, stopSequence=$stopSequence, type=$type, usage=$usage, incompleteContent=$incompleteContent, inputTransformations=$inputTransformations, additionalProperties=$additionalProperties}"
 }

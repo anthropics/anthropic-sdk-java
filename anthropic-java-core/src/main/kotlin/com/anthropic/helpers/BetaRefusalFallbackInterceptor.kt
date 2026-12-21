@@ -10,7 +10,6 @@ import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpRequestBody
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.Interceptor
-import com.anthropic.core.http.SseMessage
 import com.anthropic.core.jsonMapper
 import com.anthropic.core.toImmutable
 import com.anthropic.errors.AnthropicException
@@ -18,7 +17,6 @@ import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.AnthropicBeta
 import com.anthropic.models.beta.messages.BetaAdvisorToolResultBlockParam
 import com.anthropic.models.beta.messages.BetaBashCodeExecutionToolResultBlockParam
-import com.anthropic.models.beta.messages.BetaCacheCreation
 import com.anthropic.models.beta.messages.BetaCodeExecutionToolResultBlockParam
 import com.anthropic.models.beta.messages.BetaCompactionBlockParam
 import com.anthropic.models.beta.messages.BetaContainerUploadBlockParam
@@ -33,7 +31,6 @@ import com.anthropic.models.beta.messages.BetaImageBlockParam
 import com.anthropic.models.beta.messages.BetaMcpToolListingBlockParam
 import com.anthropic.models.beta.messages.BetaMcpToolUseBlockParam
 import com.anthropic.models.beta.messages.BetaMessage
-import com.anthropic.models.beta.messages.BetaMessageIterationUsage
 import com.anthropic.models.beta.messages.BetaRawContentBlockStartEvent
 import com.anthropic.models.beta.messages.BetaRawContentBlockStopEvent
 import com.anthropic.models.beta.messages.BetaRawMessageDeltaEvent
@@ -61,18 +58,14 @@ import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ArrayNode
 import com.fasterxml.jackson.databind.node.BooleanNode
 import com.fasterxml.jackson.databind.node.ObjectNode
-import java.io.ByteArrayInputStream
-import java.io.InputStream
 import java.util.Optional
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.max
-import kotlin.math.min
 
 /**
  * An [Interceptor] that retries refused beta `/v1/messages` requests down a fallback chain.
@@ -117,6 +110,8 @@ import kotlin.math.min
  * or 529, is retried once on that entry without `speed`; if that streaming fallback is then retried
  * without its prefill, that retry omits `speed` too. Set `speed` to `fast` on the entry to keep it
  * fast-only.
+ *
+ * This interceptor does not support `resumption`. A request that enables it throws an exception.
  *
  * To keep later requests on the model that accepted, pass a [BetaFallbackState] via the
  * [RequestOptions.Builder.fallbackState] request option; requests sharing that state start directly
@@ -393,18 +388,7 @@ private constructor(
         }
         content.forEach { newContent.add(it) }
         message.set<JsonNode>("content", newContent)
-        val body = jsonMapper.writeValueAsBytes(message)
-        // The body grew, so any Content-Length the upstream response carried is now wrong.
-        val headers = buffered.headers().toBuilder().remove("Content-Length").build()
-        return object : HttpResponse {
-            override fun statusCode(): Int = buffered.statusCode()
-
-            override fun headers() = headers
-
-            override fun body(): InputStream = ByteArrayInputStream(body)
-
-            override fun close() = buffered.close()
-        }
+        return buffered.withJsonBody(message)
     }
 
     /**
@@ -425,16 +409,15 @@ private constructor(
             return response
         }
         return FallbackStreamSplicer(
-                fallbacks,
-                firstHop,
-                initialRequest,
-                response,
-                preparedRequest::pin,
-                executeHop,
-                warnedMissingToken,
-                warnedDeltaTypes,
-            )
-            .response()
+            fallbacks,
+            firstHop,
+            initialRequest,
+            response,
+            preparedRequest::pin,
+            executeHop,
+            warnedMissingToken,
+            warnedDeltaTypes,
+        )
     }
 
     /**
@@ -460,6 +443,11 @@ private constructor(
         if (bodyNode.hasNonNull("fallbacks")) {
             throw AnthropicException(
                 "Sending the `fallbacks:` request param is not supported when using the `BetaRefusalFallbackInterceptor`. You should either remove the middleware and send `fallbacks:` with the `server-side-fallback-2026-07-01` beta header to let the API handle refusal fallbacks, or omit the `fallbacks:` param if you'd like `BetaRefusalFallbackInterceptor` to handle fallbacks on the client side."
+            )
+        }
+        if (bodyNode.path("resumption").path("type").asText() == "enabled") {
+            throw AnthropicException(
+                "`BetaRefusalFallbackInterceptor` does not support `resumption` or `BetaAutoResumeInterceptor`. Either turn resumption off, or remove `BetaRefusalFallbackInterceptor` and send the `fallbacks` request param, where available, to let the API handle refusals."
             )
         }
 
@@ -488,7 +476,10 @@ private constructor(
         // Send the configured betas on this and every hop request derived from it,
         // and tag this and every hop with the interceptor's helper telemetry.
         return PreparedRequest(
-            withInterceptorHeaders(trimmedRequest),
+            trimmedRequest.withInterceptorHeaders(
+                betas,
+                StainlessHelperHeaderValue.FALLBACK_REFUSAL_MIDDLEWARE,
+            ),
             bodyNode,
             state,
             index,
@@ -682,32 +673,6 @@ private constructor(
                 else TrimClassification.KEEP
             }
         }
-
-    /**
-     * Returns a copy of the request with [betas] appended to its `anthropic-beta` header (skipping
-     * values already present) and the interceptor's helper-telemetry tag appended to
-     * `x-stainless-helper`. Single rebuild for both.
-     */
-    private fun withInterceptorHeaders(request: HttpRequest): HttpRequest {
-        val builder = request.toBuilder()
-        val existing =
-            request.headers.values("anthropic-beta").flatMapTo(mutableSetOf()) { value ->
-                value.split(",").map { it.trim() }
-            }
-        val missing = betas.map { it.asString() }.filter { existing.add(it) }
-        if (missing.isNotEmpty()) {
-            builder.putHeaders("anthropic-beta", missing)
-        }
-        return builder
-            .replaceHeaders(
-                STAINLESS_HELPER_HEADER,
-                mergedStainlessHelperValue(
-                    request.headers,
-                    StainlessHelperHeaderValue.FALLBACK_REFUSAL_MIDDLEWARE,
-                ),
-            )
-            .build()
-    }
 
     /**
      * Returns the refusal's `fallback_credit_token` if the response is a refused message, or `null`
@@ -958,8 +923,7 @@ private fun withoutRejectedFastSpeed(
  *
  * The spliced body is produced lazily as it's read: the refused stream's events pass through in
  * their original wire bytes until a chainable refusal, then each fallback hop's request is issued
- * and its events are spliced on. Closing the [response] tears down whichever stream is being read
- * and aborts an in-flight async hop; a sync hop's response is closed once it resolves.
+ * and its events are spliced on.
  *
  * Events flowing through the splice — and the partial output resent as the continuation prefill —
  * are handled as raw JSON rather than the typed models: the credit token is only redeemable when
@@ -979,7 +943,7 @@ private class FallbackStreamSplicer(
      */
     private val initialRequest: HttpRequest,
     /** The initial stream: the OK SSE response that may end in a refusal. */
-    private val initialResponse: HttpResponse,
+    initialResponse: HttpResponse,
     /** Pins shared state to the entry being tried (or warns that there is none). */
     private val pin: (Int) -> Unit,
     private val executeHop: (HttpRequest) -> HttpResponse,
@@ -987,74 +951,19 @@ private class FallbackStreamSplicer(
     private val warnedMissingToken: AtomicBoolean,
     /** Delta types already warned about as non-accumulable, shared across the interceptor. */
     private val warnedDeltaTypes: MutableSet<String>,
-) {
+) : SplicedResponse(initialRequest, initialResponse) {
 
     private val jsonMapper = jsonMapper()
-    private val closed = AtomicBoolean()
-    /**
-     * The response currently being consumed, closed when fully consumed or on close. Seeded with
-     * [initialResponse] so a close before the first read still releases it.
-     */
-    private val currentResponse = AtomicReference<HttpResponse?>(initialResponse)
-
-    fun response(): HttpResponse =
-        object : HttpResponse {
-            private val body = SequenceInputStream(splicedEvents().iterator())
-
-            override fun statusCode(): Int = initialResponse.statusCode()
-
-            override fun headers() = initialResponse.headers()
-
-            override fun body(): InputStream = body
-
-            override fun close() = body.close()
-        }
-
-    /** An [InputStream] over a lazily produced sequence of byte chunks. */
-    private inner class SequenceInputStream(private val chunks: Iterator<ByteArray>) :
-        InputStream() {
-
-        private var current = ByteArray(0)
-        private var position = 0
-
-        override fun read(): Int {
-            val buffer = ByteArray(1)
-            return if (read(buffer, 0, 1) == -1) -1 else buffer[0].toInt() and 0xFF
-        }
-
-        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-            if (length == 0) {
-                return 0
-            }
-            while (position >= current.size) {
-                if (closed.get() || !chunks.hasNext()) {
-                    return -1
-                }
-                current = chunks.next()
-                position = 0
-            }
-            val count = min(length, current.size - position)
-            System.arraycopy(current, position, buffer, offset, count)
-            position += count
-            return count
-        }
-
-        override fun close() {
-            closed.set(true)
-            currentResponse.getAndSet(null)?.close()
-            initialRequest.cancellation.complete(null)
-        }
-    }
 
     /**
      * The spliced SSE byte chunks: the initial stream passed through until a chainable refusal,
      * then each fallback hop tried in order.
      */
-    private fun splicedEvents(): Sequence<ByteArray> = sequence {
+    override fun chunks(): Sequence<ByteArray> = sequence {
         // --- the initial stream: pass through until a chainable refusal ---
         // the caller guarantees firstHop < fallbacks.size
         val initial = consumeHop(initialResponse, indexBase = 0, hasNext = true, splice = null)
-        currentResponse.getAndSet(null)?.close()
+        finishReading()
         val initialRefusal = initial.refusal ?: return@sequence // non-refusal: pure pass-through
 
         // --- fallback chain: try each entry in order ---
@@ -1161,21 +1070,17 @@ private class FallbackStreamSplicer(
             }
 
             // --- splice: monotonic indices, suppressed message_start, usage.iterations ---
-            currentResponse.set(hopResponse)
-            // A close between the in-flight check above and this registration finds
-            // currentResponse empty; re-check so the hop response is still released.
-            if (closed.get()) {
-                currentResponse.getAndSet(null)?.close()
+            if (!startReading(hopResponse!!)) {
                 return@sequence
             }
             val outcome =
                 consumeHop(
-                    hopResponse!!,
+                    hopResponse,
                     indexBase = nextIndex,
                     hasNext,
                     splice = Splice(iterations, model),
                 )
-            currentResponse.getAndSet(null)?.close()
+            finishReading()
             val hopRefusal = outcome.refusal ?: return@sequence
 
             // This hop refused too, with a fresh token: its emitted partial stays in the client's
@@ -1455,27 +1360,6 @@ private class FallbackStreamSplicer(
     private fun messageStop(): ByteArray =
         emit("message_stop", BetaRawMessageStopEvent.builder().build())
 
-    /** Serializes an event payload to its SSE wire form. */
-    private fun emit(event: String, payload: Any): ByteArray =
-        "event: $event\ndata: ${jsonMapper.writeValueAsString(payload)}\n\n".toByteArray()
-
-    /** Serializes a wire event payload to its SSE wire form (its `type` is the event name). */
-    private fun emit(event: ObjectNode): ByteArray = emit(event.path("type").asText(), event)
-
-    /**
-     * Forwards a decoded event in its original wire bytes, preserving SSE fields the decoder
-     * doesn't model (`id:`, `retry:`, comment lines).
-     */
-    private fun passthrough(sse: SseMessage): ByteArray =
-        (sse.rawLines.joinToString("\n") + "\n\n").toByteArray()
-
-    private fun parseJsonObject(data: String): ObjectNode? =
-        try {
-            jsonMapper.readTree(data) as? ObjectNode
-        } catch (e: Exception) {
-            null
-        }
-
     private fun warn(message: String) {
         if (initialRequest.cancellation.isDone) return
         System.err.println("WARNING: `BetaRefusalFallbackInterceptor`: $message")
@@ -1483,33 +1367,12 @@ private class FallbackStreamSplicer(
 
     // --- usage bookkeeping ---
 
-    /** Builds a `usage.iterations` entry for a refused hop from its (raw, backfilled) usage. */
-    private fun toMessageIterationUsage(model: String, usage: ObjectNode?): ObjectNode =
-        jsonMapper.valueToTree(
-            BetaMessageIterationUsage.builder()
-                .model(Model.of(model))
-                .inputTokens(usage.longField("input_tokens"))
-                .outputTokens(usage.longField("output_tokens"))
-                .cacheReadInputTokens(usage.longField("cache_read_input_tokens"))
-                .cacheCreationInputTokens(usage.longField("cache_creation_input_tokens"))
-                .cacheCreation(usage.cacheCreation())
-                .build()
-        )
-
     /** Builds the serving hop's `usage.iterations` entry from its (raw, backfilled) usage. */
     private fun toFallbackIterationUsage(model: String, usage: ObjectNode?): ObjectNode =
         // `BetaFallbackMessageIterationUsage` differs from `BetaMessageIterationUsage` only in its
         // type discriminator; restamping one shape keeps a new usage field from being mapped in
         // one entry kind but not the other.
         toMessageIterationUsage(model, usage).put("type", "fallback_message")
-
-    private fun ObjectNode?.longField(name: String): Long =
-        this?.get(name)?.takeIf { it.isNumber }?.asLong() ?: 0L
-
-    private fun ObjectNode?.cacheCreation(): BetaCacheCreation? =
-        this?.get("cache_creation")
-            ?.takeIf { it.isObject }
-            ?.let { jsonMapper.treeToValue(it, BetaCacheCreation::class.java) }
 
     /**
      * Fills null/missing fields on `primary` (a message_delta usage) from `fallback` (the

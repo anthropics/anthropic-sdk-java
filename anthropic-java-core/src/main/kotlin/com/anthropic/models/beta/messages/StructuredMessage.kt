@@ -81,7 +81,7 @@ internal constructor(
      *   server responded with an unexpected value).
      * @see BetaMessage.stopDetails
      */
-    fun stopDetails(): Optional<BetaRefusalStopDetails> = delegate.stopDetails()
+    fun stopDetails(): Optional<BetaStopDetails> = delegate.stopDetails()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -106,6 +106,14 @@ internal constructor(
      * @see BetaMessage.usage
      */
     fun usage(): BetaUsage = delegate.usage()
+
+    /**
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     * @see BetaMessage.incompleteContent
+     */
+    fun incompleteContent(): Optional<List<BetaIncompleteContentBlock>> =
+        delegate.incompleteContent()
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -164,7 +172,7 @@ internal constructor(
      *
      * Unlike [stopDetails], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _stopDetails(): JsonField<BetaRefusalStopDetails> = delegate._stopDetails()
+    fun _stopDetails(): JsonField<BetaStopDetails> = delegate._stopDetails()
 
     /**
      * Returns the raw JSON value of [stopReason].
@@ -186,6 +194,15 @@ internal constructor(
      * Unlike [usage], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _usage(): JsonField<BetaUsage> = delegate._usage()
+
+    /**
+     * Returns the raw JSON value of [incompleteContent].
+     *
+     * Unlike [incompleteContent], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _incompleteContent(): JsonField<List<BetaIncompleteContentBlock>> =
+        delegate._incompleteContent()
 
     /**
      * Returns the raw JSON value of [inputTransformations].
@@ -502,24 +519,185 @@ internal constructor(
         fun role(role: JsonValue) = apply { delegate.role(role) }
 
         /** @see BetaMessage.Builder.stopDetails */
-        fun stopDetails(stopDetails: BetaRefusalStopDetails?) = apply {
-            delegate.stopDetails(stopDetails)
-        }
+        fun stopDetails(stopDetails: BetaStopDetails?) = apply { delegate.stopDetails(stopDetails) }
 
         /** Alias for calling [Builder.stopDetails] with `stopDetails.orElse(null)`. */
-        fun stopDetails(stopDetails: Optional<BetaRefusalStopDetails>) =
+        fun stopDetails(stopDetails: Optional<BetaStopDetails>) =
             stopDetails(stopDetails.getOrNull())
 
         /**
          * Sets [Builder.stopDetails] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.stopDetails] with a well-typed [BetaRefusalStopDetails]
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.stopDetails] with a well-typed [BetaStopDetails] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun stopDetails(stopDetails: JsonField<BetaRefusalStopDetails>) = apply {
+        fun stopDetails(stopDetails: JsonField<BetaStopDetails>) = apply {
             delegate.stopDetails(stopDetails)
         }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofRefusal(refusal)`. */
+        fun stopDetails(refusal: BetaRefusalStopDetails) = apply { delegate.stopDetails(refusal) }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofPauseTurn(pauseTurn)`. */
+        fun stopDetails(pauseTurn: BetaPauseStopDetails) = apply { delegate.stopDetails(pauseTurn) }
+
+        /**
+         * Alias for calling [stopDetails] with the following:
+         * ```java
+         * BetaPauseStopDetails.builder()
+         *     .resumption(resumption)
+         *     .build()
+         * ```
+         */
+        fun pauseTurnStopDetails(resumption: BetaStopDetailsResumption) = apply {
+            delegate.pauseTurnStopDetails(resumption)
+        }
+
+        /**
+         * Alias for calling [pauseTurnStopDetails] with
+         * `BetaStopDetailsResumption.ofAvailable(available)`.
+         */
+        fun pauseTurnStopDetails(available: BetaResumptionAvailable) = apply {
+            delegate.pauseTurnStopDetails(available)
+        }
+
+        /**
+         * Alias for calling [pauseTurnStopDetails] with the following:
+         * ```java
+         * BetaResumptionAvailable.builder()
+         *     .token(token)
+         *     .build()
+         * ```
+         */
+        fun availablePauseTurnStopDetails(token: String) = apply {
+            delegate.availablePauseTurnStopDetails(token)
+        }
+
+        /**
+         * Alias for calling [pauseTurnStopDetails] with
+         * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+         */
+        fun pauseTurnStopDetails(unavailable: BetaResumptionUnavailable) = apply {
+            delegate.pauseTurnStopDetails(unavailable)
+        }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofMaxTokens(maxTokens)`. */
+        fun stopDetails(maxTokens: BetaMaxTokensStopDetails) = apply {
+            delegate.stopDetails(maxTokens)
+        }
+
+        /**
+         * Alias for calling [stopDetails] with the following:
+         * ```java
+         * BetaMaxTokensStopDetails.builder()
+         *     .resumption(resumption)
+         *     .build()
+         * ```
+         */
+        fun maxTokensStopDetails(resumption: BetaStopDetailsResumption) = apply {
+            delegate.maxTokensStopDetails(resumption)
+        }
+
+        /**
+         * Alias for calling [maxTokensStopDetails] with
+         * `BetaStopDetailsResumption.ofAvailable(available)`.
+         */
+        fun maxTokensStopDetails(available: BetaResumptionAvailable) = apply {
+            delegate.maxTokensStopDetails(available)
+        }
+
+        /**
+         * Alias for calling [maxTokensStopDetails] with the following:
+         * ```java
+         * BetaResumptionAvailable.builder()
+         *     .token(token)
+         *     .build()
+         * ```
+         */
+        fun availableMaxTokensStopDetails(token: String) = apply {
+            delegate.availableMaxTokensStopDetails(token)
+        }
+
+        /**
+         * Alias for calling [maxTokensStopDetails] with
+         * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+         */
+        fun maxTokensStopDetails(unavailable: BetaResumptionUnavailable) = apply {
+            delegate.maxTokensStopDetails(unavailable)
+        }
+
+        /**
+         * Alias for calling [stopDetails] with `BetaStopDetails.ofServerTimeout(serverTimeout)`.
+         */
+        fun stopDetails(serverTimeout: BetaServerTimeoutStopDetails) = apply {
+            delegate.stopDetails(serverTimeout)
+        }
+
+        /**
+         * Alias for calling [stopDetails] with the following:
+         * ```java
+         * BetaServerTimeoutStopDetails.builder()
+         *     .resumption(resumption)
+         *     .build()
+         * ```
+         */
+        fun serverTimeoutStopDetails(resumption: BetaStopDetailsResumption) = apply {
+            delegate.serverTimeoutStopDetails(resumption)
+        }
+
+        /**
+         * Alias for calling [serverTimeoutStopDetails] with
+         * `BetaStopDetailsResumption.ofAvailable(available)`.
+         */
+        fun serverTimeoutStopDetails(available: BetaResumptionAvailable) = apply {
+            delegate.serverTimeoutStopDetails(available)
+        }
+
+        /**
+         * Alias for calling [serverTimeoutStopDetails] with the following:
+         * ```java
+         * BetaResumptionAvailable.builder()
+         *     .token(token)
+         *     .build()
+         * ```
+         */
+        fun availableServerTimeoutStopDetails(token: String) = apply {
+            delegate.availableServerTimeoutStopDetails(token)
+        }
+
+        /**
+         * Alias for calling [serverTimeoutStopDetails] with
+         * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+         */
+        fun serverTimeoutStopDetails(unavailable: BetaResumptionUnavailable) = apply {
+            delegate.serverTimeoutStopDetails(unavailable)
+        }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofEndTurn(endTurn)`. */
+        fun stopDetails(endTurn: BetaEndTurnStopDetails) = apply { delegate.stopDetails(endTurn) }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofToolUse(toolUse)`. */
+        fun stopDetails(toolUse: BetaToolUseStopDetails) = apply { delegate.stopDetails(toolUse) }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofStopSequence(stopSequence)`. */
+        fun stopDetails(stopSequence: BetaStopSequenceStopDetails) = apply {
+            delegate.stopDetails(stopSequence)
+        }
+
+        /** Alias for calling [stopDetails] with `BetaStopDetails.ofCompaction(compaction)`. */
+        fun stopDetails(compaction: BetaCompactionStopDetails) = apply {
+            delegate.stopDetails(compaction)
+        }
+
+        /**
+         * Alias for calling [stopDetails] with
+         * `BetaStopDetails.ofModelContextWindowExceeded(modelContextWindowExceeded)`.
+         */
+        fun stopDetails(modelContextWindowExceeded: BetaModelContextWindowExceededStopDetails) =
+            apply {
+                delegate.stopDetails(modelContextWindowExceeded)
+            }
 
         /** @see BetaMessage.Builder.stopReason */
         fun stopReason(stopReason: BetaStopReason?) = apply { delegate.stopReason(stopReason) }
@@ -579,6 +757,85 @@ internal constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun usage(usage: JsonField<BetaUsage>) = apply { delegate.usage(usage) }
+
+        /** @see BetaMessage.Builder.incompleteContent */
+        fun incompleteContent(incompleteContent: List<BetaIncompleteContentBlock>) = apply {
+            delegate.incompleteContent(incompleteContent)
+        }
+
+        /**
+         * Sets [Builder.incompleteContent] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.incompleteContent] with a well-typed
+         * `List<BetaIncompleteContentBlock>` value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun incompleteContent(incompleteContent: JsonField<List<BetaIncompleteContentBlock>>) =
+            apply {
+                delegate.incompleteContent(incompleteContent)
+            }
+
+        /**
+         * Adds a single [BetaIncompleteContentBlock] to [Builder.incompleteContent].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addIncompleteContent(incompleteContent: BetaIncompleteContentBlock) = apply {
+            delegate.addIncompleteContent(incompleteContent)
+        }
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteText(incompleteText)`.
+         */
+        fun addIncompleteContent(incompleteText: BetaIncompleteTextBlock) = apply {
+            delegate.addIncompleteContent(incompleteText)
+        }
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteThinking(incompleteThinking)`.
+         */
+        fun addIncompleteContent(incompleteThinking: BetaIncompleteThinkingBlock) = apply {
+            delegate.addIncompleteContent(incompleteThinking)
+        }
+
+        /**
+         * Alias for calling [addIncompleteContent] with the following:
+         * ```java
+         * BetaIncompleteThinkingBlock.builder()
+         *     .thinking(thinking)
+         *     .build()
+         * ```
+         */
+        fun addIncompleteThinkingIncompleteContent(thinking: String) = apply {
+            delegate.addIncompleteThinkingIncompleteContent(thinking)
+        }
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteToolUse(incompleteToolUse)`.
+         */
+        fun addIncompleteContent(incompleteToolUse: BetaIncompleteToolUseBlock) = apply {
+            delegate.addIncompleteContent(incompleteToolUse)
+        }
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteServerToolUse(incompleteServerToolUse)`.
+         */
+        fun addIncompleteContent(incompleteServerToolUse: BetaIncompleteServerToolUseBlock) =
+            apply {
+                delegate.addIncompleteContent(incompleteServerToolUse)
+            }
+
+        /**
+         * Alias for calling [addIncompleteContent] with
+         * `BetaIncompleteContentBlock.ofIncompleteMcpToolUse(incompleteMcpToolUse)`.
+         */
+        fun addIncompleteContent(incompleteMcpToolUse: BetaIncompleteMcpToolUseBlock) = apply {
+            delegate.addIncompleteContent(incompleteMcpToolUse)
+        }
 
         /** @see BetaMessage.Builder.inputTransformations */
         fun inputTransformations(inputTransformations: List<BetaInputTransformation>?) = apply {

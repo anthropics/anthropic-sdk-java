@@ -19,8 +19,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * An [HttpClient] that replays canned responses in order, capturing each request.
  *
  * A canned response may be a JSON body [String] (HTTP 200), a status-to-body [Pair], a [Streaming]
- * body, a [Failure] to throw, or a `() -> Any` supplier of any of these, invoked when its request
- * executes (e.g. to block until the test releases it).
+ * body, a [Reply], a [Failure] to throw, or a `() -> Any` supplier of any of these, invoked when
+ * its request executes (e.g. to block until the test releases it).
  */
 internal class FakeHttpClient(responses: List<Any>) : HttpClient {
 
@@ -67,16 +67,21 @@ internal class FakeHttpClient(responses: List<Any>) : HttpClient {
         when (response) {
             is Function0<*> -> materialize(response()!!)
             is Failure -> throw response.error
-            else -> TrackedResponse(response).also { issued.add(it) }
+            is Reply ->
+                materialize(
+                    response.body(requests.size, jsonBodies.last().path("stream").asBoolean())
+                )
+            else -> TrackedResponse(response, "r${requests.size}").also { issued.add(it) }
         }
 
-    internal class TrackedResponse(private val response: Any) : HttpResponse {
+    internal class TrackedResponse(private val response: Any, private val id: String = "r1") :
+        HttpResponse {
 
         val closed = AtomicBoolean()
 
         override fun statusCode(): Int = if (response is Pair<*, *>) response.first as Int else 200
 
-        override fun headers(): Headers = Headers.builder().build()
+        override fun headers(): Headers = Headers.builder().put("request-id", id).build()
 
         override fun body(): InputStream =
             when (response) {

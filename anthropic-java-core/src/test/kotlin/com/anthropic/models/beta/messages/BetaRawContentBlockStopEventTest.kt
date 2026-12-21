@@ -9,15 +9,18 @@ internal class BetaRawContentBlockStopEventTest {
 
     @Test
     fun create() {
-        val betaRawContentBlockStopEvent = BetaRawContentBlockStopEvent.of(0L)
+        val betaRawContentBlockStopEvent =
+            BetaRawContentBlockStopEvent.builder().index(0L).incomplete(true).build()
 
         assertThat(betaRawContentBlockStopEvent.index()).isEqualTo(0L)
+        assertThat(betaRawContentBlockStopEvent.incomplete()).contains(true)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaRawContentBlockStopEvent = BetaRawContentBlockStopEvent.of(0L)
+        val betaRawContentBlockStopEvent =
+            BetaRawContentBlockStopEvent.builder().index(0L).incomplete(true).build()
 
         val roundtrippedBetaRawContentBlockStopEvent =
             jsonMapper.readValue(

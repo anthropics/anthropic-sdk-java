@@ -88,6 +88,11 @@ import com.anthropic.models.beta.environments.BetaEnvironmentUpdateDisabledExcep
 import com.anthropic.models.beta.environments.BetaInvalidConfigTypeChangeException
 import com.anthropic.models.beta.environments.BetaInvalidMetadataException
 import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFailedException
+import com.anthropic.models.beta.messages.BetaResumptionRequestChangedException
+import com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableException
+import com.anthropic.models.beta.messages.BetaResumptionTokenInvalidException
+import com.anthropic.models.beta.messages.BetaResumptionTokenRequiredException
+import com.anthropic.models.beta.messages.BetaResumptionTokenUnusableException
 import com.anthropic.models.beta.organization.BetaApprovalRequiredException
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableException
@@ -1214,6 +1219,38 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "resumption_request_changed") to
+            { headers, body, path ->
+                BetaResumptionRequestChangedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "resumption_token_invalid") to
+            { headers, body, path ->
+                BetaResumptionTokenInvalidException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "resumption_token_required") to
+            { headers, body, path ->
+                BetaResumptionTokenRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "resumption_token_unusable") to
+            { headers, body, path ->
+                BetaResumptionTokenUnusableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "scan_failed") to
             { headers, body, path ->
                 ScanFailedException.builder().headers(headers).body(body).path(path).build()
@@ -1977,6 +2014,14 @@ private val errorCodeExceptions:
         (529 to "compaction_unavailable") to
             { headers, body, path ->
                 CompactionUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (529 to "resumption_token_check_unavailable") to
+            { headers, body, path ->
+                BetaResumptionTokenCheckUnavailableException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

@@ -18,6 +18,7 @@ internal class BetaRefusalStopDetailsTest {
                 .fallbackCreditToken("QW50aHJvcGljL0NsYXVkZQ==")
                 .fallbackHasPrefillClaim(true)
                 .recommendedModel("claude-opus-4-8")
+                .availableOnOtherModelResumption("token")
                 .build()
 
         assertThat(betaRefusalStopDetails.category())
@@ -30,6 +31,8 @@ internal class BetaRefusalStopDetailsTest {
             .contains("QW50aHJvcGljL0NsYXVkZQ==")
         assertThat(betaRefusalStopDetails.fallbackHasPrefillClaim()).contains(true)
         assertThat(betaRefusalStopDetails.recommendedModel()).contains("claude-opus-4-8")
+        assertThat(betaRefusalStopDetails.resumption())
+            .contains(BetaRefusalStopDetailsResumption.ofAvailableOnOtherModel("token"))
     }
 
     @Test
@@ -44,6 +47,7 @@ internal class BetaRefusalStopDetailsTest {
                 .fallbackCreditToken("QW50aHJvcGljL0NsYXVkZQ==")
                 .fallbackHasPrefillClaim(true)
                 .recommendedModel("claude-opus-4-8")
+                .availableOnOtherModelResumption("token")
                 .build()
 
         val roundtrippedBetaRefusalStopDetails =

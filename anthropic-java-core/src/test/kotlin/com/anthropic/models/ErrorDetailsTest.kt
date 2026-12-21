@@ -33,6 +33,11 @@ import com.anthropic.models.beta.environments.BetaInvalidConfigTypeChangeErrorDe
 import com.anthropic.models.beta.environments.BetaInvalidMetadataErrorDetails
 import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFailedErrorDetails
 import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
+import com.anthropic.models.beta.messages.BetaResumptionRequestChangedErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenInvalidErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenRequiredErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenUnusableErrorDetails
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
@@ -2729,6 +2734,114 @@ internal class ErrorDetailsTest {
     }
 
     @Test
+    fun ofResumptionRequestChanged() {
+        val resumptionRequestChanged = BetaResumptionRequestChangedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofResumptionRequestChanged(resumptionRequestChanged)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("resumptionRequestChanged" to Optional.of(resumptionRequestChanged)))
+    }
+
+    @Test
+    fun ofResumptionRequestChangedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofResumptionRequestChanged(
+                BetaResumptionRequestChangedErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofResumptionTokenInvalid() {
+        val resumptionTokenInvalid = BetaResumptionTokenInvalidErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofResumptionTokenInvalid(resumptionTokenInvalid)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("resumptionTokenInvalid" to Optional.of(resumptionTokenInvalid)))
+    }
+
+    @Test
+    fun ofResumptionTokenInvalidRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofResumptionTokenInvalid(
+                BetaResumptionTokenInvalidErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofResumptionTokenRequired() {
+        val resumptionTokenRequired = BetaResumptionTokenRequiredErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofResumptionTokenRequired(resumptionTokenRequired)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("resumptionTokenRequired" to Optional.of(resumptionTokenRequired)))
+    }
+
+    @Test
+    fun ofResumptionTokenRequiredRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofResumptionTokenRequired(
+                BetaResumptionTokenRequiredErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofResumptionTokenUnusable() {
+        val resumptionTokenUnusable = BetaResumptionTokenUnusableErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofResumptionTokenUnusable(resumptionTokenUnusable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("resumptionTokenUnusable" to Optional.of(resumptionTokenUnusable)))
+    }
+
+    @Test
+    fun ofResumptionTokenUnusableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofResumptionTokenUnusable(
+                BetaResumptionTokenUnusableErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
     fun ofOrganizationMcpServersDisabled() {
         val organizationMcpServersDisabled =
             BetaOrganizationMcpServersDisabledErrorDetails.builder().build()
@@ -2750,6 +2863,40 @@ internal class ErrorDetailsTest {
         val errorDetails =
             ErrorDetails.ofOrganizationMcpServersDisabled(
                 BetaOrganizationMcpServersDisabledErrorDetails.builder().build()
+            )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofResumptionTokenCheckUnavailable() {
+        val resumptionTokenCheckUnavailable =
+            BetaResumptionTokenCheckUnavailableErrorDetails.builder().build()
+
+        val errorDetails =
+            ErrorDetails.ofResumptionTokenCheckUnavailable(resumptionTokenCheckUnavailable)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(
+                mapOf(
+                    "resumptionTokenCheckUnavailable" to
+                        Optional.of(resumptionTokenCheckUnavailable)
+                )
+            )
+    }
+
+    @Test
+    fun ofResumptionTokenCheckUnavailableRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofResumptionTokenCheckUnavailable(
+                BetaResumptionTokenCheckUnavailableErrorDetails.builder().build()
             )
 
         val roundtrippedErrorDetails =
@@ -6161,7 +6308,12 @@ internal class ErrorDetailsTest {
                 "scanFailed" to errorDetails.scanFailed(),
                 "scanPending" to errorDetails.scanPending(),
                 "mcpServerNameInvalid" to errorDetails.mcpServerNameInvalid(),
+                "resumptionRequestChanged" to errorDetails.resumptionRequestChanged(),
+                "resumptionTokenInvalid" to errorDetails.resumptionTokenInvalid(),
+                "resumptionTokenRequired" to errorDetails.resumptionTokenRequired(),
+                "resumptionTokenUnusable" to errorDetails.resumptionTokenUnusable(),
                 "organizationMcpServersDisabled" to errorDetails.organizationMcpServersDisabled(),
+                "resumptionTokenCheckUnavailable" to errorDetails.resumptionTokenCheckUnavailable(),
                 "environmentCreateDisabled" to errorDetails.environmentCreateDisabled(),
                 "environmentArchived" to errorDetails.environmentArchived(),
                 "invalidConfigTypeChange" to errorDetails.invalidConfigTypeChange(),

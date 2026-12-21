@@ -166,6 +166,20 @@ internal constructor(
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
+     * @see MessageCreateParams.resumption
+     */
+    fun resumption(): Optional<BetaResumptionParam> = delegate.resumption()
+
+    /**
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     * @see MessageCreateParams.serverTimeoutMinutes
+     */
+    fun serverTimeoutMinutes(): Optional<Long> = delegate.serverTimeoutMinutes()
+
+    /**
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
      * @see MessageCreateParams.serviceTier
      */
     fun serviceTier(): Optional<MessageCreateParams.ServiceTier> = delegate.serviceTier()
@@ -336,6 +350,21 @@ internal constructor(
         "Use `output_config.format` instead. This parameter will be removed in a future release."
     )
     fun _outputFormat(): JsonField<BetaJsonOutputFormat> = delegate._outputFormat()
+
+    /**
+     * Returns the raw JSON value of [resumption].
+     *
+     * Unlike [resumption], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _resumption(): JsonField<BetaResumptionParam> = delegate._resumption()
+
+    /**
+     * Returns the raw JSON value of [serverTimeoutMinutes].
+     *
+     * Unlike [serverTimeoutMinutes], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _serverTimeoutMinutes(): JsonField<Long> = delegate._serverTimeoutMinutes()
 
     /**
      * Returns the raw JSON value of [serviceTier].
@@ -979,6 +1008,61 @@ internal constructor(
             delegate.outputConfig(builder.build())
             // Auto-inject beta header
             delegate.addBeta(AnthropicBeta.of("structured-outputs-2025-12-15"))
+        }
+
+        /** @see MessageCreateParams.Builder.resumption */
+        fun resumption(resumption: BetaResumptionParam?) = apply { delegate.resumption(resumption) }
+
+        /** Alias for calling [Builder.resumption] with `resumption.orElse(null)`. */
+        fun resumption(resumption: Optional<BetaResumptionParam>) =
+            resumption(resumption.getOrNull())
+
+        /**
+         * Sets [Builder.resumption] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.resumption] with a well-typed [BetaResumptionParam]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun resumption(resumption: JsonField<BetaResumptionParam>) = apply {
+            delegate.resumption(resumption)
+        }
+
+        /** Alias for calling [resumption] with `BetaResumptionParam.ofEnabled(enabled)`. */
+        fun resumption(enabled: BetaResumptionEnabled) = apply { delegate.resumption(enabled) }
+
+        /** Alias for calling [resumption] with `BetaResumptionParam.ofDisabled(disabled)`. */
+        fun resumption(disabled: BetaResumptionDisabled) = apply { delegate.resumption(disabled) }
+
+        /** @see MessageCreateParams.Builder.serverTimeoutMinutes */
+        fun serverTimeoutMinutes(serverTimeoutMinutes: Long?) = apply {
+            delegate.serverTimeoutMinutes(serverTimeoutMinutes)
+        }
+
+        /**
+         * Alias for [Builder.serverTimeoutMinutes].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun serverTimeoutMinutes(serverTimeoutMinutes: Long) =
+            serverTimeoutMinutes(serverTimeoutMinutes as Long?)
+
+        /**
+         * Alias for calling [Builder.serverTimeoutMinutes] with
+         * `serverTimeoutMinutes.orElse(null)`.
+         */
+        fun serverTimeoutMinutes(serverTimeoutMinutes: Optional<Long>) =
+            serverTimeoutMinutes(serverTimeoutMinutes.getOrNull())
+
+        /**
+         * Sets [Builder.serverTimeoutMinutes] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.serverTimeoutMinutes] with a well-typed [Long] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun serverTimeoutMinutes(serverTimeoutMinutes: JsonField<Long>) = apply {
+            delegate.serverTimeoutMinutes(serverTimeoutMinutes)
         }
 
         /** @see MessageCreateParams.Builder.serviceTier */

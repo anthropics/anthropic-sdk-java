@@ -71,6 +71,7 @@ internal class MessageCountTokensParamsTest {
                         .build()
                 )
             )
+            .resumption(BetaResumptionEnabled.builder().token("token").build())
             .speed(MessageCountTokensParams.Speed.STANDARD)
             .systemOfBetaTextBlockParams(
                 listOf(
@@ -221,6 +222,7 @@ internal class MessageCountTokensParamsTest {
                             .build()
                     )
                 )
+                .resumption(BetaResumptionEnabled.builder().token("token").build())
                 .speed(MessageCountTokensParams.Speed.STANDARD)
                 .systemOfBetaTextBlockParams(
                     listOf(
@@ -395,6 +397,7 @@ internal class MessageCountTokensParamsTest {
                             .build()
                     )
                 )
+                .resumption(BetaResumptionEnabled.builder().token("token").build())
                 .speed(MessageCountTokensParams.Speed.STANDARD)
                 .systemOfBetaTextBlockParams(
                     listOf(
@@ -547,6 +550,12 @@ internal class MessageCountTokensParamsTest {
                     BetaJsonOutputFormat.Schema.builder()
                         .putAdditionalProperty("foo", JsonValue.from("bar"))
                         .build()
+                )
+            )
+        assertThat(body.resumption())
+            .contains(
+                BetaResumptionParam.ofEnabled(
+                    BetaResumptionEnabled.builder().token("token").build()
                 )
             )
         assertThat(body.speed()).contains(MessageCountTokensParams.Speed.STANDARD)

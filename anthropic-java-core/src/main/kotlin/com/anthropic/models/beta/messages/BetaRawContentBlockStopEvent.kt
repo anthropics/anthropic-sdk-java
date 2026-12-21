@@ -12,12 +12,14 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 
 class BetaRawContentBlockStopEvent
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val index: JsonField<Long>,
     private val type: JsonValue,
+    private val incomplete: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -25,7 +27,10 @@ private constructor(
     private constructor(
         @JsonProperty("index") @ExcludeMissing index: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(index, type, mutableMapOf())
+        @JsonProperty("incomplete")
+        @ExcludeMissing
+        incomplete: JsonField<Boolean> = JsonMissing.of(),
+    ) : this(index, type, incomplete, mutableMapOf())
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -45,11 +50,30 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * `true` when the block is left out of `content`, because the response stopped or a fallback
+     * model took over before the block was complete. A `fallback` block that follows has the same
+     * `index`. Do not run an incomplete `tool_use` block, or parse the input of an incomplete
+     * `tool_use`, `server_tool_use` or `mcp_tool_use` block. `false` when the block is in
+     * `content`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun incomplete(): Optional<Boolean> = incomplete.getOptional("incomplete")
+
+    /**
      * Returns the raw JSON value of [index].
      *
      * Unlike [index], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("index") @ExcludeMissing fun _index(): JsonField<Long> = index
+
+    /**
+     * Returns the raw JSON value of [incomplete].
+     *
+     * Unlike [incomplete], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("incomplete") @ExcludeMissing fun _incomplete(): JsonField<Boolean> = incomplete
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -87,12 +111,14 @@ private constructor(
 
         private var index: JsonField<Long>? = null
         private var type: JsonValue = JsonValue.from("content_block_stop")
+        private var incomplete: JsonField<Boolean> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(betaRawContentBlockStopEvent: BetaRawContentBlockStopEvent) = apply {
             index = betaRawContentBlockStopEvent.index
             type = betaRawContentBlockStopEvent.type
+            incomplete = betaRawContentBlockStopEvent.incomplete
             additionalProperties = betaRawContentBlockStopEvent.additionalProperties.toMutableMap()
         }
 
@@ -119,6 +145,24 @@ private constructor(
          * value.
          */
         fun type(type: JsonValue) = apply { this.type = type }
+
+        /**
+         * `true` when the block is left out of `content`, because the response stopped or a
+         * fallback model took over before the block was complete. A `fallback` block that follows
+         * has the same `index`. Do not run an incomplete `tool_use` block, or parse the input of an
+         * incomplete `tool_use`, `server_tool_use` or `mcp_tool_use` block. `false` when the block
+         * is in `content`.
+         */
+        fun incomplete(incomplete: Boolean) = incomplete(JsonField.of(incomplete))
+
+        /**
+         * Sets [Builder.incomplete] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.incomplete] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun incomplete(incomplete: JsonField<Boolean>) = apply { this.incomplete = incomplete }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -155,6 +199,7 @@ private constructor(
             BetaRawContentBlockStopEvent(
                 checkRequired("index", index),
                 type,
+                incomplete,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -180,6 +225,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        incomplete()
         validated = true
     }
 
@@ -199,7 +245,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (index.asKnown().isPresent) 1 else 0) +
-            type.let { if (it == JsonValue.from("content_block_stop")) 1 else 0 }
+            type.let { if (it == JsonValue.from("content_block_stop")) 1 else 0 } +
+            (if (incomplete.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -209,13 +256,16 @@ private constructor(
         return other is BetaRawContentBlockStopEvent &&
             index == other.index &&
             type == other.type &&
+            incomplete == other.incomplete &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(index, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(index, type, incomplete, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaRawContentBlockStopEvent{index=$index, type=$type, additionalProperties=$additionalProperties}"
+        "BetaRawContentBlockStopEvent{index=$index, type=$type, incomplete=$incomplete, additionalProperties=$additionalProperties}"
 }

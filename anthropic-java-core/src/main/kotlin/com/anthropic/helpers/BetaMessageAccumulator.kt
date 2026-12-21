@@ -5,6 +5,7 @@ import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.messages.*
+import com.anthropic.models.beta.messages.BetaContentBlock.Type.Value as BlockType
 import com.anthropic.models.beta.messages.BetaRawContentBlockDelta.Type.Value as DeltaType
 import com.fasterxml.jackson.databind.node.ObjectNode
 
@@ -18,6 +19,10 @@ internal fun BetaContentBlock.tracksToolInput(): Boolean =
  * events from the `message_start` event to the `message_stop` event to [accumulate] and then call
  * [message] to get the final accumulated message. The final [BetaMessage] will be similar to what
  * would have been received had the non-streaming API been used.
+ *
+ * With `resumption` enabled, a block that was cut off is in [BetaMessage.incompleteContent], not
+ * [BetaMessage.content]. If [BetaIncompleteContentBlock] has no form for its type, it is in
+ * neither.
  *
  * A [BetaMessageAccumulator] may only be used to accumulate _one_ message. To accumulate another
  * message, create another instance of [BetaMessageAccumulator].
@@ -70,6 +75,8 @@ class BetaMessageAccumulator private constructor() {
 
     /** The indexes of the content blocks whose `content_block_stop` event has been accumulated. */
     private val stoppedContentIndexes: MutableSet<Long> = mutableSetOf()
+
+    private var hasIncompleteContent = false
 
     companion object {
         private val JSON_MAPPER = jsonMapper()
@@ -212,6 +219,27 @@ class BetaMessageAccumulator private constructor() {
                     .build()
 
             return BetaContentBlock.ofCompaction(newCompactionBlock)
+        }
+
+        private fun toIncompleteContentBlock(
+            contentBlock: BetaContentBlock,
+            partialJson: String,
+        ): BetaIncompleteContentBlock? {
+            val json = JSON_MAPPER.valueToTree<ObjectNode>(contentBlock)
+            when (contentBlock.type().value()) {
+                BlockType.TEXT -> if (json.path("citations").isEmpty) json.putNull("citations")
+                BlockType.THINKING -> json.remove("signature")
+                BlockType.TOOL_USE,
+                BlockType.SERVER_TOOL_USE,
+                BlockType.MCP_TOOL_USE -> {
+                    json.remove("input")
+                    json.put("partial_json", partialJson)
+                    json.replace("tool_use_id", json.remove("id"))
+                }
+                else -> return null
+            }
+            json.put("type", "incomplete_" + contentBlock.type().asString())
+            return JSON_MAPPER.treeToValue(json, BetaIncompleteContentBlock::class.java)
         }
 
         private fun mergeIntoUnknownBlock(
@@ -560,6 +588,11 @@ class BetaMessageAccumulator private constructor() {
 
                     messageContent[index] = contentBlock
 
+                    if (hasIncompleteContent) {
+                        requireMessageBuilder().incompleteContent(emptyList())
+                        hasIncompleteContent = false
+                    }
+
                     // The final hop's fallback block names the model that served the response —
                     // keeps the accumulated message consistent with the relabeled non-streaming
                     // message.
@@ -648,6 +681,10 @@ class BetaMessageAccumulator private constructor() {
                                 "Content block not started for index $index."
                             )
                     val oldContentBlock = foldDeltaText(index, startedContentBlock)
+                    if (contentBlockStop.incomplete().orElse(false)) {
+                        moveToIncompleteContent(index, oldContentBlock)
+                        return event
+                    }
                     messageContent[index] = oldContentBlock
                     stoppedContentIndexes.add(index)
 
@@ -714,6 +751,14 @@ class BetaMessageAccumulator private constructor() {
         }
 
         return event
+    }
+
+    private fun moveToIncompleteContent(index: Long, contentBlock: BetaContentBlock) {
+        messageContent.remove(index)
+        val partialJson = messageContentInputJson.remove(index)?.toString().orEmpty()
+        requireMessageBuilder()
+            .incompleteContent(listOfNotNull(toIncompleteContentBlock(contentBlock, partialJson)))
+        hasIncompleteContent = true
     }
 
     /**
