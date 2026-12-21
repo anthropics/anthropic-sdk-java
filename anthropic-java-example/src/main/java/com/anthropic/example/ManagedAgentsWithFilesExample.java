@@ -72,7 +72,7 @@ public final class ManagedAgentsWithFilesExample {
                         .agent(agent.id())
                         .addResource(BetaManagedAgentsFileResourceParams.builder()
                                 .fileId(file.id())
-                                .mountPath("data.csv")
+                                .mountPath("/data.csv")
                                 .build())
                         .build());
         System.out.println("Created session: " + session.id());
@@ -84,22 +84,22 @@ public final class ManagedAgentsWithFilesExample {
                 .list(ResourceListParams.builder().sessionId(session.id()).build());
         System.out.println("Listed session resources: " + resources.data());
 
-        // Send a prompt asking the agent to read the mounted file
-        client.beta()
-                .sessions()
-                .events()
-                .send(EventSendParams.builder()
-                        .sessionId(session.id())
-                        .addUserMessageEvent(List.of(BetaManagedAgentsUserMessageEventParams.Content.ofText(
-                                BetaManagedAgentsTextBlock.builder()
-                                        .text("Read /uploads/data.csv and tell me the column names.")
-                                        .build())))
-                        .build());
-
-        // Stream events until the session goes idle
+        // Open the stream first: it only delivers events emitted after it opens.
+        // A mountPath of /data.csv is readable at /mnt/session/uploads/data.csv.
         System.out.println("Streaming events:");
         try (StreamResponse<BetaManagedAgentsStreamSessionEvents> streamResponse =
                 client.beta().sessions().events().streamStreaming(session.id())) {
+            client.beta()
+                    .sessions()
+                    .events()
+                    .send(EventSendParams.builder()
+                            .sessionId(session.id())
+                            .addUserMessageEvent(List.of(BetaManagedAgentsUserMessageEventParams.Content.ofText(
+                                    BetaManagedAgentsTextBlock.builder()
+                                            .text("Read /mnt/session/uploads/data.csv and tell me the column names.")
+                                            .build())))
+                            .build());
+
             for (BetaManagedAgentsStreamSessionEvents event : streamResponse) {
                 System.out.println(event);
                 if (event.isSessionStatusIdle()) {

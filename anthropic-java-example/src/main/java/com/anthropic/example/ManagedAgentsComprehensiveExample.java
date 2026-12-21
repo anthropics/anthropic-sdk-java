@@ -145,21 +145,21 @@ public final class ManagedAgentsComprehensiveExample {
                         .build());
         System.out.println("Created session: " + session.id());
 
-        // Send a prompt and stream events, answering the custom tool if called
-        client.beta()
-                .sessions()
-                .events()
-                .send(EventSendParams.builder()
-                        .sessionId(session.id())
-                        .addUserMessageEvent(List.of(BetaManagedAgentsUserMessageEventParams.Content.ofText(
-                                BetaManagedAgentsTextBlock.builder()
-                                        .text(PROMPT)
-                                        .build())))
-                        .build());
-
+        // Open the stream first: it only delivers events emitted after it opens.
         System.out.println("Streaming events:");
         try (StreamResponse<BetaManagedAgentsStreamSessionEvents> streamResponse =
                 client.beta().sessions().events().streamStreaming(session.id())) {
+            client.beta()
+                    .sessions()
+                    .events()
+                    .send(EventSendParams.builder()
+                            .sessionId(session.id())
+                            .addUserMessageEvent(List.of(BetaManagedAgentsUserMessageEventParams.Content.ofText(
+                                    BetaManagedAgentsTextBlock.builder()
+                                            .text(PROMPT)
+                                            .build())))
+                            .build());
+
             for (BetaManagedAgentsStreamSessionEvents event : streamResponse) {
                 System.out.println(event);
 
