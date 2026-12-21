@@ -73,10 +73,7 @@ private constructor(
             throw AnthropicException("Batch API is not supported for Foundry.")
         }
         // Foundry has no user profiles, but earlier versions of this client send requests for them.
-        if (
-            service !in listOf("files", "messages", "organizations", "skills") &&
-                service != "user_profiles"
-        ) {
+        if (service !in listOf("files", "messages", "skills") && service != "user_profiles") {
             throw AnthropicException("Service is not supported for Foundry: $service.")
         }
 
