@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.26.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.25.0...v3.26.0) (2026-12-21)
+
+### Features
+
+* **api:** add claude-opus-5-6, claude-sonnet-5-6, the schema_enforcement_failed stop reason, and thinking titles (beta)
+* **api:** add resource-named ID fields to more delete responses and deprecate `id`
+* **api:** add support for Academy enrollments
+* **api:** add the cmek_not_approved error code to message creation
+* **api:** remove the endpoint that deletes Admin API keys
+
+
+### Bug Fixes
+
+* **aws:** resolve the region from the chosen profile, and let Bedrock Mantle start from a base URL without a region
+
+
+### Documentation
+
+* **api:** note that adjacent AI research can trigger frontier_llm refusals
+* **api:** say which credentials can read a compliance review item
+* **api:** update the frontier_llm refusal category description
+
 ## [3.25.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.24.0...v3.25.0) (2026-12-18)
 
 ### Features
