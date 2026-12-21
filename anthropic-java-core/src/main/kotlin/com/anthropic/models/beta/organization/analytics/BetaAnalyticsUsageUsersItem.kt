@@ -298,7 +298,8 @@ private constructor(
 
     /**
      * Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless
-     * `bucket_width` is set; without `bucket_width`, each row aggregates the full requested range.
+     * `bucket_width` is set; without `bucket_width`, each row aggregates the requested range with
+     * `starting_at` and `ending_at` each rounded down to the hour.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -902,8 +903,8 @@ private constructor(
 
         /**
          * Start of the row's UTC time bucket (inclusive), as an RFC 3339 timestamp. Null unless
-         * `bucket_width` is set; without `bucket_width`, each row aggregates the full requested
-         * range.
+         * `bucket_width` is set; without `bucket_width`, each row aggregates the requested range
+         * with `starting_at` and `ending_at` each rounded down to the hour.
          */
         fun startingAt(startingAt: OffsetDateTime?) = startingAt(JsonField.ofNullable(startingAt))
 
