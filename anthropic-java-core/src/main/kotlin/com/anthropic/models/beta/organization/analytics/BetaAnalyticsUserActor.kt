@@ -40,9 +40,8 @@ private constructor(
     /**
      * True when the account has been deleted, or when the user is no longer a member of the
      * organization or its associated organizations (for example, their membership was removed or
-     * they were deprovisioned via your identity provider). `email_address` stays populated for
-     * removed users and is null when the account has been deleted. `name` follows the rules
-     * described on that field. The `user_id` is still populated for reconciliation.
+     * they were deprovisioned via your identity provider). `email_address` and `name` follow the
+     * rules described on those fields. The `user_id` is still populated for reconciliation.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -50,10 +49,10 @@ private constructor(
     fun deleted(): Boolean = deleted.getRequired("deleted")
 
     /**
-     * The user's email address, including for users who are no longer members of the organization
-     * or its associated organizations. Null when the account has been deleted (check `deleted`) and
-     * for system-minted service accounts, which have no person's mailbox behind them (check
-     * `name`).
+     * The user's email address, including for most users who are no longer members of the
+     * organization or its associated organizations. Null when the account has been deleted and for
+     * system-minted service accounts, which have no person's mailbox behind them (check `name`).
+     * Can also be withheld (null) for a user who is no longer a member.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -64,9 +63,9 @@ private constructor(
      * The user's full name. Null when the user has not set a name. Returns `"Deleted User"` when
      * the account itself has been deleted, or when the user is no longer a member of the
      * organization or its associated organizations and the organization has chosen to hide the
-     * names of removed users. Otherwise, the name stays populated for removed users. Rows for
-     * system-minted service accounts render the service name (for example, `"Claude Security"`) or
-     * null.
+     * names of removed users. Otherwise, the name stays populated for removed users, unless
+     * `email_address` is withheld. The name is then null too. Rows for system-minted service
+     * accounts render the service name (for example, `"Claude Security"`) or null.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -175,9 +174,8 @@ private constructor(
         /**
          * True when the account has been deleted, or when the user is no longer a member of the
          * organization or its associated organizations (for example, their membership was removed
-         * or they were deprovisioned via your identity provider). `email_address` stays populated
-         * for removed users and is null when the account has been deleted. `name` follows the rules
-         * described on that field. The `user_id` is still populated for reconciliation.
+         * or they were deprovisioned via your identity provider). `email_address` and `name` follow
+         * the rules described on those fields. The `user_id` is still populated for reconciliation.
          */
         fun deleted(deleted: Boolean) = deleted(JsonField.of(deleted))
 
@@ -190,10 +188,10 @@ private constructor(
         fun deleted(deleted: JsonField<Boolean>) = apply { this.deleted = deleted }
 
         /**
-         * The user's email address, including for users who are no longer members of the
-         * organization or its associated organizations. Null when the account has been deleted
-         * (check `deleted`) and for system-minted service accounts, which have no person's mailbox
-         * behind them (check `name`).
+         * The user's email address, including for most users who are no longer members of the
+         * organization or its associated organizations. Null when the account has been deleted and
+         * for system-minted service accounts, which have no person's mailbox behind them (check
+         * `name`). Can also be withheld (null) for a user who is no longer a member.
          */
         fun emailAddress(emailAddress: String?) = emailAddress(JsonField.ofNullable(emailAddress))
 
@@ -215,9 +213,9 @@ private constructor(
          * The user's full name. Null when the user has not set a name. Returns `"Deleted User"`
          * when the account itself has been deleted, or when the user is no longer a member of the
          * organization or its associated organizations and the organization has chosen to hide the
-         * names of removed users. Otherwise, the name stays populated for removed users. Rows for
-         * system-minted service accounts render the service name (for example, `"Claude Security"`)
-         * or null.
+         * names of removed users. Otherwise, the name stays populated for removed users, unless
+         * `email_address` is withheld. The name is then null too. Rows for system-minted service
+         * accounts render the service name (for example, `"Claude Security"`) or null.
          */
         fun name(name: String?) = name(JsonField.ofNullable(name))
 
