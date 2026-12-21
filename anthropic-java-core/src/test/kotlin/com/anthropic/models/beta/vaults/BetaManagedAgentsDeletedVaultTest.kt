@@ -10,16 +10,24 @@ internal class BetaManagedAgentsDeletedVaultTest {
     @Test
     fun create() {
         val betaManagedAgentsDeletedVault =
-            BetaManagedAgentsDeletedVault.of("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            BetaManagedAgentsDeletedVault.builder()
+                .id("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+                .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+                .build()
 
         assertThat(betaManagedAgentsDeletedVault.id()).isEqualTo("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+        assertThat(betaManagedAgentsDeletedVault.vaultId())
+            .isEqualTo("vlt_011CZkZDLs7fYzm1hXNPeRjv")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaManagedAgentsDeletedVault =
-            BetaManagedAgentsDeletedVault.of("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+            BetaManagedAgentsDeletedVault.builder()
+                .id("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+                .vaultId("vlt_011CZkZDLs7fYzm1hXNPeRjv")
+                .build()
 
         val roundtrippedBetaManagedAgentsDeletedVault =
             jsonMapper.readValue(

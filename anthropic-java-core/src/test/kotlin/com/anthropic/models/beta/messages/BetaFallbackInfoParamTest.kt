@@ -10,15 +10,15 @@ internal class BetaFallbackInfoParamTest {
 
     @Test
     fun create() {
-        val betaFallbackInfoParam = BetaFallbackInfoParam.of(Model.CLAUDE_FABLE_5_2)
+        val betaFallbackInfoParam = BetaFallbackInfoParam.of(Model.CLAUDE_OPUS_5_6)
 
-        assertThat(betaFallbackInfoParam.model()).isEqualTo(Model.CLAUDE_FABLE_5_2)
+        assertThat(betaFallbackInfoParam.model()).isEqualTo(Model.CLAUDE_OPUS_5_6)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaFallbackInfoParam = BetaFallbackInfoParam.of(Model.CLAUDE_FABLE_5_2)
+        val betaFallbackInfoParam = BetaFallbackInfoParam.of(Model.CLAUDE_OPUS_5_6)
 
         val roundtrippedBetaFallbackInfoParam =
             jsonMapper.readValue(

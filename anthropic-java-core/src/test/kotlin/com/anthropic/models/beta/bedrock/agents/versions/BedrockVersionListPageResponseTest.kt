@@ -22,7 +22,7 @@ internal class BedrockVersionListPageResponseTest {
                         .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                         .model(
                             BetaManagedAgentsBedrockAgentListItemModel.of(
-                                BetaManagedAgentsModel.CLAUDE_FABLE_5_2
+                                BetaManagedAgentsModel.CLAUDE_OPUS_5_6
                             )
                         )
                         .name("My First Agent")
@@ -42,7 +42,7 @@ internal class BedrockVersionListPageResponseTest {
                     .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                     .model(
                         BetaManagedAgentsBedrockAgentListItemModel.of(
-                            BetaManagedAgentsModel.CLAUDE_FABLE_5_2
+                            BetaManagedAgentsModel.CLAUDE_OPUS_5_6
                         )
                     )
                     .name("My First Agent")
@@ -66,7 +66,7 @@ internal class BedrockVersionListPageResponseTest {
                         .createdAt(OffsetDateTime.parse("2026-03-15T10:00:00Z"))
                         .model(
                             BetaManagedAgentsBedrockAgentListItemModel.of(
-                                BetaManagedAgentsModel.CLAUDE_FABLE_5_2
+                                BetaManagedAgentsModel.CLAUDE_OPUS_5_6
                             )
                         )
                         .name("My First Agent")

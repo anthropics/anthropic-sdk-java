@@ -9,15 +9,24 @@ internal class DeletedUserProfileTest {
 
     @Test
     fun create() {
-        val deletedUserProfile = DeletedUserProfile.of("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+        val deletedUserProfile =
+            DeletedUserProfile.builder()
+                .id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .userProfileId("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .build()
 
         assertThat(deletedUserProfile.id()).isEqualTo("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+        assertThat(deletedUserProfile.userProfileId()).isEqualTo("uprof_011CZkZCu8hGbp5mYRQgUmz9")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val deletedUserProfile = DeletedUserProfile.of("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+        val deletedUserProfile =
+            DeletedUserProfile.builder()
+                .id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .userProfileId("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .build()
 
         val roundtrippedDeletedUserProfile =
             jsonMapper.readValue(

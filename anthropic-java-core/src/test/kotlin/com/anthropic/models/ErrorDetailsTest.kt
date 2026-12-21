@@ -3,7 +3,6 @@ package com.anthropic.models
 import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicInvalidDataException
-import com.anthropic.models.beta.BetaCmekNotApprovedErrorDetails
 import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
 import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
@@ -313,6 +312,31 @@ internal class ErrorDetailsTest {
             ErrorDetails.ofCmekKeyNetworkBlocked(
                 CmekKeyNetworkBlockedErrorDetails.builder().build()
             )
+
+        val roundtrippedErrorDetails =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(errorDetails),
+                jacksonTypeRef<ErrorDetails>(),
+            )
+
+        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
+    }
+
+    @Test
+    fun ofCmekNotApproved() {
+        val cmekNotApproved = CmekNotApprovedErrorDetails.builder().build()
+
+        val errorDetails = ErrorDetails.ofCmekNotApproved(cmekNotApproved)
+
+        assertThat(presentVariants(errorDetails))
+            .isEqualTo(mapOf("cmekNotApproved" to Optional.of(cmekNotApproved)))
+    }
+
+    @Test
+    fun ofCmekNotApprovedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val errorDetails =
+            ErrorDetails.ofCmekNotApproved(CmekNotApprovedErrorDetails.builder().build())
 
         val roundtrippedErrorDetails =
             jsonMapper.readValue(
@@ -3252,31 +3276,6 @@ internal class ErrorDetailsTest {
     }
 
     @Test
-    fun ofCmekNotApproved() {
-        val cmekNotApproved = BetaCmekNotApprovedErrorDetails.builder().build()
-
-        val errorDetails = ErrorDetails.ofCmekNotApproved(cmekNotApproved)
-
-        assertThat(presentVariants(errorDetails))
-            .isEqualTo(mapOf("cmekNotApproved" to Optional.of(cmekNotApproved)))
-    }
-
-    @Test
-    fun ofCmekNotApprovedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val errorDetails =
-            ErrorDetails.ofCmekNotApproved(BetaCmekNotApprovedErrorDetails.builder().build())
-
-        val roundtrippedErrorDetails =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(errorDetails),
-                jacksonTypeRef<ErrorDetails>(),
-            )
-
-        assertThat(roundtrippedErrorDetails).isEqualTo(errorDetails)
-    }
-
-    @Test
     fun ofExternalKeyNotFound() {
         val externalKeyNotFound = BetaExternalKeyNotFoundErrorDetails.builder().build()
 
@@ -5731,6 +5730,7 @@ internal class ErrorDetailsTest {
                 "claudeCodeVersionTooOld" to errorDetails.claudeCodeVersionTooOld(),
                 "cmekKeyDisabled" to errorDetails.cmekKeyDisabled(),
                 "cmekKeyNetworkBlocked" to errorDetails.cmekKeyNetworkBlocked(),
+                "cmekNotApproved" to errorDetails.cmekNotApproved(),
                 "compactionBlockAmbiguous" to errorDetails.compactionBlockAmbiguous(),
                 "compactionBlockMisplaced" to errorDetails.compactionBlockMisplaced(),
                 "compactionContentMismatch" to errorDetails.compactionContentMismatch(),
@@ -5840,7 +5840,6 @@ internal class ErrorDetailsTest {
                 "externalStorageInWorkspacePolicy" to
                     errorDetails.externalStorageInWorkspacePolicy(),
                 "storageVerificationFailed" to errorDetails.storageVerificationFailed(),
-                "cmekNotApproved" to errorDetails.cmekNotApproved(),
                 "externalKeyNotFound" to errorDetails.externalKeyNotFound(),
                 "externalKeyProviderMismatch" to errorDetails.externalKeyProviderMismatch(),
                 "gcpProjectNotVerified" to errorDetails.gcpProjectNotVerified(),

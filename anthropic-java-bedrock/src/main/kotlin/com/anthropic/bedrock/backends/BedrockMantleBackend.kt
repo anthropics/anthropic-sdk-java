@@ -8,19 +8,13 @@ import com.anthropic.core.http.bodyToJson
 import com.anthropic.core.http.json
 import com.anthropic.core.jsonMapper
 import com.anthropic.errors.AnthropicException
-import com.anthropic.errors.AnthropicIoException
 import com.anthropic.internal.credentials.fetchCredentials
 import com.fasterxml.jackson.core.JsonProcessingException
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials
 import software.amazon.awssdk.auth.credentials.AwsCredentials
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider
-import software.amazon.awssdk.auth.credentials.AwsSessionCredentials
-import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider
 import software.amazon.awssdk.regions.Region
-import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain
 
 /**
  * The Bedrock Mantle backend that manages the AWS credentials or API key required to access
@@ -78,12 +72,6 @@ private constructor(
         @JvmStatic fun builder() = Builder()
 
         @JvmStatic fun fromEnv() = builder().fromEnv().build()
-
-        @JvmSynthetic
-        internal fun providerOf(awsCredentials: AwsCredentials) =
-            object : AwsCredentialsProvider {
-                override fun resolveCredentials() = awsCredentials
-            }
     }
 
     fun awsCredentials(): AwsCredentials =
@@ -177,15 +165,8 @@ private constructor(
      * are set, an error will occur.
      */
     class Builder internal constructor() {
-        private var awsCredentialsProvider: AwsCredentialsProvider? = null
-        private var apiKey: String? = null
-        private var region: Region? = null
+        private val signIn = AwsSignInOptions()
         private var skipAuth: Boolean = false
-        private var baseUrlOverride: String? = null
-        private var awsAccessKey: String? = null
-        private var awsSecretAccessKey: String? = null
-        private var awsSessionToken: String? = null
-        private var awsProfile: String? = null
 
         /**
          * Resolves the AWS credentials from the environment, or other sources configured by the
@@ -203,52 +184,11 @@ private constructor(
          */
         @JvmOverloads
         fun fromEnv(awsCredentialsProvider: AwsCredentialsProvider? = null) = apply {
-            var effectiveCredentialsProvider = awsCredentialsProvider
-
-            if (effectiveCredentialsProvider == null) {
-                val hasExplicitAuth =
-                    this.awsCredentialsProvider != null ||
-                        this.apiKey != null ||
-                        (this.awsAccessKey != null && this.awsSecretAccessKey != null) ||
-                        this.awsProfile != null
-
-                if (!hasExplicitAuth) {
-                    val envApiKey = getEnv(ENV_API_KEY) ?: getEnv(ENV_API_KEY_FALLBACK)
-
-                    if (envApiKey != null) {
-                        apiKey(envApiKey)
-                    } else {
-                        effectiveCredentialsProvider = DefaultCredentialsProvider.builder().build()
-                    }
-                }
-            }
-
-            if (effectiveCredentialsProvider != null) {
-                awsCredentialsProvider(effectiveCredentialsProvider)
-
-                try {
-                    fetchCredentials(effectiveCredentialsProvider::resolveCredentials)
-                } catch (e: AnthropicIoException) {
-                    throw e
-                } catch (e: Exception) {
-                    throw IllegalStateException(
-                        "No AWS access key ID or AWS secret access key found.",
-                        e,
-                    )
-                }
-            }
-
-            if (region == null) {
-                try {
-                    region = DefaultAwsRegionProviderChain.builder().build().region
-                } catch (e: Exception) {
-                    if (baseUrlOverride == null) {
-                        throw IllegalStateException("No AWS region found.", e)
-                    }
-                }
-            }
-
-            getEnv(ENV_BASE_URL)?.let { baseUrlOverride = it }
+            signIn.resolveFromEnv(
+                awsCredentialsProvider,
+                getEnv(ENV_API_KEY) ?: getEnv(ENV_API_KEY_FALLBACK),
+                getEnv(ENV_BASE_URL),
+            )
         }
 
         @Suppress("EnvironmentReadOutsideFromEnv")
@@ -256,78 +196,40 @@ private constructor(
         internal fun getEnv(name: String): String? = System.getenv(name)
 
         fun awsCredentialsProvider(awsCredentialsProvider: AwsCredentialsProvider) = apply {
-            this.awsCredentialsProvider = awsCredentialsProvider
+            signIn.awsCredentialsProvider = awsCredentialsProvider
         }
 
         fun awsCredentials(awsCredentials: AwsCredentials) =
-            awsCredentialsProvider(providerOf(awsCredentials))
+            awsCredentialsProvider(AwsAuthUtil.providerOf(awsCredentials))
 
-        fun awsAccessKey(awsAccessKey: String) = apply { this.awsAccessKey = awsAccessKey }
+        fun awsAccessKey(awsAccessKey: String) = apply { signIn.awsAccessKey = awsAccessKey }
 
         fun awsSecretAccessKey(awsSecretAccessKey: String) = apply {
-            this.awsSecretAccessKey = awsSecretAccessKey
+            signIn.awsSecretAccessKey = awsSecretAccessKey
         }
 
         fun awsSessionToken(awsSessionToken: String?) = apply {
-            this.awsSessionToken = awsSessionToken
+            signIn.awsSessionToken = awsSessionToken
         }
 
-        fun awsProfile(awsProfile: String) = apply { this.awsProfile = awsProfile }
+        fun awsProfile(awsProfile: String) = apply { signIn.awsProfile = awsProfile }
 
-        fun apiKey(apiKey: String) = apply { this.apiKey = apiKey }
+        fun apiKey(apiKey: String) = apply { signIn.apiKey = apiKey }
 
-        fun region(region: Region) = apply { this.region = region }
+        fun region(region: Region) = apply { signIn.region = region }
 
         fun skipAuth(skipAuth: Boolean) = apply { this.skipAuth = skipAuth }
 
-        fun baseUrl(baseUrl: String) = apply { this.baseUrlOverride = baseUrl }
+        fun baseUrl(baseUrl: String) = apply { signIn.baseUrl = baseUrl }
 
         fun build(): BedrockMantleBackend {
-            // Build a static credentials provider from explicit access key / secret key if set.
-            if (
-                awsCredentialsProvider == null && awsAccessKey != null && awsSecretAccessKey != null
-            ) {
-                val creds =
-                    if (awsSessionToken != null)
-                        AwsSessionCredentials.create(
-                            awsAccessKey!!,
-                            awsSecretAccessKey!!,
-                            awsSessionToken!!,
-                        )
-                    else AwsBasicCredentials.create(awsAccessKey!!, awsSecretAccessKey!!)
-                awsCredentialsProvider = providerOf(creds)
-            }
-            // Build a profile credentials provider if set.
-            if (awsCredentialsProvider == null && awsProfile != null) {
-                awsCredentialsProvider = ProfileCredentialsProvider.create(awsProfile!!)
-            }
-
-            if (!skipAuth) {
-                if (awsCredentialsProvider != null && apiKey != null) {
-                    throw IllegalStateException(
-                        "An AWS credentials provider or an API key must be set, but not both."
-                    )
-                }
-                if (awsCredentialsProvider == null && apiKey == null) {
-                    throw IllegalStateException("No AWS credentials provider or API key was set.")
-                }
-                if (awsCredentialsProvider != null && region == null && baseUrlOverride == null) {
-                    throw IllegalStateException(
-                        "A region or base URL must be set when using AWS credentials."
-                    )
-                }
-                if (apiKey != null && region == null && baseUrlOverride == null) {
-                    throw IllegalStateException(
-                        "A region or base URL must be set when using an API key."
-                    )
-                }
-            }
+            signIn.complete(skipAuth)
             return BedrockMantleBackend(
-                awsCredentialsProvider,
-                apiKey,
-                region,
+                signIn.awsCredentialsProvider,
+                signIn.apiKey,
+                signIn.region,
                 skipAuth,
-                baseUrlOverride,
+                signIn.baseUrl,
             )
         }
     }

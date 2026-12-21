@@ -1240,8 +1240,8 @@ internal class BetaContentBlockParamTest {
     fun ofFallback() {
         val fallback =
             BetaFallbackBlockParam.builder()
-                .from(BetaFallbackInfoParam.of(Model.CLAUDE_FABLE_5_2))
-                .to(BetaFallbackInfoParam.of(Model.CLAUDE_FABLE_5_2))
+                .from(BetaFallbackInfoParam.of(Model.CLAUDE_OPUS_5_6))
+                .to(BetaFallbackInfoParam.of(Model.CLAUDE_OPUS_5_6))
                 .trigger(JsonValue.from(mapOf<String, Any>()))
                 .build()
 
@@ -1257,8 +1257,8 @@ internal class BetaContentBlockParamTest {
         val betaContentBlockParam =
             BetaContentBlockParam.ofFallback(
                 BetaFallbackBlockParam.builder()
-                    .from(BetaFallbackInfoParam.of(Model.CLAUDE_FABLE_5_2))
-                    .to(BetaFallbackInfoParam.of(Model.CLAUDE_FABLE_5_2))
+                    .from(BetaFallbackInfoParam.of(Model.CLAUDE_OPUS_5_6))
+                    .to(BetaFallbackInfoParam.of(Model.CLAUDE_OPUS_5_6))
                     .trigger(JsonValue.from(mapOf<String, Any>()))
                     .build()
             )

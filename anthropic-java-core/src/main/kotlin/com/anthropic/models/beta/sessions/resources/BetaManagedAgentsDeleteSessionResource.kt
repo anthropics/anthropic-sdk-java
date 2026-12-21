@@ -18,6 +18,7 @@ class BetaManagedAgentsDeleteSessionResource
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val id: JsonField<String>,
+    private val sessionResourceId: JsonField<String>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -25,14 +26,26 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("session_resource_id")
+        @ExcludeMissing
+        sessionResourceId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+    ) : this(id, sessionResourceId, type, mutableMapOf())
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `session_resource_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
+
+    /**
+     * ID of the deleted session resource.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun sessionResourceId(): String = sessionResourceId.getRequired("session_resource_id")
 
     /**
      * Expected to always return the following:
@@ -50,7 +63,20 @@ private constructor(
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `session_resource_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [sessionResourceId].
+     *
+     * Unlike [sessionResourceId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("session_resource_id")
+    @ExcludeMissing
+    fun _sessionResourceId(): JsonField<String> = sessionResourceId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -73,21 +99,17 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .sessionResourceId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaManagedAgentsDeleteSessionResource] with the
-         * required [id] set to the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaManagedAgentsDeleteSessionResource]. */
     class Builder internal constructor() {
 
         private var id: JsonField<String>? = null
+        private var sessionResourceId: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("session_resource_deleted")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -96,11 +118,13 @@ private constructor(
             betaManagedAgentsDeleteSessionResource: BetaManagedAgentsDeleteSessionResource
         ) = apply {
             id = betaManagedAgentsDeleteSessionResource.id
+            sessionResourceId = betaManagedAgentsDeleteSessionResource.sessionResourceId
             type = betaManagedAgentsDeleteSessionResource.type
             additionalProperties =
                 betaManagedAgentsDeleteSessionResource.additionalProperties.toMutableMap()
         }
 
+        @Deprecated("Use `session_resource_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -109,7 +133,23 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `session_resource_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
+
+        /** ID of the deleted session resource. */
+        fun sessionResourceId(sessionResourceId: String) =
+            sessionResourceId(JsonField.of(sessionResourceId))
+
+        /**
+         * Sets [Builder.sessionResourceId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sessionResourceId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun sessionResourceId(sessionResourceId: JsonField<String>) = apply {
+            this.sessionResourceId = sessionResourceId
+        }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -152,6 +192,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .sessionResourceId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -159,6 +200,7 @@ private constructor(
         fun build(): BetaManagedAgentsDeleteSessionResource =
             BetaManagedAgentsDeleteSessionResource(
                 checkRequired("id", id),
+                checkRequired("sessionResourceId", sessionResourceId),
                 type,
                 additionalProperties.toMutableMap(),
             )
@@ -180,6 +222,7 @@ private constructor(
         }
 
         id()
+        sessionResourceId()
         _type().let {
             if (it != JsonValue.from("session_resource_deleted")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -204,6 +247,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
+            (if (sessionResourceId.asKnown().isPresent) 1 else 0) +
             type.let { if (it == JsonValue.from("session_resource_deleted")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -213,14 +257,17 @@ private constructor(
 
         return other is BetaManagedAgentsDeleteSessionResource &&
             id == other.id &&
+            sessionResourceId == other.sessionResourceId &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, sessionResourceId, type, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsDeleteSessionResource{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsDeleteSessionResource{id=$id, sessionResourceId=$sessionResourceId, type=$type, additionalProperties=$additionalProperties}"
 }

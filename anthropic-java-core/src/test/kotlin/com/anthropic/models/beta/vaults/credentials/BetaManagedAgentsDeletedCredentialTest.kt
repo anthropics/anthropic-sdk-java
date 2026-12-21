@@ -10,9 +10,14 @@ internal class BetaManagedAgentsDeletedCredentialTest {
     @Test
     fun create() {
         val betaManagedAgentsDeletedCredential =
-            BetaManagedAgentsDeletedCredential.of("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            BetaManagedAgentsDeletedCredential.builder()
+                .id("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+                .vaultCredentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+                .build()
 
         assertThat(betaManagedAgentsDeletedCredential.id())
+            .isEqualTo("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+        assertThat(betaManagedAgentsDeletedCredential.vaultCredentialId())
             .isEqualTo("vcrd_011CZkZEMt8gZan2iYPQfSkw")
     }
 
@@ -20,7 +25,10 @@ internal class BetaManagedAgentsDeletedCredentialTest {
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaManagedAgentsDeletedCredential =
-            BetaManagedAgentsDeletedCredential.of("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+            BetaManagedAgentsDeletedCredential.builder()
+                .id("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+                .vaultCredentialId("vcrd_011CZkZEMt8gZan2iYPQfSkw")
+                .build()
 
         val roundtrippedBetaManagedAgentsDeletedCredential =
             jsonMapper.readValue(

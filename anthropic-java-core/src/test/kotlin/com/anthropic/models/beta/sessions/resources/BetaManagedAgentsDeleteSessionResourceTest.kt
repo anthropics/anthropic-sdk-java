@@ -10,9 +10,14 @@ internal class BetaManagedAgentsDeleteSessionResourceTest {
     @Test
     fun create() {
         val betaManagedAgentsDeleteSessionResource =
-            BetaManagedAgentsDeleteSessionResource.of("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
+            BetaManagedAgentsDeleteSessionResource.builder()
+                .id("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
+                .sessionResourceId("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
+                .build()
 
         assertThat(betaManagedAgentsDeleteSessionResource.id())
+            .isEqualTo("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
+        assertThat(betaManagedAgentsDeleteSessionResource.sessionResourceId())
             .isEqualTo("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
     }
 
@@ -20,7 +25,10 @@ internal class BetaManagedAgentsDeleteSessionResourceTest {
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaManagedAgentsDeleteSessionResource =
-            BetaManagedAgentsDeleteSessionResource.of("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
+            BetaManagedAgentsDeleteSessionResource.builder()
+                .id("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
+                .sessionResourceId("sesrsc_011CZkZBJq5dWxk9fVLNcPht")
+                .build()
 
         val roundtrippedBetaManagedAgentsDeleteSessionResource =
             jsonMapper.readValue(

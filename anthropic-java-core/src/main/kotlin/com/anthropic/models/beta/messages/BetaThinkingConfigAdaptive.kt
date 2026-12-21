@@ -275,6 +275,8 @@ private constructor(
 
             @JvmField val UPDATES = Display(JsonField.of("updates"))
 
+            @JvmField val TITLES = Display(JsonField.of("titles"))
+
             @JvmStatic
             fun of(value: String): Display =
                 // Intern known values so `==` works
@@ -282,6 +284,7 @@ private constructor(
                     "summarized" -> SUMMARIZED
                     "omitted" -> OMITTED
                     "updates" -> UPDATES
+                    "titles" -> TITLES
                     else -> Display(JsonField.of(value))
                 }
 
@@ -296,6 +299,7 @@ private constructor(
             SUMMARIZED,
             OMITTED,
             UPDATES,
+            TITLES,
         }
 
         /**
@@ -311,6 +315,7 @@ private constructor(
             SUMMARIZED,
             OMITTED,
             UPDATES,
+            TITLES,
             /** An enum member indicating that [Display] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -327,6 +332,7 @@ private constructor(
                 SUMMARIZED -> Value.SUMMARIZED
                 OMITTED -> Value.OMITTED
                 UPDATES -> Value.UPDATES
+                TITLES -> Value.TITLES
                 else -> Value._UNKNOWN
             }
 
@@ -344,6 +350,7 @@ private constructor(
                 SUMMARIZED -> Known.SUMMARIZED
                 OMITTED -> Known.OMITTED
                 UPDATES -> Known.UPDATES
+                TITLES -> Known.TITLES
                 else -> throw AnthropicInvalidDataException("Unknown Display: $value")
             }
 

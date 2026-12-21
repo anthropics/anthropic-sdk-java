@@ -6,6 +6,7 @@ import com.anthropic.internal.telemetry.traceContextHeaderNames
 import java.io.ByteArrayOutputStream
 import kotlin.jvm.optionals.getOrNull
 import software.amazon.awssdk.auth.credentials.AwsCredentials
+import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider
 import software.amazon.awssdk.http.ContentStreamProvider
 import software.amazon.awssdk.http.SdkHttpMethod
 import software.amazon.awssdk.http.SdkHttpRequest
@@ -15,8 +16,8 @@ import software.amazon.awssdk.identity.spi.AwsCredentialsIdentity
 import software.amazon.awssdk.regions.Region
 
 /**
- * Shared AWS authentication utilities used by both the AWS gateway backend and the Bedrock Mantle
- * backend. Provides SigV4 request signing and API key authorization.
+ * Shared AWS authentication utilities used by the AWS gateway backend and both Bedrock backends.
+ * Provides SigV4 request signing and API key authorization.
  *
  * **This is an internal utility class.** Although it is in a published package, its API is not
  * stable and may change without notice. Do not depend on it directly.
@@ -102,6 +103,13 @@ object AwsAuthUtil {
 
         return bufferedRequest.toBuilder().replaceAllHeaders(awsSignedRequest.headers()).build()
     }
+
+    /** A provider that always provides the given credentials. */
+    @JvmStatic
+    fun providerOf(awsCredentials: AwsCredentials): AwsCredentialsProvider =
+        object : AwsCredentialsProvider {
+            override fun resolveCredentials() = awsCredentials
+        }
 
     /** Authorizes an HTTP request using an API key sent as a Bearer token. */
     @JvmStatic

@@ -2273,6 +2273,11 @@ internal class BetaToolRunnerTest {
             requests = 1,
             runsTool = false,
         ),
+        SCHEMA_ENFORCEMENT_FAILED(
+            BetaStopReason.SCHEMA_ENFORCEMENT_FAILED,
+            requests = 1,
+            runsTool = false,
+        ),
         UNKNOWN(BetaStopReason.of("a_newer_stop_reason"), requests = 1, runsTool = false),
         ABSENT(null, requests = 1, runsTool = false),
     }

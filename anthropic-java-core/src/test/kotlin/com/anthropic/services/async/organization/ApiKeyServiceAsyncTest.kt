@@ -53,14 +53,4 @@ internal class ApiKeyServiceAsyncTest {
         val page = pageFuture.get()
         page.response().validate()
     }
-
-    @Test
-    fun delete() {
-        val apiKeyServiceAsync = client.organization().apiKeys()
-
-        val deletedApiKeyFuture = apiKeyServiceAsync.delete("api_key_id")
-
-        val deletedApiKey = deletedApiKeyFuture.get()
-        deletedApiKey.validate()
-    }
 }

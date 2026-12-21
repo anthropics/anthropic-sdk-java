@@ -16,6 +16,8 @@ import com.anthropic.core.opentelemetry.ApiCallClient
 import com.anthropic.core.prepareAsync
 import com.anthropic.models.organization.OrganizationInfo
 import com.anthropic.models.organization.OrganizationRetrieveParams
+import com.anthropic.services.async.organization.AcademyServiceAsync
+import com.anthropic.services.async.organization.AcademyServiceAsyncImpl
 import com.anthropic.services.async.organization.AnalyticsServiceAsync
 import com.anthropic.services.async.organization.AnalyticsServiceAsyncImpl
 import com.anthropic.services.async.organization.ApiKeyServiceAsync
@@ -110,6 +112,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
         TelemetryDestinationServiceAsyncImpl(clientOptions)
     }
 
+    private val academy: AcademyServiceAsync by lazy { AcademyServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): OrganizationServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): OrganizationServiceAsync =
@@ -146,6 +150,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
     override fun pluginMarketplaces(): PluginMarketplaceServiceAsync = pluginMarketplaces
 
     override fun telemetryDestinations(): TelemetryDestinationServiceAsync = telemetryDestinations
+
+    override fun academy(): AcademyServiceAsync = academy
 
     override fun retrieve(
         params: OrganizationRetrieveParams,
@@ -225,6 +231,10 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
             TelemetryDestinationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val academy: AcademyServiceAsync.WithRawResponse by lazy {
+            AcademyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): OrganizationServiceAsync.WithRawResponse =
@@ -266,6 +276,8 @@ class OrganizationServiceAsyncImpl internal constructor(private val clientOption
 
         override fun telemetryDestinations(): TelemetryDestinationServiceAsync.WithRawResponse =
             telemetryDestinations
+
+        override fun academy(): AcademyServiceAsync.WithRawResponse = academy
 
         private val retrieveHandler: Handler<OrganizationInfo> =
             jsonHandler<OrganizationInfo>(clientOptions.jsonMapper)

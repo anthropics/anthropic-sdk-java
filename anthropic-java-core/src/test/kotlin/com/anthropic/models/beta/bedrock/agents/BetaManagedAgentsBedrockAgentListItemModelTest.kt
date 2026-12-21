@@ -11,17 +11,17 @@ internal class BetaManagedAgentsBedrockAgentListItemModelTest {
     @Test
     fun create() {
         val betaManagedAgentsBedrockAgentListItemModel =
-            BetaManagedAgentsBedrockAgentListItemModel.of(BetaManagedAgentsModel.CLAUDE_FABLE_5_2)
+            BetaManagedAgentsBedrockAgentListItemModel.of(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
 
         assertThat(betaManagedAgentsBedrockAgentListItemModel.id())
-            .isEqualTo(BetaManagedAgentsModel.CLAUDE_FABLE_5_2)
+            .isEqualTo(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaManagedAgentsBedrockAgentListItemModel =
-            BetaManagedAgentsBedrockAgentListItemModel.of(BetaManagedAgentsModel.CLAUDE_FABLE_5_2)
+            BetaManagedAgentsBedrockAgentListItemModel.of(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
 
         val roundtrippedBetaManagedAgentsBedrockAgentListItemModel =
             jsonMapper.readValue(

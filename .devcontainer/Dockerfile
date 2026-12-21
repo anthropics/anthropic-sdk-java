@@ -19,13 +19,13 @@ RUN printf '%s\n' '[default]' 'config_diagnostics = 0' 'nodejs_conf = node' '[no
   'CipherString = DEFAULT:!kDHE:!kDHEPSK:!aDSS' \
   '1.Groups = P-384:P-521:P-256' \
   '2.Groups = secp384r1:secp384r1:?-secp384r1/?*X25519MLKEM768:?SecP384r1MLKEM1024/?P-521:?*P-384:?P-521:?none/?P-256:?P-256' \
-  'SignatureAlgorithms = ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:ed25519:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512:?mldsa65:?mldsa87' \
+  'SignatureAlgorithms = ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA+SHA256:RSA+SHA384:RSA+SHA512:?mldsa65:?mldsa87' \
   >> /etc/ssl/openssl.cnf \
   && mkdir -p /etc/gnutls \
   && printf '%s\n' '[overrides]' 'tls-disabled-kx = dhe-rsa' >> /etc/gnutls/config \
-  && printf 'tls-disabled-group = group-ffdhe%s\n' 2048 3072 4096 6144 8192 >> /etc/gnutls/config \
-  && printf 'insecure-sig = dsa-sha%s\n' 1 224 256 384 512 3-224 3-256 3-384 3-512 >> /etc/gnutls/config \
-  && find /usr/lib/jvm -name java.security -exec sed -i 's/^jdk.tls.disabledAlgorithms=/&DiffieHellman, DSA, /' {} + \
+  && printf 'tls-disabled-group = group-%s\n' ffdhe2048 ffdhe3072 ffdhe4096 ffdhe6144 ffdhe8192 x25519 x448 >> /etc/gnutls/config \
+  && printf 'insecure-sig = dsa-sha%s\n' 1 224 256 384 512 3-224 3-256 3-384 3-512 >> /etc/gnutls/config && printf 'insecure-sig = eddsa-ed%s\n' 25519 448 >> /etc/gnutls/config \
+  && find /usr/lib/jvm -name java.security -exec sed -i 's/^jdk.tls.disabledAlgorithms=/&DiffieHellman, DSA, x25519, x448, Ed25519, Ed448, /' {} + \
   && mkdir -p ~/.config && echo 'proto = "-sftp,-scp,-rtmpe,-rtmpte"' >> ~/.config/curlrc
 
 # Ensure UTF-8 encoding

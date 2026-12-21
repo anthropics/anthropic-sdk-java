@@ -9,15 +9,25 @@ internal class BetaDeletedUserProfileTest {
 
     @Test
     fun create() {
-        val betaDeletedUserProfile = BetaDeletedUserProfile.of("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+        val betaDeletedUserProfile =
+            BetaDeletedUserProfile.builder()
+                .id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .userProfileId("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .build()
 
         assertThat(betaDeletedUserProfile.id()).isEqualTo("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+        assertThat(betaDeletedUserProfile.userProfileId())
+            .isEqualTo("uprof_011CZkZCu8hGbp5mYRQgUmz9")
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val betaDeletedUserProfile = BetaDeletedUserProfile.of("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+        val betaDeletedUserProfile =
+            BetaDeletedUserProfile.builder()
+                .id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .userProfileId("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+                .build()
 
         val roundtrippedBetaDeletedUserProfile =
             jsonMapper.readValue(

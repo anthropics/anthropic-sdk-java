@@ -1,5 +1,6 @@
 package com.anthropic.bedrock.backends
 
+import com.anthropic.aws.auth.AwsAuthUtil
 import com.anthropic.backends.Backend
 import com.anthropic.bedrock.backends.BedrockBackend.Companion.HEADER_PAYLOAD_CONTENT_TYPE
 import com.anthropic.core.checkRequired
@@ -13,12 +14,10 @@ import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.internal.credentials.fetchCredentials
-import com.anthropic.internal.telemetry.traceContextHeaderNames
 import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -38,12 +37,6 @@ import kotlin.jvm.optionals.getOrNull
 import software.amazon.awssdk.auth.credentials.AwsCredentials
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider
-import software.amazon.awssdk.http.ContentStreamProvider
-import software.amazon.awssdk.http.SdkHttpMethod
-import software.amazon.awssdk.http.SdkHttpRequest
-import software.amazon.awssdk.http.auth.aws.signer.AwsV4HttpSigner
-import software.amazon.awssdk.http.auth.spi.signer.SignRequest
-import software.amazon.awssdk.identity.spi.AwsCredentialsIdentity
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain
 import software.amazon.eventstream.MessageDecoder
@@ -169,12 +162,6 @@ private constructor(
          * [Builder.fromEnv] for more details, or to configure a different provider.
          */
         @JvmStatic fun fromEnv() = builder().fromEnv().build()
-
-        @JvmSynthetic
-        internal fun providerOf(awsCredentials: AwsCredentials) =
-            object : AwsCredentialsProvider {
-                override fun resolveCredentials() = awsCredentials
-            }
     }
 
     override fun supportsMessageThreads(): Boolean = false
@@ -349,60 +336,10 @@ private constructor(
         throw IllegalStateException("AWS credentials provider or API key must be set.")
     }
 
-    private fun authorizeRequestWithCredentials(request: HttpRequest): HttpRequest {
-        val awsSignRequest =
-            SdkHttpRequest.builder()
-                .uri(request.baseUrl)
-                .method(SdkHttpMethod.fromValue(request.method.toString()))
-                .apply {
-                    // For the signature, copy the content type header from the body if the request
-                    // object has no content type header. A request without a body needs none.
-                    if (request.headers.values(HEADER_CONTENT_TYPE).isEmpty()) {
-                        if (request.body().getOrNull()?.contentType() != null) {
-                            appendHeader(HEADER_CONTENT_TYPE, request.body().get().contentType())
-                        } else if (request.body().isPresent) {
-                            throw AnthropicInvalidDataException(
-                                "No content type in request headers or body."
-                            )
-                        }
-                    }
-                    // The trace context headers may be replaced by an HTTP client
-                    // instrumentation after signing, so they must not be included in the
-                    // signature. They stay on the request that is sent.
-                    val unsigned = traceContextHeaderNames()
-                    request.headers.names().forEach { name ->
-                        if (name.lowercase() !in unsigned) {
-                            request.headers.values(name).forEach { value ->
-                                appendHeader(name, value)
-                            }
-                        }
-                    }
-                }
-                .build()
-
-        // Buffer the body so hashing it for the signature doesn't consume a one-shot stream and
-        // leave nothing to send.
-        val bufferedRequest = request.buffered()
-        val bodyData = ByteArrayOutputStream()
-
-        bufferedRequest.body().getOrNull()?.writeTo(bodyData)
-
-        val awsSignedRequest: SdkHttpRequest =
-            AwsV4HttpSigner.create()
-                .sign { r: SignRequest.Builder<AwsCredentialsIdentity?> ->
-                    r.identity(awsCredentials)
-                        .request(awsSignRequest)
-                        .payload(ContentStreamProvider.fromByteArray(bodyData.toByteArray()))
-                        // The service *signing* name "bedrock" is not the same as the service name
-                        // in the URL ("bedrock-runtime").
-                        .putProperty(AwsV4HttpSigner.SERVICE_SIGNING_NAME, "bedrock")
-                        .putProperty(AwsV4HttpSigner.REGION_NAME, region.id())
-                }
-                .request()
-
-        // Overwrite any headers with the same names already present.
-        return bufferedRequest.toBuilder().replaceAllHeaders(awsSignedRequest.headers()).build()
-    }
+    private fun authorizeRequestWithCredentials(request: HttpRequest): HttpRequest =
+        // The service *signing* name "bedrock" is not the same as the service name in the URL
+        // ("bedrock-runtime").
+        AwsAuthUtil.signRequestWithSigV4(request, awsCredentials, region, "bedrock")
 
     private fun authorizeRequestWithApiKey(request: HttpRequest): HttpRequest =
         // When using an API key, the request is not signed.
@@ -774,7 +711,7 @@ private constructor(
          * any provider previously set by [awsCredentialsProvider] or [fromEnv].
          */
         fun awsCredentials(awsCredentials: AwsCredentials) =
-            awsCredentialsProvider(providerOf(awsCredentials))
+            awsCredentialsProvider(AwsAuthUtil.providerOf(awsCredentials))
 
         /**
          * Sets the API key to used as the Bedrock "bearer token". This will be set automatically

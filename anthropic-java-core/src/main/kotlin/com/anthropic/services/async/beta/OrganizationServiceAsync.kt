@@ -5,6 +5,7 @@ import com.anthropic.core.RequestOptions
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.models.beta.organization.BetaOrganization
 import com.anthropic.models.beta.organization.OrganizationRetrieveParams
+import com.anthropic.services.async.beta.organization.AcademyServiceAsync
 import com.anthropic.services.async.beta.organization.AnalyticsServiceAsync
 import com.anthropic.services.async.beta.organization.ApiKeyServiceAsync
 import com.anthropic.services.async.beta.organization.AppServiceAsync
@@ -83,6 +84,8 @@ interface OrganizationServiceAsync {
     fun plugins(): PluginServiceAsync
 
     fun pluginMarketplaces(): PluginMarketplaceServiceAsync
+
+    fun academy(): AcademyServiceAsync
 
     fun connectors(): ConnectorServiceAsync
 
@@ -169,6 +172,8 @@ interface OrganizationServiceAsync {
         fun plugins(): PluginServiceAsync.WithRawResponse
 
         fun pluginMarketplaces(): PluginMarketplaceServiceAsync.WithRawResponse
+
+        fun academy(): AcademyServiceAsync.WithRawResponse
 
         fun connectors(): ConnectorServiceAsync.WithRawResponse
 

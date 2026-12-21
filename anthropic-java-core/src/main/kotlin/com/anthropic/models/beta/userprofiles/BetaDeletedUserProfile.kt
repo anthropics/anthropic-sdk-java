@@ -18,6 +18,7 @@ class BetaDeletedUserProfile
 private constructor(
     private val id: JsonField<String>,
     private val type: JsonValue,
+    private val userProfileId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -25,7 +26,10 @@ private constructor(
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+        @JsonProperty("user_profile_id")
+        @ExcludeMissing
+        userProfileId: JsonField<String> = JsonMissing.of(),
+    ) : this(id, type, userProfileId, mutableMapOf())
 
     /**
      * Identifier of the deleted user profile, prefixed `uprof_`.
@@ -33,6 +37,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `user_profile_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
 
     /**
@@ -49,11 +54,31 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * Identifier of the deleted user profile, prefixed `uprof_`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun userProfileId(): String = userProfileId.getRequired("user_profile_id")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `user_profile_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [userProfileId].
+     *
+     * Unlike [userProfileId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("user_profile_id")
+    @ExcludeMissing
+    fun _userProfileId(): JsonField<String> = userProfileId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -75,15 +100,10 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .userProfileId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaDeletedUserProfile] with the required [id] set to
-         * the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaDeletedUserProfile]. */
@@ -91,16 +111,19 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("user_profile_deleted")
+        private var userProfileId: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(betaDeletedUserProfile: BetaDeletedUserProfile) = apply {
             id = betaDeletedUserProfile.id
             type = betaDeletedUserProfile.type
+            userProfileId = betaDeletedUserProfile.userProfileId
             additionalProperties = betaDeletedUserProfile.additionalProperties.toMutableMap()
         }
 
         /** Identifier of the deleted user profile, prefixed `uprof_`. */
+        @Deprecated("Use `user_profile_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -109,6 +132,7 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `user_profile_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
@@ -124,6 +148,20 @@ private constructor(
          * value.
          */
         fun type(type: JsonValue) = apply { this.type = type }
+
+        /** Identifier of the deleted user profile, prefixed `uprof_`. */
+        fun userProfileId(userProfileId: String) = userProfileId(JsonField.of(userProfileId))
+
+        /**
+         * Sets [Builder.userProfileId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.userProfileId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun userProfileId(userProfileId: JsonField<String>) = apply {
+            this.userProfileId = userProfileId
+        }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -152,6 +190,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .userProfileId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -160,6 +199,7 @@ private constructor(
             BetaDeletedUserProfile(
                 checkRequired("id", id),
                 type,
+                checkRequired("userProfileId", userProfileId),
                 additionalProperties.toMutableMap(),
             )
     }
@@ -185,6 +225,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        userProfileId()
         validated = true
     }
 
@@ -204,7 +245,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
-            type.let { if (it == JsonValue.from("user_profile_deleted")) 1 else 0 }
+            type.let { if (it == JsonValue.from("user_profile_deleted")) 1 else 0 } +
+            (if (userProfileId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -214,13 +256,16 @@ private constructor(
         return other is BetaDeletedUserProfile &&
             id == other.id &&
             type == other.type &&
+            userProfileId == other.userProfileId &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, type, userProfileId, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaDeletedUserProfile{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaDeletedUserProfile{id=$id, type=$type, userProfileId=$userProfileId, additionalProperties=$additionalProperties}"
 }

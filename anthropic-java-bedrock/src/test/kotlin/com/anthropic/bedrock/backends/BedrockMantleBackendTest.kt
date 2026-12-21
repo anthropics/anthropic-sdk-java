@@ -48,6 +48,7 @@ internal class BedrockMantleBackendTest {
 
         private const val ENV_API_KEY = "AWS_BEARER_TOKEN_BEDROCK"
         private const val ENV_API_KEY_FALLBACK = "ANTHROPIC_AWS_API_KEY"
+        private const val ENV_BASE_URL = "ANTHROPIC_BEDROCK_MANTLE_BASE_URL"
 
         private const val HEADER_USER_PROFILE_ID = "anthropic-user-profile-id"
         private const val USER_PROFILE_ID = "uprof_123"
@@ -552,6 +553,16 @@ internal class BedrockMantleBackendTest {
         assertThatThrownBy { BedrockMantleBackend.builder().fromEnv().build() }
             .isExactlyInstanceOf(IllegalStateException::class.java)
             .hasMessage("No AWS region found.")
+    }
+
+    @Test
+    @DisabledIf("hasRegionInEnvironment")
+    fun baseUrlFromEnvWithNoRegion() {
+        val builder = BedrockMantleBackend.builder().withMantleApiKeyEnvVar()
+        Mockito.doReturn("https://custom.example.com").`when`(builder).getEnv(ENV_BASE_URL)
+        val backend = builder.fromEnv().build()
+
+        assertThat(backend.baseUrl()).isEqualTo("https://custom.example.com")
     }
 
     @Test

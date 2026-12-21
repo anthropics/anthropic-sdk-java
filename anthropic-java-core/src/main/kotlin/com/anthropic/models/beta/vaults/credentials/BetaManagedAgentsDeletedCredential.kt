@@ -19,6 +19,7 @@ class BetaManagedAgentsDeletedCredential
 private constructor(
     private val id: JsonField<String>,
     private val type: JsonValue,
+    private val vaultCredentialId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -26,7 +27,10 @@ private constructor(
     private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(id, type, mutableMapOf())
+        @JsonProperty("vault_credential_id")
+        @ExcludeMissing
+        vaultCredentialId: JsonField<String> = JsonMissing.of(),
+    ) : this(id, type, vaultCredentialId, mutableMapOf())
 
     /**
      * The unique ID of the deleted credential (`vcrd_...`).
@@ -34,6 +38,7 @@ private constructor(
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
+    @Deprecated("Use `vault_credential_id` instead; `id` always has the same value.")
     fun id(): String = id.getRequired("id")
 
     /**
@@ -48,11 +53,32 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * The unique ID of the deleted credential (`vcrd_...`).
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun vaultCredentialId(): String = vaultCredentialId.getRequired("vault_credential_id")
+
+    /**
      * Returns the raw JSON value of [id].
      *
      * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+    @Deprecated("Use `vault_credential_id` instead; `id` always has the same value.")
+    @JsonProperty("id")
+    @ExcludeMissing
+    fun _id(): JsonField<String> = id
+
+    /**
+     * Returns the raw JSON value of [vaultCredentialId].
+     *
+     * Unlike [vaultCredentialId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("vault_credential_id")
+    @ExcludeMissing
+    fun _vaultCredentialId(): JsonField<String> = vaultCredentialId
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -75,15 +101,10 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .vaultCredentialId()
          * ```
          */
         @JvmStatic fun builder() = Builder()
-
-        /**
-         * Returns an immutable instance of [BetaManagedAgentsDeletedCredential] with the required
-         * [id] set to the given value.
-         */
-        @JvmStatic fun of(id: String) = builder().id(id).build()
     }
 
     /** A builder for [BetaManagedAgentsDeletedCredential]. */
@@ -91,6 +112,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var type: JsonValue = JsonValue.from("vault_credential_deleted")
+        private var vaultCredentialId: JsonField<String>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -98,11 +120,13 @@ private constructor(
             apply {
                 id = betaManagedAgentsDeletedCredential.id
                 type = betaManagedAgentsDeletedCredential.type
+                vaultCredentialId = betaManagedAgentsDeletedCredential.vaultCredentialId
                 additionalProperties =
                     betaManagedAgentsDeletedCredential.additionalProperties.toMutableMap()
             }
 
         /** The unique ID of the deleted credential (`vcrd_...`). */
+        @Deprecated("Use `vault_credential_id` instead; `id` always has the same value.")
         fun id(id: String) = id(JsonField.of(id))
 
         /**
@@ -111,6 +135,7 @@ private constructor(
          * You should usually call [Builder.id] with a well-typed [String] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
+        @Deprecated("Use `vault_credential_id` instead; `id` always has the same value.")
         fun id(id: JsonField<String>) = apply { this.id = id }
 
         /**
@@ -126,6 +151,21 @@ private constructor(
          * value.
          */
         fun type(type: JsonValue) = apply { this.type = type }
+
+        /** The unique ID of the deleted credential (`vcrd_...`). */
+        fun vaultCredentialId(vaultCredentialId: String) =
+            vaultCredentialId(JsonField.of(vaultCredentialId))
+
+        /**
+         * Sets [Builder.vaultCredentialId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.vaultCredentialId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun vaultCredentialId(vaultCredentialId: JsonField<String>) = apply {
+            this.vaultCredentialId = vaultCredentialId
+        }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -154,6 +194,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .id()
+         * .vaultCredentialId()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -162,6 +203,7 @@ private constructor(
             BetaManagedAgentsDeletedCredential(
                 checkRequired("id", id),
                 type,
+                checkRequired("vaultCredentialId", vaultCredentialId),
                 additionalProperties.toMutableMap(),
             )
     }
@@ -187,6 +229,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        vaultCredentialId()
         validated = true
     }
 
@@ -206,7 +249,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
-            type.let { if (it == JsonValue.from("vault_credential_deleted")) 1 else 0 }
+            type.let { if (it == JsonValue.from("vault_credential_deleted")) 1 else 0 } +
+            (if (vaultCredentialId.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -216,13 +260,16 @@ private constructor(
         return other is BetaManagedAgentsDeletedCredential &&
             id == other.id &&
             type == other.type &&
+            vaultCredentialId == other.vaultCredentialId &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(id, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(id, type, vaultCredentialId, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaManagedAgentsDeletedCredential{id=$id, type=$type, additionalProperties=$additionalProperties}"
+        "BetaManagedAgentsDeletedCredential{id=$id, type=$type, vaultCredentialId=$vaultCredentialId, additionalProperties=$additionalProperties}"
 }

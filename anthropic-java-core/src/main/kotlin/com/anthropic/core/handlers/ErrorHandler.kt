@@ -37,6 +37,7 @@ import com.anthropic.models.CmekContextUnavailableException
 import com.anthropic.models.CmekKeyDisabledException
 import com.anthropic.models.CmekKeyNetworkBlockedException
 import com.anthropic.models.CmekKeyUnreachableException
+import com.anthropic.models.CmekNotApprovedException
 import com.anthropic.models.ContractSpendLimitReachedException
 import com.anthropic.models.EnforcedSpendLimitReachedException
 import com.anthropic.models.InferenceGeoRequiredException
@@ -58,7 +59,6 @@ import com.anthropic.models.SkillNameTakenException
 import com.anthropic.models.StorageNotReadyException
 import com.anthropic.models.UnsupportedCharsetException
 import com.anthropic.models.WorkspaceHumanReviewDisabledException
-import com.anthropic.models.beta.BetaCmekNotApprovedException
 import com.anthropic.models.beta.BetaCmekNotRuledOutException
 import com.anthropic.models.beta.BetaCmekOperationUnsupportedException
 import com.anthropic.models.beta.BetaExternalKeyNotFoundException
@@ -556,11 +556,7 @@ private val errorCodeExceptions:
             },
         (400 to "cmek_not_approved") to
             { headers, body, path ->
-                BetaCmekNotApprovedException.builder()
-                    .headers(headers)
-                    .body(body)
-                    .path(path)
-                    .build()
+                CmekNotApprovedException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "cmek_not_ruled_out") to
             { headers, body, path ->

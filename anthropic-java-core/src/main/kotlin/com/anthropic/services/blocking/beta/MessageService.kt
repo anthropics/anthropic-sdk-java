@@ -43,6 +43,7 @@ interface MessageService {
      * @throws com.anthropic.models.ClaudeCodeVersionTooOldException
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.CmekKeyNetworkBlockedException
+     * @throws com.anthropic.models.CmekNotApprovedException
      * @throws com.anthropic.models.messages.CompactionBlockAmbiguousException
      * @throws com.anthropic.models.messages.CompactionBlockMisplacedException
      * @throws com.anthropic.models.messages.CompactionContentMismatchException
@@ -131,6 +132,7 @@ interface MessageService {
      * @throws com.anthropic.models.ClaudeCodeVersionTooOldException
      * @throws com.anthropic.models.CmekKeyDisabledException
      * @throws com.anthropic.models.CmekKeyNetworkBlockedException
+     * @throws com.anthropic.models.CmekNotApprovedException
      * @throws com.anthropic.models.messages.CompactionBlockAmbiguousException
      * @throws com.anthropic.models.messages.CompactionBlockMisplacedException
      * @throws com.anthropic.models.messages.CompactionContentMismatchException
