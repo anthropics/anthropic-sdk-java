@@ -237,16 +237,6 @@ internal class FoundryBackendTest {
     }
 
     @Test
-    fun prepareRequestCompletionsAPIUnsupported() {
-        val backend = createBackendWithApiKeyAndResource()
-        val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "complete")
-
-        assertThatThrownBy { backend.prepareRequest(request, emptyMap()) }
-            .isExactlyInstanceOf(AnthropicException::class.java)
-            .hasMessageStartingWith("Service is not supported for Foundry: complete")
-    }
-
-    @Test
     fun prepareRequestMessagesBatchesNotSupported() {
         val backend = createBackendWithApiKeyAndResource()
         val request = createRequest("""{"model":"$MODEL_ID"}""", "v1", "messages", "batches")

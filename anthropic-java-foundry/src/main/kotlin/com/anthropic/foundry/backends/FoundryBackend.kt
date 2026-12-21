@@ -68,23 +68,13 @@ private constructor(
             throw AnthropicInvalidDataException("Missing service name from request URL.")
         }
 
-        when (pathSegments[1]) {
-            "messages" -> {
-                if (pathSegments.size > 2 && pathSegments[2] == "batches") {
-                    throw AnthropicException("Batch API is not supported for Foundry.")
-                } // Ignore any other path segments, e.g., `count_tokens` is supported.
-            }
-            "skills",
-            "files",
-            "user_profiles" -> {
-                // Do nothing special.
-            }
-            // Services such as `complete`, `experimental`, `organization` and `models` are not
-            // supported.
-            else ->
-                throw AnthropicException(
-                    "Service is not supported for Foundry: ${pathSegments[1]}."
-                )
+        val service = pathSegments[1]
+        if (service == "messages" && pathSegments.getOrNull(2) == "batches") {
+            throw AnthropicException("Batch API is not supported for Foundry.")
+        }
+        // Foundry has no user profiles, but earlier versions of this client send requests for them.
+        if (service !in listOf("files", "messages", "skills") && service != "user_profiles") {
+            throw AnthropicException("Service is not supported for Foundry: $service.")
         }
 
         // For Foundry, the `"model"` property remains in the body, unlike for other backends where
