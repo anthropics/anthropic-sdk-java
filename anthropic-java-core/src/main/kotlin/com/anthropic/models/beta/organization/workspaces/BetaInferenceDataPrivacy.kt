@@ -49,8 +49,8 @@ private constructor(
      * Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends
      * it to the External Storage that `external_storage_id` names. `internal` means no External
      * Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that
-     * provider's storage. `none` means that the organization's zero data retention applies. A
-     * recent change may not have taken effect yet.
+     * provider's storage. `none` means that the organization's zero data retention applies, even if
+     * External Storage is still attached. A recent change may not have taken effect yet.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -156,7 +156,8 @@ private constructor(
          * sends it to the External Storage that `external_storage_id` names. `internal` means no
          * External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to
          * that provider's storage. `none` means that the organization's zero data retention
-         * applies. A recent change may not have taken effect yet.
+         * applies, even if External Storage is still attached. A recent change may not have taken
+         * effect yet.
          */
         fun safeguardsStorage(safeguardsStorage: BetaStorageMember) =
             safeguardsStorage(JsonField.of(safeguardsStorage))
