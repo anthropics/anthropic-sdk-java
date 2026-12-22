@@ -34,7 +34,7 @@ public final class ManagedAgentsExample {
                 .create(AgentCreateParams.builder()
                         .name("simple-example-agent")
                         .model(BetaManagedAgentsModelConfigParams.builder()
-                                .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                                .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                                 .build())
                         .build());
         System.out.println("Created agent: " + agent.id());

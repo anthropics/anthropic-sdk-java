@@ -33,7 +33,7 @@ import kotlin.streams.asStream
  * ```java
  * BetaMessageThreadAsync thread = client.beta().messages().thread(
  *     ThreadCreateParams.builder()
- *         .model("claude-sonnet-5-5")
+ *         .model("claude-sonnet-5-6")
  *         .maxTokens(1024)
  *         .build());
  *

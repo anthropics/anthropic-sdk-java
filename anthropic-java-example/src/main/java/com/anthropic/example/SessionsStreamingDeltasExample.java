@@ -43,7 +43,7 @@ public final class SessionsStreamingDeltasExample {
                 .create(AgentCreateParams.builder()
                         .name("streaming-deltas-example")
                         .model(BetaManagedAgentsModelConfigParams.builder()
-                                .id(BetaManagedAgentsModel.CLAUDE_SONNET_5_5)
+                                .id(BetaManagedAgentsModel.CLAUDE_SONNET_5_6)
                                 .build())
                         .build());
         System.out.println("Created agent: " + agent.id());

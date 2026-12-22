@@ -26,7 +26,7 @@ import java.util.function.Consumer
  * ```java
  * BetaMessageThread thread = client.beta().messages().thread(
  *     ThreadCreateParams.builder()
- *         .model("claude-sonnet-5-5")
+ *         .model("claude-sonnet-5-6")
  *         .maxTokens(1024)
  *         .build());
  *
@@ -125,7 +125,7 @@ internal constructor(
      * The fields that the [modifier] sets apply to this turn only, and the messages that it adds
      * are sent with this turn. For example:
      * ```java
-     * thread.send(builder -> builder.addUserMessage("In one word.").maxTokens(16));
+     * thread.send(builder -> builder.addUserMessage("In one word.").maxTokens(512));
      * ```
      */
     fun send(modifier: Consumer<ThreadSendParams.Builder>): BetaMessage =
