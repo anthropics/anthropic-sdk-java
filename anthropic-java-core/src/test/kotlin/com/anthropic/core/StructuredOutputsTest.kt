@@ -213,11 +213,51 @@ internal class StructuredOutputsTest {
         validator.validate(schema)
 
         assertThat(validator.isValid()).isTrue
+        assertThat(schema["enum"]).isEqualTo(parseJson("""["HELLO", "WORLD"]"""))
 
         // Do this check of `toString()` once for a validation success, but do not repeat it in
         // other tests.
         assertThat(validator.toString())
             .isEqualTo("JsonSchemaValidator{isValidationComplete=true, errors=[]}")
+    }
+
+    enum class Severity {
+        @JsonProperty("low") LOW,
+        @JsonProperty("high") HIGH,
+        UNKNOWN,
+    }
+
+    class Report(val severity: Severity)
+
+    @Test
+    fun schemaTest_enumWithJsonProperty() {
+        schema = extractSchema(Report::class.java)
+        val values = schema.at("/properties/severity/enum")
+
+        assertThat(values).isEqualTo(parseJson("""["low", "high", "UNKNOWN"]"""))
+        val severities =
+            values.map { outputTypeFromJson("""{"severity":$it}""", Report::class.java).severity }
+        assertThat(severities).containsExactly(Severity.LOW, Severity.HIGH, Severity.UNKNOWN)
+    }
+
+    enum class UnitOfTemperature(
+        @get:com.fasterxml.jackson.annotation.JsonValue val symbol: String
+    ) {
+        CELSIUS("C"),
+        FAHRENHEIT("F"),
+    }
+
+    class GetWeather(val unit: UnitOfTemperature)
+
+    @Test
+    fun toolSchemaUsesJsonValueForEnums() {
+        val info = extractFunctionInfo(GetWeather::class.java, JsonSchemaLocalValidation.YES)
+        val values = info.schema.at("/properties/unit/enum")
+
+        assertThat(values).isEqualTo(parseJson("""["C", "F"]"""))
+        val units =
+            values.map { outputTypeFromJson("""{"unit":$it}""", GetWeather::class.java).unit }
+        assertThat(units).containsExactly(UnitOfTemperature.CELSIUS, UnitOfTemperature.FAHRENHEIT)
     }
 
     @Test
