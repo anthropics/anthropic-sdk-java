@@ -1,5 +1,48 @@
 # Changelog
 
+## [3.27.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.26.0...v3.27.0) (2026-12-22)
+
+### Features
+
+* **api:** add schema_enforcement_failed to the beta stop_details types
+* **api:** add support for Claude Tag Bundle credentials and domains
+* **api:** add support for creating and renaming Claude Tag Bundles
+* **api:** add support for resumption and server timeouts
+
+  Send the `resumption-2026-10-08` beta and enable `resumption` to continue a response that stopped at a limit. `server_timeout_minutes` sets how long the server works on a request. In the beta types, `stop_details` is now a union, so check its type before reading a refusal's fields.
+
+* **api:** return the `BetaStopDetails` union from `stopDetails()` on beta messages
+
+  Rebuild any library that was built against an earlier version and reads `stopDetails()` on a beta message, or it can throw `ClassCastException`. To read a refusal's category:
+
+  ```java
+  message.stopDetails().flatMap(BetaStopDetails::refusal).flatMap(BetaRefusalStopDetails::category)
+  ```
+
+* **client:** add BetaAutoResumeInterceptor, which resumes a turn that stops early
+* **threads:** resume a turn from its token
+
+
+### Bug Fixes
+
+* **client:** keep the request's betas on Vertex with BetaRefusalFallbackInterceptor
+* **threads:** end a turn as soon as its stream fails with a network or API error
+* **threads:** send a `container` set as raw JSON instead of throwing
+* **tools:** continue a paused turn before a new tool runner sends tool changes or a compaction
+
+
+### Chores
+
+* **docs:** describe how analytics reports round date ranges
+* **internal:** derive the services of the Foundry client from the config
+
+
+### Documentation
+
+* **api:** describe who can set Workspace safeguards_storage to none
+* **api:** say when analytics reports withhold a former member's email address
+* use Claude Opus 5.6 and Sonnet 5.6 in examples
+
 ## [3.26.0](https://github.com/anthropics/anthropic-sdk-java/compare/v3.25.0...v3.26.0) (2026-12-21)
 
 ### Features
