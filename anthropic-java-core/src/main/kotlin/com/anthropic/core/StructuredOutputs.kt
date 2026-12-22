@@ -18,8 +18,10 @@ import com.github.victools.jsonschema.generator.Option
 import com.github.victools.jsonschema.generator.OptionPreset
 import com.github.victools.jsonschema.generator.SchemaGenerator
 import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder
+import com.github.victools.jsonschema.generator.impl.module.SimpleTypeModule
 import com.github.victools.jsonschema.module.jackson.JacksonModule
 import com.github.victools.jsonschema.module.swagger2.Swagger2Module
+import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.reflect.full.memberProperties
 
@@ -225,6 +227,8 @@ private fun generateSchema(type: Class<*>): ObjectNode {
             // Use `Swagger2Module` to support OpenAPI Swagger 2 `@Schema` annotations to set
             // property constraints (e.g., a `"pattern"` constraint for a string property).
             .with(Swagger2Module())
+            // Match the string representation Jackson expects for URLs.
+            .with(SimpleTypeModule().withStringType(URL::class.java))
 
     configBuilder
         .forFields()

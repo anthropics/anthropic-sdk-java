@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.annotation.JsonNaming
 import com.fasterxml.jackson.databind.node.ObjectNode
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
+import java.net.URL
 import java.util.Optional
 import java.util.concurrent.atomic.AtomicInteger
 import org.assertj.core.api.Assertions.assertThat
@@ -245,6 +246,28 @@ internal class StructuredOutputsTest {
         validator.validate(schema)
 
         assertThat(validator.isValid()).isTrue
+    }
+
+    private class Links(val source: URL, val related: List<URL>, val next: Optional<URL>)
+
+    @Test
+    fun schemaTest_urlsUseTheStringRepresentationExpectedByJackson() {
+        schema = extractSchema(Links::class.java)
+        validator.validate(schema)
+
+        assertThat(validator.isValid()).isTrue
+        assertThat(schema.propertyTypeNames("source")).containsExactly("string")
+        assertThat(schema.at("/properties/related/items/type").asText()).isEqualTo("string")
+        assertThat(schema.propertyTypeNames("next")).containsExactlyInAnyOrder("string", "null")
+
+        val links =
+            outputTypeFromJson(
+                """{"source":"https://example.com/a","related":["https://example.com/b"],"next":null}""",
+                Links::class.java,
+            )
+        assertThat(links.source.toExternalForm()).isEqualTo("https://example.com/a")
+        assertThat(links.related.single().toExternalForm()).isEqualTo("https://example.com/b")
+        assertThat(links.next).isEmpty
     }
 
     @Test
