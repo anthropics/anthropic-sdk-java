@@ -40,9 +40,8 @@ private constructor(
     /**
      * True when the account has been deleted, or when the user is no longer a member of the
      * organization or its associated organizations (for example, their membership was removed or
-     * they were deprovisioned via your identity provider). `email_address` stays populated for
-     * removed users and is null when the account has been deleted. `name` follows the rules
-     * described on that field. The `user_id` is still populated for reconciliation.
+     * they were deprovisioned via your identity provider). `email_address` and `name` follow the
+     * rules described on those fields. The `user_id` is still populated for reconciliation.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -50,8 +49,9 @@ private constructor(
     fun deleted(): Boolean = deleted.getRequired("deleted")
 
     /**
-     * The user's current email address, including for users who are no longer members of the
+     * The user's current email address, including for most users who are no longer members of the
      * organization. Null when the account has been deleted and for system-minted service accounts.
+     * Can also be withheld (null) for a user who is no longer a member.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -59,9 +59,9 @@ private constructor(
     fun emailAddress(): Optional<String> = emailAddress.getOptional("email_address")
 
     /**
-     * The user's current full name. Null when the user has not set one. `"Deleted User"` when the
-     * account has been deleted, or when the user is no longer a member and the organization hides
-     * removed users' names.
+     * The user's current full name. `"Deleted User"` when the account has been deleted, or when the
+     * user is no longer a member and the organization hides removed users' names. Otherwise null
+     * when the user has not set one, or when `email_address` is withheld.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -170,9 +170,8 @@ private constructor(
         /**
          * True when the account has been deleted, or when the user is no longer a member of the
          * organization or its associated organizations (for example, their membership was removed
-         * or they were deprovisioned via your identity provider). `email_address` stays populated
-         * for removed users and is null when the account has been deleted. `name` follows the rules
-         * described on that field. The `user_id` is still populated for reconciliation.
+         * or they were deprovisioned via your identity provider). `email_address` and `name` follow
+         * the rules described on those fields. The `user_id` is still populated for reconciliation.
          */
         fun deleted(deleted: Boolean) = deleted(JsonField.of(deleted))
 
@@ -185,9 +184,9 @@ private constructor(
         fun deleted(deleted: JsonField<Boolean>) = apply { this.deleted = deleted }
 
         /**
-         * The user's current email address, including for users who are no longer members of the
-         * organization. Null when the account has been deleted and for system-minted service
-         * accounts.
+         * The user's current email address, including for most users who are no longer members of
+         * the organization. Null when the account has been deleted and for system-minted service
+         * accounts. Can also be withheld (null) for a user who is no longer a member.
          */
         fun emailAddress(emailAddress: String?) = emailAddress(JsonField.ofNullable(emailAddress))
 
@@ -206,9 +205,9 @@ private constructor(
         }
 
         /**
-         * The user's current full name. Null when the user has not set one. `"Deleted User"` when
-         * the account has been deleted, or when the user is no longer a member and the organization
-         * hides removed users' names.
+         * The user's current full name. `"Deleted User"` when the account has been deleted, or when
+         * the user is no longer a member and the organization hides removed users' names. Otherwise
+         * null when the user has not set one, or when `email_address` is withheld.
          */
         fun name(name: String?) = name(JsonField.ofNullable(name))
 

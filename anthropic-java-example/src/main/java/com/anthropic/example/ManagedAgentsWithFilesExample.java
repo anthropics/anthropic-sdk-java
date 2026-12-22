@@ -43,7 +43,7 @@ public final class ManagedAgentsWithFilesExample {
                 .create(AgentCreateParams.builder()
                         .name("files-example-agent")
                         .model(BetaManagedAgentsModelConfigParams.builder()
-                                .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                                .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                                 .build())
                         .addTool(BetaManagedAgentsAgentToolset20260401Params.builder()
                                 .defaultConfig(BetaManagedAgentsAgentToolsetDefaultConfigParams.builder()

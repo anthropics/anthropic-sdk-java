@@ -3,12 +3,14 @@ package com.anthropic.models.beta.compliance.review.items
 import com.anthropic.core.JsonValue
 import com.anthropic.core.jsonMapper
 import com.anthropic.models.beta.messages.BetaCacheCreation
+import com.anthropic.models.beta.messages.BetaCitationCharLocation
 import com.anthropic.models.beta.messages.BetaClearToolUses20250919EditResponse
 import com.anthropic.models.beta.messages.BetaContainer
 import com.anthropic.models.beta.messages.BetaContainerSkill
 import com.anthropic.models.beta.messages.BetaContextManagementResponse
 import com.anthropic.models.beta.messages.BetaFallbackCreditRedeemed
 import com.anthropic.models.beta.messages.BetaFallbackCreditUsage
+import com.anthropic.models.beta.messages.BetaIncompleteTextBlock
 import com.anthropic.models.beta.messages.BetaMessage
 import com.anthropic.models.beta.messages.BetaMessageIterationUsage
 import com.anthropic.models.beta.messages.BetaOutputTokensDetails
@@ -114,6 +116,21 @@ internal class BetaComplianceReviewCreateMessageContentTest {
                                 .speed(BetaUsage.Speed.STANDARD)
                                 .build()
                         )
+                        .addIncompleteContent(
+                            BetaIncompleteTextBlock.builder()
+                                .addCitation(
+                                    BetaCitationCharLocation.builder()
+                                        .citedText("The grass is green. The sky is blue.")
+                                        .documentIndex(0L)
+                                        .documentTitle("My Document")
+                                        .endCharIndex(36L)
+                                        .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
+                                        .startCharIndex(0L)
+                                        .build()
+                                )
+                                .text("text")
+                                .build()
+                        )
                         .inputTransformations(listOf())
                         .build()
                 )
@@ -205,6 +222,21 @@ internal class BetaComplianceReviewCreateMessageContentTest {
                             )
                             .serviceTier(BetaUsage.ServiceTier.STANDARD)
                             .speed(BetaUsage.Speed.STANDARD)
+                            .build()
+                    )
+                    .addIncompleteContent(
+                        BetaIncompleteTextBlock.builder()
+                            .addCitation(
+                                BetaCitationCharLocation.builder()
+                                    .citedText("The grass is green. The sky is blue.")
+                                    .documentIndex(0L)
+                                    .documentTitle("My Document")
+                                    .endCharIndex(36L)
+                                    .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
+                                    .startCharIndex(0L)
+                                    .build()
+                            )
+                            .text("text")
                             .build()
                     )
                     .inputTransformations(listOf())
@@ -301,6 +333,21 @@ internal class BetaComplianceReviewCreateMessageContentTest {
                                 )
                                 .serviceTier(BetaUsage.ServiceTier.STANDARD)
                                 .speed(BetaUsage.Speed.STANDARD)
+                                .build()
+                        )
+                        .addIncompleteContent(
+                            BetaIncompleteTextBlock.builder()
+                                .addCitation(
+                                    BetaCitationCharLocation.builder()
+                                        .citedText("The grass is green. The sky is blue.")
+                                        .documentIndex(0L)
+                                        .documentTitle("My Document")
+                                        .endCharIndex(36L)
+                                        .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
+                                        .startCharIndex(0L)
+                                        .build()
+                                )
+                                .text("text")
                                 .build()
                         )
                         .inputTransformations(listOf())

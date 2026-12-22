@@ -81,9 +81,10 @@ private constructor(
      * Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta` header.
      * The field can't be null. If you omit it, `human_review` defaults to `enabled`, and both
      * `safeguards_storage` and `transcripts_storage` default to `internal`. With zero data
-     * retention, `safeguards_storage` defaults to `none` instead. An Admin API key can't set this
-     * field, because it doesn't belong to a user or a service account. Use an API key that belongs
-     * to one, or an OAuth token.
+     * retention, `safeguards_storage` defaults to `none` instead. To set this field, use an OAuth
+     * token or an API key that belongs to a user or a service account. An Admin API key can only
+     * set `safeguards_storage` to `none`, and only if the organization is on zero data retention
+     * and the change doesn't detach storage.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -324,9 +325,10 @@ private constructor(
          * Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta`
          * header. The field can't be null. If you omit it, `human_review` defaults to `enabled`,
          * and both `safeguards_storage` and `transcripts_storage` default to `internal`. With zero
-         * data retention, `safeguards_storage` defaults to `none` instead. An Admin API key can't
-         * set this field, because it doesn't belong to a user or a service account. Use an API key
-         * that belongs to one, or an OAuth token.
+         * data retention, `safeguards_storage` defaults to `none` instead. To set this field, use
+         * an OAuth token or an API key that belongs to a user or a service account. An Admin API
+         * key can only set `safeguards_storage` to `none`, and only if the organization is on zero
+         * data retention and the change doesn't detach storage.
          */
         fun inferenceDataPrivacy(inferenceDataPrivacy: BetaInferenceDataPrivacyCreateParam?) =
             apply {
@@ -641,9 +643,10 @@ private constructor(
          * Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta`
          * header. The field can't be null. If you omit it, `human_review` defaults to `enabled`,
          * and both `safeguards_storage` and `transcripts_storage` default to `internal`. With zero
-         * data retention, `safeguards_storage` defaults to `none` instead. An Admin API key can't
-         * set this field, because it doesn't belong to a user or a service account. Use an API key
-         * that belongs to one, or an OAuth token.
+         * data retention, `safeguards_storage` defaults to `none` instead. To set this field, use
+         * an OAuth token or an API key that belongs to a user or a service account. An Admin API
+         * key can only set `safeguards_storage` to `none`, and only if the organization is on zero
+         * data retention and the change doesn't detach storage.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -882,8 +885,10 @@ private constructor(
              * header. The field can't be null. If you omit it, `human_review` defaults to
              * `enabled`, and both `safeguards_storage` and `transcripts_storage` default to
              * `internal`. With zero data retention, `safeguards_storage` defaults to `none`
-             * instead. An Admin API key can't set this field, because it doesn't belong to a user
-             * or a service account. Use an API key that belongs to one, or an OAuth token.
+             * instead. To set this field, use an OAuth token or an API key that belongs to a user
+             * or a service account. An Admin API key can only set `safeguards_storage` to `none`,
+             * and only if the organization is on zero data retention and the change doesn't detach
+             * storage.
              */
             fun inferenceDataPrivacy(inferenceDataPrivacy: BetaInferenceDataPrivacyCreateParam?) =
                 inferenceDataPrivacy(JsonField.ofNullable(inferenceDataPrivacy))

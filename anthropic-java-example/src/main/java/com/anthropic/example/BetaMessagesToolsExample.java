@@ -6,6 +6,7 @@ import com.anthropic.models.beta.messages.*;
 import com.fasterxml.jackson.annotation.JsonClassDescription;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public final class BetaMessagesToolsExample {
     private BetaMessagesToolsExample() {}
@@ -79,28 +80,28 @@ public final class BetaMessagesToolsExample {
         AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
         MessageCreateParams.Builder createParamsBuilder = MessageCreateParams.builder()
-                .model("claude-sonnet-5-5")
+                .model("claude-sonnet-5-6")
                 .putAdditionalHeader("anthropic-beta", "structured-outputs-2025-11-13")
                 .maxTokens(2048)
                 .addTool(GetWeather.class)
                 .addUserMessage("What's the temperature in New York?");
 
-        client.beta().messages().create(createParamsBuilder.build()).content().stream()
+        BetaMessage message = client.beta().messages().create(createParamsBuilder.build());
+        List<BetaContentBlockParam> toolResults = message.content().stream()
                 .flatMap(contentBlock -> contentBlock.toolUse().stream())
-                .forEach(toolUseBlock -> createParamsBuilder
-                        // Add a message indicating that the tool use was requested.
-                        .addAssistantMessageOfContentBlockParams(
-                                List.of(BetaContentBlockParam.ofToolUse(BetaToolUseBlockParam.builder()
-                                        .name(toolUseBlock.name())
-                                        .id(toolUseBlock.id())
-                                        .input(toolUseBlock._input())
-                                        .build())))
-                        // Add a message with the result of the requested tool use.
-                        .addUserMessageOfContentBlockParams(
-                                List.of(BetaContentBlockParam.ofToolResult(BetaToolResultBlockParam.builder()
-                                        .toolUseId(toolUseBlock.id())
-                                        .contentAsJson(callTool(toolUseBlock))
-                                        .build()))));
+                .map(toolUseBlock -> BetaContentBlockParam.ofToolResult(BetaToolResultBlockParam.builder()
+                        .toolUseId(toolUseBlock.id())
+                        .contentAsJson(callTool(toolUseBlock))
+                        .build()))
+                .collect(Collectors.toList());
+
+        if (!toolResults.isEmpty()) {
+            createParamsBuilder
+                    // Add a message indicating that the tool use was requested.
+                    .addMessage(message)
+                    // Add a message with the result of the requested tool use.
+                    .addUserMessageOfContentBlockParams(toolResults);
+        }
 
         client.beta().messages().create(createParamsBuilder.build()).content().stream()
                 .flatMap(contentBlock -> contentBlock.text().stream())

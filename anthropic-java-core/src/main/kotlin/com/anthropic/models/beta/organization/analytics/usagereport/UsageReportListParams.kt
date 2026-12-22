@@ -89,7 +89,8 @@ private constructor(
 
     /**
      * End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` + 31
-     * days. The range may span at most 31 days.
+     * days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last second
+     * of a minute, such as 23:59:59, counts as the start of the next minute.
      */
     fun endingAt(): Optional<OffsetDateTime> = Optional.ofNullable(endingAt)
 
@@ -303,7 +304,8 @@ private constructor(
 
         /**
          * End of range, exclusive. When omitted, defaults to the earlier of now and `starting_at` +
-         * 31 days. The range may span at most 31 days.
+         * 31 days. The range may span at most 31 days. A `starting_at` or `ending_at` in the last
+         * second of a minute, such as 23:59:59, counts as the start of the next minute.
          */
         fun endingAt(endingAt: OffsetDateTime?) = apply { this.endingAt = endingAt }
 

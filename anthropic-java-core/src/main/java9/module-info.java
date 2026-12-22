@@ -87,6 +87,8 @@ open module com.anthropic.core {
     exports com.anthropic.models.beta.organization.claudecode.managedsettings.rbacgroups;
     exports com.anthropic.models.beta.organization.claudetag;
     exports com.anthropic.models.beta.organization.claudetag.bundles;
+    exports com.anthropic.models.beta.organization.claudetag.bundles.credentials;
+    exports com.anthropic.models.beta.organization.claudetag.bundles.domains;
     exports com.anthropic.models.beta.organization.claudetag.bundles.plugins;
     exports com.anthropic.models.beta.organization.claudetag.bundles.repositories;
     exports com.anthropic.models.beta.organization.claudetag.bundles.targets;

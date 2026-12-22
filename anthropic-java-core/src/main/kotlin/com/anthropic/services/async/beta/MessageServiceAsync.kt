@@ -71,6 +71,10 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
      * @throws com.anthropic.models.RequestJsonValuesLimitExceededException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionRequestChangedException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenInvalidException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenRequiredException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenUnusableException
      * @throws com.anthropic.models.messages.ThreadAlreadyContinuedException
      * @throws com.anthropic.models.messages.ThreadContinueInFlightException
      * @throws com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -95,6 +99,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.CmekKeyUnreachableException
      * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableException
      */
     fun create(params: MessageCreateParams): CompletableFuture<BetaMessage> =
         create(params, RequestOptions.none())
@@ -164,6 +169,10 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
      * @throws com.anthropic.models.RequestJsonValuesLimitExceededException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionRequestChangedException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenInvalidException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenRequiredException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenUnusableException
      * @throws com.anthropic.models.messages.ThreadAlreadyContinuedException
      * @throws com.anthropic.models.messages.ThreadContinueInFlightException
      * @throws com.anthropic.models.messages.ThreadFingerprintMismatchException
@@ -188,6 +197,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.CmekKeyUnreachableException
      * @throws com.anthropic.models.StorageNotReadyException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableException
      */
     fun createStreaming(
         params: MessageCreateParams
@@ -283,6 +293,10 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.RequestBodyEncodingInvalidException
      * @throws com.anthropic.models.RequestBodyEncodingUnsupportedException
      * @throws com.anthropic.models.RequestJsonValuesLimitExceededException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionRequestChangedException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenInvalidException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenRequiredException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenUnusableException
      * @throws com.anthropic.models.messages.ToolNameConflictException
      * @throws com.anthropic.models.messages.ToolReferenceUnresolvedException
      * @throws com.anthropic.models.beta.BetaOrganizationMcpServersDisabledException
@@ -290,6 +304,7 @@ interface MessageServiceAsync {
      * @throws com.anthropic.models.RequestBodyTooLargeAfterDecodingException
      * @throws com.anthropic.models.EnforcedSpendLimitReachedException
      * @throws com.anthropic.models.messages.CompactionUnavailableException
+     * @throws com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableException
      */
     fun countTokens(params: MessageCountTokensParams): CompletableFuture<BetaMessageTokensCount> =
         countTokens(params, RequestOptions.none())

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 class BetaRawContentBlockDeltaEvent
@@ -20,6 +21,7 @@ private constructor(
     private val delta: JsonField<BetaRawContentBlockDelta>,
     private val index: JsonField<Long>,
     private val type: JsonValue,
+    private val replayed: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -30,7 +32,8 @@ private constructor(
         delta: JsonField<BetaRawContentBlockDelta> = JsonMissing.of(),
         @JsonProperty("index") @ExcludeMissing index: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
-    ) : this(delta, index, type, mutableMapOf())
+        @JsonProperty("replayed") @ExcludeMissing replayed: JsonField<Boolean> = JsonMissing.of(),
+    ) : this(delta, index, type, replayed, mutableMapOf())
 
     /**
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
@@ -56,6 +59,14 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonValue = type
 
     /**
+     * `true` when the response that returned the token already showed this output.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun replayed(): Optional<Boolean> = replayed.getOptional("replayed")
+
+    /**
      * Returns the raw JSON value of [delta].
      *
      * Unlike [delta], this method doesn't throw if the JSON field has an unexpected type.
@@ -68,6 +79,13 @@ private constructor(
      * Unlike [index], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("index") @ExcludeMissing fun _index(): JsonField<Long> = index
+
+    /**
+     * Returns the raw JSON value of [replayed].
+     *
+     * Unlike [replayed], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("replayed") @ExcludeMissing fun _replayed(): JsonField<Boolean> = replayed
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -102,6 +120,7 @@ private constructor(
         private var delta: JsonField<BetaRawContentBlockDelta>? = null
         private var index: JsonField<Long>? = null
         private var type: JsonValue = JsonValue.from("content_block_delta")
+        private var replayed: JsonField<Boolean> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -109,6 +128,7 @@ private constructor(
             delta = betaRawContentBlockDeltaEvent.delta
             index = betaRawContentBlockDeltaEvent.index
             type = betaRawContentBlockDeltaEvent.type
+            replayed = betaRawContentBlockDeltaEvent.replayed
             additionalProperties = betaRawContentBlockDeltaEvent.additionalProperties.toMutableMap()
         }
 
@@ -250,6 +270,18 @@ private constructor(
          */
         fun type(type: JsonValue) = apply { this.type = type }
 
+        /** `true` when the response that returned the token already showed this output. */
+        fun replayed(replayed: Boolean) = replayed(JsonField.of(replayed))
+
+        /**
+         * Sets [Builder.replayed] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.replayed] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun replayed(replayed: JsonField<Boolean>) = apply { this.replayed = replayed }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -287,6 +319,7 @@ private constructor(
                 checkRequired("delta", delta),
                 checkRequired("index", index),
                 type,
+                replayed,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -313,6 +346,7 @@ private constructor(
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
             }
         }
+        replayed()
         validated = true
     }
 
@@ -333,7 +367,8 @@ private constructor(
     internal fun validity(): Int =
         (delta.asKnown().getOrNull()?.validity() ?: 0) +
             (if (index.asKnown().isPresent) 1 else 0) +
-            type.let { if (it == JsonValue.from("content_block_delta")) 1 else 0 }
+            type.let { if (it == JsonValue.from("content_block_delta")) 1 else 0 } +
+            (if (replayed.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -344,13 +379,16 @@ private constructor(
             delta == other.delta &&
             index == other.index &&
             type == other.type &&
+            replayed == other.replayed &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(delta, index, type, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(delta, index, type, replayed, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaRawContentBlockDeltaEvent{delta=$delta, index=$index, type=$type, additionalProperties=$additionalProperties}"
+        "BetaRawContentBlockDeltaEvent{delta=$delta, index=$index, type=$type, replayed=$replayed, additionalProperties=$additionalProperties}"
 }

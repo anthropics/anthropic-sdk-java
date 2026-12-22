@@ -226,6 +226,16 @@ private constructor(
     fun outputFormat(): Optional<BetaJsonOutputFormat> = body.outputFormat()
 
     /**
+     * Accepted here so that you can count the request that continues a paused turn. The request
+     * must match the paused request in the fields that this endpoint accepts. The block that the
+     * token stands for is counted. Counting does not use the token up.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun resumption(): Optional<BetaResumptionParam> = body.resumption()
+
+    /**
      * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second
      * inference.
      *
@@ -418,6 +428,13 @@ private constructor(
         "Use `output_config.format` instead. This parameter will be removed in a future release."
     )
     fun _outputFormat(): JsonField<BetaJsonOutputFormat> = body._outputFormat()
+
+    /**
+     * Returns the raw JSON value of [resumption].
+     *
+     * Unlike [resumption], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _resumption(): JsonField<BetaResumptionParam> = body._resumption()
 
     /**
      * Returns the raw JSON value of [speed].
@@ -919,6 +936,34 @@ private constructor(
         fun outputFormat(outputFormat: JsonField<BetaJsonOutputFormat>) = apply {
             body.outputFormat(outputFormat)
         }
+
+        /**
+         * Accepted here so that you can count the request that continues a paused turn. The request
+         * must match the paused request in the fields that this endpoint accepts. The block that
+         * the token stands for is counted. Counting does not use the token up.
+         */
+        fun resumption(resumption: BetaResumptionParam?) = apply { body.resumption(resumption) }
+
+        /** Alias for calling [Builder.resumption] with `resumption.orElse(null)`. */
+        fun resumption(resumption: Optional<BetaResumptionParam>) =
+            resumption(resumption.getOrNull())
+
+        /**
+         * Sets [Builder.resumption] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.resumption] with a well-typed [BetaResumptionParam]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun resumption(resumption: JsonField<BetaResumptionParam>) = apply {
+            body.resumption(resumption)
+        }
+
+        /** Alias for calling [resumption] with `BetaResumptionParam.ofEnabled(enabled)`. */
+        fun resumption(enabled: BetaResumptionEnabled) = apply { body.resumption(enabled) }
+
+        /** Alias for calling [resumption] with `BetaResumptionParam.ofDisabled(disabled)`. */
+        fun resumption(disabled: BetaResumptionDisabled) = apply { body.resumption(disabled) }
 
         /**
          * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second
@@ -1558,6 +1603,7 @@ private constructor(
         private val mcpServers: JsonField<List<BetaRequestMcpServerUrlDefinition>>,
         private val outputConfig: JsonField<BetaOutputConfig>,
         private val outputFormat: JsonField<BetaJsonOutputFormat>,
+        private val resumption: JsonField<BetaResumptionParam>,
         private val speed: JsonField<Speed>,
         private val system: JsonField<System>,
         private val thinking: JsonField<BetaThinkingConfigParam>,
@@ -1593,6 +1639,9 @@ private constructor(
             @JsonProperty("output_format")
             @ExcludeMissing
             outputFormat: JsonField<BetaJsonOutputFormat> = JsonMissing.of(),
+            @JsonProperty("resumption")
+            @ExcludeMissing
+            resumption: JsonField<BetaResumptionParam> = JsonMissing.of(),
             @JsonProperty("speed") @ExcludeMissing speed: JsonField<Speed> = JsonMissing.of(),
             @JsonProperty("system") @ExcludeMissing system: JsonField<System> = JsonMissing.of(),
             @JsonProperty("thinking")
@@ -1612,6 +1661,7 @@ private constructor(
             mcpServers,
             outputConfig,
             outputFormat,
+            resumption,
             speed,
             system,
             thinking,
@@ -1774,6 +1824,16 @@ private constructor(
         )
         fun outputFormat(): Optional<BetaJsonOutputFormat> =
             outputFormat.getOptional("output_format")
+
+        /**
+         * Accepted here so that you can count the request that continues a paused turn. The request
+         * must match the paused request in the fields that this endpoint accepts. The block that
+         * the token stands for is counted. Counting does not use the token up.
+         *
+         * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun resumption(): Optional<BetaResumptionParam> = resumption.getOptional("resumption")
 
         /**
          * The inference speed mode for this request. `"fast"` enables high output-tokens-per-second
@@ -1991,6 +2051,15 @@ private constructor(
         fun _outputFormat(): JsonField<BetaJsonOutputFormat> = outputFormat
 
         /**
+         * Returns the raw JSON value of [resumption].
+         *
+         * Unlike [resumption], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("resumption")
+        @ExcludeMissing
+        fun _resumption(): JsonField<BetaResumptionParam> = resumption
+
+        /**
          * Returns the raw JSON value of [speed].
          *
          * Unlike [speed], this method doesn't throw if the JSON field has an unexpected type.
@@ -2068,6 +2137,7 @@ private constructor(
                 null
             private var outputConfig: JsonField<BetaOutputConfig> = JsonMissing.of()
             private var outputFormat: JsonField<BetaJsonOutputFormat> = JsonMissing.of()
+            private var resumption: JsonField<BetaResumptionParam> = JsonMissing.of()
             private var speed: JsonField<Speed> = JsonMissing.of()
             private var system: JsonField<System> = JsonMissing.of()
             private var thinking: JsonField<BetaThinkingConfigParam> = JsonMissing.of()
@@ -2087,6 +2157,7 @@ private constructor(
                     body.mcpServers.map { it.toMutableList() }.takeUnless { it.isMissing() }
                 outputConfig = body.outputConfig
                 outputFormat = body.outputFormat
+                resumption = body.resumption
                 speed = body.speed
                 system = body.system
                 thinking = body.thinking
@@ -2476,6 +2547,37 @@ private constructor(
             fun outputFormat(outputFormat: JsonField<BetaJsonOutputFormat>) = apply {
                 this.outputFormat = outputFormat
             }
+
+            /**
+             * Accepted here so that you can count the request that continues a paused turn. The
+             * request must match the paused request in the fields that this endpoint accepts. The
+             * block that the token stands for is counted. Counting does not use the token up.
+             */
+            fun resumption(resumption: BetaResumptionParam?) =
+                resumption(JsonField.ofNullable(resumption))
+
+            /** Alias for calling [Builder.resumption] with `resumption.orElse(null)`. */
+            fun resumption(resumption: Optional<BetaResumptionParam>) =
+                resumption(resumption.getOrNull())
+
+            /**
+             * Sets [Builder.resumption] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.resumption] with a well-typed [BetaResumptionParam]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun resumption(resumption: JsonField<BetaResumptionParam>) = apply {
+                this.resumption = resumption
+            }
+
+            /** Alias for calling [resumption] with `BetaResumptionParam.ofEnabled(enabled)`. */
+            fun resumption(enabled: BetaResumptionEnabled) =
+                resumption(BetaResumptionParam.ofEnabled(enabled))
+
+            /** Alias for calling [resumption] with `BetaResumptionParam.ofDisabled(disabled)`. */
+            fun resumption(disabled: BetaResumptionDisabled) =
+                resumption(BetaResumptionParam.ofDisabled(disabled))
 
             /**
              * The inference speed mode for this request. `"fast"` enables high
@@ -2958,6 +3060,7 @@ private constructor(
                     (mcpServers ?: JsonMissing.of()).map { it.toImmutable() },
                     outputConfig,
                     outputFormat,
+                    resumption,
                     speed,
                     system,
                     thinking,
@@ -2992,6 +3095,7 @@ private constructor(
             mcpServers().ifPresent { it.forEach { it.validate() } }
             outputConfig().ifPresent { it.validate() }
             outputFormat().ifPresent { it.validate() }
+            resumption().ifPresent { it.validate() }
             speed().ifPresent { it.validate() }
             system().ifPresent { it.validate() }
             thinking().ifPresent { it.validate() }
@@ -3025,6 +3129,7 @@ private constructor(
                 (mcpServers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (outputConfig.asKnown().getOrNull()?.validity() ?: 0) +
                 (outputFormat.asKnown().getOrNull()?.validity() ?: 0) +
+                (resumption.asKnown().getOrNull()?.validity() ?: 0) +
                 (speed.asKnown().getOrNull()?.validity() ?: 0) +
                 (system.asKnown().getOrNull()?.validity() ?: 0) +
                 (thinking.asKnown().getOrNull()?.validity() ?: 0) +
@@ -3046,6 +3151,7 @@ private constructor(
                 mcpServers == other.mcpServers &&
                 outputConfig == other.outputConfig &&
                 outputFormat == other.outputFormat &&
+                resumption == other.resumption &&
                 speed == other.speed &&
                 system == other.system &&
                 thinking == other.thinking &&
@@ -3065,6 +3171,7 @@ private constructor(
                 mcpServers,
                 outputConfig,
                 outputFormat,
+                resumption,
                 speed,
                 system,
                 thinking,
@@ -3077,7 +3184,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{messages=$messages, model=$model, billingPolicy=$billingPolicy, cacheControl=$cacheControl, compaction=$compaction, contextManagement=$contextManagement, mcpServers=$mcpServers, outputConfig=$outputConfig, outputFormat=$outputFormat, speed=$speed, system=$system, thinking=$thinking, toolChoice=$toolChoice, tools=$tools, additionalProperties=$additionalProperties}"
+            "Body{messages=$messages, model=$model, billingPolicy=$billingPolicy, cacheControl=$cacheControl, compaction=$compaction, contextManagement=$contextManagement, mcpServers=$mcpServers, outputConfig=$outputConfig, outputFormat=$outputFormat, resumption=$resumption, speed=$speed, system=$system, thinking=$thinking, toolChoice=$toolChoice, tools=$tools, additionalProperties=$additionalProperties}"
     }
 
     /**

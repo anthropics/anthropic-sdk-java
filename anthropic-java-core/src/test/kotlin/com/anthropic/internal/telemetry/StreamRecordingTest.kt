@@ -275,6 +275,24 @@ internal class StreamRecordingTest : TracingTestSupport() {
     }
 
     @Test
+    fun betaMessagesCreateStreaming_fallbackBlockAfterIncompleteBlock_recordsTheModelThatServed() {
+        stubStream(
+            sse(
+                *(STREAM_EVENTS.take(3) +
+                        """{"type":"content_block_stop","index":0,"incomplete":true}""" +
+                        """{"type":"content_block_start","index":0,"content_block":{"type":"fallback","from":{"model":"claude-served"},"to":{"model":"claude-fallback"},"trigger":{"type":"refusal"}}}""" +
+                        """{"type":"content_block_stop","index":0,"incomplete":false}""" +
+                        STREAM_EVENTS.takeLast(2))
+                    .toTypedArray()
+            )
+        )
+
+        client.beta().messages().createStreaming(betaMessageParams()).use { it.stream().forEach {} }
+
+        assertThat(recorder.only().string("gen_ai.response.model")).isEqualTo("claude-fallback")
+    }
+
+    @Test
     fun messagesCreateStreaming_closedEarly_leavesStatusUnset() {
         stubStream()
 

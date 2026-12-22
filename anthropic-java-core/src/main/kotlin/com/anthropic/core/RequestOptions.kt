@@ -3,6 +3,7 @@ package com.anthropic.core
 import com.anthropic.core.opentelemetry.OpenTelemetryRequestOptions
 import com.anthropic.helpers.BetaFallbackState
 import com.anthropic.helpers.BetaMessageAccumulator
+import com.anthropic.helpers.Turn
 import io.opentelemetry.context.Context
 import java.time.Duration
 import java.util.Optional
@@ -27,6 +28,7 @@ private constructor(
     @get:JvmSynthetic internal val streamAccumulator: BetaMessageAccumulator? = null,
     /** The OpenTelemetry context of the API call that sends the request, while its span is open. */
     @get:JvmSynthetic internal val apiCallOtelContext: Context? = null,
+    @get:JvmSynthetic internal val threadTurn: Turn? = null,
 ) {
 
     fun responseValidation(): Optional<Boolean> = Optional.ofNullable(responseValidation)
@@ -121,6 +123,7 @@ private constructor(
             qualifiers = qualifiers ?: options.qualifiers,
             streamAccumulator = streamAccumulator ?: options.streamAccumulator,
             apiCallOtelContext = apiCallOtelContext ?: options.apiCallOtelContext,
+            threadTurn = threadTurn ?: options.threadTurn,
         )
 
     /** These options for a request to the operation that [qualifiers] tell apart. */
@@ -141,10 +144,14 @@ private constructor(
     internal fun withApiCallOtelContext(apiCallOtelContext: Context): RequestOptions =
         copy(apiCallOtelContext = apiCallOtelContext)
 
+    @JvmSynthetic
+    internal fun withThreadTurn(threadTurn: Turn): RequestOptions = copy(threadTurn = threadTurn)
+
     private fun copy(
         qualifiers: Map<String, String>? = this.qualifiers,
         streamAccumulator: BetaMessageAccumulator? = this.streamAccumulator,
         apiCallOtelContext: Context? = this.apiCallOtelContext,
+        threadTurn: Turn? = this.threadTurn,
     ): RequestOptions =
         RequestOptions(
             responseValidation,
@@ -155,6 +162,7 @@ private constructor(
             qualifiers,
             streamAccumulator,
             apiCallOtelContext,
+            threadTurn,
         )
 
     class Builder internal constructor() {
@@ -167,6 +175,7 @@ private constructor(
         private var qualifiers: Map<String, String>? = null
         private var streamAccumulator: BetaMessageAccumulator? = null
         private var apiCallOtelContext: Context? = null
+        private var threadTurn: Turn? = null
 
         @JvmSynthetic
         internal fun from(requestOptions: RequestOptions) = apply {
@@ -178,6 +187,7 @@ private constructor(
             qualifiers = requestOptions.qualifiers
             streamAccumulator = requestOptions.streamAccumulator
             apiCallOtelContext = requestOptions.apiCallOtelContext
+            threadTurn = requestOptions.threadTurn
         }
 
         /**
@@ -266,6 +276,7 @@ private constructor(
                 qualifiers,
                 streamAccumulator,
                 apiCallOtelContext,
+                threadTurn,
             )
     }
 }

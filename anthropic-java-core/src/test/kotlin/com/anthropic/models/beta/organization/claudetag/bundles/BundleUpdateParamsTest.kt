@@ -12,6 +12,8 @@ internal class BundleUpdateParamsTest {
         BundleUpdateParams.builder()
             .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
             .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+            .description("description")
+            .displayName("display_name")
             .instructions("instructions")
             .build()
     }
@@ -31,6 +33,8 @@ internal class BundleUpdateParamsTest {
             BundleUpdateParams.builder()
                 .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                .description("description")
+                .displayName("display_name")
                 .instructions("instructions")
                 .build()
 
@@ -63,11 +67,15 @@ internal class BundleUpdateParamsTest {
             BundleUpdateParams.builder()
                 .bundleId("capp_011CZkZjLP1cWxj5EtMmdgbq")
                 .addBeta(AnthropicBeta.COMPUTER_USE_2024_10_22)
+                .description("description")
+                .displayName("display_name")
                 .instructions("instructions")
                 .build()
 
         val body = params._body()
 
+        assertThat(body.description()).contains("description")
+        assertThat(body.displayName()).contains("display_name")
         assertThat(body.instructions()).contains("instructions")
     }
 

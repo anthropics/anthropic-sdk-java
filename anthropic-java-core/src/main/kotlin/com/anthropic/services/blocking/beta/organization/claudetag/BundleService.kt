@@ -4,10 +4,13 @@ import com.anthropic.core.ClientOptions
 import com.anthropic.core.RequestOptions
 import com.anthropic.core.http.HttpResponseFor
 import com.anthropic.models.beta.organization.claudetag.bundles.BetaClaudeTagBundle
+import com.anthropic.models.beta.organization.claudetag.bundles.BundleCreateParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListPage
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleListParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleRetrieveParams
 import com.anthropic.models.beta.organization.claudetag.bundles.BundleUpdateParams
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.CredentialService
+import com.anthropic.services.blocking.beta.organization.claudetag.bundles.DomainService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.PluginService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.RepositoryService
 import com.anthropic.services.blocking.beta.organization.claudetag.bundles.TargetService
@@ -32,11 +35,43 @@ interface BundleService {
 
     fun repositories(): RepositoryService
 
+    fun credentials(): CredentialService
+
+    fun domains(): DomainService
+
     fun targets(): TargetService
 
     /**
-     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and Get Bundle
-     * Repositories return its Plugins and repositories.
+     * Create a Bundle. The new Bundle grants nothing and is not attached to anything. Two Bundles
+     * can have the same `display_name`, so sending the request again creates a second Bundle. After
+     * a timeout or a 5xx error, wait briefly, then list the Bundles before you send the request
+     * again. The request returns 400 if the organization already has 400 or more Bundles.
+     *
+     * @throws com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededException
+     * @throws com.anthropic.models.beta.BetaCmekNotRuledOutException
+     * @throws com.anthropic.models.beta.BetaCmekOperationUnsupportedException
+     * @throws com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
+     * @throws
+     *   com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledException
+     * @throws
+     *   com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedException
+     * @throws
+     *   com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredException
+     * @throws com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
+     */
+    fun create(params: BundleCreateParams): BetaClaudeTagBundle =
+        create(params, RequestOptions.none())
+
+    /** @see create */
+    fun create(
+        params: BundleCreateParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): BetaClaudeTagBundle
+
+    /**
+     * Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins, Get Bundle
+     * Repositories, List Bundle Credentials, and List Bundle Domains return its Plugins,
+     * repositories, credentials (without any secret), and domains.
      *
      * @throws com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
      * @throws
@@ -77,15 +112,17 @@ interface BundleService {
         retrieve(bundleId, BundleRetrieveParams.none(), requestOptions)
 
     /**
-     * Change a Bundle's instructions. The update is partial: a field left out is unchanged, and
-     * `instructions` sent as null or as an empty string clears them. The later of two updates wins.
-     * Sessions that start after the change use the new instructions; sessions already running keep
-     * the ones they started with. Some Bundles are managed in claude.ai, and an update of one
-     * returns 400.
+     * Change a Bundle's name, description, or instructions. The update is partial: a field left out
+     * is unchanged. To clear `description` or `instructions`, send null or an empty string. The
+     * later of two updates wins. Sessions that start after the change use the new instructions;
+     * sessions already running keep the ones they started with. Some Bundles are managed in
+     * claude.ai, and an update of one returns 400.
      *
      * @throws
      *   com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedException
      * @throws com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallException
+     * @throws com.anthropic.models.beta.BetaCmekNotRuledOutException
+     * @throws com.anthropic.models.beta.BetaCmekOperationUnsupportedException
      * @throws com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
      * @throws
      *   com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledException
@@ -93,6 +130,7 @@ interface BundleService {
      *   com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedException
      * @throws
      *   com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredException
+     * @throws com.anthropic.models.beta.BetaRemoteSessionsNotEnabledException
      * @throws
      *   com.anthropic.models.beta.organization.claudetag.BetaSlackChannelSetUpSettingsConflictException
      */
@@ -167,7 +205,26 @@ interface BundleService {
 
         fun repositories(): RepositoryService.WithRawResponse
 
+        fun credentials(): CredentialService.WithRawResponse
+
+        fun domains(): DomainService.WithRawResponse
+
         fun targets(): TargetService.WithRawResponse
+
+        /**
+         * Returns a raw HTTP response for `post /v1/organizations/claude_tag/bundles`, but is
+         * otherwise the same as [BundleService.create].
+         */
+        @MustBeClosed
+        fun create(params: BundleCreateParams): HttpResponseFor<BetaClaudeTagBundle> =
+            create(params, RequestOptions.none())
+
+        /** @see create */
+        @MustBeClosed
+        fun create(
+            params: BundleCreateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<BetaClaudeTagBundle>
 
         /**
          * Returns a raw HTTP response for `get /v1/organizations/claude_tag/bundles/{bundle_id}`,

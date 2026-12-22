@@ -26,7 +26,7 @@ import java.util.function.Consumer
  * ```java
  * BetaMessageThread thread = client.beta().messages().thread(
  *     ThreadCreateParams.builder()
- *         .model("claude-sonnet-5-5")
+ *         .model("claude-sonnet-5-6")
  *         .maxTokens(1024)
  *         .build());
  *
@@ -71,6 +71,35 @@ internal constructor(
     /**
      * Sends the messages that the API does not hold yet as one turn, and returns the reply.
      *
+     * With `resumption` enabled, a reply can stop before it is complete. To resume it, call this
+     * before you add a message. After such a reply, a modifier given to [send] or [update] can run
+     * more than once.
+     *
+     * If you use a tool runner or might resume by hand, set credentials and MCP servers on the
+     * thread, not per call. Use a separate thread for each user. A resume reuses the fields and
+     * headers of the call that stopped, credentials included, for that request only. It does not
+     * reuse `fallbackCreditToken` or [RequestOptions]. Pass per-call values again after any failed
+     * call or broken stream, or when you use [update] to set a resumption token or disable
+     * resumption.
+     *
+     * Replace each reused field or header separately, in the call that resumes or with [update]. To
+     * refresh an MCP token, pass all the servers to `mcpServers()`.
+     *
+     * If this or [sendStreaming] fails and [messages] is longer than before the call, the thread
+     * kept your message. Call `send()` with no messages to try again, because sending the message
+     * again would repeat it. Otherwise, make the same call again, except as described below.
+     *
+     * After an automatic resume fails or you leave its stream, trying again starts the call over,
+     * so output is billed again and tools can run again. The thread keeps that call's container,
+     * and its `system` and `tools` if it created the thread. When you try again:
+     * - If the call used `addTool()`, pass all the tools to `tools()` instead, because `addTool()`
+     *   would repeat them.
+     * - If the call started that container, first use [update] to set `container` to
+     *   `Optional.empty()`, or to just its `skills` if it has any.
+     * - If you gave the thread a resumption token and it did not keep your message, pass the token
+     *   again with that message. Otherwise the token stays until you add a message. A thread made
+     *   from [params] can send it even with a new message.
+     *
      * @throws IllegalStateException if another turn is in progress, or if the turn would continue
      *   the thread with another `system` or `tools` than the thread was created with.
      */
@@ -96,7 +125,7 @@ internal constructor(
      * The fields that the [modifier] sets apply to this turn only, and the messages that it adds
      * are sent with this turn. For example:
      * ```java
-     * thread.send(builder -> builder.addUserMessage("In one word.").maxTokens(16));
+     * thread.send(builder -> builder.addUserMessage("In one word.").maxTokens(512));
      * ```
      */
     fun send(modifier: Consumer<ThreadSendParams.Builder>): BetaMessage =
@@ -106,7 +135,7 @@ internal constructor(
     fun send(
         modifier: Consumer<ThreadSendParams.Builder>,
         requestOptions: RequestOptions,
-    ): BetaMessage = send(state.begin(modifier), requestOptions.over(this.requestOptions))
+    ): BetaMessage = send(state.begin(modifier), requestOptions)
 
     /**
      * Sends a turn like [send], and returns the reply as a stream of events. The turn stays in
@@ -158,8 +187,7 @@ internal constructor(
     fun sendStreaming(
         modifier: Consumer<ThreadSendParams.Builder>,
         requestOptions: RequestOptions,
-    ): StreamResponse<BetaRawMessageStreamEvent> =
-        stream(state.begin(modifier), requestOptions.over(this.requestOptions))
+    ): StreamResponse<BetaRawMessageStreamEvent> = stream(state.begin(modifier), requestOptions)
 
     /**
      * Changes the fields that the thread sends on later turns, and sends nothing. `system` and
@@ -183,7 +211,16 @@ internal constructor(
 
     /**
      * Returns a tool runner whose turns are turns of this thread, with the thread's tools. After
-     * the run the thread holds the whole conversation.
+     * the run the thread holds the whole conversation. If the run ended in a reply that stopped
+     * before it was complete, call this again to resume it, and repeat the old runner's own fields
+     * and any `addTool()` and `removeTool()` calls on the new runner. Fields carry over as for
+     * [send], credentials included, to the resume only and not to the runner's later requests, such
+     * as tool results. A runner param that stays as the thread has it, set or unset, replaces
+     * nothing: call [update] first.
+     *
+     * A runner that resumes a turn also runs the turn's earlier tool calls, which are not in the
+     * message it yields, even after a `break`. To choose which calls run, finish the turn with
+     * [send] instead, then answer its calls in [messages] yourself.
      */
     fun toolRunner(): BetaToolRunner = toolRunner {}
 
@@ -206,20 +243,23 @@ internal constructor(
             )
             .onThread(this)
 
-    private fun send(turn: Turn, requestOptions: RequestOptions): BetaMessage =
+    @JvmSynthetic
+    internal fun send(turn: Turn, requestOptions: RequestOptions): BetaMessage =
         try {
-            request(turn) { service.create(it, requestOptions) }
-                .also { state.recordReply(turn, it) }
+            val options = requestOptions.over(this.requestOptions).withThreadTurn(turn)
+            request(turn) { service.create(it, options) }.also { state.recordReply(turn, it) }
         } finally {
             state.end(turn)
         }
 
-    private fun stream(
+    @JvmSynthetic
+    internal fun stream(
         turn: Turn,
         requestOptions: RequestOptions,
     ): StreamResponse<BetaRawMessageStreamEvent> =
         try {
-            StreamedTurn(state, turn, request(turn) { service.createStreaming(it, requestOptions) })
+            val options = requestOptions.over(this.requestOptions).withThreadTurn(turn)
+            StreamedTurn(state, turn, request(turn) { service.createStreaming(it, options) })
         } catch (e: Throwable) {
             state.end(turn)
             throw e
@@ -234,7 +274,7 @@ internal constructor(
             try {
                 return call(state.plan(turn))
             } catch (e: AnthropicServiceException) {
-                if (!state.recoversFrom(turn, e)) throw e
+                if (turn.lastResponseId != null || !state.recoversFrom(turn, e.body())) throw e
             }
         }
     }

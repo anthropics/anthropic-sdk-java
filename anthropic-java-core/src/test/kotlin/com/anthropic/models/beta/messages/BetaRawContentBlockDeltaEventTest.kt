@@ -10,18 +10,27 @@ internal class BetaRawContentBlockDeltaEventTest {
     @Test
     fun create() {
         val betaRawContentBlockDeltaEvent =
-            BetaRawContentBlockDeltaEvent.builder().textDelta("text").index(0L).build()
+            BetaRawContentBlockDeltaEvent.builder()
+                .textDelta("text")
+                .index(0L)
+                .replayed(true)
+                .build()
 
         assertThat(betaRawContentBlockDeltaEvent.delta())
             .isEqualTo(BetaRawContentBlockDelta.ofText("text"))
         assertThat(betaRawContentBlockDeltaEvent.index()).isEqualTo(0L)
+        assertThat(betaRawContentBlockDeltaEvent.replayed()).contains(true)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val betaRawContentBlockDeltaEvent =
-            BetaRawContentBlockDeltaEvent.builder().textDelta("text").index(0L).build()
+            BetaRawContentBlockDeltaEvent.builder()
+                .textDelta("text")
+                .index(0L)
+                .replayed(true)
+                .build()
 
         val roundtrippedBetaRawContentBlockDeltaEvent =
             jsonMapper.readValue(

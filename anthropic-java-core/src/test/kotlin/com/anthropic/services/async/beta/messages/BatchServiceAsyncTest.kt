@@ -20,6 +20,7 @@ import com.anthropic.models.beta.messages.BetaMetadata
 import com.anthropic.models.beta.messages.BetaOutputConfig
 import com.anthropic.models.beta.messages.BetaRequestMcpServerToolConfiguration
 import com.anthropic.models.beta.messages.BetaRequestMcpServerUrlDefinition
+import com.anthropic.models.beta.messages.BetaResumptionEnabled
 import com.anthropic.models.beta.messages.BetaSkillParams
 import com.anthropic.models.beta.messages.BetaTextBlockParam
 import com.anthropic.models.beta.messages.BetaThinkingBlockBinding
@@ -162,6 +163,10 @@ internal class BatchServiceAsyncTest {
                                                 .build()
                                         )
                                     )
+                                    .resumption(
+                                        BetaResumptionEnabled.builder().token("token").build()
+                                    )
+                                    .serverTimeoutMinutes(15L)
                                     .serviceTier(BatchCreateParams.Request.Params.ServiceTier.AUTO)
                                     .speed(BatchCreateParams.Request.Params.Speed.STANDARD)
                                     .addStopSequence("string")

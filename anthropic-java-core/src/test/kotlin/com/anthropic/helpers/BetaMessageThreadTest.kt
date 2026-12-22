@@ -917,6 +917,24 @@ internal class BetaMessageThreadTest {
     }
 
     @Test
+    fun `a container that a replay returns counts as a changed field`() {
+        val http =
+            FakeHttpClient(
+                message("msg_a", "Hi"),
+                404 to threadError("thread_not_found"),
+                message("msg_b", "Hi again", container = "container_1"),
+                404 to threadError("thread_not_found"),
+                message("msg_c", "Bye"),
+            )
+        val thread = thread(http, UnsupportedRequestBehavior.CONTINUE_UNTHREADED)
+
+        listOf("Hello", "Again", "Bye").forEach { thread.send(it) }
+
+        assertThat(http.jsonBodies.map { it["thread"]?.get("type")?.asText() })
+            .containsExactly("create", "continue", "create", "continue", "create")
+    }
+
+    @Test
     fun `the fields are compared with those of the turn whose replay the API answered`() {
         val http =
             FakeHttpClient(

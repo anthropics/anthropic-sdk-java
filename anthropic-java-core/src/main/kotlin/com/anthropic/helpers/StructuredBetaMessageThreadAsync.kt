@@ -21,7 +21,7 @@ import java.util.function.Consumer
  * ```java
  * StructuredBetaMessageThreadAsync<Forecast> thread = client.beta().messages().thread(
  *     ThreadCreateParams.builder()
- *         .model("claude-sonnet-5-5")
+ *         .model("claude-sonnet-5-6")
  *         .maxTokens(1024)
  *         .outputConfig(Forecast.class)
  *         .build());

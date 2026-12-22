@@ -31,14 +31,14 @@ public class FromEnvExample {
 
         Message message = client.messages()
                 .create(MessageCreateParams.builder()
-                        .model(Model.CLAUDE_SONNET_5_5)
-                        .maxTokens(100)
+                        .model(Model.CLAUDE_SONNET_5_6)
+                        .maxTokens(1024)
                         .addUserMessage("Say hello in one sentence.")
                         .build());
 
-        String responseText = message.content()
-                .get(0)
-                .text()
+        String responseText = message.content().stream()
+                .flatMap(contentBlock -> contentBlock.text().stream())
+                .findFirst()
                 .map(textBlock -> textBlock.text())
                 .orElse("(no text content)");
         System.out.println("Response: " + responseText);

@@ -48,6 +48,9 @@ import com.anthropic.models.beta.messages.BetaOutputConfig
 import com.anthropic.models.beta.messages.BetaRequestMcpServerUrlDefinition
 import com.anthropic.models.beta.messages.BetaResponseTool
 import com.anthropic.models.beta.messages.BetaResponseToolUnion
+import com.anthropic.models.beta.messages.BetaResumptionDisabled
+import com.anthropic.models.beta.messages.BetaResumptionEnabled
+import com.anthropic.models.beta.messages.BetaResumptionParam
 import com.anthropic.models.beta.messages.BetaSystemMessageParam
 import com.anthropic.models.beta.messages.BetaTextBlockParam
 import com.anthropic.models.beta.messages.BetaThinkingConfigAdaptive
@@ -867,6 +870,8 @@ private constructor(
             private val metadata: JsonField<BetaMetadata>,
             private val outputConfig: JsonField<BetaOutputConfig>,
             private val outputFormat: JsonField<BetaJsonOutputFormat>,
+            private val resumption: JsonField<BetaResumptionParam>,
+            private val serverTimeoutMinutes: JsonField<Long>,
             private val serviceTier: JsonField<ServiceTier>,
             private val speed: JsonField<Speed>,
             private val stopSequences: JsonField<List<String>>,
@@ -927,6 +932,12 @@ private constructor(
                 @JsonProperty("output_format")
                 @ExcludeMissing
                 outputFormat: JsonField<BetaJsonOutputFormat> = JsonMissing.of(),
+                @JsonProperty("resumption")
+                @ExcludeMissing
+                resumption: JsonField<BetaResumptionParam> = JsonMissing.of(),
+                @JsonProperty("server_timeout_minutes")
+                @ExcludeMissing
+                serverTimeoutMinutes: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("service_tier")
                 @ExcludeMissing
                 serviceTier: JsonField<ServiceTier> = JsonMissing.of(),
@@ -969,6 +980,8 @@ private constructor(
                 metadata,
                 outputConfig,
                 outputFormat,
+                resumption,
+                serverTimeoutMinutes,
                 serviceTier,
                 speed,
                 stopSequences,
@@ -1248,6 +1261,32 @@ private constructor(
             )
             fun outputFormat(): Optional<BetaJsonOutputFormat> =
                 outputFormat.getOptional("output_format")
+
+            /**
+             * With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server
+             * timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and
+             * `stop_details.resumption` says whether a token continues the turn. After a refusal,
+             * the token is for another model. `{"type": "disabled"}`, the default, returns no
+             * token.
+             *
+             * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun resumption(): Optional<BetaResumptionParam> = resumption.getOptional("resumption")
+
+            /**
+             * How many minutes the server works on the request: an integer from 15 to 60. The
+             * default is 60. The value is an upper bound and is not precise. A request that is
+             * still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it
+             * ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the
+             * server cannot stop it cleanly. A client that enables `resumption` can set its own
+             * timeout to the same value.
+             *
+             * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g.
+             *   if the server responded with an unexpected value).
+             */
+            fun serverTimeoutMinutes(): Optional<Long> =
+                serverTimeoutMinutes.getOptional("server_timeout_minutes")
 
             /**
              * Determines whether to use priority capacity (if available) or standard capacity for
@@ -1594,6 +1633,26 @@ private constructor(
             fun _outputFormat(): JsonField<BetaJsonOutputFormat> = outputFormat
 
             /**
+             * Returns the raw JSON value of [resumption].
+             *
+             * Unlike [resumption], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("resumption")
+            @ExcludeMissing
+            fun _resumption(): JsonField<BetaResumptionParam> = resumption
+
+            /**
+             * Returns the raw JSON value of [serverTimeoutMinutes].
+             *
+             * Unlike [serverTimeoutMinutes], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("server_timeout_minutes")
+            @ExcludeMissing
+            fun _serverTimeoutMinutes(): JsonField<Long> = serverTimeoutMinutes
+
+            /**
              * Returns the raw JSON value of [serviceTier].
              *
              * Unlike [serviceTier], this method doesn't throw if the JSON field has an unexpected
@@ -1720,6 +1779,8 @@ private constructor(
                 private var metadata: JsonField<BetaMetadata> = JsonMissing.of()
                 private var outputConfig: JsonField<BetaOutputConfig> = JsonMissing.of()
                 private var outputFormat: JsonField<BetaJsonOutputFormat> = JsonMissing.of()
+                private var resumption: JsonField<BetaResumptionParam> = JsonMissing.of()
+                private var serverTimeoutMinutes: JsonField<Long> = JsonMissing.of()
                 private var serviceTier: JsonField<ServiceTier> = JsonMissing.of()
                 private var speed: JsonField<Speed> = JsonMissing.of()
                 private var stopSequences: JsonField<MutableList<String>>? = null
@@ -1751,6 +1812,8 @@ private constructor(
                     metadata = params.metadata
                     outputConfig = params.outputConfig
                     outputFormat = params.outputFormat
+                    resumption = params.resumption
+                    serverTimeoutMinutes = params.serverTimeoutMinutes
                     serviceTier = params.serviceTier
                     speed = params.speed
                     stopSequences =
@@ -2374,6 +2437,78 @@ private constructor(
                 )
                 fun outputFormat(outputFormat: JsonField<BetaJsonOutputFormat>) = apply {
                     this.outputFormat = outputFormat
+                }
+
+                /**
+                 * With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server
+                 * timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`,
+                 * and `stop_details.resumption` says whether a token continues the turn. After a
+                 * refusal, the token is for another model. `{"type": "disabled"}`, the default,
+                 * returns no token.
+                 */
+                fun resumption(resumption: BetaResumptionParam?) =
+                    resumption(JsonField.ofNullable(resumption))
+
+                /** Alias for calling [Builder.resumption] with `resumption.orElse(null)`. */
+                fun resumption(resumption: Optional<BetaResumptionParam>) =
+                    resumption(resumption.getOrNull())
+
+                /**
+                 * Sets [Builder.resumption] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.resumption] with a well-typed
+                 * [BetaResumptionParam] value instead. This method is primarily for setting the
+                 * field to an undocumented or not yet supported value.
+                 */
+                fun resumption(resumption: JsonField<BetaResumptionParam>) = apply {
+                    this.resumption = resumption
+                }
+
+                /** Alias for calling [resumption] with `BetaResumptionParam.ofEnabled(enabled)`. */
+                fun resumption(enabled: BetaResumptionEnabled) =
+                    resumption(BetaResumptionParam.ofEnabled(enabled))
+
+                /**
+                 * Alias for calling [resumption] with `BetaResumptionParam.ofDisabled(disabled)`.
+                 */
+                fun resumption(disabled: BetaResumptionDisabled) =
+                    resumption(BetaResumptionParam.ofDisabled(disabled))
+
+                /**
+                 * How many minutes the server works on the request: an integer from 15 to 60. The
+                 * default is 60. The value is an upper bound and is not precise. A request that is
+                 * still running at the timeout ends in a `timeout_error`. With `resumption`
+                 * enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no
+                 * new output or the server cannot stop it cleanly. A client that enables
+                 * `resumption` can set its own timeout to the same value.
+                 */
+                fun serverTimeoutMinutes(serverTimeoutMinutes: Long?) =
+                    serverTimeoutMinutes(JsonField.ofNullable(serverTimeoutMinutes))
+
+                /**
+                 * Alias for [Builder.serverTimeoutMinutes].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun serverTimeoutMinutes(serverTimeoutMinutes: Long) =
+                    serverTimeoutMinutes(serverTimeoutMinutes as Long?)
+
+                /**
+                 * Alias for calling [Builder.serverTimeoutMinutes] with
+                 * `serverTimeoutMinutes.orElse(null)`.
+                 */
+                fun serverTimeoutMinutes(serverTimeoutMinutes: Optional<Long>) =
+                    serverTimeoutMinutes(serverTimeoutMinutes.getOrNull())
+
+                /**
+                 * Sets [Builder.serverTimeoutMinutes] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.serverTimeoutMinutes] with a well-typed [Long]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun serverTimeoutMinutes(serverTimeoutMinutes: JsonField<Long>) = apply {
+                    this.serverTimeoutMinutes = serverTimeoutMinutes
                 }
 
                 /**
@@ -3040,6 +3175,8 @@ private constructor(
                         metadata,
                         outputConfig,
                         outputFormat,
+                        resumption,
+                        serverTimeoutMinutes,
                         serviceTier,
                         speed,
                         (stopSequences ?: JsonMissing.of()).map { it.toImmutable() },
@@ -3086,6 +3223,8 @@ private constructor(
                 metadata().ifPresent { it.validate() }
                 outputConfig().ifPresent { it.validate() }
                 outputFormat().ifPresent { it.validate() }
+                resumption().ifPresent { it.validate() }
+                serverTimeoutMinutes()
                 serviceTier().ifPresent { it.validate() }
                 speed().ifPresent { it.validate() }
                 stopSequences()
@@ -3130,6 +3269,8 @@ private constructor(
                     (metadata.asKnown().getOrNull()?.validity() ?: 0) +
                     (outputConfig.asKnown().getOrNull()?.validity() ?: 0) +
                     (outputFormat.asKnown().getOrNull()?.validity() ?: 0) +
+                    (resumption.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (serverTimeoutMinutes.asKnown().isPresent) 1 else 0) +
                     (serviceTier.asKnown().getOrNull()?.validity() ?: 0) +
                     (speed.asKnown().getOrNull()?.validity() ?: 0) +
                     (stopSequences.asKnown().getOrNull()?.size ?: 0) +
@@ -4215,6 +4356,8 @@ private constructor(
                     metadata == other.metadata &&
                     outputConfig == other.outputConfig &&
                     outputFormat == other.outputFormat &&
+                    resumption == other.resumption &&
+                    serverTimeoutMinutes == other.serverTimeoutMinutes &&
                     serviceTier == other.serviceTier &&
                     speed == other.speed &&
                     stopSequences == other.stopSequences &&
@@ -4245,6 +4388,8 @@ private constructor(
                     metadata,
                     outputConfig,
                     outputFormat,
+                    resumption,
+                    serverTimeoutMinutes,
                     serviceTier,
                     speed,
                     stopSequences,
@@ -4261,7 +4406,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Params{maxTokens=$maxTokens, messages=$messages, model=$model, billingPolicy=$billingPolicy, cacheControl=$cacheControl, compaction=$compaction, container=$container, contextManagement=$contextManagement, diagnostics=$diagnostics, fallbackCreditToken=$fallbackCreditToken, fallbacks=$fallbacks, inferenceGeo=$inferenceGeo, mcpServers=$mcpServers, metadata=$metadata, outputConfig=$outputConfig, outputFormat=$outputFormat, serviceTier=$serviceTier, speed=$speed, stopSequences=$stopSequences, stream=$stream, system=$system, thinking=$thinking, thread=$thread, toolChoice=$toolChoice, tools=$tools, additionalProperties=$additionalProperties}"
+                "Params{maxTokens=$maxTokens, messages=$messages, model=$model, billingPolicy=$billingPolicy, cacheControl=$cacheControl, compaction=$compaction, container=$container, contextManagement=$contextManagement, diagnostics=$diagnostics, fallbackCreditToken=$fallbackCreditToken, fallbacks=$fallbacks, inferenceGeo=$inferenceGeo, mcpServers=$mcpServers, metadata=$metadata, outputConfig=$outputConfig, outputFormat=$outputFormat, resumption=$resumption, serverTimeoutMinutes=$serverTimeoutMinutes, serviceTier=$serviceTier, speed=$speed, stopSequences=$stopSequences, stream=$stream, system=$system, thinking=$thinking, thread=$thread, toolChoice=$toolChoice, tools=$tools, additionalProperties=$additionalProperties}"
         }
 
         override fun equals(other: Any?): Boolean {

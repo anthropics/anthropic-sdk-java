@@ -194,6 +194,8 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         val PLATFORM_EFS_ATTESTATION_2026_11_05 =
             AnthropicBeta(JsonField.of("platform-efs-attestation-2026-11-05"))
 
+        @JvmField val RESUMPTION_2026_10_08 = AnthropicBeta(JsonField.of("resumption-2026-10-08"))
+
         @JvmField
         val THINKING_DISPLAY_TITLES_2026_12_01 =
             AnthropicBeta(JsonField.of("thinking-display-titles-2026-12-01"))
@@ -265,6 +267,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
                 "google-managed-data-controls-2026-09-01" -> GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
                 "mcp-client-2026-11-21" -> MCP_CLIENT_2026_11_21
                 "platform-efs-attestation-2026-11-05" -> PLATFORM_EFS_ATTESTATION_2026_11_05
+                "resumption-2026-10-08" -> RESUMPTION_2026_10_08
                 "thinking-display-titles-2026-12-01" -> THINKING_DISPLAY_TITLES_2026_12_01
                 "user-profiles-billing-2026-10-01" -> USER_PROFILES_BILLING_2026_10_01
                 else -> AnthropicBeta(JsonField.of(value))
@@ -332,6 +335,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
         MCP_CLIENT_2026_11_21,
         PLATFORM_EFS_ATTESTATION_2026_11_05,
+        RESUMPTION_2026_10_08,
         THINKING_DISPLAY_TITLES_2026_12_01,
         USER_PROFILES_BILLING_2026_10_01,
     }
@@ -400,6 +404,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
         GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01,
         MCP_CLIENT_2026_11_21,
         PLATFORM_EFS_ATTESTATION_2026_11_05,
+        RESUMPTION_2026_10_08,
         THINKING_DISPLAY_TITLES_2026_12_01,
         USER_PROFILES_BILLING_2026_10_01,
         /**
@@ -476,6 +481,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Value.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
             MCP_CLIENT_2026_11_21 -> Value.MCP_CLIENT_2026_11_21
             PLATFORM_EFS_ATTESTATION_2026_11_05 -> Value.PLATFORM_EFS_ATTESTATION_2026_11_05
+            RESUMPTION_2026_10_08 -> Value.RESUMPTION_2026_10_08
             THINKING_DISPLAY_TITLES_2026_12_01 -> Value.THINKING_DISPLAY_TITLES_2026_12_01
             USER_PROFILES_BILLING_2026_10_01 -> Value.USER_PROFILES_BILLING_2026_10_01
             else -> Value._UNKNOWN
@@ -550,6 +556,7 @@ class AnthropicBeta private constructor(private val value: JsonField<String>) : 
             GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01 -> Known.GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01
             MCP_CLIENT_2026_11_21 -> Known.MCP_CLIENT_2026_11_21
             PLATFORM_EFS_ATTESTATION_2026_11_05 -> Known.PLATFORM_EFS_ATTESTATION_2026_11_05
+            RESUMPTION_2026_10_08 -> Known.RESUMPTION_2026_10_08
             THINKING_DISPLAY_TITLES_2026_12_01 -> Known.THINKING_DISPLAY_TITLES_2026_12_01
             USER_PROFILES_BILLING_2026_10_01 -> Known.USER_PROFILES_BILLING_2026_10_01
             else -> throw AnthropicInvalidDataException("Unknown AnthropicBeta: $value")

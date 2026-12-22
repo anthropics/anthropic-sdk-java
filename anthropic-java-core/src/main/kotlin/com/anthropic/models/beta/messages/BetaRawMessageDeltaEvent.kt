@@ -439,7 +439,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val container: JsonField<BetaContainer>,
-        private val stopDetails: JsonField<BetaRefusalStopDetails>,
+        private val stopDetails: JsonField<BetaStopDetails>,
         private val stopReason: JsonField<BetaStopReason>,
         private val stopSequence: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -452,7 +452,7 @@ private constructor(
             container: JsonField<BetaContainer> = JsonMissing.of(),
             @JsonProperty("stop_details")
             @ExcludeMissing
-            stopDetails: JsonField<BetaRefusalStopDetails> = JsonMissing.of(),
+            stopDetails: JsonField<BetaStopDetails> = JsonMissing.of(),
             @JsonProperty("stop_reason")
             @ExcludeMissing
             stopReason: JsonField<BetaStopReason> = JsonMissing.of(),
@@ -479,8 +479,7 @@ private constructor(
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
-        fun stopDetails(): Optional<BetaRefusalStopDetails> =
-            stopDetails.getOptional("stop_details")
+        fun stopDetails(): Optional<BetaStopDetails> = stopDetails.getOptional("stop_details")
 
         /**
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
@@ -510,7 +509,7 @@ private constructor(
          */
         @JsonProperty("stop_details")
         @ExcludeMissing
-        fun _stopDetails(): JsonField<BetaRefusalStopDetails> = stopDetails
+        fun _stopDetails(): JsonField<BetaStopDetails> = stopDetails
 
         /**
          * Returns the raw JSON value of [stopReason].
@@ -563,7 +562,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var container: JsonField<BetaContainer>? = null
-            private var stopDetails: JsonField<BetaRefusalStopDetails>? = null
+            private var stopDetails: JsonField<BetaStopDetails>? = null
             private var stopReason: JsonField<BetaStopReason>? = null
             private var stopSequence: JsonField<String>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -603,23 +602,184 @@ private constructor(
              *
              * This is `null` when the `stop_reason` has no additional detail to report.
              */
-            fun stopDetails(stopDetails: BetaRefusalStopDetails?) =
+            fun stopDetails(stopDetails: BetaStopDetails?) =
                 stopDetails(JsonField.ofNullable(stopDetails))
 
             /** Alias for calling [Builder.stopDetails] with `stopDetails.orElse(null)`. */
-            fun stopDetails(stopDetails: Optional<BetaRefusalStopDetails>) =
+            fun stopDetails(stopDetails: Optional<BetaStopDetails>) =
                 stopDetails(stopDetails.getOrNull())
 
             /**
              * Sets [Builder.stopDetails] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.stopDetails] with a well-typed
-             * [BetaRefusalStopDetails] value instead. This method is primarily for setting the
-             * field to an undocumented or not yet supported value.
+             * You should usually call [Builder.stopDetails] with a well-typed [BetaStopDetails]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
              */
-            fun stopDetails(stopDetails: JsonField<BetaRefusalStopDetails>) = apply {
+            fun stopDetails(stopDetails: JsonField<BetaStopDetails>) = apply {
                 this.stopDetails = stopDetails
             }
+
+            /** Alias for calling [stopDetails] with `BetaStopDetails.ofRefusal(refusal)`. */
+            fun stopDetails(refusal: BetaRefusalStopDetails) =
+                stopDetails(BetaStopDetails.ofRefusal(refusal))
+
+            /** Alias for calling [stopDetails] with `BetaStopDetails.ofPauseTurn(pauseTurn)`. */
+            fun stopDetails(pauseTurn: BetaPauseStopDetails) =
+                stopDetails(BetaStopDetails.ofPauseTurn(pauseTurn))
+
+            /**
+             * Alias for calling [stopDetails] with the following:
+             * ```java
+             * BetaPauseStopDetails.builder()
+             *     .resumption(resumption)
+             *     .build()
+             * ```
+             */
+            fun pauseTurnStopDetails(resumption: BetaStopDetailsResumption) =
+                stopDetails(BetaPauseStopDetails.builder().resumption(resumption).build())
+
+            /**
+             * Alias for calling [pauseTurnStopDetails] with
+             * `BetaStopDetailsResumption.ofAvailable(available)`.
+             */
+            fun pauseTurnStopDetails(available: BetaResumptionAvailable) =
+                pauseTurnStopDetails(BetaStopDetailsResumption.ofAvailable(available))
+
+            /**
+             * Alias for calling [pauseTurnStopDetails] with the following:
+             * ```java
+             * BetaResumptionAvailable.builder()
+             *     .token(token)
+             *     .build()
+             * ```
+             */
+            fun availablePauseTurnStopDetails(token: String) =
+                pauseTurnStopDetails(BetaResumptionAvailable.builder().token(token).build())
+
+            /**
+             * Alias for calling [pauseTurnStopDetails] with
+             * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+             */
+            fun pauseTurnStopDetails(unavailable: BetaResumptionUnavailable) =
+                pauseTurnStopDetails(BetaStopDetailsResumption.ofUnavailable(unavailable))
+
+            /** Alias for calling [stopDetails] with `BetaStopDetails.ofMaxTokens(maxTokens)`. */
+            fun stopDetails(maxTokens: BetaMaxTokensStopDetails) =
+                stopDetails(BetaStopDetails.ofMaxTokens(maxTokens))
+
+            /**
+             * Alias for calling [stopDetails] with the following:
+             * ```java
+             * BetaMaxTokensStopDetails.builder()
+             *     .resumption(resumption)
+             *     .build()
+             * ```
+             */
+            fun maxTokensStopDetails(resumption: BetaStopDetailsResumption) =
+                stopDetails(BetaMaxTokensStopDetails.builder().resumption(resumption).build())
+
+            /**
+             * Alias for calling [maxTokensStopDetails] with
+             * `BetaStopDetailsResumption.ofAvailable(available)`.
+             */
+            fun maxTokensStopDetails(available: BetaResumptionAvailable) =
+                maxTokensStopDetails(BetaStopDetailsResumption.ofAvailable(available))
+
+            /**
+             * Alias for calling [maxTokensStopDetails] with the following:
+             * ```java
+             * BetaResumptionAvailable.builder()
+             *     .token(token)
+             *     .build()
+             * ```
+             */
+            fun availableMaxTokensStopDetails(token: String) =
+                maxTokensStopDetails(BetaResumptionAvailable.builder().token(token).build())
+
+            /**
+             * Alias for calling [maxTokensStopDetails] with
+             * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+             */
+            fun maxTokensStopDetails(unavailable: BetaResumptionUnavailable) =
+                maxTokensStopDetails(BetaStopDetailsResumption.ofUnavailable(unavailable))
+
+            /**
+             * Alias for calling [stopDetails] with
+             * `BetaStopDetails.ofServerTimeout(serverTimeout)`.
+             */
+            fun stopDetails(serverTimeout: BetaServerTimeoutStopDetails) =
+                stopDetails(BetaStopDetails.ofServerTimeout(serverTimeout))
+
+            /**
+             * Alias for calling [stopDetails] with the following:
+             * ```java
+             * BetaServerTimeoutStopDetails.builder()
+             *     .resumption(resumption)
+             *     .build()
+             * ```
+             */
+            fun serverTimeoutStopDetails(resumption: BetaStopDetailsResumption) =
+                stopDetails(BetaServerTimeoutStopDetails.builder().resumption(resumption).build())
+
+            /**
+             * Alias for calling [serverTimeoutStopDetails] with
+             * `BetaStopDetailsResumption.ofAvailable(available)`.
+             */
+            fun serverTimeoutStopDetails(available: BetaResumptionAvailable) =
+                serverTimeoutStopDetails(BetaStopDetailsResumption.ofAvailable(available))
+
+            /**
+             * Alias for calling [serverTimeoutStopDetails] with the following:
+             * ```java
+             * BetaResumptionAvailable.builder()
+             *     .token(token)
+             *     .build()
+             * ```
+             */
+            fun availableServerTimeoutStopDetails(token: String) =
+                serverTimeoutStopDetails(BetaResumptionAvailable.builder().token(token).build())
+
+            /**
+             * Alias for calling [serverTimeoutStopDetails] with
+             * `BetaStopDetailsResumption.ofUnavailable(unavailable)`.
+             */
+            fun serverTimeoutStopDetails(unavailable: BetaResumptionUnavailable) =
+                serverTimeoutStopDetails(BetaStopDetailsResumption.ofUnavailable(unavailable))
+
+            /** Alias for calling [stopDetails] with `BetaStopDetails.ofEndTurn(endTurn)`. */
+            fun stopDetails(endTurn: BetaEndTurnStopDetails) =
+                stopDetails(BetaStopDetails.ofEndTurn(endTurn))
+
+            /** Alias for calling [stopDetails] with `BetaStopDetails.ofToolUse(toolUse)`. */
+            fun stopDetails(toolUse: BetaToolUseStopDetails) =
+                stopDetails(BetaStopDetails.ofToolUse(toolUse))
+
+            /**
+             * Alias for calling [stopDetails] with `BetaStopDetails.ofStopSequence(stopSequence)`.
+             */
+            fun stopDetails(stopSequence: BetaStopSequenceStopDetails) =
+                stopDetails(BetaStopDetails.ofStopSequence(stopSequence))
+
+            /** Alias for calling [stopDetails] with `BetaStopDetails.ofCompaction(compaction)`. */
+            fun stopDetails(compaction: BetaCompactionStopDetails) =
+                stopDetails(BetaStopDetails.ofCompaction(compaction))
+
+            /**
+             * Alias for calling [stopDetails] with
+             * `BetaStopDetails.ofModelContextWindowExceeded(modelContextWindowExceeded)`.
+             */
+            fun stopDetails(modelContextWindowExceeded: BetaModelContextWindowExceededStopDetails) =
+                stopDetails(
+                    BetaStopDetails.ofModelContextWindowExceeded(modelContextWindowExceeded)
+                )
+
+            /**
+             * Alias for calling [stopDetails] with
+             * `BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed)`.
+             */
+            fun stopDetails(schemaEnforcementFailed: BetaSchemaEnforcementFailedStopDetails) =
+                stopDetails(BetaStopDetails.ofSchemaEnforcementFailed(schemaEnforcementFailed))
 
             fun stopReason(stopReason: BetaStopReason?) =
                 stopReason(JsonField.ofNullable(stopReason))

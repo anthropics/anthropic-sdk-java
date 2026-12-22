@@ -18,7 +18,7 @@ public final class BetaMessageThreadAsyncExample {
         BetaMessageThreadAsync thread = client.beta()
                 .messages()
                 .thread(ThreadCreateParams.builder()
-                        .model(Model.CLAUDE_SONNET_5_5)
+                        .model(Model.CLAUDE_SONNET_5_6)
                         .maxTokens(2048)
                         .system("You are a storyteller. Keep every answer under a hundred words.")
                         .build());

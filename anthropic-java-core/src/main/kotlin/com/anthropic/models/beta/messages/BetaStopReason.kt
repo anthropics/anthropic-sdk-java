@@ -29,6 +29,8 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
 
         @JvmField val PAUSE_TURN = BetaStopReason(JsonField.of("pause_turn"))
 
+        @JvmField val SERVER_TIMEOUT = BetaStopReason(JsonField.of("server_timeout"))
+
         @JvmField val COMPACTION = BetaStopReason(JsonField.of("compaction"))
 
         @JvmField val REFUSAL = BetaStopReason(JsonField.of("refusal"))
@@ -49,6 +51,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
                 "stop_sequence" -> STOP_SEQUENCE
                 "tool_use" -> TOOL_USE
                 "pause_turn" -> PAUSE_TURN
+                "server_timeout" -> SERVER_TIMEOUT
                 "compaction" -> COMPACTION
                 "refusal" -> REFUSAL
                 "model_context_window_exceeded" -> MODEL_CONTEXT_WINDOW_EXCEEDED
@@ -69,6 +72,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
         STOP_SEQUENCE,
         TOOL_USE,
         PAUSE_TURN,
+        SERVER_TIMEOUT,
         COMPACTION,
         REFUSAL,
         MODEL_CONTEXT_WINDOW_EXCEEDED,
@@ -90,6 +94,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
         STOP_SEQUENCE,
         TOOL_USE,
         PAUSE_TURN,
+        SERVER_TIMEOUT,
         COMPACTION,
         REFUSAL,
         MODEL_CONTEXT_WINDOW_EXCEEDED,
@@ -114,6 +119,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
             STOP_SEQUENCE -> Value.STOP_SEQUENCE
             TOOL_USE -> Value.TOOL_USE
             PAUSE_TURN -> Value.PAUSE_TURN
+            SERVER_TIMEOUT -> Value.SERVER_TIMEOUT
             COMPACTION -> Value.COMPACTION
             REFUSAL -> Value.REFUSAL
             MODEL_CONTEXT_WINDOW_EXCEEDED -> Value.MODEL_CONTEXT_WINDOW_EXCEEDED
@@ -136,6 +142,7 @@ class BetaStopReason private constructor(private val value: JsonField<String>) :
             STOP_SEQUENCE -> Known.STOP_SEQUENCE
             TOOL_USE -> Known.TOOL_USE
             PAUSE_TURN -> Known.PAUSE_TURN
+            SERVER_TIMEOUT -> Known.SERVER_TIMEOUT
             COMPACTION -> Known.COMPACTION
             REFUSAL -> Known.REFUSAL
             MODEL_CONTEXT_WINDOW_EXCEEDED -> Known.MODEL_CONTEXT_WINDOW_EXCEEDED

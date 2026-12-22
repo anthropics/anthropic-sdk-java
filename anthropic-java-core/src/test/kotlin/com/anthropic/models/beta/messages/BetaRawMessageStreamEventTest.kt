@@ -99,6 +99,21 @@ internal class BetaRawMessageStreamEventTest {
                             .speed(BetaUsage.Speed.STANDARD)
                             .build()
                     )
+                    .addIncompleteContent(
+                        BetaIncompleteTextBlock.builder()
+                            .addCitation(
+                                BetaCitationCharLocation.builder()
+                                    .citedText("The grass is green. The sky is blue.")
+                                    .documentIndex(0L)
+                                    .documentTitle("My Document")
+                                    .endCharIndex(36L)
+                                    .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
+                                    .startCharIndex(0L)
+                                    .build()
+                            )
+                            .text("text")
+                            .build()
+                    )
                     .inputTransformations(listOf())
                     .build()
             )
@@ -195,6 +210,21 @@ internal class BetaRawMessageStreamEventTest {
                                 .speed(BetaUsage.Speed.STANDARD)
                                 .build()
                         )
+                        .addIncompleteContent(
+                            BetaIncompleteTextBlock.builder()
+                                .addCitation(
+                                    BetaCitationCharLocation.builder()
+                                        .citedText("The grass is green. The sky is blue.")
+                                        .documentIndex(0L)
+                                        .documentTitle("My Document")
+                                        .endCharIndex(36L)
+                                        .fileId("file_011CNha8iCJcU1wXNR6q4V8w")
+                                        .startCharIndex(0L)
+                                        .build()
+                                )
+                                .text("text")
+                                .build()
+                        )
                         .inputTransformations(listOf())
                         .build()
                 )
@@ -247,6 +277,7 @@ internal class BetaRawMessageStreamEventTest {
                                 .fallbackCreditToken("QW50aHJvcGljL0NsYXVkZQ==")
                                 .fallbackHasPrefillClaim(true)
                                 .recommendedModel("claude-opus-4-8")
+                                .availableOnOtherModelResumption("token")
                                 .build()
                         )
                         .stopReason(BetaStopReason.END_TURN)
@@ -344,6 +375,7 @@ internal class BetaRawMessageStreamEventTest {
                                     .fallbackCreditToken("QW50aHJvcGljL0NsYXVkZQ==")
                                     .fallbackHasPrefillClaim(true)
                                     .recommendedModel("claude-opus-4-8")
+                                    .availableOnOtherModelResumption("token")
                                     .build()
                             )
                             .stopReason(BetaStopReason.END_TURN)
@@ -496,7 +528,11 @@ internal class BetaRawMessageStreamEventTest {
     @Test
     fun ofContentBlockDelta() {
         val contentBlockDelta =
-            BetaRawContentBlockDeltaEvent.builder().textDelta("text").index(0L).build()
+            BetaRawContentBlockDeltaEvent.builder()
+                .textDelta("text")
+                .index(0L)
+                .replayed(true)
+                .build()
 
         val betaRawMessageStreamEvent =
             BetaRawMessageStreamEvent.ofContentBlockDelta(contentBlockDelta)
@@ -510,7 +546,11 @@ internal class BetaRawMessageStreamEventTest {
         val jsonMapper = jsonMapper()
         val betaRawMessageStreamEvent =
             BetaRawMessageStreamEvent.ofContentBlockDelta(
-                BetaRawContentBlockDeltaEvent.builder().textDelta("text").index(0L).build()
+                BetaRawContentBlockDeltaEvent.builder()
+                    .textDelta("text")
+                    .index(0L)
+                    .replayed(true)
+                    .build()
             )
 
         val roundtrippedBetaRawMessageStreamEvent =
@@ -524,7 +564,8 @@ internal class BetaRawMessageStreamEventTest {
 
     @Test
     fun ofContentBlockStop() {
-        val contentBlockStop = BetaRawContentBlockStopEvent.of(0L)
+        val contentBlockStop =
+            BetaRawContentBlockStopEvent.builder().index(0L).incomplete(true).build()
 
         val betaRawMessageStreamEvent =
             BetaRawMessageStreamEvent.ofContentBlockStop(contentBlockStop)
@@ -537,7 +578,9 @@ internal class BetaRawMessageStreamEventTest {
     fun ofContentBlockStopRoundtrip() {
         val jsonMapper = jsonMapper()
         val betaRawMessageStreamEvent =
-            BetaRawMessageStreamEvent.ofContentBlockStop(BetaRawContentBlockStopEvent.of(0L))
+            BetaRawMessageStreamEvent.ofContentBlockStop(
+                BetaRawContentBlockStopEvent.builder().index(0L).incomplete(true).build()
+            )
 
         val roundtrippedBetaRawMessageStreamEvent =
             jsonMapper.readValue(

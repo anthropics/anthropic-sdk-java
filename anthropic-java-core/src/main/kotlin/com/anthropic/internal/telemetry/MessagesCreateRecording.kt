@@ -106,7 +106,10 @@ internal class MessagesCreateRecording(
             StreamedMessage<BetaRawMessageStreamEvent>(
                 accumulate = { if (helperAccumulator == null) accumulator.accumulate(it) },
                 carriesAttributes = {
-                    it.isMessageStart() || it.isMessageDelta() || it.isContentBlockStart()
+                    it.isMessageStart() ||
+                        it.isMessageDelta() ||
+                        it.isContentBlockStart() ||
+                        it.contentBlockStop().flatMap { stop -> stop.incomplete() }.orElse(false)
                 },
                 isMessageDelta = { it.isMessageDelta() },
                 isMessageStop = { it.isMessageStop() },

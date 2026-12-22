@@ -61,6 +61,13 @@ import com.anthropic.models.UnsupportedCharsetException
 import com.anthropic.models.WorkspaceHumanReviewDisabledException
 import com.anthropic.models.beta.BetaCmekNotRuledOutException
 import com.anthropic.models.beta.BetaCmekOperationUnsupportedException
+import com.anthropic.models.beta.BetaCredentialAlreadyExistsException
+import com.anthropic.models.beta.BetaCredentialAuthRequiredException
+import com.anthropic.models.beta.BetaCredentialHostInUseException
+import com.anthropic.models.beta.BetaCredentialHostNotAllowedException
+import com.anthropic.models.beta.BetaCredentialHostRestrictedException
+import com.anthropic.models.beta.BetaCredentialLimitExceededException
+import com.anthropic.models.beta.BetaCredentialReadOnlyException
 import com.anthropic.models.beta.BetaExternalKeyNotFoundException
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchException
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationException
@@ -81,6 +88,11 @@ import com.anthropic.models.beta.environments.BetaEnvironmentUpdateDisabledExcep
 import com.anthropic.models.beta.environments.BetaInvalidConfigTypeChangeException
 import com.anthropic.models.beta.environments.BetaInvalidMetadataException
 import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFailedException
+import com.anthropic.models.beta.messages.BetaResumptionRequestChangedException
+import com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableException
+import com.anthropic.models.beta.messages.BetaResumptionTokenInvalidException
+import com.anthropic.models.beta.messages.BetaResumptionTokenRequiredException
+import com.anthropic.models.beta.messages.BetaResumptionTokenUnusableException
 import com.anthropic.models.beta.organization.BetaApprovalRequiredException
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableException
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableException
@@ -103,9 +115,14 @@ import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSet
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSettingsHistoryLimitExceededException
 import com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingException
 import com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedException
+import com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededException
 import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallException
+import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagCredentialsNotEnabledException
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledException
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedException
+import com.anthropic.models.beta.organization.claudetag.BetaDomainAlreadyExistsException
+import com.anthropic.models.beta.organization.claudetag.BetaDomainLimitExceededException
+import com.anthropic.models.beta.organization.claudetag.BetaDomainReadOnlyException
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredException
 import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededException
 import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableException
@@ -482,6 +499,14 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "bundle_limit_exceeded") to
+            { headers, body, path ->
+                BetaBundleLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "bundle_on_call") to
             { headers, body, path ->
                 BetaBundleOnCallException.builder().headers(headers).body(body).path(path).build()
@@ -682,6 +707,46 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "credential_auth_required") to
+            { headers, body, path ->
+                BetaCredentialAuthRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "credential_host_not_allowed") to
+            { headers, body, path ->
+                BetaCredentialHostNotAllowedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "credential_host_restricted") to
+            { headers, body, path ->
+                BetaCredentialHostRestrictedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "credential_limit_exceeded") to
+            { headers, body, path ->
+                BetaCredentialLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "credential_read_only") to
+            { headers, body, path ->
+                BetaCredentialReadOnlyException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "document_text_limit_exceeded") to
             { headers, body, path ->
                 DocumentTextLimitExceededException.builder()
@@ -689,6 +754,18 @@ private val errorCodeExceptions:
                     .body(body)
                     .path(path)
                     .build()
+            },
+        (400 to "domain_limit_exceeded") to
+            { headers, body, path ->
+                BetaDomainLimitExceededException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "domain_read_only") to
+            { headers, body, path ->
+                BetaDomainReadOnlyException.builder().headers(headers).body(body).path(path).build()
             },
         (400 to "email_domain_not_allowed") to
             { headers, body, path ->
@@ -1142,6 +1219,38 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (400 to "resumption_request_changed") to
+            { headers, body, path ->
+                BetaResumptionRequestChangedException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "resumption_token_invalid") to
+            { headers, body, path ->
+                BetaResumptionTokenInvalidException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "resumption_token_required") to
+            { headers, body, path ->
+                BetaResumptionTokenRequiredException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (400 to "resumption_token_unusable") to
+            { headers, body, path ->
+                BetaResumptionTokenUnusableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (400 to "scan_failed") to
             { headers, body, path ->
                 ScanFailedException.builder().headers(headers).body(body).path(path).build()
@@ -1482,6 +1591,14 @@ private val errorCodeExceptions:
                     .path(path)
                     .build()
             },
+        (403 to "claude_tag_credentials_not_enabled") to
+            { headers, body, path ->
+                BetaClaudeTagCredentialsNotEnabledException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
         (403 to "claude_tag_writes_not_enabled") to
             { headers, body, path ->
                 BetaClaudeTagWritesNotEnabledException.builder()
@@ -1665,6 +1782,30 @@ private val errorCodeExceptions:
         (409 to "concurrent_membership_change") to
             { headers, body, path ->
                 ConcurrentMembershipChangeException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (409 to "credential_already_exists") to
+            { headers, body, path ->
+                BetaCredentialAlreadyExistsException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (409 to "credential_host_in_use") to
+            { headers, body, path ->
+                BetaCredentialHostInUseException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (409 to "domain_already_exists") to
+            { headers, body, path ->
+                BetaDomainAlreadyExistsException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)
@@ -1873,6 +2014,14 @@ private val errorCodeExceptions:
         (529 to "compaction_unavailable") to
             { headers, body, path ->
                 CompactionUnavailableException.builder()
+                    .headers(headers)
+                    .body(body)
+                    .path(path)
+                    .build()
+            },
+        (529 to "resumption_token_check_unavailable") to
+            { headers, body, path ->
+                BetaResumptionTokenCheckUnavailableException.builder()
                     .headers(headers)
                     .body(body)
                     .path(path)

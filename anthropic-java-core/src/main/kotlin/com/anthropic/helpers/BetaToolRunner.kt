@@ -101,8 +101,11 @@ internal constructor(
     private var consumed = AtomicBoolean()
     private val toolRunnerSpan = ToolRunnerSpanEnd(clientOptions)
     private var currentParams = params.initialMessageParams
+    private val inheritedParams = thread?.state?.params() ?: currentParams
+    private var paramsBeforeChanges = inheritedParams
     private var nextParams: MessageCreateParams? = null
     private var lastToolResponse: BetaMessageParam? = null
+    private var resumedBlocks: List<BetaContentBlockParam> = emptyList()
 
     private val pendingToolChanges = mutableListOf<SystemMessageContentBlock>()
 
@@ -120,7 +123,7 @@ internal constructor(
     //   4. The response is yielded, then `compact()` puts it in place of the messages it summarizes
     //      (or keeps the history and warns if there was no summary), and the loop carries on.
     //   5. If the run is ending, `compactionToSendAfterFinalTurn()` decides whether 2-4 happen
-    //      once more before stopping: not when the last turn was cut off with tool calls never run.
+    //      once more before stopping: not when the last turn ends where the API can't compact it.
     // From 1 to 4, `compactBeforeNextTurn()` and `setNextParams()` refuse a compaction edit.
     private var compaction: Compaction = Compaction.Idle
 
@@ -133,8 +136,8 @@ internal constructor(
     }
 
     override fun iterator(): Iterator<BetaMessage> = runLoop { thread, requestParams ->
-        (thread?.send { it.wrap(requestParams.toBuilder()) }
-                ?: messageService.create(requestParams, requestOptions))
+        (thread?.send(thread.beginTurn(requestParams), RequestOptions.none())
+                ?: messageService.create(requestParams.withResumedTurnJoined(), requestOptions))
             .also { yield(it) }
     }
 
@@ -149,12 +152,12 @@ internal constructor(
                         object : StreamResponse<BetaRawMessageStreamEvent> {
 
                             private val delegate =
-                                thread?.sendStreaming(
-                                    { it.wrap(requestParams.toBuilder()) },
+                                thread?.stream(
+                                    thread.beginTurn(requestParams),
                                     RequestOptions.none().withStreamAccumulator(accumulator),
                                 )
                                     ?: messageService.createStreaming(
-                                        requestParams,
+                                        requestParams.withResumedTurnJoined(),
                                         requestOptions.withStreamAccumulator(accumulator),
                                     )
 
@@ -183,9 +186,13 @@ internal constructor(
                 var lastStopReason = Optional.empty<BetaStopReason>()
                 val givenBeforeRun = nextParams
                 var takesOver = false
+                var lastMessage = thread?.state?.replyToContinue()
 
                 try {
                     while (iteration < maxIterations) {
+                        if (paramsBuilder.build().run { resumes(replyContinued(lastMessage)) }) {
+                            lastStopReason = Optional.of(BetaStopReason.PAUSE_TURN)
+                        }
                         currentParams = paramsBuilder.buildWithPendingToolChanges(lastStopReason)
                         val compactionConfig = compactionToSend(lastStopReason)
                         if (compactionConfig != null) {
@@ -202,7 +209,12 @@ internal constructor(
                         }
                         // The thread goes on from the run's messages when the request fails, too.
                         thread?.state?.replaceMessages(currentParams.messages())
-                        val message = send(thread, currentParams)
+                        val message = send(thread, startRequest(lastMessage))
+                        paramsBuilder.resumption(currentParams._resumption())
+                        // A retry continues the same reply as the request that it repeats.
+                        if (nextParams?._messages() != currentParams._messages()) {
+                            lastMessage = message
+                        }
                         val nextStep = determineNextStepFromStopReason(message.stopReason())
                         lastStopReason = message.stopReason()
 
@@ -215,9 +227,10 @@ internal constructor(
                         }
 
                         val toolResponse =
-                            if (nextStep == NextStep.RUN_TOOLS)
-                                answerToolCalls(message.toParamKeepingUnknownBlocks())
-                            else null
+                            if (nextStep == NextStep.RUN_TOOLS) answerToolCalls(message) else null
+                        if (nextStep == NextStep.RESUME && isResumeDeclined(message)) {
+                            break
+                        }
                         if (
                             nextStep == NextStep.STOP ||
                                 (nextStep == NextStep.RUN_TOOLS && toolResponse == null)
@@ -243,7 +256,7 @@ internal constructor(
                             // results.
                             paramsBuilder.messages(thread.messages())
                         }
-                        paramsBuilder.adoptContainer(message)
+                        paramsBeforeChanges = paramsBuilder.adoptContainer(message).build()
                     }
                     toolRunnerSpan.get()?.setStatus(StatusCode.OK)
                 } catch (e: Throwable) {
@@ -345,7 +358,8 @@ internal constructor(
      * calls, the runner requests a summary and replaces the message history with the compaction
      * response the API returns. That response is yielded like any other message, with a stop reason
      * of [BetaStopReason.COMPACTION], and the runner then carries on. If the current turn is the
-     * last one, the runner compacts and then stops.
+     * last one, the runner compacts and then stops. It warns instead if that turn was cut off with
+     * tool calls that were not run or, with `resumption`, right after thinking or a server tool.
      *
      * Takes the same [BetaCompactionConfig] as [MessageService.create] does in its params, e.g. to
      * give your own summarization instructions. Calling this again before the compaction runs
@@ -488,8 +502,12 @@ internal constructor(
             return Optional.ofNullable(lastToolResponse)
         }
 
-        val lastMessage = currentParams.messages().lastOrNull() ?: return Optional.empty()
-        return Optional.ofNullable(generateToolResponse(lastMessage))
+        if (resumedBlocks.isNotEmpty()) {
+            return Optional.empty()
+        }
+        return Optional.ofNullable(
+            generateToolResponse(currentParams.messages().takeLast(1).unfinishedTurn())
+        )
     }
 
     /** Takes away the runnable tool that [matches], if the runner has one. */
@@ -524,19 +542,55 @@ internal constructor(
      * The params of the first request, with the messages that [thread] was given since [params].
      */
     private fun firstParams(): MessageCreateParams {
-        val messages = thread?.messages() ?: return currentParams
+        val thread = thread ?: return currentParams
         val given = currentParams.messages()
-        return if (messages.take(given.size) == given)
-            currentParams.toBuilder().messages(messages).build()
-        else currentParams
+        if (thread.messages().take(given.size) != given) {
+            return thread.state.withoutStaleToken(currentParams)
+        }
+        if (currentParams.resumes(thread.state.replyToContinue())) {
+            thread.state.dropPartialReply()
+        }
+        val messages = thread.state.messagesForNewRun()
+        return thread.state.withoutStaleToken(currentParams.toBuilder().messages(messages).build())
     }
 
+    private fun MessageCreateParams.resumes(reply: BetaMessage?): Boolean =
+        reply?.stopReason()?.getOrNull() == BetaStopReason.PAUSE_TURN ||
+            continuing(reply).sendsResumptionToken()
+
+    private fun MessageCreateParams.replyContinued(lastMessage: BetaMessage?): BetaMessage? =
+        lastMessage?.takeIf { it.toParamKeepingUnknownBlocks() == messages().lastOrNull() }
+
+    private fun startRequest(lastMessage: BetaMessage?): MessageCreateParams {
+        val stoppedRequest =
+            thread?.state?.stoppedRequest(currentParams, paramsBeforeChanges, inheritedParams)
+        val given = stoppedRequest ?: currentParams
+        val keepsContainerId = given._container() != paramsBeforeChanges._container()
+        val request = given.continuing(given.replyContinued(lastMessage), keepsContainerId)
+        resumedBlocks =
+            if (request.sendsResumptionToken()) request.messages().unfinishedTurn() else emptyList()
+        currentParams = currentParams.withoutResumptionToken()
+        paramsBeforeChanges = currentParams
+        return stoppedRequest ?: request
+    }
+
+    private fun BetaMessageThread.beginTurn(request: MessageCreateParams): Turn =
+        state.begin { it.wrap(request.toBuilder()) }.apply { inherited = inheritedParams }
+
     /**
-     * Runs the tools that [message] calls. The results go onto the thread at once, because the run
-     * can end before another request, and the thread goes on from them.
+     * Runs the tools that the turn of [message] calls. The results go onto the thread at once,
+     * because the run can end before another request, and the thread goes on from them.
      */
-    private fun answerToolCalls(message: BetaMessageParam): BetaMessageParam? =
-        generateToolResponse(message)?.also { thread?.state?.answerLastReply(it) }
+    private fun answerToolCalls(message: BetaMessage): BetaMessageParam? =
+        generateToolResponse(
+                resumedBlocks + listOf(message.toParamKeepingUnknownBlocks()).unfinishedTurn()
+            )
+            ?.also { thread?.state?.answerLastReply(it) }
+
+    private fun isResumeDeclined(message: BetaMessage): Boolean =
+        message.resumptionToken() != null &&
+            clientOptions.interceptors.any { it is BetaAutoResumeInterceptor } &&
+            (thread == null || thread.messages().last() == message.toParamKeepingUnknownBlocks())
 
     /** A runner like this one, which has not run, whose turns are turns of [thread]. */
     @JvmSynthetic
@@ -668,17 +722,31 @@ internal constructor(
         val scheduled = compaction as? Compaction.Scheduled ?: return null
         // A turn that was cut short can end with tool calls that are never run, and the API can't
         // compact a conversation whose last turn has an unanswered tool call.
-        if (message.content().any { it.isToolUse() }) {
+        val hasUnansweredCall =
+            resumedBlocks.any { it.isToolUse() } || message.content().any { it.isToolUse() }
+        if (hasUnansweredCall || isCutAfterThinkingOrServerTool(message)) {
             val stopReason = message.stopReason().map { " (stop_reason=$it)" }.orElse("")
+            val cause =
+                if (hasUnansweredCall) "ended with tool calls that were not run"
+                else "was cut short"
             warn(
-                "The pending compaction was skipped because the last turn$stopReason ended with " +
-                    "tool calls that were not run. Call `compactBeforeNextTurn()` again if you " +
-                    "continue the conversation."
+                "The pending compaction was skipped because the last turn$stopReason $cause. " +
+                    "Call `compactBeforeNextTurn()` again if you continue the conversation."
             )
             compaction = Compaction.Idle
             return null
         }
         return scheduled.config
+    }
+
+    private fun isCutAfterThinkingOrServerTool(message: BetaMessage): Boolean {
+        if (!message.incompleteContent().isPresent) {
+            return false
+        }
+        val history =
+            thread?.messages() ?: (currentParams.messages() + message.toParamKeepingUnknownBlocks())
+        val type = history.unfinishedTurn().lastOrNull()?.type()?.asString() ?: return false
+        return listOf("thinking", "_tool_use", "_tool_result").any(type::endsWith)
     }
 
     private fun warn(message: String) {
@@ -728,6 +796,7 @@ internal constructor(
             BetaStopReason.Value.COMPACTION -> NextStep.RESUME
             BetaStopReason.Value.END_TURN,
             BetaStopReason.Value.MAX_TOKENS,
+            BetaStopReason.Value.SERVER_TIMEOUT,
             BetaStopReason.Value.STOP_SEQUENCE,
             BetaStopReason.Value.REFUSAL,
             BetaStopReason.Value.MODEL_CONTEXT_WINDOW_EXCEEDED,
@@ -773,14 +842,9 @@ internal constructor(
      * The tool executions are children of the span that is current: the tool runner span, or, when
      * the application runs the tools while no loop runs, the application's.
      */
-    private fun generateToolResponse(lastMessage: BetaMessageParam): BetaMessageParam? {
-        if (!lastMessage.isAssistant()) {
-            return null
-        }
-
-        val contentBlockParams =
-            lastMessage.assistant().getOrNull()?.content()?.contentBlockParams()?.getOrNull()
-                ?: return null
+    private fun generateToolResponse(
+        contentBlockParams: List<BetaContentBlockParam>
+    ): BetaMessageParam? {
         // Tool calls before the last fallback block belong to the attempt that refused; the
         // fallback interceptor strips them from replayed history, so answering them would orphan
         // the tool_result.

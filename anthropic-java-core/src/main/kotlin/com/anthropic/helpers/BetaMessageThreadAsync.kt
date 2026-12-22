@@ -33,7 +33,7 @@ import kotlin.streams.asStream
  * ```java
  * BetaMessageThreadAsync thread = client.beta().messages().thread(
  *     ThreadCreateParams.builder()
- *         .model("claude-sonnet-5-5")
+ *         .model("claude-sonnet-5-6")
  *         .maxTokens(1024)
  *         .build());
  *
@@ -162,7 +162,7 @@ internal constructor(
         BetaMessageThreadAsync(service, state.fork(), requestOptions)
 
     private fun send(turn: Turn, requestOptions: RequestOptions): CompletableFuture<BetaMessage> =
-        request(turn, { service.create(it, requestOptions) }) { reply ->
+        request(turn, { service.create(it, requestOptions.withThreadTurn(turn)) }) { reply ->
             state.recordReply(turn, reply)
             reply
         }
@@ -173,14 +173,19 @@ internal constructor(
     ): AsyncStreamResponse<BetaRawMessageStreamEvent> =
         request<_, StreamResponse<BetaRawMessageStreamEvent>>(
                 turn,
-                { service.withRawResponse().createStreaming(it, requestOptions) },
+                {
+                    service
+                        .withRawResponse()
+                        .createStreaming(it, requestOptions.withThreadTurn(turn))
+                },
             ) { response ->
                 val streamed = StreamedTurn(state, turn, response.parse())
                 object : StreamResponse<BetaRawMessageStreamEvent> by streamed {
                     // The future of an asynchronous stream completes before the stream is closed.
                     // This ends the turn of a stream that ran out before that.
                     override fun stream(): Stream<BetaRawMessageStreamEvent> =
-                        sequence { streamed.use { yieldAll(it.stream().iterator()) } }.asStream()
+                        sequence { streamed.use { for (event in it.stream()) yield(event) } }
+                            .asStream()
                 }
             }
             .toAsync(streamHandlerExecutor())
@@ -218,7 +223,9 @@ internal constructor(
                             state.end(turn)
                             throw e
                         }
-                    error is AnthropicServiceException && state.recoversFrom(turn, error) ->
+                    error is AnthropicServiceException &&
+                        turn.lastResponseId == null &&
+                        state.recoversFrom(turn, error.body()) ->
                         request(turn, call, cancellation, answered)
                     else -> {
                         state.end(turn)

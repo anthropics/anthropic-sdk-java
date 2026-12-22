@@ -11,6 +11,13 @@ import com.anthropic.core.getProperty
 import com.anthropic.errors.AnthropicInvalidDataException
 import com.anthropic.models.beta.BetaCmekNotRuledOutErrorDetails
 import com.anthropic.models.beta.BetaCmekOperationUnsupportedErrorDetails
+import com.anthropic.models.beta.BetaCredentialAlreadyExistsErrorDetails
+import com.anthropic.models.beta.BetaCredentialAuthRequiredErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostInUseErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostNotAllowedErrorDetails
+import com.anthropic.models.beta.BetaCredentialHostRestrictedErrorDetails
+import com.anthropic.models.beta.BetaCredentialLimitExceededErrorDetails
+import com.anthropic.models.beta.BetaCredentialReadOnlyErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyNotFoundErrorDetails
 import com.anthropic.models.beta.BetaExternalKeyProviderMismatchErrorDetails
 import com.anthropic.models.beta.BetaGcpProjectControlledByAnotherOrganizationErrorDetails
@@ -32,6 +39,11 @@ import com.anthropic.models.beta.environments.BetaInvalidConfigTypeChangeErrorDe
 import com.anthropic.models.beta.environments.BetaInvalidMetadataErrorDetails
 import com.anthropic.models.beta.environments.work.BetaHeartbeatPreconditionFailedErrorDetails
 import com.anthropic.models.beta.environments.work.BetaWorkLeaseState
+import com.anthropic.models.beta.messages.BetaResumptionRequestChangedErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenCheckUnavailableErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenInvalidErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenRequiredErrorDetails
+import com.anthropic.models.beta.messages.BetaResumptionTokenUnusableErrorDetails
 import com.anthropic.models.beta.organization.BetaApprovalRequiredErrorDetails
 import com.anthropic.models.beta.organization.BetaAuthorizationCheckUnavailableErrorDetails
 import com.anthropic.models.beta.organization.BetaHumanReviewNotAvailableErrorDetails
@@ -54,9 +66,14 @@ import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSet
 import com.anthropic.models.beta.organization.claudecode.managedsettings.BetaSettingsHistoryLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaApiKeyScopeMissingErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleAttachmentNotSupportedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaBundleLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaBundleOnCallErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagCredentialsNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaClaudeTagWritesNotEnabledErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaComplianceConfigurationRestrictedErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainAlreadyExistsErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainLimitExceededErrorDetails
+import com.anthropic.models.beta.organization.claudetag.BetaDomainReadOnlyErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaOrganizationLevelScopedApiKeyRequiredErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaPluginLimitExceededErrorDetails
 import com.anthropic.models.beta.organization.claudetag.BetaPluginNotAvailableErrorDetails
@@ -295,7 +312,13 @@ private constructor(
     private val scanFailed: ScanFailedErrorDetails? = null,
     private val scanPending: ScanPendingErrorDetails? = null,
     private val mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails? = null,
+    private val resumptionRequestChanged: BetaResumptionRequestChangedErrorDetails? = null,
+    private val resumptionTokenInvalid: BetaResumptionTokenInvalidErrorDetails? = null,
+    private val resumptionTokenRequired: BetaResumptionTokenRequiredErrorDetails? = null,
+    private val resumptionTokenUnusable: BetaResumptionTokenUnusableErrorDetails? = null,
     private val organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails? =
+        null,
+    private val resumptionTokenCheckUnavailable: BetaResumptionTokenCheckUnavailableErrorDetails? =
         null,
     private val environmentCreateDisabled: BetaEnvironmentCreateDisabledErrorDetails? = null,
     private val environmentArchived: BetaEnvironmentArchivedErrorDetails? = null,
@@ -412,18 +435,31 @@ private constructor(
     private val slackChannelSetUpSettingsConflict:
         BetaSlackChannelSetUpSettingsConflictErrorDetails? =
         null,
-    private val bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails? = null,
-    private val bundleOnCall: BetaBundleOnCallErrorDetails? = null,
+    private val bundleLimitExceeded: BetaBundleLimitExceededErrorDetails? = null,
     private val cmekNotRuledOut: BetaCmekNotRuledOutErrorDetails? = null,
     private val cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails? = null,
+    private val remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails? = null,
+    private val bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails? = null,
+    private val bundleOnCall: BetaBundleOnCallErrorDetails? = null,
     private val pluginLimitExceeded: BetaPluginLimitExceededErrorDetails? = null,
     private val pluginNotAvailable: BetaPluginNotAvailableErrorDetails? = null,
-    private val remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails? = null,
     private val repositoryLimitExceeded: BetaRepositoryLimitExceededErrorDetails? = null,
     private val repositoryNotAvailable: BetaRepositoryNotAvailableErrorDetails? = null,
     private val repositoryReadOnly: BetaRepositoryReadOnlyErrorDetails? = null,
     private val repositoryRenamed: BetaRepositoryRenamedErrorDetails? = null,
     private val repositoryWritable: BetaRepositoryWritableErrorDetails? = null,
+    private val credentialAuthRequired: BetaCredentialAuthRequiredErrorDetails? = null,
+    private val credentialHostNotAllowed: BetaCredentialHostNotAllowedErrorDetails? = null,
+    private val credentialHostRestricted: BetaCredentialHostRestrictedErrorDetails? = null,
+    private val credentialLimitExceeded: BetaCredentialLimitExceededErrorDetails? = null,
+    private val credentialAlreadyExists: BetaCredentialAlreadyExistsErrorDetails? = null,
+    private val credentialHostInUse: BetaCredentialHostInUseErrorDetails? = null,
+    private val credentialReadOnly: BetaCredentialReadOnlyErrorDetails? = null,
+    private val claudeTagCredentialsNotEnabled: BetaClaudeTagCredentialsNotEnabledErrorDetails? =
+        null,
+    private val domainLimitExceeded: BetaDomainLimitExceededErrorDetails? = null,
+    private val domainAlreadyExists: BetaDomainAlreadyExistsErrorDetails? = null,
+    private val domainReadOnly: BetaDomainReadOnlyErrorDetails? = null,
     private val _json: JsonValue? = null,
 ) {
 
@@ -524,7 +560,12 @@ private constructor(
             scanFailed != null -> ErrorCode.SCAN_FAILED
             scanPending != null -> ErrorCode.SCAN_PENDING
             mcpServerNameInvalid != null -> ErrorCode.MCP_SERVER_NAME_INVALID
+            resumptionRequestChanged != null -> ErrorCode.RESUMPTION_REQUEST_CHANGED
+            resumptionTokenInvalid != null -> ErrorCode.RESUMPTION_TOKEN_INVALID
+            resumptionTokenRequired != null -> ErrorCode.RESUMPTION_TOKEN_REQUIRED
+            resumptionTokenUnusable != null -> ErrorCode.RESUMPTION_TOKEN_UNUSABLE
             organizationMcpServersDisabled != null -> ErrorCode.ORGANIZATION_MCP_SERVERS_DISABLED
+            resumptionTokenCheckUnavailable != null -> ErrorCode.RESUMPTION_TOKEN_CHECK_UNAVAILABLE
             environmentCreateDisabled != null -> ErrorCode.ENVIRONMENT_CREATE_DISABLED
             environmentArchived != null -> ErrorCode.ENVIRONMENT_ARCHIVED
             invalidConfigTypeChange != null -> ErrorCode.INVALID_CONFIG_TYPE_CHANGE
@@ -625,18 +666,30 @@ private constructor(
                 ErrorCode.SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
             slackChannelSetUpSettingsConflict != null ->
                 ErrorCode.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-            bundleAttachmentNotSupported != null -> ErrorCode.BUNDLE_ATTACHMENT_NOT_SUPPORTED
-            bundleOnCall != null -> ErrorCode.BUNDLE_ON_CALL
+            bundleLimitExceeded != null -> ErrorCode.BUNDLE_LIMIT_EXCEEDED
             cmekNotRuledOut != null -> ErrorCode.CMEK_NOT_RULED_OUT
             cmekOperationUnsupported != null -> ErrorCode.CMEK_OPERATION_UNSUPPORTED
+            remoteSessionsNotEnabled != null -> ErrorCode.REMOTE_SESSIONS_NOT_ENABLED
+            bundleAttachmentNotSupported != null -> ErrorCode.BUNDLE_ATTACHMENT_NOT_SUPPORTED
+            bundleOnCall != null -> ErrorCode.BUNDLE_ON_CALL
             pluginLimitExceeded != null -> ErrorCode.PLUGIN_LIMIT_EXCEEDED
             pluginNotAvailable != null -> ErrorCode.PLUGIN_NOT_AVAILABLE
-            remoteSessionsNotEnabled != null -> ErrorCode.REMOTE_SESSIONS_NOT_ENABLED
             repositoryLimitExceeded != null -> ErrorCode.REPOSITORY_LIMIT_EXCEEDED
             repositoryNotAvailable != null -> ErrorCode.REPOSITORY_NOT_AVAILABLE
             repositoryReadOnly != null -> ErrorCode.REPOSITORY_READ_ONLY
             repositoryRenamed != null -> ErrorCode.REPOSITORY_RENAMED
             repositoryWritable != null -> ErrorCode.REPOSITORY_WRITABLE
+            credentialAuthRequired != null -> ErrorCode.CREDENTIAL_AUTH_REQUIRED
+            credentialHostNotAllowed != null -> ErrorCode.CREDENTIAL_HOST_NOT_ALLOWED
+            credentialHostRestricted != null -> ErrorCode.CREDENTIAL_HOST_RESTRICTED
+            credentialLimitExceeded != null -> ErrorCode.CREDENTIAL_LIMIT_EXCEEDED
+            credentialAlreadyExists != null -> ErrorCode.CREDENTIAL_ALREADY_EXISTS
+            credentialHostInUse != null -> ErrorCode.CREDENTIAL_HOST_IN_USE
+            credentialReadOnly != null -> ErrorCode.CREDENTIAL_READ_ONLY
+            claudeTagCredentialsNotEnabled != null -> ErrorCode.CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+            domainLimitExceeded != null -> ErrorCode.DOMAIN_LIMIT_EXCEEDED
+            domainAlreadyExists != null -> ErrorCode.DOMAIN_ALREADY_EXISTS
+            domainReadOnly != null -> ErrorCode.DOMAIN_READ_ONLY
             else ->
                 ErrorCode.of(_json?.asObject()?.getOrNull()?.get("error_code") ?: JsonMissing.of())
         }
@@ -733,7 +786,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -823,18 +881,30 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("paths").asKnown()
         }
 
@@ -930,7 +1000,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1020,18 +1095,30 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_id").asKnown()
         }
 
@@ -1127,7 +1214,12 @@ private constructor(
             scanFailed != null -> Optional.of(scanFailed.pluginVersionId())
             scanPending != null -> Optional.of(scanPending.pluginVersionId())
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1217,18 +1309,30 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("plugin_version_id").asKnown()
         }
 
@@ -1324,7 +1428,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1414,18 +1523,30 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("ip_range").asKnown()
         }
 
@@ -1521,7 +1642,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1614,18 +1740,30 @@ private constructor(
                 Optional.of(slackChannelSetUpEnvironmentNotFound.slackChannelId())
             slackChannelSetUpSettingsConflict != null ->
                 Optional.of(slackChannelSetUpSettingsConflict.slackChannelId())
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.empty()
             repositoryReadOnly != null -> Optional.empty()
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<String>("slack_channel_id").asKnown()
         }
 
@@ -1721,7 +1859,12 @@ private constructor(
             scanFailed != null -> Optional.empty()
             scanPending != null -> Optional.empty()
             mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
             organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
             environmentCreateDisabled != null -> Optional.empty()
             environmentArchived != null -> Optional.empty()
             invalidConfigTypeChange != null -> Optional.empty()
@@ -1811,19 +1954,245 @@ private constructor(
             environmentNotFound != null -> Optional.empty()
             slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
             slackChannelSetUpSettingsConflict != null -> Optional.empty()
-            bundleAttachmentNotSupported != null -> Optional.empty()
-            bundleOnCall != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
             cmekNotRuledOut != null -> Optional.empty()
             cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
             pluginLimitExceeded != null -> Optional.empty()
             pluginNotAvailable != null -> Optional.empty()
-            remoteSessionsNotEnabled != null -> Optional.empty()
             repositoryLimitExceeded != null -> Optional.empty()
             repositoryNotAvailable != null -> Optional.of(repositoryNotAvailable.repositories())
             repositoryReadOnly != null -> Optional.of(repositoryReadOnly.repositories())
             repositoryRenamed != null -> Optional.empty()
             repositoryWritable != null -> Optional.of(repositoryWritable.repositories())
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.empty()
+            credentialHostInUse != null -> Optional.empty()
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
             else -> _json.getProperty<List<String>>("repositories").asKnown()
+        }
+
+    fun credentialId(): Optional<String> =
+        when {
+            availableToolsLimitExceeded != null -> Optional.empty()
+            claudeCodeKeyCreatorNotMember != null -> Optional.empty()
+            claudeCodeVersionTooOld != null -> Optional.empty()
+            cmekKeyDisabled != null -> Optional.empty()
+            cmekKeyNetworkBlocked != null -> Optional.empty()
+            cmekNotApproved != null -> Optional.empty()
+            compactionBlockAmbiguous != null -> Optional.empty()
+            compactionBlockMisplaced != null -> Optional.empty()
+            compactionContentMismatch != null -> Optional.empty()
+            compactionIncompleteTurn != null -> Optional.empty()
+            compactionNothingToSummarize != null -> Optional.empty()
+            compactionSignatureInvalid != null -> Optional.empty()
+            compactionTooManyToolReferences != null -> Optional.empty()
+            compactionToolChangesMismatch != null -> Optional.empty()
+            imageDimensionsTooLarge != null -> Optional.empty()
+            inferenceGeoRequired != null -> Optional.empty()
+            mediaDownloadFailed != null -> Optional.empty()
+            mediaProcessingFailed != null -> Optional.empty()
+            organizationOnHold != null -> Optional.empty()
+            organizationUrlFetchDisabled != null -> Optional.empty()
+            requestBodyEncodingInvalid != null -> Optional.empty()
+            requestBodyEncodingUnsupported != null -> Optional.empty()
+            requestJsonValuesLimitExceeded != null -> Optional.empty()
+            threadAlreadyContinued != null -> Optional.empty()
+            threadContinueInFlight != null -> Optional.empty()
+            threadFingerprintMismatch != null -> Optional.empty()
+            threadUnsupportedRequest != null -> Optional.empty()
+            toolNameConflict != null -> Optional.empty()
+            toolReferenceUnresolved != null -> Optional.empty()
+            userProfileRequired != null -> Optional.empty()
+            linkedOrganizationBillingUnavailable != null -> Optional.empty()
+            linkedOrganizationSpendLimitReached != null -> Optional.empty()
+            linkedBillingRequired != null -> Optional.empty()
+            organizationMediaUrlsDisabled != null -> Optional.empty()
+            userProfileBillingNotAuthorized != null -> Optional.empty()
+            userProfileNotBillable != null -> Optional.empty()
+            threadNotFound != null -> Optional.empty()
+            skillReadBlockedUndecryptable != null -> Optional.empty()
+            requestBodyTooLargeAfterDecoding != null -> Optional.empty()
+            contractSpendLimitReached != null -> Optional.empty()
+            enforcedSpendLimitReached != null -> Optional.empty()
+            rampLimitExceeded != null -> Optional.empty()
+            schemaCompilationRateLimitExceeded != null -> Optional.empty()
+            cmekKeyUnreachable != null -> Optional.empty()
+            storageNotReady != null -> Optional.empty()
+            compactionUnavailable != null -> Optional.empty()
+            documentTextLimitExceeded != null -> Optional.empty()
+            workspaceHumanReviewDisabled != null -> Optional.empty()
+            storageQuotaExceeded != null -> Optional.empty()
+            fileNotDownloadable != null -> Optional.empty()
+            fileExpired != null -> Optional.empty()
+            cmekContextUnavailable != null -> Optional.empty()
+            orgApiKeyLimitExceeded != null -> Optional.empty()
+            workspaceApiKeyLimitExceeded != null -> Optional.empty()
+            apiKeyRequesterUnconfirmed != null -> Optional.empty()
+            sandboxEgressRestricted != null -> Optional.empty()
+            userProfileNotFound != null -> Optional.empty()
+            externalKeyInWorkspacePolicy != null -> Optional.empty()
+            alreadyMember != null -> Optional.empty()
+            cannotInviteEmailsWithUnverifiedDomains != null -> Optional.empty()
+            emailDomainNotAllowed != null -> Optional.empty()
+            inviteAlreadyExists != null -> Optional.empty()
+            orgMemberLimitExceeded != null -> Optional.empty()
+            rbacGroupGrantsOwnerAccess != null -> Optional.empty()
+            rbacGroupOwnerAccessUnconfirmed != null -> Optional.empty()
+            cannotRemoveLastMember != null -> Optional.empty()
+            concurrentMembershipChange != null -> Optional.empty()
+            externalKeyValidationFailed != null -> Optional.empty()
+            externalKeyValidationTimedOut != null -> Optional.empty()
+            keyProfileMismatch != null -> Optional.empty()
+            workspacePolicyViolation != null -> Optional.empty()
+            externalKeyChanged != null -> Optional.empty()
+            workspaceCreatedIncomplete != null -> Optional.empty()
+            baaConfirmationRequired != null -> Optional.empty()
+            storageProfileMismatch != null -> Optional.empty()
+            userProfileCleared != null -> Optional.empty()
+            changeOutcomeUnknown != null -> Optional.empty()
+            storageAttachedDuringArchive != null -> Optional.empty()
+            workspaceMemberLimitExceeded != null -> Optional.empty()
+            complianceApiInUse != null -> Optional.empty()
+            organizationTypeNotSupported != null -> Optional.empty()
+            parentOrganizationRequired != null -> Optional.empty()
+            rbacRoleNotFound != null -> Optional.empty()
+            unsupportedCharset != null -> Optional.empty()
+            pluginNameTaken != null -> Optional.empty()
+            skillNameTaken != null -> Optional.empty()
+            registrationPending != null -> Optional.empty()
+            scanFailed != null -> Optional.empty()
+            scanPending != null -> Optional.empty()
+            mcpServerNameInvalid != null -> Optional.empty()
+            resumptionRequestChanged != null -> Optional.empty()
+            resumptionTokenInvalid != null -> Optional.empty()
+            resumptionTokenRequired != null -> Optional.empty()
+            resumptionTokenUnusable != null -> Optional.empty()
+            organizationMcpServersDisabled != null -> Optional.empty()
+            resumptionTokenCheckUnavailable != null -> Optional.empty()
+            environmentCreateDisabled != null -> Optional.empty()
+            environmentArchived != null -> Optional.empty()
+            invalidConfigTypeChange != null -> Optional.empty()
+            environmentUpdateDisabled != null -> Optional.empty()
+            heartbeatPreconditionFailed != null -> Optional.empty()
+            invalidMetadata != null -> Optional.empty()
+            authorizationCheckUnavailable != null -> Optional.empty()
+            eligibilityListNotFound != null -> Optional.empty()
+            eligibilityListFileRetired != null -> Optional.empty()
+            grantRequired != null -> Optional.empty()
+            organizationNotEligible != null -> Optional.empty()
+            providerNotAllowed != null -> Optional.empty()
+            unsupportedRegion != null -> Optional.empty()
+            storageAlreadyRegistered != null -> Optional.empty()
+            invalidStorageArn != null -> Optional.empty()
+            externalStorageInUse != null -> Optional.empty()
+            externalStorageInWorkspacePolicy != null -> Optional.empty()
+            storageVerificationFailed != null -> Optional.empty()
+            externalKeyNotFound != null -> Optional.empty()
+            externalKeyProviderMismatch != null -> Optional.empty()
+            gcpProjectNotVerified != null -> Optional.empty()
+            regionNotSupported != null -> Optional.empty()
+            storageNotApproved != null -> Optional.empty()
+            gcpProjectControlledByAnotherOrganization != null -> Optional.empty()
+            storageInUse != null -> Optional.empty()
+            cannotSignOutPrimaryOwner != null -> Optional.empty()
+            cannotSignOutSelf != null -> Optional.empty()
+            organizationNotEnrolledInBeta != null -> Optional.empty()
+            cannotSignOutManagedMember != null -> Optional.empty()
+            cannotSignOutMembershipAdmin != null -> Optional.empty()
+            cannotSignOutOwner != null -> Optional.empty()
+            cannotSignOutPrivilegedMember != null -> Optional.empty()
+            approvalRequired != null -> Optional.empty()
+            externalStorageNotAvailable != null -> Optional.empty()
+            humanReviewNotAvailable != null -> Optional.empty()
+            humanReviewOnWithExternalStorage != null -> Optional.empty()
+            storageCapacityReached != null -> Optional.empty()
+            storageNotAttachable != null -> Optional.empty()
+            transcriptsStorageRequired != null -> Optional.empty()
+            storageAttachLimitReached != null -> Optional.empty()
+            storageProfileStillRequired != null -> Optional.empty()
+            storageChangedConcurrently != null -> Optional.empty()
+            workspaceChangedConcurrently != null -> Optional.empty()
+            ipNotInAllowedRange != null -> Optional.empty()
+            ipAllowlistCannotRemoveLastRange != null -> Optional.empty()
+            ipAllowlistDuplicateRange != null -> Optional.empty()
+            ipAllowlistRangeTooBroad != null -> Optional.empty()
+            ipAllowlistTooManyChanges != null -> Optional.empty()
+            ipAllowlistTooManyRanges != null -> Optional.empty()
+            ipAllowlistWouldLockOut != null -> Optional.empty()
+            ipAllowlistChangesDisabled != null -> Optional.empty()
+            ipAllowlistBusy != null -> Optional.empty()
+            ipAllowlistVersionMismatch != null -> Optional.empty()
+            reportPageTooLarge != null -> Optional.empty()
+            tooManyReportGroups != null -> Optional.empty()
+            spendLimitsAdminApiWritesNotEnabled != null -> Optional.empty()
+            tooManyConnectors != null -> Optional.empty()
+            tooManyConnectorRequests != null -> Optional.empty()
+            connectorPreviouslyRemoved != null -> Optional.empty()
+            connectorRequestDenied != null -> Optional.empty()
+            connectorRequiresSetup != null -> Optional.empty()
+            connectorUnavailable != null -> Optional.empty()
+            legalAttestationRequired != null -> Optional.empty()
+            blockNotRemoved != null -> Optional.empty()
+            connectorRequestApproved != null -> Optional.empty()
+            blockNotRecorded != null -> Optional.empty()
+            tagKeyNotList != null -> Optional.empty()
+            invalidTagValue != null -> Optional.empty()
+            tagKeyArchived != null -> Optional.empty()
+            tooManyListedTagValues != null -> Optional.empty()
+            tagValueArchived != null -> Optional.empty()
+            tagValueNotOnList != null -> Optional.empty()
+            tooManyUnlistedTagValues != null -> Optional.empty()
+            unknownTagKey != null -> Optional.empty()
+            requestBodyTimeout != null -> Optional.empty()
+            settingsDocumentLimitExceeded != null -> Optional.empty()
+            settingsHistoryLimitExceeded != null -> Optional.empty()
+            cmekFeatureUnsupported != null -> Optional.empty()
+            rbacGroupManagedSettingsNotFound != null -> Optional.empty()
+            rbacGroupOrderLimitExceeded != null -> Optional.empty()
+            rbacGroupNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsRefused != null -> Optional.empty()
+            apiKeyScopeMissing != null -> Optional.empty()
+            claudeTagWritesNotEnabled != null -> Optional.empty()
+            complianceConfigurationRestricted != null -> Optional.empty()
+            organizationLevelScopedApiKeyRequired != null -> Optional.empty()
+            environmentNotFound != null -> Optional.empty()
+            slackChannelSetUpEnvironmentNotFound != null -> Optional.empty()
+            slackChannelSetUpSettingsConflict != null -> Optional.empty()
+            bundleLimitExceeded != null -> Optional.empty()
+            cmekNotRuledOut != null -> Optional.empty()
+            cmekOperationUnsupported != null -> Optional.empty()
+            remoteSessionsNotEnabled != null -> Optional.empty()
+            bundleAttachmentNotSupported != null -> Optional.empty()
+            bundleOnCall != null -> Optional.empty()
+            pluginLimitExceeded != null -> Optional.empty()
+            pluginNotAvailable != null -> Optional.empty()
+            repositoryLimitExceeded != null -> Optional.empty()
+            repositoryNotAvailable != null -> Optional.empty()
+            repositoryReadOnly != null -> Optional.empty()
+            repositoryRenamed != null -> Optional.empty()
+            repositoryWritable != null -> Optional.empty()
+            credentialAuthRequired != null -> Optional.empty()
+            credentialHostNotAllowed != null -> Optional.empty()
+            credentialHostRestricted != null -> Optional.empty()
+            credentialLimitExceeded != null -> Optional.empty()
+            credentialAlreadyExists != null -> Optional.of(credentialAlreadyExists.credentialId())
+            credentialHostInUse != null -> Optional.of(credentialHostInUse.credentialId())
+            credentialReadOnly != null -> Optional.empty()
+            claudeTagCredentialsNotEnabled != null -> Optional.empty()
+            domainLimitExceeded != null -> Optional.empty()
+            domainAlreadyExists != null -> Optional.empty()
+            domainReadOnly != null -> Optional.empty()
+            else -> _json.getProperty<String>("credential_id").asKnown()
         }
 
     /** The tools available after a message exceed a limit on their number or their size. */
@@ -2413,11 +2782,48 @@ private constructor(
         Optional.ofNullable(mcpServerNameInvalid)
 
     /**
+     * The request differs from the paused request in a field that it must keep, or the blocks you
+     * appended are not the complete blocks returned before the pause. The message names the first
+     * field that differs. Send the same value, or the complete blocks.
+     */
+    fun resumptionRequestChanged(): Optional<BetaResumptionRequestChangedErrorDetails> =
+        Optional.ofNullable(resumptionRequestChanged)
+
+    /**
+     * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+     * paused response, unchanged.
+     */
+    fun resumptionTokenInvalid(): Optional<BetaResumptionTokenInvalidErrorDetails> =
+        Optional.ofNullable(resumptionTokenInvalid)
+
+    /**
+     * With `resumption` enabled, only a token can continue this response. Send the token from the
+     * paused response. If it has no token, start a new turn or disable `resumption`.
+     */
+    fun resumptionTokenRequired(): Optional<BetaResumptionTokenRequiredErrorDetails> =
+        Optional.ofNullable(resumptionTokenRequired)
+
+    /**
+     * The request could not continue from `resumption.token`. To start a new turn, remove the token
+     * and the blocks you appended, or on a Thread, create a new Thread.
+     */
+    fun resumptionTokenUnusable(): Optional<BetaResumptionTokenUnusableErrorDetails> =
+        Optional.ofNullable(resumptionTokenUnusable)
+
+    /**
      * An admin of the organization has turned off MCP servers in the Console, so the request cannot
      * use `mcp_servers`.
      */
     fun organizationMcpServersDisabled(): Optional<BetaOrganizationMcpServersDisabledErrorDetails> =
         Optional.ofNullable(organizationMcpServersDisabled)
+
+    /**
+     * The server cannot check `resumption.token`, for a temporary reason. The token stays usable.
+     * Send the same request again.
+     */
+    fun resumptionTokenCheckUnavailable():
+        Optional<BetaResumptionTokenCheckUnavailableErrorDetails> =
+        Optional.ofNullable(resumptionTokenCheckUnavailable)
 
     /**
      * Anthropic has turned off creating environments for this organization. Existing environments
@@ -3014,15 +3420,9 @@ private constructor(
         Optional<BetaSlackChannelSetUpSettingsConflictErrorDetails> =
         Optional.ofNullable(slackChannelSetUpSettingsConflict)
 
-    /**
-     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
-     * only in claude.ai.
-     */
-    fun bundleAttachmentNotSupported(): Optional<BetaBundleAttachmentNotSupportedErrorDetails> =
-        Optional.ofNullable(bundleAttachmentNotSupported)
-
-    /** This Bundle is managed in claude.ai and can't be changed through the API. */
-    fun bundleOnCall(): Optional<BetaBundleOnCallErrorDetails> = Optional.ofNullable(bundleOnCall)
+    /** The organization has reached the limit on Bundles. */
+    fun bundleLimitExceeded(): Optional<BetaBundleLimitExceededErrorDetails> =
+        Optional.ofNullable(bundleLimitExceeded)
 
     /**
      * The request is not supported for an organization that may use customer-managed encryption
@@ -3037,6 +3437,20 @@ private constructor(
     fun cmekOperationUnsupported(): Optional<BetaCmekOperationUnsupportedErrorDetails> =
         Optional.ofNullable(cmekOperationUnsupported)
 
+    /** Remote sessions are not enabled for the organization. */
+    fun remoteSessionsNotEnabled(): Optional<BetaRemoteSessionsNotEnabledErrorDetails> =
+        Optional.ofNullable(remoteSessionsNotEnabled)
+
+    /**
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
+     */
+    fun bundleAttachmentNotSupported(): Optional<BetaBundleAttachmentNotSupportedErrorDetails> =
+        Optional.ofNullable(bundleAttachmentNotSupported)
+
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
+    fun bundleOnCall(): Optional<BetaBundleOnCallErrorDetails> = Optional.ofNullable(bundleOnCall)
+
     /** The update adds an entry, and the list would hold more distinct entries than the limit. */
     fun pluginLimitExceeded(): Optional<BetaPluginLimitExceededErrorDetails> =
         Optional.ofNullable(pluginLimitExceeded)
@@ -3044,10 +3458,6 @@ private constructor(
     /** The update adds a Plugin that is not available to the organization. */
     fun pluginNotAvailable(): Optional<BetaPluginNotAvailableErrorDetails> =
         Optional.ofNullable(pluginNotAvailable)
-
-    /** Remote sessions are not enabled for the organization. */
-    fun remoteSessionsNotEnabled(): Optional<BetaRemoteSessionsNotEnabledErrorDetails> =
-        Optional.ofNullable(remoteSessionsNotEnabled)
 
     /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
     fun repositoryLimitExceeded(): Optional<BetaRepositoryLimitExceededErrorDetails> =
@@ -3074,6 +3484,59 @@ private constructor(
      */
     fun repositoryWritable(): Optional<BetaRepositoryWritableErrorDetails> =
         Optional.ofNullable(repositoryWritable)
+
+    /**
+     * The update lets the credential match a request that it did not match before, or changes a
+     * setting in `auth`, and leaves the secret out.
+     */
+    fun credentialAuthRequired(): Optional<BetaCredentialAuthRequiredErrorDetails> =
+        Optional.ofNullable(credentialAuthRequired)
+
+    /** The request includes a host that no credential may reach. */
+    fun credentialHostNotAllowed(): Optional<BetaCredentialHostNotAllowedErrorDetails> =
+        Optional.ofNullable(credentialHostNotAllowed)
+
+    /**
+     * The organization has a network rule that blocks requests to a host in the request or requires
+     * approval for them.
+     */
+    fun credentialHostRestricted(): Optional<BetaCredentialHostRestrictedErrorDetails> =
+        Optional.ofNullable(credentialHostRestricted)
+
+    /** The Bundle holds as many credentials as it can. Only a create returns this. */
+    fun credentialLimitExceeded(): Optional<BetaCredentialLimitExceededErrorDetails> =
+        Optional.ofNullable(credentialLimitExceeded)
+
+    /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+    fun credentialAlreadyExists(): Optional<BetaCredentialAlreadyExistsErrorDetails> =
+        Optional.ofNullable(credentialAlreadyExists)
+
+    /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+    fun credentialHostInUse(): Optional<BetaCredentialHostInUseErrorDetails> =
+        Optional.ofNullable(credentialHostInUse)
+
+    /** The credential is read-only: it is changed in claude.ai. */
+    fun credentialReadOnly(): Optional<BetaCredentialReadOnlyErrorDetails> =
+        Optional.ofNullable(credentialReadOnly)
+
+    /**
+     * Bundle Credentials are not enabled for the organization. An organization owner can delete the
+     * credential in claude.ai.
+     */
+    fun claudeTagCredentialsNotEnabled(): Optional<BetaClaudeTagCredentialsNotEnabledErrorDetails> =
+        Optional.ofNullable(claudeTagCredentialsNotEnabled)
+
+    /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+    fun domainLimitExceeded(): Optional<BetaDomainLimitExceededErrorDetails> =
+        Optional.ofNullable(domainLimitExceeded)
+
+    /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+    fun domainAlreadyExists(): Optional<BetaDomainAlreadyExistsErrorDetails> =
+        Optional.ofNullable(domainAlreadyExists)
+
+    /** The Bundle Domain is read-only. */
+    fun domainReadOnly(): Optional<BetaDomainReadOnlyErrorDetails> =
+        Optional.ofNullable(domainReadOnly)
 
     fun isAvailableToolsLimitExceeded(): Boolean = availableToolsLimitExceeded != null
 
@@ -3258,7 +3721,17 @@ private constructor(
 
     fun isMcpServerNameInvalid(): Boolean = mcpServerNameInvalid != null
 
+    fun isResumptionRequestChanged(): Boolean = resumptionRequestChanged != null
+
+    fun isResumptionTokenInvalid(): Boolean = resumptionTokenInvalid != null
+
+    fun isResumptionTokenRequired(): Boolean = resumptionTokenRequired != null
+
+    fun isResumptionTokenUnusable(): Boolean = resumptionTokenUnusable != null
+
     fun isOrganizationMcpServersDisabled(): Boolean = organizationMcpServersDisabled != null
+
+    fun isResumptionTokenCheckUnavailable(): Boolean = resumptionTokenCheckUnavailable != null
 
     fun isEnvironmentCreateDisabled(): Boolean = environmentCreateDisabled != null
 
@@ -3442,19 +3915,21 @@ private constructor(
 
     fun isSlackChannelSetUpSettingsConflict(): Boolean = slackChannelSetUpSettingsConflict != null
 
-    fun isBundleAttachmentNotSupported(): Boolean = bundleAttachmentNotSupported != null
-
-    fun isBundleOnCall(): Boolean = bundleOnCall != null
+    fun isBundleLimitExceeded(): Boolean = bundleLimitExceeded != null
 
     fun isCmekNotRuledOut(): Boolean = cmekNotRuledOut != null
 
     fun isCmekOperationUnsupported(): Boolean = cmekOperationUnsupported != null
 
+    fun isRemoteSessionsNotEnabled(): Boolean = remoteSessionsNotEnabled != null
+
+    fun isBundleAttachmentNotSupported(): Boolean = bundleAttachmentNotSupported != null
+
+    fun isBundleOnCall(): Boolean = bundleOnCall != null
+
     fun isPluginLimitExceeded(): Boolean = pluginLimitExceeded != null
 
     fun isPluginNotAvailable(): Boolean = pluginNotAvailable != null
-
-    fun isRemoteSessionsNotEnabled(): Boolean = remoteSessionsNotEnabled != null
 
     fun isRepositoryLimitExceeded(): Boolean = repositoryLimitExceeded != null
 
@@ -3465,6 +3940,28 @@ private constructor(
     fun isRepositoryRenamed(): Boolean = repositoryRenamed != null
 
     fun isRepositoryWritable(): Boolean = repositoryWritable != null
+
+    fun isCredentialAuthRequired(): Boolean = credentialAuthRequired != null
+
+    fun isCredentialHostNotAllowed(): Boolean = credentialHostNotAllowed != null
+
+    fun isCredentialHostRestricted(): Boolean = credentialHostRestricted != null
+
+    fun isCredentialLimitExceeded(): Boolean = credentialLimitExceeded != null
+
+    fun isCredentialAlreadyExists(): Boolean = credentialAlreadyExists != null
+
+    fun isCredentialHostInUse(): Boolean = credentialHostInUse != null
+
+    fun isCredentialReadOnly(): Boolean = credentialReadOnly != null
+
+    fun isClaudeTagCredentialsNotEnabled(): Boolean = claudeTagCredentialsNotEnabled != null
+
+    fun isDomainLimitExceeded(): Boolean = domainLimitExceeded != null
+
+    fun isDomainAlreadyExists(): Boolean = domainAlreadyExists != null
+
+    fun isDomainReadOnly(): Boolean = domainReadOnly != null
 
     /** The tools available after a message exceed a limit on their number or their size. */
     fun asAvailableToolsLimitExceeded(): AvailableToolsLimitExceededErrorDetails =
@@ -4052,11 +4549,47 @@ private constructor(
         mcpServerNameInvalid.getOrThrow("mcpServerNameInvalid")
 
     /**
+     * The request differs from the paused request in a field that it must keep, or the blocks you
+     * appended are not the complete blocks returned before the pause. The message names the first
+     * field that differs. Send the same value, or the complete blocks.
+     */
+    fun asResumptionRequestChanged(): BetaResumptionRequestChangedErrorDetails =
+        resumptionRequestChanged.getOrThrow("resumptionRequestChanged")
+
+    /**
+     * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+     * paused response, unchanged.
+     */
+    fun asResumptionTokenInvalid(): BetaResumptionTokenInvalidErrorDetails =
+        resumptionTokenInvalid.getOrThrow("resumptionTokenInvalid")
+
+    /**
+     * With `resumption` enabled, only a token can continue this response. Send the token from the
+     * paused response. If it has no token, start a new turn or disable `resumption`.
+     */
+    fun asResumptionTokenRequired(): BetaResumptionTokenRequiredErrorDetails =
+        resumptionTokenRequired.getOrThrow("resumptionTokenRequired")
+
+    /**
+     * The request could not continue from `resumption.token`. To start a new turn, remove the token
+     * and the blocks you appended, or on a Thread, create a new Thread.
+     */
+    fun asResumptionTokenUnusable(): BetaResumptionTokenUnusableErrorDetails =
+        resumptionTokenUnusable.getOrThrow("resumptionTokenUnusable")
+
+    /**
      * An admin of the organization has turned off MCP servers in the Console, so the request cannot
      * use `mcp_servers`.
      */
     fun asOrganizationMcpServersDisabled(): BetaOrganizationMcpServersDisabledErrorDetails =
         organizationMcpServersDisabled.getOrThrow("organizationMcpServersDisabled")
+
+    /**
+     * The server cannot check `resumption.token`, for a temporary reason. The token stays usable.
+     * Send the same request again.
+     */
+    fun asResumptionTokenCheckUnavailable(): BetaResumptionTokenCheckUnavailableErrorDetails =
+        resumptionTokenCheckUnavailable.getOrThrow("resumptionTokenCheckUnavailable")
 
     /**
      * Anthropic has turned off creating environments for this organization. Existing environments
@@ -4645,15 +5178,9 @@ private constructor(
     fun asSlackChannelSetUpSettingsConflict(): BetaSlackChannelSetUpSettingsConflictErrorDetails =
         slackChannelSetUpSettingsConflict.getOrThrow("slackChannelSetUpSettingsConflict")
 
-    /**
-     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
-     * only in claude.ai.
-     */
-    fun asBundleAttachmentNotSupported(): BetaBundleAttachmentNotSupportedErrorDetails =
-        bundleAttachmentNotSupported.getOrThrow("bundleAttachmentNotSupported")
-
-    /** This Bundle is managed in claude.ai and can't be changed through the API. */
-    fun asBundleOnCall(): BetaBundleOnCallErrorDetails = bundleOnCall.getOrThrow("bundleOnCall")
+    /** The organization has reached the limit on Bundles. */
+    fun asBundleLimitExceeded(): BetaBundleLimitExceededErrorDetails =
+        bundleLimitExceeded.getOrThrow("bundleLimitExceeded")
 
     /**
      * The request is not supported for an organization that may use customer-managed encryption
@@ -4668,6 +5195,20 @@ private constructor(
     fun asCmekOperationUnsupported(): BetaCmekOperationUnsupportedErrorDetails =
         cmekOperationUnsupported.getOrThrow("cmekOperationUnsupported")
 
+    /** Remote sessions are not enabled for the organization. */
+    fun asRemoteSessionsNotEnabled(): BetaRemoteSessionsNotEnabledErrorDetails =
+        remoteSessionsNotEnabled.getOrThrow("remoteSessionsNotEnabled")
+
+    /**
+     * The Bundle has an attachment this API does not support editing, so the Bundle can be changed
+     * only in claude.ai.
+     */
+    fun asBundleAttachmentNotSupported(): BetaBundleAttachmentNotSupportedErrorDetails =
+        bundleAttachmentNotSupported.getOrThrow("bundleAttachmentNotSupported")
+
+    /** This Bundle is managed in claude.ai and can't be changed through the API. */
+    fun asBundleOnCall(): BetaBundleOnCallErrorDetails = bundleOnCall.getOrThrow("bundleOnCall")
+
     /** The update adds an entry, and the list would hold more distinct entries than the limit. */
     fun asPluginLimitExceeded(): BetaPluginLimitExceededErrorDetails =
         pluginLimitExceeded.getOrThrow("pluginLimitExceeded")
@@ -4675,10 +5216,6 @@ private constructor(
     /** The update adds a Plugin that is not available to the organization. */
     fun asPluginNotAvailable(): BetaPluginNotAvailableErrorDetails =
         pluginNotAvailable.getOrThrow("pluginNotAvailable")
-
-    /** Remote sessions are not enabled for the organization. */
-    fun asRemoteSessionsNotEnabled(): BetaRemoteSessionsNotEnabledErrorDetails =
-        remoteSessionsNotEnabled.getOrThrow("remoteSessionsNotEnabled")
 
     /** The update adds an entry, and the request or the Bundle would hold more than the limit. */
     fun asRepositoryLimitExceeded(): BetaRepositoryLimitExceededErrorDetails =
@@ -4705,6 +5242,59 @@ private constructor(
      */
     fun asRepositoryWritable(): BetaRepositoryWritableErrorDetails =
         repositoryWritable.getOrThrow("repositoryWritable")
+
+    /**
+     * The update lets the credential match a request that it did not match before, or changes a
+     * setting in `auth`, and leaves the secret out.
+     */
+    fun asCredentialAuthRequired(): BetaCredentialAuthRequiredErrorDetails =
+        credentialAuthRequired.getOrThrow("credentialAuthRequired")
+
+    /** The request includes a host that no credential may reach. */
+    fun asCredentialHostNotAllowed(): BetaCredentialHostNotAllowedErrorDetails =
+        credentialHostNotAllowed.getOrThrow("credentialHostNotAllowed")
+
+    /**
+     * The organization has a network rule that blocks requests to a host in the request or requires
+     * approval for them.
+     */
+    fun asCredentialHostRestricted(): BetaCredentialHostRestrictedErrorDetails =
+        credentialHostRestricted.getOrThrow("credentialHostRestricted")
+
+    /** The Bundle holds as many credentials as it can. Only a create returns this. */
+    fun asCredentialLimitExceeded(): BetaCredentialLimitExceededErrorDetails =
+        credentialLimitExceeded.getOrThrow("credentialLimitExceeded")
+
+    /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+    fun asCredentialAlreadyExists(): BetaCredentialAlreadyExistsErrorDetails =
+        credentialAlreadyExists.getOrThrow("credentialAlreadyExists")
+
+    /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+    fun asCredentialHostInUse(): BetaCredentialHostInUseErrorDetails =
+        credentialHostInUse.getOrThrow("credentialHostInUse")
+
+    /** The credential is read-only: it is changed in claude.ai. */
+    fun asCredentialReadOnly(): BetaCredentialReadOnlyErrorDetails =
+        credentialReadOnly.getOrThrow("credentialReadOnly")
+
+    /**
+     * Bundle Credentials are not enabled for the organization. An organization owner can delete the
+     * credential in claude.ai.
+     */
+    fun asClaudeTagCredentialsNotEnabled(): BetaClaudeTagCredentialsNotEnabledErrorDetails =
+        claudeTagCredentialsNotEnabled.getOrThrow("claudeTagCredentialsNotEnabled")
+
+    /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+    fun asDomainLimitExceeded(): BetaDomainLimitExceededErrorDetails =
+        domainLimitExceeded.getOrThrow("domainLimitExceeded")
+
+    /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+    fun asDomainAlreadyExists(): BetaDomainAlreadyExistsErrorDetails =
+        domainAlreadyExists.getOrThrow("domainAlreadyExists")
+
+    /** The Bundle Domain is read-only. */
+    fun asDomainReadOnly(): BetaDomainReadOnlyErrorDetails =
+        domainReadOnly.getOrThrow("domainReadOnly")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -4895,8 +5485,18 @@ private constructor(
             scanFailed != null -> visitor.visitScanFailed(scanFailed)
             scanPending != null -> visitor.visitScanPending(scanPending)
             mcpServerNameInvalid != null -> visitor.visitMcpServerNameInvalid(mcpServerNameInvalid)
+            resumptionRequestChanged != null ->
+                visitor.visitResumptionRequestChanged(resumptionRequestChanged)
+            resumptionTokenInvalid != null ->
+                visitor.visitResumptionTokenInvalid(resumptionTokenInvalid)
+            resumptionTokenRequired != null ->
+                visitor.visitResumptionTokenRequired(resumptionTokenRequired)
+            resumptionTokenUnusable != null ->
+                visitor.visitResumptionTokenUnusable(resumptionTokenUnusable)
             organizationMcpServersDisabled != null ->
                 visitor.visitOrganizationMcpServersDisabled(organizationMcpServersDisabled)
+            resumptionTokenCheckUnavailable != null ->
+                visitor.visitResumptionTokenCheckUnavailable(resumptionTokenCheckUnavailable)
             environmentCreateDisabled != null ->
                 visitor.visitEnvironmentCreateDisabled(environmentCreateDisabled)
             environmentArchived != null -> visitor.visitEnvironmentArchived(environmentArchived)
@@ -5050,16 +5650,17 @@ private constructor(
                 )
             slackChannelSetUpSettingsConflict != null ->
                 visitor.visitSlackChannelSetUpSettingsConflict(slackChannelSetUpSettingsConflict)
-            bundleAttachmentNotSupported != null ->
-                visitor.visitBundleAttachmentNotSupported(bundleAttachmentNotSupported)
-            bundleOnCall != null -> visitor.visitBundleOnCall(bundleOnCall)
+            bundleLimitExceeded != null -> visitor.visitBundleLimitExceeded(bundleLimitExceeded)
             cmekNotRuledOut != null -> visitor.visitCmekNotRuledOut(cmekNotRuledOut)
             cmekOperationUnsupported != null ->
                 visitor.visitCmekOperationUnsupported(cmekOperationUnsupported)
-            pluginLimitExceeded != null -> visitor.visitPluginLimitExceeded(pluginLimitExceeded)
-            pluginNotAvailable != null -> visitor.visitPluginNotAvailable(pluginNotAvailable)
             remoteSessionsNotEnabled != null ->
                 visitor.visitRemoteSessionsNotEnabled(remoteSessionsNotEnabled)
+            bundleAttachmentNotSupported != null ->
+                visitor.visitBundleAttachmentNotSupported(bundleAttachmentNotSupported)
+            bundleOnCall != null -> visitor.visitBundleOnCall(bundleOnCall)
+            pluginLimitExceeded != null -> visitor.visitPluginLimitExceeded(pluginLimitExceeded)
+            pluginNotAvailable != null -> visitor.visitPluginNotAvailable(pluginNotAvailable)
             repositoryLimitExceeded != null ->
                 visitor.visitRepositoryLimitExceeded(repositoryLimitExceeded)
             repositoryNotAvailable != null ->
@@ -5067,6 +5668,23 @@ private constructor(
             repositoryReadOnly != null -> visitor.visitRepositoryReadOnly(repositoryReadOnly)
             repositoryRenamed != null -> visitor.visitRepositoryRenamed(repositoryRenamed)
             repositoryWritable != null -> visitor.visitRepositoryWritable(repositoryWritable)
+            credentialAuthRequired != null ->
+                visitor.visitCredentialAuthRequired(credentialAuthRequired)
+            credentialHostNotAllowed != null ->
+                visitor.visitCredentialHostNotAllowed(credentialHostNotAllowed)
+            credentialHostRestricted != null ->
+                visitor.visitCredentialHostRestricted(credentialHostRestricted)
+            credentialLimitExceeded != null ->
+                visitor.visitCredentialLimitExceeded(credentialLimitExceeded)
+            credentialAlreadyExists != null ->
+                visitor.visitCredentialAlreadyExists(credentialAlreadyExists)
+            credentialHostInUse != null -> visitor.visitCredentialHostInUse(credentialHostInUse)
+            credentialReadOnly != null -> visitor.visitCredentialReadOnly(credentialReadOnly)
+            claudeTagCredentialsNotEnabled != null ->
+                visitor.visitClaudeTagCredentialsNotEnabled(claudeTagCredentialsNotEnabled)
+            domainLimitExceeded != null -> visitor.visitDomainLimitExceeded(domainLimitExceeded)
+            domainAlreadyExists != null -> visitor.visitDomainAlreadyExists(domainAlreadyExists)
+            domainReadOnly != null -> visitor.visitDomainReadOnly(domainReadOnly)
             else -> visitor.unknown(_json)
         }
 
@@ -5180,7 +5798,12 @@ private constructor(
             scanFailed != null -> scanFailed.validate()
             scanPending != null -> scanPending.validate()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validate()
+            resumptionRequestChanged != null -> resumptionRequestChanged.validate()
+            resumptionTokenInvalid != null -> resumptionTokenInvalid.validate()
+            resumptionTokenRequired != null -> resumptionTokenRequired.validate()
+            resumptionTokenUnusable != null -> resumptionTokenUnusable.validate()
             organizationMcpServersDisabled != null -> organizationMcpServersDisabled.validate()
+            resumptionTokenCheckUnavailable != null -> resumptionTokenCheckUnavailable.validate()
             environmentCreateDisabled != null -> environmentCreateDisabled.validate()
             environmentArchived != null -> environmentArchived.validate()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validate()
@@ -5276,18 +5899,30 @@ private constructor(
                 slackChannelSetUpEnvironmentNotFound.validate()
             slackChannelSetUpSettingsConflict != null ->
                 slackChannelSetUpSettingsConflict.validate()
-            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validate()
-            bundleOnCall != null -> bundleOnCall.validate()
+            bundleLimitExceeded != null -> bundleLimitExceeded.validate()
             cmekNotRuledOut != null -> cmekNotRuledOut.validate()
             cmekOperationUnsupported != null -> cmekOperationUnsupported.validate()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validate()
+            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validate()
+            bundleOnCall != null -> bundleOnCall.validate()
             pluginLimitExceeded != null -> pluginLimitExceeded.validate()
             pluginNotAvailable != null -> pluginNotAvailable.validate()
-            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validate()
             repositoryLimitExceeded != null -> repositoryLimitExceeded.validate()
             repositoryNotAvailable != null -> repositoryNotAvailable.validate()
             repositoryReadOnly != null -> repositoryReadOnly.validate()
             repositoryRenamed != null -> repositoryRenamed.validate()
             repositoryWritable != null -> repositoryWritable.validate()
+            credentialAuthRequired != null -> credentialAuthRequired.validate()
+            credentialHostNotAllowed != null -> credentialHostNotAllowed.validate()
+            credentialHostRestricted != null -> credentialHostRestricted.validate()
+            credentialLimitExceeded != null -> credentialLimitExceeded.validate()
+            credentialAlreadyExists != null -> credentialAlreadyExists.validate()
+            credentialHostInUse != null -> credentialHostInUse.validate()
+            credentialReadOnly != null -> credentialReadOnly.validate()
+            claudeTagCredentialsNotEnabled != null -> claudeTagCredentialsNotEnabled.validate()
+            domainLimitExceeded != null -> domainLimitExceeded.validate()
+            domainAlreadyExists != null -> domainAlreadyExists.validate()
+            domainReadOnly != null -> domainReadOnly.validate()
             else -> throw AnthropicInvalidDataException("Unknown ErrorDetails: $_json")
         }
         validated = true
@@ -5403,7 +6038,12 @@ private constructor(
             scanFailed != null -> scanFailed.validity()
             scanPending != null -> scanPending.validity()
             mcpServerNameInvalid != null -> mcpServerNameInvalid.validity()
+            resumptionRequestChanged != null -> resumptionRequestChanged.validity()
+            resumptionTokenInvalid != null -> resumptionTokenInvalid.validity()
+            resumptionTokenRequired != null -> resumptionTokenRequired.validity()
+            resumptionTokenUnusable != null -> resumptionTokenUnusable.validity()
             organizationMcpServersDisabled != null -> organizationMcpServersDisabled.validity()
+            resumptionTokenCheckUnavailable != null -> resumptionTokenCheckUnavailable.validity()
             environmentCreateDisabled != null -> environmentCreateDisabled.validity()
             environmentArchived != null -> environmentArchived.validity()
             invalidConfigTypeChange != null -> invalidConfigTypeChange.validity()
@@ -5499,18 +6139,30 @@ private constructor(
                 slackChannelSetUpEnvironmentNotFound.validity()
             slackChannelSetUpSettingsConflict != null ->
                 slackChannelSetUpSettingsConflict.validity()
-            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validity()
-            bundleOnCall != null -> bundleOnCall.validity()
+            bundleLimitExceeded != null -> bundleLimitExceeded.validity()
             cmekNotRuledOut != null -> cmekNotRuledOut.validity()
             cmekOperationUnsupported != null -> cmekOperationUnsupported.validity()
+            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validity()
+            bundleAttachmentNotSupported != null -> bundleAttachmentNotSupported.validity()
+            bundleOnCall != null -> bundleOnCall.validity()
             pluginLimitExceeded != null -> pluginLimitExceeded.validity()
             pluginNotAvailable != null -> pluginNotAvailable.validity()
-            remoteSessionsNotEnabled != null -> remoteSessionsNotEnabled.validity()
             repositoryLimitExceeded != null -> repositoryLimitExceeded.validity()
             repositoryNotAvailable != null -> repositoryNotAvailable.validity()
             repositoryReadOnly != null -> repositoryReadOnly.validity()
             repositoryRenamed != null -> repositoryRenamed.validity()
             repositoryWritable != null -> repositoryWritable.validity()
+            credentialAuthRequired != null -> credentialAuthRequired.validity()
+            credentialHostNotAllowed != null -> credentialHostNotAllowed.validity()
+            credentialHostRestricted != null -> credentialHostRestricted.validity()
+            credentialLimitExceeded != null -> credentialLimitExceeded.validity()
+            credentialAlreadyExists != null -> credentialAlreadyExists.validity()
+            credentialHostInUse != null -> credentialHostInUse.validity()
+            credentialReadOnly != null -> credentialReadOnly.validity()
+            claudeTagCredentialsNotEnabled != null -> claudeTagCredentialsNotEnabled.validity()
+            domainLimitExceeded != null -> domainLimitExceeded.validity()
+            domainAlreadyExists != null -> domainAlreadyExists.validity()
+            domainReadOnly != null -> domainReadOnly.validity()
             else -> 0
         }
 
@@ -5611,7 +6263,12 @@ private constructor(
             scanFailed == other.scanFailed &&
             scanPending == other.scanPending &&
             mcpServerNameInvalid == other.mcpServerNameInvalid &&
+            resumptionRequestChanged == other.resumptionRequestChanged &&
+            resumptionTokenInvalid == other.resumptionTokenInvalid &&
+            resumptionTokenRequired == other.resumptionTokenRequired &&
+            resumptionTokenUnusable == other.resumptionTokenUnusable &&
             organizationMcpServersDisabled == other.organizationMcpServersDisabled &&
+            resumptionTokenCheckUnavailable == other.resumptionTokenCheckUnavailable &&
             environmentCreateDisabled == other.environmentCreateDisabled &&
             environmentArchived == other.environmentArchived &&
             invalidConfigTypeChange == other.invalidConfigTypeChange &&
@@ -5702,18 +6359,30 @@ private constructor(
             environmentNotFound == other.environmentNotFound &&
             slackChannelSetUpEnvironmentNotFound == other.slackChannelSetUpEnvironmentNotFound &&
             slackChannelSetUpSettingsConflict == other.slackChannelSetUpSettingsConflict &&
-            bundleAttachmentNotSupported == other.bundleAttachmentNotSupported &&
-            bundleOnCall == other.bundleOnCall &&
+            bundleLimitExceeded == other.bundleLimitExceeded &&
             cmekNotRuledOut == other.cmekNotRuledOut &&
             cmekOperationUnsupported == other.cmekOperationUnsupported &&
+            remoteSessionsNotEnabled == other.remoteSessionsNotEnabled &&
+            bundleAttachmentNotSupported == other.bundleAttachmentNotSupported &&
+            bundleOnCall == other.bundleOnCall &&
             pluginLimitExceeded == other.pluginLimitExceeded &&
             pluginNotAvailable == other.pluginNotAvailable &&
-            remoteSessionsNotEnabled == other.remoteSessionsNotEnabled &&
             repositoryLimitExceeded == other.repositoryLimitExceeded &&
             repositoryNotAvailable == other.repositoryNotAvailable &&
             repositoryReadOnly == other.repositoryReadOnly &&
             repositoryRenamed == other.repositoryRenamed &&
-            repositoryWritable == other.repositoryWritable
+            repositoryWritable == other.repositoryWritable &&
+            credentialAuthRequired == other.credentialAuthRequired &&
+            credentialHostNotAllowed == other.credentialHostNotAllowed &&
+            credentialHostRestricted == other.credentialHostRestricted &&
+            credentialLimitExceeded == other.credentialLimitExceeded &&
+            credentialAlreadyExists == other.credentialAlreadyExists &&
+            credentialHostInUse == other.credentialHostInUse &&
+            credentialReadOnly == other.credentialReadOnly &&
+            claudeTagCredentialsNotEnabled == other.claudeTagCredentialsNotEnabled &&
+            domainLimitExceeded == other.domainLimitExceeded &&
+            domainAlreadyExists == other.domainAlreadyExists &&
+            domainReadOnly == other.domainReadOnly
     }
 
     override fun hashCode(): Int =
@@ -5808,7 +6477,12 @@ private constructor(
             scanFailed,
             scanPending,
             mcpServerNameInvalid,
+            resumptionRequestChanged,
+            resumptionTokenInvalid,
+            resumptionTokenRequired,
+            resumptionTokenUnusable,
             organizationMcpServersDisabled,
+            resumptionTokenCheckUnavailable,
             environmentCreateDisabled,
             environmentArchived,
             invalidConfigTypeChange,
@@ -5898,18 +6572,30 @@ private constructor(
             environmentNotFound,
             slackChannelSetUpEnvironmentNotFound,
             slackChannelSetUpSettingsConflict,
-            bundleAttachmentNotSupported,
-            bundleOnCall,
+            bundleLimitExceeded,
             cmekNotRuledOut,
             cmekOperationUnsupported,
+            remoteSessionsNotEnabled,
+            bundleAttachmentNotSupported,
+            bundleOnCall,
             pluginLimitExceeded,
             pluginNotAvailable,
-            remoteSessionsNotEnabled,
             repositoryLimitExceeded,
             repositoryNotAvailable,
             repositoryReadOnly,
             repositoryRenamed,
             repositoryWritable,
+            credentialAuthRequired,
+            credentialHostNotAllowed,
+            credentialHostRestricted,
+            credentialLimitExceeded,
+            credentialAlreadyExists,
+            credentialHostInUse,
+            credentialReadOnly,
+            claudeTagCredentialsNotEnabled,
+            domainLimitExceeded,
+            domainAlreadyExists,
+            domainReadOnly,
         )
 
     override fun toString(): String =
@@ -6068,8 +6754,18 @@ private constructor(
             scanPending != null -> "ErrorDetails{scanPending=$scanPending}"
             mcpServerNameInvalid != null ->
                 "ErrorDetails{mcpServerNameInvalid=$mcpServerNameInvalid}"
+            resumptionRequestChanged != null ->
+                "ErrorDetails{resumptionRequestChanged=$resumptionRequestChanged}"
+            resumptionTokenInvalid != null ->
+                "ErrorDetails{resumptionTokenInvalid=$resumptionTokenInvalid}"
+            resumptionTokenRequired != null ->
+                "ErrorDetails{resumptionTokenRequired=$resumptionTokenRequired}"
+            resumptionTokenUnusable != null ->
+                "ErrorDetails{resumptionTokenUnusable=$resumptionTokenUnusable}"
             organizationMcpServersDisabled != null ->
                 "ErrorDetails{organizationMcpServersDisabled=$organizationMcpServersDisabled}"
+            resumptionTokenCheckUnavailable != null ->
+                "ErrorDetails{resumptionTokenCheckUnavailable=$resumptionTokenCheckUnavailable}"
             environmentCreateDisabled != null ->
                 "ErrorDetails{environmentCreateDisabled=$environmentCreateDisabled}"
             environmentArchived != null -> "ErrorDetails{environmentArchived=$environmentArchived}"
@@ -6218,16 +6914,17 @@ private constructor(
                 "ErrorDetails{slackChannelSetUpEnvironmentNotFound=$slackChannelSetUpEnvironmentNotFound}"
             slackChannelSetUpSettingsConflict != null ->
                 "ErrorDetails{slackChannelSetUpSettingsConflict=$slackChannelSetUpSettingsConflict}"
-            bundleAttachmentNotSupported != null ->
-                "ErrorDetails{bundleAttachmentNotSupported=$bundleAttachmentNotSupported}"
-            bundleOnCall != null -> "ErrorDetails{bundleOnCall=$bundleOnCall}"
+            bundleLimitExceeded != null -> "ErrorDetails{bundleLimitExceeded=$bundleLimitExceeded}"
             cmekNotRuledOut != null -> "ErrorDetails{cmekNotRuledOut=$cmekNotRuledOut}"
             cmekOperationUnsupported != null ->
                 "ErrorDetails{cmekOperationUnsupported=$cmekOperationUnsupported}"
-            pluginLimitExceeded != null -> "ErrorDetails{pluginLimitExceeded=$pluginLimitExceeded}"
-            pluginNotAvailable != null -> "ErrorDetails{pluginNotAvailable=$pluginNotAvailable}"
             remoteSessionsNotEnabled != null ->
                 "ErrorDetails{remoteSessionsNotEnabled=$remoteSessionsNotEnabled}"
+            bundleAttachmentNotSupported != null ->
+                "ErrorDetails{bundleAttachmentNotSupported=$bundleAttachmentNotSupported}"
+            bundleOnCall != null -> "ErrorDetails{bundleOnCall=$bundleOnCall}"
+            pluginLimitExceeded != null -> "ErrorDetails{pluginLimitExceeded=$pluginLimitExceeded}"
+            pluginNotAvailable != null -> "ErrorDetails{pluginNotAvailable=$pluginNotAvailable}"
             repositoryLimitExceeded != null ->
                 "ErrorDetails{repositoryLimitExceeded=$repositoryLimitExceeded}"
             repositoryNotAvailable != null ->
@@ -6235,6 +6932,23 @@ private constructor(
             repositoryReadOnly != null -> "ErrorDetails{repositoryReadOnly=$repositoryReadOnly}"
             repositoryRenamed != null -> "ErrorDetails{repositoryRenamed=$repositoryRenamed}"
             repositoryWritable != null -> "ErrorDetails{repositoryWritable=$repositoryWritable}"
+            credentialAuthRequired != null ->
+                "ErrorDetails{credentialAuthRequired=$credentialAuthRequired}"
+            credentialHostNotAllowed != null ->
+                "ErrorDetails{credentialHostNotAllowed=$credentialHostNotAllowed}"
+            credentialHostRestricted != null ->
+                "ErrorDetails{credentialHostRestricted=$credentialHostRestricted}"
+            credentialLimitExceeded != null ->
+                "ErrorDetails{credentialLimitExceeded=$credentialLimitExceeded}"
+            credentialAlreadyExists != null ->
+                "ErrorDetails{credentialAlreadyExists=$credentialAlreadyExists}"
+            credentialHostInUse != null -> "ErrorDetails{credentialHostInUse=$credentialHostInUse}"
+            credentialReadOnly != null -> "ErrorDetails{credentialReadOnly=$credentialReadOnly}"
+            claudeTagCredentialsNotEnabled != null ->
+                "ErrorDetails{claudeTagCredentialsNotEnabled=$claudeTagCredentialsNotEnabled}"
+            domainLimitExceeded != null -> "ErrorDetails{domainLimitExceeded=$domainLimitExceeded}"
+            domainAlreadyExists != null -> "ErrorDetails{domainAlreadyExists=$domainAlreadyExists}"
+            domainReadOnly != null -> "ErrorDetails{domainReadOnly=$domainReadOnly}"
             _json != null -> "ErrorDetails{_unknown=$_json}"
             else -> throw IllegalStateException("Invalid ErrorDetails")
         }
@@ -7051,6 +7765,43 @@ private constructor(
             ErrorDetails(mcpServerNameInvalid = mcpServerNameInvalid)
 
         /**
+         * The request differs from the paused request in a field that it must keep, or the blocks
+         * you appended are not the complete blocks returned before the pause. The message names the
+         * first field that differs. Send the same value, or the complete blocks.
+         */
+        @JvmStatic
+        fun ofResumptionRequestChanged(
+            resumptionRequestChanged: BetaResumptionRequestChangedErrorDetails
+        ) = ErrorDetails(resumptionRequestChanged = resumptionRequestChanged)
+
+        /**
+         * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+         * paused response, unchanged.
+         */
+        @JvmStatic
+        fun ofResumptionTokenInvalid(
+            resumptionTokenInvalid: BetaResumptionTokenInvalidErrorDetails
+        ) = ErrorDetails(resumptionTokenInvalid = resumptionTokenInvalid)
+
+        /**
+         * With `resumption` enabled, only a token can continue this response. Send the token from
+         * the paused response. If it has no token, start a new turn or disable `resumption`.
+         */
+        @JvmStatic
+        fun ofResumptionTokenRequired(
+            resumptionTokenRequired: BetaResumptionTokenRequiredErrorDetails
+        ) = ErrorDetails(resumptionTokenRequired = resumptionTokenRequired)
+
+        /**
+         * The request could not continue from `resumption.token`. To start a new turn, remove the
+         * token and the blocks you appended, or on a Thread, create a new Thread.
+         */
+        @JvmStatic
+        fun ofResumptionTokenUnusable(
+            resumptionTokenUnusable: BetaResumptionTokenUnusableErrorDetails
+        ) = ErrorDetails(resumptionTokenUnusable = resumptionTokenUnusable)
+
+        /**
          * An admin of the organization has turned off MCP servers in the Console, so the request
          * cannot use `mcp_servers`.
          */
@@ -7058,6 +7809,15 @@ private constructor(
         fun ofOrganizationMcpServersDisabled(
             organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails
         ) = ErrorDetails(organizationMcpServersDisabled = organizationMcpServersDisabled)
+
+        /**
+         * The server cannot check `resumption.token`, for a temporary reason. The token stays
+         * usable. Send the same request again.
+         */
+        @JvmStatic
+        fun ofResumptionTokenCheckUnavailable(
+            resumptionTokenCheckUnavailable: BetaResumptionTokenCheckUnavailableErrorDetails
+        ) = ErrorDetails(resumptionTokenCheckUnavailable = resumptionTokenCheckUnavailable)
 
         /**
          * Anthropic has turned off creating environments for this organization. Existing
@@ -7942,19 +8702,10 @@ private constructor(
                 BetaSlackChannelSetUpSettingsConflictErrorDetails.of(slackChannelId)
             )
 
-        /**
-         * The Bundle has an attachment this API does not support editing, so the Bundle can be
-         * changed only in claude.ai.
-         */
+        /** The organization has reached the limit on Bundles. */
         @JvmStatic
-        fun ofBundleAttachmentNotSupported(
-            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
-        ) = ErrorDetails(bundleAttachmentNotSupported = bundleAttachmentNotSupported)
-
-        /** This Bundle is managed in claude.ai and can't be changed through the API. */
-        @JvmStatic
-        fun ofBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails) =
-            ErrorDetails(bundleOnCall = bundleOnCall)
+        fun ofBundleLimitExceeded(bundleLimitExceeded: BetaBundleLimitExceededErrorDetails) =
+            ErrorDetails(bundleLimitExceeded = bundleLimitExceeded)
 
         /**
          * The request is not supported for an organization that may use customer-managed encryption
@@ -7972,6 +8723,26 @@ private constructor(
         fun ofCmekOperationUnsupported(
             cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
         ) = ErrorDetails(cmekOperationUnsupported = cmekOperationUnsupported)
+
+        /** Remote sessions are not enabled for the organization. */
+        @JvmStatic
+        fun ofRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ) = ErrorDetails(remoteSessionsNotEnabled = remoteSessionsNotEnabled)
+
+        /**
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
+         */
+        @JvmStatic
+        fun ofBundleAttachmentNotSupported(
+            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
+        ) = ErrorDetails(bundleAttachmentNotSupported = bundleAttachmentNotSupported)
+
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
+        @JvmStatic
+        fun ofBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails) =
+            ErrorDetails(bundleOnCall = bundleOnCall)
 
         /**
          * The update adds an entry, and the list would hold more distinct entries than the limit.
@@ -7992,12 +8763,6 @@ private constructor(
         @JvmStatic
         fun ofPluginNotAvailable(pluginIds: List<String>) =
             ofPluginNotAvailable(BetaPluginNotAvailableErrorDetails.of(pluginIds))
-
-        /** Remote sessions are not enabled for the organization. */
-        @JvmStatic
-        fun ofRemoteSessionsNotEnabled(
-            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
-        ) = ErrorDetails(remoteSessionsNotEnabled = remoteSessionsNotEnabled)
 
         /**
          * The update adds an entry, and the request or the Bundle would hold more than the limit.
@@ -8067,6 +8832,100 @@ private constructor(
         @JvmStatic
         fun ofRepositoryWritable(repositories: List<String>) =
             ofRepositoryWritable(BetaRepositoryWritableErrorDetails.of(repositories))
+
+        /**
+         * The update lets the credential match a request that it did not match before, or changes a
+         * setting in `auth`, and leaves the secret out.
+         */
+        @JvmStatic
+        fun ofCredentialAuthRequired(
+            credentialAuthRequired: BetaCredentialAuthRequiredErrorDetails
+        ) = ErrorDetails(credentialAuthRequired = credentialAuthRequired)
+
+        /** The request includes a host that no credential may reach. */
+        @JvmStatic
+        fun ofCredentialHostNotAllowed(
+            credentialHostNotAllowed: BetaCredentialHostNotAllowedErrorDetails
+        ) = ErrorDetails(credentialHostNotAllowed = credentialHostNotAllowed)
+
+        /**
+         * The organization has a network rule that blocks requests to a host in the request or
+         * requires approval for them.
+         */
+        @JvmStatic
+        fun ofCredentialHostRestricted(
+            credentialHostRestricted: BetaCredentialHostRestrictedErrorDetails
+        ) = ErrorDetails(credentialHostRestricted = credentialHostRestricted)
+
+        /** The Bundle holds as many credentials as it can. Only a create returns this. */
+        @JvmStatic
+        fun ofCredentialLimitExceeded(
+            credentialLimitExceeded: BetaCredentialLimitExceededErrorDetails
+        ) = ErrorDetails(credentialLimitExceeded = credentialLimitExceeded)
+
+        /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+        @JvmStatic
+        fun ofCredentialAlreadyExists(
+            credentialAlreadyExists: BetaCredentialAlreadyExistsErrorDetails
+        ) = ErrorDetails(credentialAlreadyExists = credentialAlreadyExists)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofCredentialAlreadyExists] variant
+         * is built from the given required [credentialId].
+         */
+        @JvmStatic
+        fun ofCredentialAlreadyExists(credentialId: String) =
+            ofCredentialAlreadyExists(BetaCredentialAlreadyExistsErrorDetails.of(credentialId))
+
+        /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+        @JvmStatic
+        fun ofCredentialHostInUse(credentialHostInUse: BetaCredentialHostInUseErrorDetails) =
+            ErrorDetails(credentialHostInUse = credentialHostInUse)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofCredentialHostInUse] variant is
+         * built from the given required [credentialId].
+         */
+        @JvmStatic
+        fun ofCredentialHostInUse(credentialId: String) =
+            ofCredentialHostInUse(BetaCredentialHostInUseErrorDetails.of(credentialId))
+
+        /** The credential is read-only: it is changed in claude.ai. */
+        @JvmStatic
+        fun ofCredentialReadOnly(credentialReadOnly: BetaCredentialReadOnlyErrorDetails) =
+            ErrorDetails(credentialReadOnly = credentialReadOnly)
+
+        /**
+         * Bundle Credentials are not enabled for the organization. An organization owner can delete
+         * the credential in claude.ai.
+         */
+        @JvmStatic
+        fun ofClaudeTagCredentialsNotEnabled(
+            claudeTagCredentialsNotEnabled: BetaClaudeTagCredentialsNotEnabledErrorDetails
+        ) = ErrorDetails(claudeTagCredentialsNotEnabled = claudeTagCredentialsNotEnabled)
+
+        /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+        @JvmStatic
+        fun ofDomainLimitExceeded(domainLimitExceeded: BetaDomainLimitExceededErrorDetails) =
+            ErrorDetails(domainLimitExceeded = domainLimitExceeded)
+
+        /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+        @JvmStatic
+        fun ofDomainAlreadyExists(domainAlreadyExists: BetaDomainAlreadyExistsErrorDetails) =
+            ErrorDetails(domainAlreadyExists = domainAlreadyExists)
+
+        /**
+         * Returns an immutable instance of [ErrorDetails] whose [ofDomainAlreadyExists] variant is
+         * built from the given required [domainId].
+         */
+        @JvmStatic
+        fun ofDomainAlreadyExists(domainId: String) =
+            ofDomainAlreadyExists(BetaDomainAlreadyExistsErrorDetails.of(domainId))
+
+        /** The Bundle Domain is read-only. */
+        @JvmStatic
+        fun ofDomainReadOnly(domainReadOnly: BetaDomainReadOnlyErrorDetails) =
+            ErrorDetails(domainReadOnly = domainReadOnly)
     }
 
     /**
@@ -8698,11 +9557,52 @@ private constructor(
         fun visitMcpServerNameInvalid(mcpServerNameInvalid: BetaMcpServerNameInvalidErrorDetails): T
 
         /**
+         * The request differs from the paused request in a field that it must keep, or the blocks
+         * you appended are not the complete blocks returned before the pause. The message names the
+         * first field that differs. Send the same value, or the complete blocks.
+         */
+        fun visitResumptionRequestChanged(
+            resumptionRequestChanged: BetaResumptionRequestChangedErrorDetails
+        ): T
+
+        /**
+         * `resumption.token` is malformed or was not issued by Anthropic. Send the token from the
+         * paused response, unchanged.
+         */
+        fun visitResumptionTokenInvalid(
+            resumptionTokenInvalid: BetaResumptionTokenInvalidErrorDetails
+        ): T
+
+        /**
+         * With `resumption` enabled, only a token can continue this response. Send the token from
+         * the paused response. If it has no token, start a new turn or disable `resumption`.
+         */
+        fun visitResumptionTokenRequired(
+            resumptionTokenRequired: BetaResumptionTokenRequiredErrorDetails
+        ): T
+
+        /**
+         * The request could not continue from `resumption.token`. To start a new turn, remove the
+         * token and the blocks you appended, or on a Thread, create a new Thread.
+         */
+        fun visitResumptionTokenUnusable(
+            resumptionTokenUnusable: BetaResumptionTokenUnusableErrorDetails
+        ): T
+
+        /**
          * An admin of the organization has turned off MCP servers in the Console, so the request
          * cannot use `mcp_servers`.
          */
         fun visitOrganizationMcpServersDisabled(
             organizationMcpServersDisabled: BetaOrganizationMcpServersDisabledErrorDetails
+        ): T
+
+        /**
+         * The server cannot check `resumption.token`, for a temporary reason. The token stays
+         * usable. Send the same request again.
+         */
+        fun visitResumptionTokenCheckUnavailable(
+            resumptionTokenCheckUnavailable: BetaResumptionTokenCheckUnavailableErrorDetails
         ): T
 
         /**
@@ -9334,16 +10234,8 @@ private constructor(
             slackChannelSetUpSettingsConflict: BetaSlackChannelSetUpSettingsConflictErrorDetails
         ): T
 
-        /**
-         * The Bundle has an attachment this API does not support editing, so the Bundle can be
-         * changed only in claude.ai.
-         */
-        fun visitBundleAttachmentNotSupported(
-            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
-        ): T
-
-        /** This Bundle is managed in claude.ai and can't be changed through the API. */
-        fun visitBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails): T
+        /** The organization has reached the limit on Bundles. */
+        fun visitBundleLimitExceeded(bundleLimitExceeded: BetaBundleLimitExceededErrorDetails): T
 
         /**
          * The request is not supported for an organization that may use customer-managed encryption
@@ -9359,6 +10251,22 @@ private constructor(
             cmekOperationUnsupported: BetaCmekOperationUnsupportedErrorDetails
         ): T
 
+        /** Remote sessions are not enabled for the organization. */
+        fun visitRemoteSessionsNotEnabled(
+            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
+        ): T
+
+        /**
+         * The Bundle has an attachment this API does not support editing, so the Bundle can be
+         * changed only in claude.ai.
+         */
+        fun visitBundleAttachmentNotSupported(
+            bundleAttachmentNotSupported: BetaBundleAttachmentNotSupportedErrorDetails
+        ): T
+
+        /** This Bundle is managed in claude.ai and can't be changed through the API. */
+        fun visitBundleOnCall(bundleOnCall: BetaBundleOnCallErrorDetails): T
+
         /**
          * The update adds an entry, and the list would hold more distinct entries than the limit.
          */
@@ -9366,11 +10274,6 @@ private constructor(
 
         /** The update adds a Plugin that is not available to the organization. */
         fun visitPluginNotAvailable(pluginNotAvailable: BetaPluginNotAvailableErrorDetails): T
-
-        /** Remote sessions are not enabled for the organization. */
-        fun visitRemoteSessionsNotEnabled(
-            remoteSessionsNotEnabled: BetaRemoteSessionsNotEnabledErrorDetails
-        ): T
 
         /**
          * The update adds an entry, and the request or the Bundle would hold more than the limit.
@@ -9400,6 +10303,60 @@ private constructor(
          * write access to, and the request leaves `repositories` out.
          */
         fun visitRepositoryWritable(repositoryWritable: BetaRepositoryWritableErrorDetails): T
+
+        /**
+         * The update lets the credential match a request that it did not match before, or changes a
+         * setting in `auth`, and leaves the secret out.
+         */
+        fun visitCredentialAuthRequired(
+            credentialAuthRequired: BetaCredentialAuthRequiredErrorDetails
+        ): T
+
+        /** The request includes a host that no credential may reach. */
+        fun visitCredentialHostNotAllowed(
+            credentialHostNotAllowed: BetaCredentialHostNotAllowedErrorDetails
+        ): T
+
+        /**
+         * The organization has a network rule that blocks requests to a host in the request or
+         * requires approval for them.
+         */
+        fun visitCredentialHostRestricted(
+            credentialHostRestricted: BetaCredentialHostRestrictedErrorDetails
+        ): T
+
+        /** The Bundle holds as many credentials as it can. Only a create returns this. */
+        fun visitCredentialLimitExceeded(
+            credentialLimitExceeded: BetaCredentialLimitExceededErrorDetails
+        ): T
+
+        /** Another credential of the Bundle has the same `allowed_hosts` and `path_prefixes`. */
+        fun visitCredentialAlreadyExists(
+            credentialAlreadyExists: BetaCredentialAlreadyExistsErrorDetails
+        ): T
+
+        /** `allowed_hosts` covers a host that a read-only credential of the Bundle also covers. */
+        fun visitCredentialHostInUse(credentialHostInUse: BetaCredentialHostInUseErrorDetails): T
+
+        /** The credential is read-only: it is changed in claude.ai. */
+        fun visitCredentialReadOnly(credentialReadOnly: BetaCredentialReadOnlyErrorDetails): T
+
+        /**
+         * Bundle Credentials are not enabled for the organization. An organization owner can delete
+         * the credential in claude.ai.
+         */
+        fun visitClaudeTagCredentialsNotEnabled(
+            claudeTagCredentialsNotEnabled: BetaClaudeTagCredentialsNotEnabledErrorDetails
+        ): T
+
+        /** The Bundle holds as many Bundle Domains as it can. Only a create returns this. */
+        fun visitDomainLimitExceeded(domainLimitExceeded: BetaDomainLimitExceededErrorDetails): T
+
+        /** Another Bundle Domain of the Bundle has the same `match` and `action`. */
+        fun visitDomainAlreadyExists(domainAlreadyExists: BetaDomainAlreadyExistsErrorDetails): T
+
+        /** The Bundle Domain is read-only. */
+        fun visitDomainReadOnly(domainReadOnly: BetaDomainReadOnlyErrorDetails): T
 
         /**
          * Maps an unknown variant of [ErrorDetails] to a value of type [T].
@@ -9692,8 +10649,23 @@ private constructor(
                 "mcp_server_name_invalid" -> {
                     return deserializeMcpServerNameInvalid(node, json)
                 }
+                "resumption_request_changed" -> {
+                    return deserializeResumptionRequestChanged(node, json)
+                }
+                "resumption_token_invalid" -> {
+                    return deserializeResumptionTokenInvalid(node, json)
+                }
+                "resumption_token_required" -> {
+                    return deserializeResumptionTokenRequired(node, json)
+                }
+                "resumption_token_unusable" -> {
+                    return deserializeResumptionTokenUnusable(node, json)
+                }
                 "organization_mcp_servers_disabled" -> {
                     return deserializeOrganizationMcpServersDisabled(node, json)
+                }
+                "resumption_token_check_unavailable" -> {
+                    return deserializeResumptionTokenCheckUnavailable(node, json)
                 }
                 "environment_create_disabled" -> {
                     return deserializeEnvironmentCreateDisabled(node, json)
@@ -9962,11 +10934,8 @@ private constructor(
                 "slack_channel_set_up_settings_conflict" -> {
                     return deserializeSlackChannelSetUpSettingsConflict(node, json)
                 }
-                "bundle_attachment_not_supported" -> {
-                    return deserializeBundleAttachmentNotSupported(node, json)
-                }
-                "bundle_on_call" -> {
-                    return deserializeBundleOnCall(node, json)
+                "bundle_limit_exceeded" -> {
+                    return deserializeBundleLimitExceeded(node, json)
                 }
                 "cmek_not_ruled_out" -> {
                     return deserializeCmekNotRuledOut(node, json)
@@ -9974,14 +10943,20 @@ private constructor(
                 "cmek_operation_unsupported" -> {
                     return deserializeCmekOperationUnsupported(node, json)
                 }
+                "remote_sessions_not_enabled" -> {
+                    return deserializeRemoteSessionsNotEnabled(node, json)
+                }
+                "bundle_attachment_not_supported" -> {
+                    return deserializeBundleAttachmentNotSupported(node, json)
+                }
+                "bundle_on_call" -> {
+                    return deserializeBundleOnCall(node, json)
+                }
                 "plugin_limit_exceeded" -> {
                     return deserializePluginLimitExceeded(node, json)
                 }
                 "plugin_not_available" -> {
                     return deserializePluginNotAvailable(node, json)
-                }
-                "remote_sessions_not_enabled" -> {
-                    return deserializeRemoteSessionsNotEnabled(node, json)
                 }
                 "repository_limit_exceeded" -> {
                     return deserializeRepositoryLimitExceeded(node, json)
@@ -9997,6 +10972,39 @@ private constructor(
                 }
                 "repository_writable" -> {
                     return deserializeRepositoryWritable(node, json)
+                }
+                "credential_auth_required" -> {
+                    return deserializeCredentialAuthRequired(node, json)
+                }
+                "credential_host_not_allowed" -> {
+                    return deserializeCredentialHostNotAllowed(node, json)
+                }
+                "credential_host_restricted" -> {
+                    return deserializeCredentialHostRestricted(node, json)
+                }
+                "credential_limit_exceeded" -> {
+                    return deserializeCredentialLimitExceeded(node, json)
+                }
+                "credential_already_exists" -> {
+                    return deserializeCredentialAlreadyExists(node, json)
+                }
+                "credential_host_in_use" -> {
+                    return deserializeCredentialHostInUse(node, json)
+                }
+                "credential_read_only" -> {
+                    return deserializeCredentialReadOnly(node, json)
+                }
+                "claude_tag_credentials_not_enabled" -> {
+                    return deserializeClaudeTagCredentialsNotEnabled(node, json)
+                }
+                "domain_limit_exceeded" -> {
+                    return deserializeDomainLimitExceeded(node, json)
+                }
+                "domain_already_exists" -> {
+                    return deserializeDomainAlreadyExists(node, json)
+                }
+                "domain_read_only" -> {
+                    return deserializeDomainReadOnly(node, json)
                 }
             }
 
@@ -10843,6 +11851,42 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeResumptionRequestChanged(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionRequestChangedErrorDetails>())
+                ?.let { ErrorDetails(resumptionRequestChanged = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenInvalid(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionTokenInvalidErrorDetails>())
+                ?.let { ErrorDetails(resumptionTokenInvalid = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionTokenRequiredErrorDetails>())
+                ?.let { ErrorDetails(resumptionTokenRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenUnusable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaResumptionTokenUnusableErrorDetails>())
+                ?.let { ErrorDetails(resumptionTokenUnusable = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeOrganizationMcpServersDisabled(
             node: JsonNode,
             json: JsonValue,
@@ -10852,6 +11896,18 @@ private constructor(
                     jacksonTypeRef<BetaOrganizationMcpServersDisabledErrorDetails>(),
                 )
                 ?.let { ErrorDetails(organizationMcpServersDisabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeResumptionTokenCheckUnavailable(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaResumptionTokenCheckUnavailableErrorDetails>(),
+                )
+                ?.let { ErrorDetails(resumptionTokenCheckUnavailable = it, _json = json) }
                 ?: ErrorDetails(_json = json)
         }
 
@@ -11746,6 +12802,42 @@ private constructor(
                 ?: ErrorDetails(_json = json)
         }
 
+        private fun ObjectCodec.deserializeBundleLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaBundleLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(bundleLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekNotRuledOut(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotRuledOutErrorDetails>())?.let {
+                ErrorDetails(cmekNotRuledOut = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCmekOperationUnsupported(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCmekOperationUnsupportedErrorDetails>())
+                ?.let { ErrorDetails(cmekOperationUnsupported = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeRemoteSessionsNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaRemoteSessionsNotEnabledErrorDetails>())
+                ?.let { ErrorDetails(remoteSessionsNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
         private fun ObjectCodec.deserializeBundleAttachmentNotSupported(
             node: JsonNode,
             json: JsonValue,
@@ -11767,24 +12859,6 @@ private constructor(
             } ?: ErrorDetails(_json = json)
         }
 
-        private fun ObjectCodec.deserializeCmekNotRuledOut(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaCmekNotRuledOutErrorDetails>())?.let {
-                ErrorDetails(cmekNotRuledOut = it, _json = json)
-            } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeCmekOperationUnsupported(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaCmekOperationUnsupportedErrorDetails>())
-                ?.let { ErrorDetails(cmekOperationUnsupported = it, _json = json) }
-                ?: ErrorDetails(_json = json)
-        }
-
         private fun ObjectCodec.deserializePluginLimitExceeded(
             node: JsonNode,
             json: JsonValue,
@@ -11801,15 +12875,6 @@ private constructor(
             return tryDeserialize(node, jacksonTypeRef<BetaPluginNotAvailableErrorDetails>())?.let {
                 ErrorDetails(pluginNotAvailable = it, _json = json)
             } ?: ErrorDetails(_json = json)
-        }
-
-        private fun ObjectCodec.deserializeRemoteSessionsNotEnabled(
-            node: JsonNode,
-            json: JsonValue,
-        ): ErrorDetails {
-            return tryDeserialize(node, jacksonTypeRef<BetaRemoteSessionsNotEnabledErrorDetails>())
-                ?.let { ErrorDetails(remoteSessionsNotEnabled = it, _json = json) }
-                ?: ErrorDetails(_json = json)
         }
 
         private fun ObjectCodec.deserializeRepositoryLimitExceeded(
@@ -11854,6 +12919,108 @@ private constructor(
         ): ErrorDetails {
             return tryDeserialize(node, jacksonTypeRef<BetaRepositoryWritableErrorDetails>())?.let {
                 ErrorDetails(repositoryWritable = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialAuthRequired(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialAuthRequiredErrorDetails>())
+                ?.let { ErrorDetails(credentialAuthRequired = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialHostNotAllowed(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialHostNotAllowedErrorDetails>())
+                ?.let { ErrorDetails(credentialHostNotAllowed = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialHostRestricted(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialHostRestrictedErrorDetails>())
+                ?.let { ErrorDetails(credentialHostRestricted = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(credentialLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialAlreadyExists(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialAlreadyExistsErrorDetails>())
+                ?.let { ErrorDetails(credentialAlreadyExists = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialHostInUse(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialHostInUseErrorDetails>())
+                ?.let { ErrorDetails(credentialHostInUse = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeCredentialReadOnly(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaCredentialReadOnlyErrorDetails>())?.let {
+                ErrorDetails(credentialReadOnly = it, _json = json)
+            } ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeClaudeTagCredentialsNotEnabled(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(
+                    node,
+                    jacksonTypeRef<BetaClaudeTagCredentialsNotEnabledErrorDetails>(),
+                )
+                ?.let { ErrorDetails(claudeTagCredentialsNotEnabled = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDomainLimitExceeded(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaDomainLimitExceededErrorDetails>())
+                ?.let { ErrorDetails(domainLimitExceeded = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDomainAlreadyExists(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaDomainAlreadyExistsErrorDetails>())
+                ?.let { ErrorDetails(domainAlreadyExists = it, _json = json) }
+                ?: ErrorDetails(_json = json)
+        }
+
+        private fun ObjectCodec.deserializeDomainReadOnly(
+            node: JsonNode,
+            json: JsonValue,
+        ): ErrorDetails {
+            return tryDeserialize(node, jacksonTypeRef<BetaDomainReadOnlyErrorDetails>())?.let {
+                ErrorDetails(domainReadOnly = it, _json = json)
             } ?: ErrorDetails(_json = json)
         }
     }
@@ -12026,8 +13193,18 @@ private constructor(
                 value.scanPending != null -> generator.writeObject(value.scanPending)
                 value.mcpServerNameInvalid != null ->
                     generator.writeObject(value.mcpServerNameInvalid)
+                value.resumptionRequestChanged != null ->
+                    generator.writeObject(value.resumptionRequestChanged)
+                value.resumptionTokenInvalid != null ->
+                    generator.writeObject(value.resumptionTokenInvalid)
+                value.resumptionTokenRequired != null ->
+                    generator.writeObject(value.resumptionTokenRequired)
+                value.resumptionTokenUnusable != null ->
+                    generator.writeObject(value.resumptionTokenUnusable)
                 value.organizationMcpServersDisabled != null ->
                     generator.writeObject(value.organizationMcpServersDisabled)
+                value.resumptionTokenCheckUnavailable != null ->
+                    generator.writeObject(value.resumptionTokenCheckUnavailable)
                 value.environmentCreateDisabled != null ->
                     generator.writeObject(value.environmentCreateDisabled)
                 value.environmentArchived != null ->
@@ -12181,17 +13358,19 @@ private constructor(
                     generator.writeObject(value.slackChannelSetUpEnvironmentNotFound)
                 value.slackChannelSetUpSettingsConflict != null ->
                     generator.writeObject(value.slackChannelSetUpSettingsConflict)
-                value.bundleAttachmentNotSupported != null ->
-                    generator.writeObject(value.bundleAttachmentNotSupported)
-                value.bundleOnCall != null -> generator.writeObject(value.bundleOnCall)
+                value.bundleLimitExceeded != null ->
+                    generator.writeObject(value.bundleLimitExceeded)
                 value.cmekNotRuledOut != null -> generator.writeObject(value.cmekNotRuledOut)
                 value.cmekOperationUnsupported != null ->
                     generator.writeObject(value.cmekOperationUnsupported)
+                value.remoteSessionsNotEnabled != null ->
+                    generator.writeObject(value.remoteSessionsNotEnabled)
+                value.bundleAttachmentNotSupported != null ->
+                    generator.writeObject(value.bundleAttachmentNotSupported)
+                value.bundleOnCall != null -> generator.writeObject(value.bundleOnCall)
                 value.pluginLimitExceeded != null ->
                     generator.writeObject(value.pluginLimitExceeded)
                 value.pluginNotAvailable != null -> generator.writeObject(value.pluginNotAvailable)
-                value.remoteSessionsNotEnabled != null ->
-                    generator.writeObject(value.remoteSessionsNotEnabled)
                 value.repositoryLimitExceeded != null ->
                     generator.writeObject(value.repositoryLimitExceeded)
                 value.repositoryNotAvailable != null ->
@@ -12199,6 +13378,26 @@ private constructor(
                 value.repositoryReadOnly != null -> generator.writeObject(value.repositoryReadOnly)
                 value.repositoryRenamed != null -> generator.writeObject(value.repositoryRenamed)
                 value.repositoryWritable != null -> generator.writeObject(value.repositoryWritable)
+                value.credentialAuthRequired != null ->
+                    generator.writeObject(value.credentialAuthRequired)
+                value.credentialHostNotAllowed != null ->
+                    generator.writeObject(value.credentialHostNotAllowed)
+                value.credentialHostRestricted != null ->
+                    generator.writeObject(value.credentialHostRestricted)
+                value.credentialLimitExceeded != null ->
+                    generator.writeObject(value.credentialLimitExceeded)
+                value.credentialAlreadyExists != null ->
+                    generator.writeObject(value.credentialAlreadyExists)
+                value.credentialHostInUse != null ->
+                    generator.writeObject(value.credentialHostInUse)
+                value.credentialReadOnly != null -> generator.writeObject(value.credentialReadOnly)
+                value.claudeTagCredentialsNotEnabled != null ->
+                    generator.writeObject(value.claudeTagCredentialsNotEnabled)
+                value.domainLimitExceeded != null ->
+                    generator.writeObject(value.domainLimitExceeded)
+                value.domainAlreadyExists != null ->
+                    generator.writeObject(value.domainAlreadyExists)
+                value.domainReadOnly != null -> generator.writeObject(value.domainReadOnly)
                 value._json != null -> generator.writeObject(value._json)
                 else -> throw IllegalStateException("Invalid ErrorDetails")
             }
@@ -12495,8 +13694,24 @@ private constructor(
             val MCP_SERVER_NAME_INVALID = ErrorCode(JsonField.of("mcp_server_name_invalid"))
 
             @JvmField
+            val RESUMPTION_REQUEST_CHANGED = ErrorCode(JsonField.of("resumption_request_changed"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_INVALID = ErrorCode(JsonField.of("resumption_token_invalid"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_REQUIRED = ErrorCode(JsonField.of("resumption_token_required"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_UNUSABLE = ErrorCode(JsonField.of("resumption_token_unusable"))
+
+            @JvmField
             val ORGANIZATION_MCP_SERVERS_DISABLED =
                 ErrorCode(JsonField.of("organization_mcp_servers_disabled"))
+
+            @JvmField
+            val RESUMPTION_TOKEN_CHECK_UNAVAILABLE =
+                ErrorCode(JsonField.of("resumption_token_check_unavailable"))
 
             @JvmField
             val ENVIRONMENT_CREATE_DISABLED = ErrorCode(JsonField.of("environment_create_disabled"))
@@ -12772,23 +13987,25 @@ private constructor(
             val SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT =
                 ErrorCode(JsonField.of("slack_channel_set_up_settings_conflict"))
 
-            @JvmField
-            val BUNDLE_ATTACHMENT_NOT_SUPPORTED =
-                ErrorCode(JsonField.of("bundle_attachment_not_supported"))
-
-            @JvmField val BUNDLE_ON_CALL = ErrorCode(JsonField.of("bundle_on_call"))
+            @JvmField val BUNDLE_LIMIT_EXCEEDED = ErrorCode(JsonField.of("bundle_limit_exceeded"))
 
             @JvmField val CMEK_NOT_RULED_OUT = ErrorCode(JsonField.of("cmek_not_ruled_out"))
 
             @JvmField
             val CMEK_OPERATION_UNSUPPORTED = ErrorCode(JsonField.of("cmek_operation_unsupported"))
 
+            @JvmField
+            val REMOTE_SESSIONS_NOT_ENABLED = ErrorCode(JsonField.of("remote_sessions_not_enabled"))
+
+            @JvmField
+            val BUNDLE_ATTACHMENT_NOT_SUPPORTED =
+                ErrorCode(JsonField.of("bundle_attachment_not_supported"))
+
+            @JvmField val BUNDLE_ON_CALL = ErrorCode(JsonField.of("bundle_on_call"))
+
             @JvmField val PLUGIN_LIMIT_EXCEEDED = ErrorCode(JsonField.of("plugin_limit_exceeded"))
 
             @JvmField val PLUGIN_NOT_AVAILABLE = ErrorCode(JsonField.of("plugin_not_available"))
-
-            @JvmField
-            val REMOTE_SESSIONS_NOT_ENABLED = ErrorCode(JsonField.of("remote_sessions_not_enabled"))
 
             @JvmField
             val REPOSITORY_LIMIT_EXCEEDED = ErrorCode(JsonField.of("repository_limit_exceeded"))
@@ -12801,6 +14018,35 @@ private constructor(
             @JvmField val REPOSITORY_RENAMED = ErrorCode(JsonField.of("repository_renamed"))
 
             @JvmField val REPOSITORY_WRITABLE = ErrorCode(JsonField.of("repository_writable"))
+
+            @JvmField
+            val CREDENTIAL_AUTH_REQUIRED = ErrorCode(JsonField.of("credential_auth_required"))
+
+            @JvmField
+            val CREDENTIAL_HOST_NOT_ALLOWED = ErrorCode(JsonField.of("credential_host_not_allowed"))
+
+            @JvmField
+            val CREDENTIAL_HOST_RESTRICTED = ErrorCode(JsonField.of("credential_host_restricted"))
+
+            @JvmField
+            val CREDENTIAL_LIMIT_EXCEEDED = ErrorCode(JsonField.of("credential_limit_exceeded"))
+
+            @JvmField
+            val CREDENTIAL_ALREADY_EXISTS = ErrorCode(JsonField.of("credential_already_exists"))
+
+            @JvmField val CREDENTIAL_HOST_IN_USE = ErrorCode(JsonField.of("credential_host_in_use"))
+
+            @JvmField val CREDENTIAL_READ_ONLY = ErrorCode(JsonField.of("credential_read_only"))
+
+            @JvmField
+            val CLAUDE_TAG_CREDENTIALS_NOT_ENABLED =
+                ErrorCode(JsonField.of("claude_tag_credentials_not_enabled"))
+
+            @JvmField val DOMAIN_LIMIT_EXCEEDED = ErrorCode(JsonField.of("domain_limit_exceeded"))
+
+            @JvmField val DOMAIN_ALREADY_EXISTS = ErrorCode(JsonField.of("domain_already_exists"))
+
+            @JvmField val DOMAIN_READ_ONLY = ErrorCode(JsonField.of("domain_read_only"))
 
             @JvmStatic
             fun of(value: String): ErrorCode =
@@ -12900,7 +14146,12 @@ private constructor(
                     "scan_failed" -> SCAN_FAILED
                     "scan_pending" -> SCAN_PENDING
                     "mcp_server_name_invalid" -> MCP_SERVER_NAME_INVALID
+                    "resumption_request_changed" -> RESUMPTION_REQUEST_CHANGED
+                    "resumption_token_invalid" -> RESUMPTION_TOKEN_INVALID
+                    "resumption_token_required" -> RESUMPTION_TOKEN_REQUIRED
+                    "resumption_token_unusable" -> RESUMPTION_TOKEN_UNUSABLE
                     "organization_mcp_servers_disabled" -> ORGANIZATION_MCP_SERVERS_DISABLED
+                    "resumption_token_check_unavailable" -> RESUMPTION_TOKEN_CHECK_UNAVAILABLE
                     "environment_create_disabled" -> ENVIRONMENT_CREATE_DISABLED
                     "environment_archived" -> ENVIRONMENT_ARCHIVED
                     "invalid_config_type_change" -> INVALID_CONFIG_TYPE_CHANGE
@@ -12995,18 +14246,30 @@ private constructor(
                         SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
                     "slack_channel_set_up_settings_conflict" ->
                         SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-                    "bundle_attachment_not_supported" -> BUNDLE_ATTACHMENT_NOT_SUPPORTED
-                    "bundle_on_call" -> BUNDLE_ON_CALL
+                    "bundle_limit_exceeded" -> BUNDLE_LIMIT_EXCEEDED
                     "cmek_not_ruled_out" -> CMEK_NOT_RULED_OUT
                     "cmek_operation_unsupported" -> CMEK_OPERATION_UNSUPPORTED
+                    "remote_sessions_not_enabled" -> REMOTE_SESSIONS_NOT_ENABLED
+                    "bundle_attachment_not_supported" -> BUNDLE_ATTACHMENT_NOT_SUPPORTED
+                    "bundle_on_call" -> BUNDLE_ON_CALL
                     "plugin_limit_exceeded" -> PLUGIN_LIMIT_EXCEEDED
                     "plugin_not_available" -> PLUGIN_NOT_AVAILABLE
-                    "remote_sessions_not_enabled" -> REMOTE_SESSIONS_NOT_ENABLED
                     "repository_limit_exceeded" -> REPOSITORY_LIMIT_EXCEEDED
                     "repository_not_available" -> REPOSITORY_NOT_AVAILABLE
                     "repository_read_only" -> REPOSITORY_READ_ONLY
                     "repository_renamed" -> REPOSITORY_RENAMED
                     "repository_writable" -> REPOSITORY_WRITABLE
+                    "credential_auth_required" -> CREDENTIAL_AUTH_REQUIRED
+                    "credential_host_not_allowed" -> CREDENTIAL_HOST_NOT_ALLOWED
+                    "credential_host_restricted" -> CREDENTIAL_HOST_RESTRICTED
+                    "credential_limit_exceeded" -> CREDENTIAL_LIMIT_EXCEEDED
+                    "credential_already_exists" -> CREDENTIAL_ALREADY_EXISTS
+                    "credential_host_in_use" -> CREDENTIAL_HOST_IN_USE
+                    "credential_read_only" -> CREDENTIAL_READ_ONLY
+                    "claude_tag_credentials_not_enabled" -> CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+                    "domain_limit_exceeded" -> DOMAIN_LIMIT_EXCEEDED
+                    "domain_already_exists" -> DOMAIN_ALREADY_EXISTS
+                    "domain_read_only" -> DOMAIN_READ_ONLY
                     else -> ErrorCode(JsonField.of(value))
                 }
 
@@ -13108,7 +14371,12 @@ private constructor(
             SCAN_FAILED,
             SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
+            RESUMPTION_REQUEST_CHANGED,
+            RESUMPTION_TOKEN_INVALID,
+            RESUMPTION_TOKEN_REQUIRED,
+            RESUMPTION_TOKEN_UNUSABLE,
             ORGANIZATION_MCP_SERVERS_DISABLED,
+            RESUMPTION_TOKEN_CHECK_UNAVAILABLE,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -13198,18 +14466,30 @@ private constructor(
             ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
-            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
-            BUNDLE_ON_CALL,
+            BUNDLE_LIMIT_EXCEEDED,
             CMEK_NOT_RULED_OUT,
             CMEK_OPERATION_UNSUPPORTED,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
+            BUNDLE_ON_CALL,
             PLUGIN_LIMIT_EXCEEDED,
             PLUGIN_NOT_AVAILABLE,
-            REMOTE_SESSIONS_NOT_ENABLED,
             REPOSITORY_LIMIT_EXCEEDED,
             REPOSITORY_NOT_AVAILABLE,
             REPOSITORY_READ_ONLY,
             REPOSITORY_RENAMED,
             REPOSITORY_WRITABLE,
+            CREDENTIAL_AUTH_REQUIRED,
+            CREDENTIAL_HOST_NOT_ALLOWED,
+            CREDENTIAL_HOST_RESTRICTED,
+            CREDENTIAL_LIMIT_EXCEEDED,
+            CREDENTIAL_ALREADY_EXISTS,
+            CREDENTIAL_HOST_IN_USE,
+            CREDENTIAL_READ_ONLY,
+            CLAUDE_TAG_CREDENTIALS_NOT_ENABLED,
+            DOMAIN_LIMIT_EXCEEDED,
+            DOMAIN_ALREADY_EXISTS,
+            DOMAIN_READ_ONLY,
         }
 
         /**
@@ -13312,7 +14592,12 @@ private constructor(
             SCAN_FAILED,
             SCAN_PENDING,
             MCP_SERVER_NAME_INVALID,
+            RESUMPTION_REQUEST_CHANGED,
+            RESUMPTION_TOKEN_INVALID,
+            RESUMPTION_TOKEN_REQUIRED,
+            RESUMPTION_TOKEN_UNUSABLE,
             ORGANIZATION_MCP_SERVERS_DISABLED,
+            RESUMPTION_TOKEN_CHECK_UNAVAILABLE,
             ENVIRONMENT_CREATE_DISABLED,
             ENVIRONMENT_ARCHIVED,
             INVALID_CONFIG_TYPE_CHANGE,
@@ -13402,18 +14687,30 @@ private constructor(
             ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND,
             SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT,
-            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
-            BUNDLE_ON_CALL,
+            BUNDLE_LIMIT_EXCEEDED,
             CMEK_NOT_RULED_OUT,
             CMEK_OPERATION_UNSUPPORTED,
+            REMOTE_SESSIONS_NOT_ENABLED,
+            BUNDLE_ATTACHMENT_NOT_SUPPORTED,
+            BUNDLE_ON_CALL,
             PLUGIN_LIMIT_EXCEEDED,
             PLUGIN_NOT_AVAILABLE,
-            REMOTE_SESSIONS_NOT_ENABLED,
             REPOSITORY_LIMIT_EXCEEDED,
             REPOSITORY_NOT_AVAILABLE,
             REPOSITORY_READ_ONLY,
             REPOSITORY_RENAMED,
             REPOSITORY_WRITABLE,
+            CREDENTIAL_AUTH_REQUIRED,
+            CREDENTIAL_HOST_NOT_ALLOWED,
+            CREDENTIAL_HOST_RESTRICTED,
+            CREDENTIAL_LIMIT_EXCEEDED,
+            CREDENTIAL_ALREADY_EXISTS,
+            CREDENTIAL_HOST_IN_USE,
+            CREDENTIAL_READ_ONLY,
+            CLAUDE_TAG_CREDENTIALS_NOT_ENABLED,
+            DOMAIN_LIMIT_EXCEEDED,
+            DOMAIN_ALREADY_EXISTS,
+            DOMAIN_READ_ONLY,
             /**
              * An enum member indicating that [ErrorCode] was instantiated with an unknown value.
              */
@@ -13523,7 +14820,12 @@ private constructor(
                 SCAN_FAILED -> Value.SCAN_FAILED
                 SCAN_PENDING -> Value.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Value.MCP_SERVER_NAME_INVALID
+                RESUMPTION_REQUEST_CHANGED -> Value.RESUMPTION_REQUEST_CHANGED
+                RESUMPTION_TOKEN_INVALID -> Value.RESUMPTION_TOKEN_INVALID
+                RESUMPTION_TOKEN_REQUIRED -> Value.RESUMPTION_TOKEN_REQUIRED
+                RESUMPTION_TOKEN_UNUSABLE -> Value.RESUMPTION_TOKEN_UNUSABLE
                 ORGANIZATION_MCP_SERVERS_DISABLED -> Value.ORGANIZATION_MCP_SERVERS_DISABLED
+                RESUMPTION_TOKEN_CHECK_UNAVAILABLE -> Value.RESUMPTION_TOKEN_CHECK_UNAVAILABLE
                 ENVIRONMENT_CREATE_DISABLED -> Value.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Value.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Value.INVALID_CONFIG_TYPE_CHANGE
@@ -13618,18 +14920,30 @@ private constructor(
                     Value.SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
                 SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT ->
                     Value.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Value.BUNDLE_ATTACHMENT_NOT_SUPPORTED
-                BUNDLE_ON_CALL -> Value.BUNDLE_ON_CALL
+                BUNDLE_LIMIT_EXCEEDED -> Value.BUNDLE_LIMIT_EXCEEDED
                 CMEK_NOT_RULED_OUT -> Value.CMEK_NOT_RULED_OUT
                 CMEK_OPERATION_UNSUPPORTED -> Value.CMEK_OPERATION_UNSUPPORTED
+                REMOTE_SESSIONS_NOT_ENABLED -> Value.REMOTE_SESSIONS_NOT_ENABLED
+                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Value.BUNDLE_ATTACHMENT_NOT_SUPPORTED
+                BUNDLE_ON_CALL -> Value.BUNDLE_ON_CALL
                 PLUGIN_LIMIT_EXCEEDED -> Value.PLUGIN_LIMIT_EXCEEDED
                 PLUGIN_NOT_AVAILABLE -> Value.PLUGIN_NOT_AVAILABLE
-                REMOTE_SESSIONS_NOT_ENABLED -> Value.REMOTE_SESSIONS_NOT_ENABLED
                 REPOSITORY_LIMIT_EXCEEDED -> Value.REPOSITORY_LIMIT_EXCEEDED
                 REPOSITORY_NOT_AVAILABLE -> Value.REPOSITORY_NOT_AVAILABLE
                 REPOSITORY_READ_ONLY -> Value.REPOSITORY_READ_ONLY
                 REPOSITORY_RENAMED -> Value.REPOSITORY_RENAMED
                 REPOSITORY_WRITABLE -> Value.REPOSITORY_WRITABLE
+                CREDENTIAL_AUTH_REQUIRED -> Value.CREDENTIAL_AUTH_REQUIRED
+                CREDENTIAL_HOST_NOT_ALLOWED -> Value.CREDENTIAL_HOST_NOT_ALLOWED
+                CREDENTIAL_HOST_RESTRICTED -> Value.CREDENTIAL_HOST_RESTRICTED
+                CREDENTIAL_LIMIT_EXCEEDED -> Value.CREDENTIAL_LIMIT_EXCEEDED
+                CREDENTIAL_ALREADY_EXISTS -> Value.CREDENTIAL_ALREADY_EXISTS
+                CREDENTIAL_HOST_IN_USE -> Value.CREDENTIAL_HOST_IN_USE
+                CREDENTIAL_READ_ONLY -> Value.CREDENTIAL_READ_ONLY
+                CLAUDE_TAG_CREDENTIALS_NOT_ENABLED -> Value.CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+                DOMAIN_LIMIT_EXCEEDED -> Value.DOMAIN_LIMIT_EXCEEDED
+                DOMAIN_ALREADY_EXISTS -> Value.DOMAIN_ALREADY_EXISTS
+                DOMAIN_READ_ONLY -> Value.DOMAIN_READ_ONLY
                 else -> Value._UNKNOWN
             }
 
@@ -13738,7 +15052,12 @@ private constructor(
                 SCAN_FAILED -> Known.SCAN_FAILED
                 SCAN_PENDING -> Known.SCAN_PENDING
                 MCP_SERVER_NAME_INVALID -> Known.MCP_SERVER_NAME_INVALID
+                RESUMPTION_REQUEST_CHANGED -> Known.RESUMPTION_REQUEST_CHANGED
+                RESUMPTION_TOKEN_INVALID -> Known.RESUMPTION_TOKEN_INVALID
+                RESUMPTION_TOKEN_REQUIRED -> Known.RESUMPTION_TOKEN_REQUIRED
+                RESUMPTION_TOKEN_UNUSABLE -> Known.RESUMPTION_TOKEN_UNUSABLE
                 ORGANIZATION_MCP_SERVERS_DISABLED -> Known.ORGANIZATION_MCP_SERVERS_DISABLED
+                RESUMPTION_TOKEN_CHECK_UNAVAILABLE -> Known.RESUMPTION_TOKEN_CHECK_UNAVAILABLE
                 ENVIRONMENT_CREATE_DISABLED -> Known.ENVIRONMENT_CREATE_DISABLED
                 ENVIRONMENT_ARCHIVED -> Known.ENVIRONMENT_ARCHIVED
                 INVALID_CONFIG_TYPE_CHANGE -> Known.INVALID_CONFIG_TYPE_CHANGE
@@ -13833,18 +15152,30 @@ private constructor(
                     Known.SLACK_CHANNEL_SET_UP_ENVIRONMENT_NOT_FOUND
                 SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT ->
                     Known.SLACK_CHANNEL_SET_UP_SETTINGS_CONFLICT
-                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Known.BUNDLE_ATTACHMENT_NOT_SUPPORTED
-                BUNDLE_ON_CALL -> Known.BUNDLE_ON_CALL
+                BUNDLE_LIMIT_EXCEEDED -> Known.BUNDLE_LIMIT_EXCEEDED
                 CMEK_NOT_RULED_OUT -> Known.CMEK_NOT_RULED_OUT
                 CMEK_OPERATION_UNSUPPORTED -> Known.CMEK_OPERATION_UNSUPPORTED
+                REMOTE_SESSIONS_NOT_ENABLED -> Known.REMOTE_SESSIONS_NOT_ENABLED
+                BUNDLE_ATTACHMENT_NOT_SUPPORTED -> Known.BUNDLE_ATTACHMENT_NOT_SUPPORTED
+                BUNDLE_ON_CALL -> Known.BUNDLE_ON_CALL
                 PLUGIN_LIMIT_EXCEEDED -> Known.PLUGIN_LIMIT_EXCEEDED
                 PLUGIN_NOT_AVAILABLE -> Known.PLUGIN_NOT_AVAILABLE
-                REMOTE_SESSIONS_NOT_ENABLED -> Known.REMOTE_SESSIONS_NOT_ENABLED
                 REPOSITORY_LIMIT_EXCEEDED -> Known.REPOSITORY_LIMIT_EXCEEDED
                 REPOSITORY_NOT_AVAILABLE -> Known.REPOSITORY_NOT_AVAILABLE
                 REPOSITORY_READ_ONLY -> Known.REPOSITORY_READ_ONLY
                 REPOSITORY_RENAMED -> Known.REPOSITORY_RENAMED
                 REPOSITORY_WRITABLE -> Known.REPOSITORY_WRITABLE
+                CREDENTIAL_AUTH_REQUIRED -> Known.CREDENTIAL_AUTH_REQUIRED
+                CREDENTIAL_HOST_NOT_ALLOWED -> Known.CREDENTIAL_HOST_NOT_ALLOWED
+                CREDENTIAL_HOST_RESTRICTED -> Known.CREDENTIAL_HOST_RESTRICTED
+                CREDENTIAL_LIMIT_EXCEEDED -> Known.CREDENTIAL_LIMIT_EXCEEDED
+                CREDENTIAL_ALREADY_EXISTS -> Known.CREDENTIAL_ALREADY_EXISTS
+                CREDENTIAL_HOST_IN_USE -> Known.CREDENTIAL_HOST_IN_USE
+                CREDENTIAL_READ_ONLY -> Known.CREDENTIAL_READ_ONLY
+                CLAUDE_TAG_CREDENTIALS_NOT_ENABLED -> Known.CLAUDE_TAG_CREDENTIALS_NOT_ENABLED
+                DOMAIN_LIMIT_EXCEEDED -> Known.DOMAIN_LIMIT_EXCEEDED
+                DOMAIN_ALREADY_EXISTS -> Known.DOMAIN_ALREADY_EXISTS
+                DOMAIN_READ_ONLY -> Known.DOMAIN_READ_ONLY
                 else -> throw AnthropicInvalidDataException("Unknown ErrorCode: $value")
             }
 

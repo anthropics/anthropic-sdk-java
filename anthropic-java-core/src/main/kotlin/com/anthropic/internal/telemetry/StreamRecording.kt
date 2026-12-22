@@ -19,8 +19,8 @@ internal class StreamedMessage<E>(
     val accumulate: (E) -> Unit,
     /**
      * Whether the Message's attributes need the event: `message_start` and `message_delta` carry
-     * them, and a `content_block_start` can, since the beta accumulator takes the serving model
-     * from a fallback block. Every other event only adds content.
+     * them, a fallback block's `content_block_start` names the serving model, and an incomplete
+     * `content_block_stop` frees the index that block can take. Other events only add content.
      */
     val carriesAttributes: (E) -> Boolean,
     /**

@@ -75,9 +75,10 @@ private constructor(
     /**
      * Changes to where the Workspace's retained inference data and transcript copies go, and to
      * whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta`
-     * value. An omitted member is unchanged. Cannot be null. An Admin API key can't set this field,
-     * because it doesn't belong to a user or a service account. Use an API key that belongs to one,
-     * or an OAuth token.
+     * value. An omitted member is unchanged. Cannot be null. To set this field, use an OAuth token
+     * or an API key that belongs to a user or a service account. An Admin API key can only set
+     * `safeguards_storage` to `none`, and only if the organization is on zero data retention and
+     * the change doesn't detach storage.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -310,9 +311,10 @@ private constructor(
         /**
          * Changes to where the Workspace's retained inference data and transcript copies go, and to
          * whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta`
-         * value. An omitted member is unchanged. Cannot be null. An Admin API key can't set this
-         * field, because it doesn't belong to a user or a service account. Use an API key that
-         * belongs to one, or an OAuth token.
+         * value. An omitted member is unchanged. Cannot be null. To set this field, use an OAuth
+         * token or an API key that belongs to a user or a service account. An Admin API key can
+         * only set `safeguards_storage` to `none`, and only if the organization is on zero data
+         * retention and the change doesn't detach storage.
          */
         fun inferenceDataPrivacy(inferenceDataPrivacy: BetaInferenceDataPrivacyUpdateParam?) =
             apply {
@@ -627,9 +629,10 @@ private constructor(
         /**
          * Changes to where the Workspace's retained inference data and transcript copies go, and to
          * whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta`
-         * value. An omitted member is unchanged. Cannot be null. An Admin API key can't set this
-         * field, because it doesn't belong to a user or a service account. Use an API key that
-         * belongs to one, or an OAuth token.
+         * value. An omitted member is unchanged. Cannot be null. To set this field, use an OAuth
+         * token or an API key that belongs to a user or a service account. An Admin API key can
+         * only set `safeguards_storage` to `none`, and only if the organization is on zero data
+         * retention and the change doesn't detach storage.
          *
          * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -836,9 +839,10 @@ private constructor(
             /**
              * Changes to where the Workspace's retained inference data and transcript copies go,
              * and to whether Anthropic's human review applies. Requires the `efs-2026-10-01`
-             * `anthropic-beta` value. An omitted member is unchanged. Cannot be null. An Admin API
-             * key can't set this field, because it doesn't belong to a user or a service account.
-             * Use an API key that belongs to one, or an OAuth token.
+             * `anthropic-beta` value. An omitted member is unchanged. Cannot be null. To set this
+             * field, use an OAuth token or an API key that belongs to a user or a service account.
+             * An Admin API key can only set `safeguards_storage` to `none`, and only if the
+             * organization is on zero data retention and the change doesn't detach storage.
              */
             fun inferenceDataPrivacy(inferenceDataPrivacy: BetaInferenceDataPrivacyUpdateParam?) =
                 inferenceDataPrivacy(JsonField.ofNullable(inferenceDataPrivacy))

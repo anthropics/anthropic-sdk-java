@@ -18,8 +18,8 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors,
- * Plugins, repositories and credentials. Created and edited in claude.ai; this API also changes its
- * instructions, Plugins and repositories.
+ * Plugins, repositories, credentials, and domains. You can create and edit a Bundle in claude.ai or
+ * through this API. You can change its connectors or delete the Bundle only in claude.ai.
  */
 class BetaClaudeTagBundle
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -72,7 +72,7 @@ private constructor(
     fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
 
     /**
-     * What the Bundle is for. Null when it has none. Read-only.
+     * What the Bundle is for. Null when it has none.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -80,7 +80,7 @@ private constructor(
     fun description(): Optional<String> = description.getOptional("description")
 
     /**
-     * The Bundle's name. Always set. Read-only.
+     * The Bundle's name. Always set.
      *
      * @throws AnthropicInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -242,7 +242,7 @@ private constructor(
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
-        /** What the Bundle is for. Null when it has none. Read-only. */
+        /** What the Bundle is for. Null when it has none. */
         fun description(description: String?) = description(JsonField.ofNullable(description))
 
         /** Alias for calling [Builder.description] with `description.orElse(null)`. */
@@ -257,7 +257,7 @@ private constructor(
          */
         fun description(description: JsonField<String>) = apply { this.description = description }
 
-        /** The Bundle's name. Always set. Read-only. */
+        /** The Bundle's name. Always set. */
         fun displayName(displayName: String) = displayName(JsonField.of(displayName))
 
         /**

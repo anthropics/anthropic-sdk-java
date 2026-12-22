@@ -25,6 +25,7 @@ private constructor(
     private val fallbackCreditToken: JsonField<String>,
     private val fallbackHasPrefillClaim: JsonField<Boolean>,
     private val recommendedModel: JsonField<String>,
+    private val resumption: JsonField<BetaRefusalStopDetailsResumption>,
     private val type: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -44,6 +45,9 @@ private constructor(
         @JsonProperty("recommended_model")
         @ExcludeMissing
         recommendedModel: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("resumption")
+        @ExcludeMissing
+        resumption: JsonField<BetaRefusalStopDetailsResumption> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
     ) : this(
         category,
@@ -51,6 +55,7 @@ private constructor(
         fallbackCreditToken,
         fallbackHasPrefillClaim,
         recommendedModel,
+        resumption,
         type,
         mutableMapOf(),
     )
@@ -136,6 +141,17 @@ private constructor(
     fun recommendedModel(): Optional<String> = recommendedModel.getOptional("recommended_model")
 
     /**
+     * Whether another model can take over the turn with a token. `null` when the request does not
+     * enable `resumption`. When it is set, `fallback_credit_token` and `fallback_has_prefill_claim`
+     * are `null`.
+     *
+     * @throws AnthropicInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun resumption(): Optional<BetaRefusalStopDetailsResumption> =
+        resumption.getOptional("resumption")
+
+    /**
      * Expected to always return the following:
      * ```java
      * JsonValue.from("refusal")
@@ -190,6 +206,15 @@ private constructor(
     @ExcludeMissing
     fun _recommendedModel(): JsonField<String> = recommendedModel
 
+    /**
+     * Returns the raw JSON value of [resumption].
+     *
+     * Unlike [resumption], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("resumption")
+    @ExcludeMissing
+    fun _resumption(): JsonField<BetaRefusalStopDetailsResumption> = resumption
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -214,6 +239,7 @@ private constructor(
          * .fallbackCreditToken()
          * .fallbackHasPrefillClaim()
          * .recommendedModel()
+         * .resumption()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -227,6 +253,7 @@ private constructor(
         private var fallbackCreditToken: JsonField<String>? = null
         private var fallbackHasPrefillClaim: JsonField<Boolean>? = null
         private var recommendedModel: JsonField<String>? = null
+        private var resumption: JsonField<BetaRefusalStopDetailsResumption>? = null
         private var type: JsonValue = JsonValue.from("refusal")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -237,6 +264,7 @@ private constructor(
             fallbackCreditToken = betaRefusalStopDetails.fallbackCreditToken
             fallbackHasPrefillClaim = betaRefusalStopDetails.fallbackHasPrefillClaim
             recommendedModel = betaRefusalStopDetails.recommendedModel
+            resumption = betaRefusalStopDetails.resumption
             type = betaRefusalStopDetails.type
             additionalProperties = betaRefusalStopDetails.additionalProperties.toMutableMap()
         }
@@ -391,6 +419,56 @@ private constructor(
         }
 
         /**
+         * Whether another model can take over the turn with a token. `null` when the request does
+         * not enable `resumption`. When it is set, `fallback_credit_token` and
+         * `fallback_has_prefill_claim` are `null`.
+         */
+        fun resumption(resumption: BetaRefusalStopDetailsResumption?) =
+            resumption(JsonField.ofNullable(resumption))
+
+        /** Alias for calling [Builder.resumption] with `resumption.orElse(null)`. */
+        fun resumption(resumption: Optional<BetaRefusalStopDetailsResumption>) =
+            resumption(resumption.getOrNull())
+
+        /**
+         * Sets [Builder.resumption] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.resumption] with a well-typed
+         * [BetaRefusalStopDetailsResumption] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun resumption(resumption: JsonField<BetaRefusalStopDetailsResumption>) = apply {
+            this.resumption = resumption
+        }
+
+        /**
+         * Alias for calling [resumption] with
+         * `BetaRefusalStopDetailsResumption.ofAvailableOnOtherModel(availableOnOtherModel)`.
+         */
+        fun resumption(availableOnOtherModel: BetaResumptionAvailableOnOtherModel) =
+            resumption(
+                BetaRefusalStopDetailsResumption.ofAvailableOnOtherModel(availableOnOtherModel)
+            )
+
+        /**
+         * Alias for calling [resumption] with the following:
+         * ```java
+         * BetaResumptionAvailableOnOtherModel.builder()
+         *     .token(token)
+         *     .build()
+         * ```
+         */
+        fun availableOnOtherModelResumption(token: String) =
+            resumption(BetaResumptionAvailableOnOtherModel.builder().token(token).build())
+
+        /**
+         * Alias for calling [resumption] with
+         * `BetaRefusalStopDetailsResumption.ofUnavailable(unavailable)`.
+         */
+        fun resumption(unavailable: BetaResumptionUnavailable) =
+            resumption(BetaRefusalStopDetailsResumption.ofUnavailable(unavailable))
+
+        /**
          * Sets the field to an arbitrary JSON value.
          *
          * It is usually unnecessary to call this method because the field defaults to the
@@ -435,6 +513,7 @@ private constructor(
          * .fallbackCreditToken()
          * .fallbackHasPrefillClaim()
          * .recommendedModel()
+         * .resumption()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -446,6 +525,7 @@ private constructor(
                 checkRequired("fallbackCreditToken", fallbackCreditToken),
                 checkRequired("fallbackHasPrefillClaim", fallbackHasPrefillClaim),
                 checkRequired("recommendedModel", recommendedModel),
+                checkRequired("resumption", resumption),
                 type,
                 additionalProperties.toMutableMap(),
             )
@@ -471,6 +551,7 @@ private constructor(
         fallbackCreditToken()
         fallbackHasPrefillClaim()
         recommendedModel()
+        resumption().ifPresent { it.validate() }
         _type().let {
             if (it != JsonValue.from("refusal")) {
                 throw AnthropicInvalidDataException("'type' is invalid, received $it")
@@ -499,6 +580,7 @@ private constructor(
             (if (fallbackCreditToken.asKnown().isPresent) 1 else 0) +
             (if (fallbackHasPrefillClaim.asKnown().isPresent) 1 else 0) +
             (if (recommendedModel.asKnown().isPresent) 1 else 0) +
+            (resumption.asKnown().getOrNull()?.validity() ?: 0) +
             type.let { if (it == JsonValue.from("refusal")) 1 else 0 }
 
     /**
@@ -774,6 +856,7 @@ private constructor(
             fallbackCreditToken == other.fallbackCreditToken &&
             fallbackHasPrefillClaim == other.fallbackHasPrefillClaim &&
             recommendedModel == other.recommendedModel &&
+            resumption == other.resumption &&
             type == other.type &&
             additionalProperties == other.additionalProperties
     }
@@ -785,6 +868,7 @@ private constructor(
             fallbackCreditToken,
             fallbackHasPrefillClaim,
             recommendedModel,
+            resumption,
             type,
             additionalProperties,
         )
@@ -793,5 +877,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "BetaRefusalStopDetails{category=$category, explanation=$explanation, fallbackCreditToken=$fallbackCreditToken, fallbackHasPrefillClaim=$fallbackHasPrefillClaim, recommendedModel=$recommendedModel, type=$type, additionalProperties=$additionalProperties}"
+        "BetaRefusalStopDetails{category=$category, explanation=$explanation, fallbackCreditToken=$fallbackCreditToken, fallbackHasPrefillClaim=$fallbackHasPrefillClaim, recommendedModel=$recommendedModel, resumption=$resumption, type=$type, additionalProperties=$additionalProperties}"
 }
