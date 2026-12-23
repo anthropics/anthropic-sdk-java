@@ -52,6 +52,14 @@ internal class JsonSchemaValidator private constructor() {
         private const val TYPE_INTEGER = "integer"
         private const val TYPE_NULL = "null"
 
+        /**
+         * The simple type names whose allowed values can be constrained by an `"enum"` or
+         * `"const"`. Used to decide whether an untyped `"allOf"` entry (which carries only those
+         * constraints) has a compatible sibling entry to apply them to.
+         */
+        private val SIMPLE_VALUE_TYPE_NAMES =
+            setOf(TYPE_STRING, TYPE_NUMBER, TYPE_INTEGER, TYPE_BOOLEAN)
+
         // The following sets define the allowed keywords in different contexts and all others are
         // rejected.
 
@@ -77,6 +85,13 @@ internal class JsonSchemaValidator private constructor() {
          * The set of allowed keywords in an entry of an `"allOf"` array that has no `"type"` field.
          */
         private val ALLOWED_KEYWORDS_UNTYPED_ENTRY = setOf(TITLE, DESC)
+
+        /**
+         * The set of allowed keywords in an entry of an `"allOf"` array that has no `"type"` field
+         * but that constrains the allowed values of a simple-type sibling entry (e.g., a field
+         * annotated with allowable values). Both `"enum"` and `"const"` are supported by Anthropic.
+         */
+        private val ALLOWED_KEYWORDS_UNTYPED_VALUE_ENTRY = setOf(TITLE, DESC, ENUM, CONST)
 
         /**
          * The set of allowed keywords when defining sub-schemas when the `"$ref"` field is present.
@@ -287,16 +302,43 @@ internal class JsonSchemaValidator private constructor() {
             return
         }
 
+        // An untyped entry may also carry an "enum" or "const" to constrain the allowed values
+        // (e.g., a field annotated with allowable values), but only when a sibling entry gives it a
+        // compatible simple type to apply them to.
+        val untypedKeywords =
+            if (allOf.any { isSimpleTypeEntry(it) }) ALLOWED_KEYWORDS_UNTYPED_VALUE_ENTRY
+            else ALLOWED_KEYWORDS_UNTYPED_ENTRY
+
         allOf.forEachIndexed { index, subSchema ->
             val subPath = "$path/$ALL_OF[$index]"
 
             if (subSchema.has(TYPE)) {
                 validateTypeSchema(subSchema, subPath, depth + 1)
             } else {
-                // The entry for the field only describes it: its type is in the other entry.
-                validateKeywords(subSchema, ALLOWED_KEYWORDS_UNTYPED_ENTRY, subPath, depth + 1)
+                // The entry for the field only describes it (and may constrain its allowed values):
+                // its type is in the other entry.
+                validateKeywords(subSchema, untypedKeywords, subPath, depth + 1)
             }
         }
+    }
+
+    /**
+     * Determines whether an `"allOf"` entry is a schema for a simple type (such as `"string"` or
+     * `"integer"`), as opposed to an `"object"` or `"array"`. An untyped sibling entry may
+     * constrain such a companion with an `"enum"` or `"const"`. No errors are recorded here;
+     * malformed entries are reported when the entry itself is validated.
+     */
+    private fun isSimpleTypeEntry(subSchema: JsonNode): Boolean {
+        val type = subSchema.get(TYPE) ?: return false
+        val typeName =
+            when {
+                type.isTextual -> type.asText()
+                // A nullable simple type is expressed as an array, e.g. `[ "string", "null" ]`.
+                type.isArray ->
+                    type.firstOrNull { it.isTextual && it.asText() != TYPE_NULL }?.asText()
+                else -> null
+            }
+        return typeName in SIMPLE_VALUE_TYPE_NAMES
     }
 
     /**

@@ -1154,6 +1154,65 @@ internal class StructuredOutputsTest {
             )
     }
 
+    @Suppress("unused")
+    @JsonClassDescription("Letter grades.")
+    enum class Grade {
+        A,
+        B,
+        C,
+        D,
+    }
+
+    @Suppress("unused")
+    @JsonClassDescription("The only allowed grade.")
+    enum class SingleGrade {
+        A
+    }
+
+    @Test
+    fun schemaTest_allOfWithEnumInUntypedEntry() {
+        // A field annotated with allowable values, whose type and the field itself are both
+        // described, is generated as an `"allOf"`: a typed entry for the simple type, plus an
+        // untyped entry that carries the `"enum"` of allowed values. Anthropic's structured
+        // outputs support `"enum"`, so the schema must be accepted.
+        @Suppress("unused")
+        class Report(
+            @get:Schema(description = "The grade.", allowableValues = ["A", "B", "C"])
+            val grade: Grade
+        )
+
+        schema = extractSchema(Report::class.java)
+        validator.validate(schema)
+
+        // The second `"allOf"` entry has no `"type"` of its own; it only constrains the allowed
+        // values of the companion (simple) type in the first entry.
+        val untypedEntry = schema.get("properties").get("grade").get("allOf").get(1)
+        assertThat(untypedEntry.has("type")).isFalse
+        assertThat(untypedEntry.get("enum").map { it.asText() }).containsExactly("A", "B", "C")
+
+        assertThat(validator.isValid()).isTrue
+    }
+
+    @Test
+    fun schemaTest_allOfWithConstInUntypedEntry() {
+        // As above, but a single allowable value is generated as a `"const"` rather than an
+        // `"enum"`. Anthropic's structured outputs support `"const"` too.
+        @Suppress("unused")
+        class Report(
+            @get:Schema(description = "The only grade.", allowableValues = ["A"])
+            val grade: SingleGrade
+        )
+
+        schema = extractSchema(Report::class.java)
+        validator.validate(schema)
+
+        val untypedEntry = schema.get("properties").get("grade").get("allOf").get(1)
+        assertThat(untypedEntry.has("type")).isFalse
+        assertThat(untypedEntry.get("const").asText()).isEqualTo("A")
+
+        assertThat(validator.isValid()).isTrue
+    }
+
     @Test
     fun schemaTest_annotatedWithJsonProperty() {
         // Override the default name of the property using the annotation.
