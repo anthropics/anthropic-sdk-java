@@ -27,6 +27,7 @@ internal class JsonSchemaValidator private constructor() {
         private const val REF = "\$ref"
         private const val PROPS = "properties"
         private const val ANY_OF = "anyOf"
+        private const val ALL_OF = "allOf"
         private const val TYPE = "type"
         private const val REQUIRED = "required"
         private const val DESC = "description"
@@ -51,6 +52,14 @@ internal class JsonSchemaValidator private constructor() {
         private const val TYPE_INTEGER = "integer"
         private const val TYPE_NULL = "null"
 
+        /**
+         * The simple type names whose allowed values can be constrained by an `"enum"` or
+         * `"const"`. Used to decide whether an untyped `"allOf"` entry (which carries only those
+         * constraints) has a compatible sibling entry to apply them to.
+         */
+        private val SIMPLE_VALUE_TYPE_NAMES =
+            setOf(TYPE_STRING, TYPE_NUMBER, TYPE_INTEGER, TYPE_BOOLEAN)
+
         // The following sets define the allowed keywords in different contexts and all others are
         // rejected.
 
@@ -65,6 +74,24 @@ internal class JsonSchemaValidator private constructor() {
          * present. Anthropic allows the `"anyOf"` field in sub-schemas, but not in the root schema.
          */
         private val ALLOWED_KEYWORDS_ANY_OF_SUB_SCHEMA = setOf(ANY_OF, TITLE, DESC)
+
+        /**
+         * The set of allowed keywords when defining sub-schemas when the `"allOf"` field is
+         * present.
+         */
+        private val ALLOWED_KEYWORDS_ALL_OF_SUB_SCHEMA = setOf(ALL_OF, TITLE, DESC)
+
+        /**
+         * The set of allowed keywords in an entry of an `"allOf"` array that has no `"type"` field.
+         */
+        private val ALLOWED_KEYWORDS_UNTYPED_ENTRY = setOf(TITLE, DESC)
+
+        /**
+         * The set of allowed keywords in an entry of an `"allOf"` array that has no `"type"` field
+         * but that constrains the allowed values of a simple-type sibling entry (e.g., a field
+         * annotated with allowable values). Both `"enum"` and `"const"` are supported by Anthropic.
+         */
+        private val ALLOWED_KEYWORDS_UNTYPED_VALUE_ENTRY = setOf(TITLE, DESC, ENUM, CONST)
 
         /**
          * The set of allowed keywords when defining sub-schemas when the `"$ref"` field is present.
@@ -210,20 +237,23 @@ internal class JsonSchemaValidator private constructor() {
         validateDefinitions(schema.get(DEFS), "$path/$DEFS", depth)
 
         val anyOf = schema.get(ANY_OF)
+        val allOf = schema.get(ALL_OF)
         val type = schema.get(TYPE)
         val ref = schema.get(REF)
 
-        val presentCount = listOf(anyOf != null, type != null, ref != null).count { it }
+        val presentCount =
+            listOf(anyOf != null, allOf != null, type != null, ref != null).count { it }
         verify(
             presentCount == 1,
             path,
-            { "Expected exactly one of '$TYPE' or '$ANY_OF' or '$REF'." },
+            { "Expected exactly one of '$TYPE' or '$ANY_OF' or '$ALL_OF' or '$REF'." },
         ) {
             // Validation cannot continue if none are set, or if more than one is set.
             return
         }
 
         validateAnyOfSchema(schema, path, depth)
+        validateAllOfSchema(schema, path, depth)
         validateTypeSchema(schema, path, depth)
         validateRefSchema(schema, path, depth)
     }
@@ -254,6 +284,64 @@ internal class JsonSchemaValidator private constructor() {
     }
 
     /**
+     * Validates a schema if it has an `"allOf"` field. The generator creates one if a class and the
+     * field that uses it both have a description: one entry for the class, and one for the field.
+     */
+    private fun validateAllOfSchema(schema: JsonNode, path: String, depth: Int) {
+        val allOf = schema.get(ALL_OF)
+
+        if (allOf == null) return
+
+        validateKeywords(schema, ALLOWED_KEYWORDS_ALL_OF_SUB_SCHEMA, path, depth)
+
+        verify(
+            allOf.isArray && !allOf.isEmpty,
+            path,
+            { "'$ALL_OF' field is not a non-empty array." },
+        ) {
+            return
+        }
+
+        // An untyped entry may also carry an "enum" or "const" to constrain the allowed values
+        // (e.g., a field annotated with allowable values), but only when a sibling entry gives it a
+        // compatible simple type to apply them to.
+        val untypedKeywords =
+            if (allOf.any { isSimpleTypeEntry(it) }) ALLOWED_KEYWORDS_UNTYPED_VALUE_ENTRY
+            else ALLOWED_KEYWORDS_UNTYPED_ENTRY
+
+        allOf.forEachIndexed { index, subSchema ->
+            val subPath = "$path/$ALL_OF[$index]"
+
+            if (subSchema.has(TYPE)) {
+                validateTypeSchema(subSchema, subPath, depth + 1)
+            } else {
+                // The entry for the field only describes it (and may constrain its allowed values):
+                // its type is in the other entry.
+                validateKeywords(subSchema, untypedKeywords, subPath, depth + 1)
+            }
+        }
+    }
+
+    /**
+     * Determines whether an `"allOf"` entry is a schema for a simple type (such as `"string"` or
+     * `"integer"`), as opposed to an `"object"` or `"array"`. An untyped sibling entry may
+     * constrain such a companion with an `"enum"` or `"const"`. No errors are recorded here;
+     * malformed entries are reported when the entry itself is validated.
+     */
+    private fun isSimpleTypeEntry(subSchema: JsonNode): Boolean {
+        val type = subSchema.get(TYPE) ?: return false
+        val typeName =
+            when {
+                type.isTextual -> type.asText()
+                // A nullable simple type is expressed as an array, e.g. `[ "string", "null" ]`.
+                type.isArray ->
+                    type.firstOrNull { it.isTextual && it.asText() != TYPE_NULL }?.asText()
+                else -> null
+            }
+        return typeName in SIMPLE_VALUE_TYPE_NAMES
+    }
+
+    /**
      * Validates a schema if it has a `"$ref"` field. The reference is checked to ensure it
      * corresponds to a valid definition, or is a reference to the root schema. Recursive references
      * are allowed. If no `"$ref"` field is found in the schema, no action is taken.
@@ -278,9 +366,9 @@ internal class JsonSchemaValidator private constructor() {
 
     /**
      * Validates a schema if it has a `"type"` field. This includes most sub-schemas, except those
-     * that have a `"$ref"` or `"anyOf"` field instead. The `"type"` field may be set to a text
-     * value that is the name of the type (e.g., `"object"`, `"array"`, `"number"`), or it may be
-     * set to an array that contains two text values: the name of the type and `"null"`. The
+     * that have a `"$ref"`, `"anyOf"` or `"allOf"` field instead. The `"type"` field may be set to
+     * a text value that is the name of the type (e.g., `"object"`, `"array"`, `"number"`), or it
+     * may be set to an array that contains two text values: the name of the type and `"null"`. The
      * Anthropic API specification explains that this is how a property can be both required (i.e.,
      * it must appear in the JSON document), but its value can be optional (i.e., it can be set
      * explicitly to `"null"`). The type name may also be `"null"` on its own, for a sub-schema that

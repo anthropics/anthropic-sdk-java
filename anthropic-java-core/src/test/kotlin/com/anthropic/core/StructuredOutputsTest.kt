@@ -1079,6 +1079,141 @@ internal class StructuredOutputsTest {
     }
 
     @Test
+    fun schemaTest_annotatedWithJsonClassAndPropertyDescription() {
+        // One schema cannot have two descriptions, so if a class and the property that uses it both
+        // have one, the generator combines them with an `"allOf"`.
+        @Suppress("unused") @JsonClassDescription("A person.") class Person(val name: String)
+        @Suppress("unused") @JsonClassDescription("A company.") class Company(val name: String)
+
+        @Suppress("unused")
+        class Book(
+            @get:JsonPropertyDescription("Who wrote the book.") val author: Person,
+            @get:JsonPropertyDescription("Who published the book.") val publisher: Company?,
+        )
+
+        schema = extractSchema(Book::class.java)
+        validator.validate(schema)
+
+        val descriptions =
+            schema.get("properties").map { property ->
+                property.get("allOf").map { it.get("description").asText() }
+            }
+
+        assertThat(validator.isValid()).isTrue
+        assertThat(descriptions)
+            .containsExactly(
+                listOf("A person.", "Who wrote the book."),
+                listOf("A company.", "Who published the book."),
+            )
+    }
+
+    @Test
+    fun schemaTest_allOfWithUnsupportedKeywords() {
+        @JsonClassDescription("A person.")
+        class Person(@get:Schema(pattern = "^[A-Z]") val name: String)
+
+        @Suppress("unused")
+        class Book(
+            @get:Schema(description = "Who wrote the book.", minProperties = 1) val author: Person
+        )
+
+        schema = extractSchema(Book::class.java)
+        validator.validate(schema)
+
+        assertThat(validator.errors())
+            .containsExactly(
+                "#/properties/author/allOf[0]/properties/name: Use of 'pattern' is not supported here.",
+                "#/properties/author/allOf[1]: Use of 'minProperties' is not supported here.",
+            )
+    }
+
+    @Test
+    fun schemaTest_allOfNotArrayOrEmptyArray() {
+        // Unlikely that this can occur in a generated schema, so this is more about code coverage.
+        schema =
+            parseJson(
+                """
+                {
+                    "$SCHEMA" : "$SCHEMA_VER",
+                    "type" : "object",
+                    "properties" : {
+                        "name" : { "allOf" : { "type" : "string" } },
+                        "title" : { "allOf" : [ ] }
+                    },
+                    "additionalProperties" : false,
+                    "required" : ["name", "title"]
+                }
+                """
+            )
+        validator.validate(schema)
+
+        assertThat(validator.errors())
+            .containsExactly(
+                "#/properties/name: 'allOf' field is not a non-empty array.",
+                "#/properties/title: 'allOf' field is not a non-empty array.",
+            )
+    }
+
+    @Suppress("unused")
+    @JsonClassDescription("Letter grades.")
+    enum class Grade {
+        A,
+        B,
+        C,
+        D,
+    }
+
+    @Suppress("unused")
+    @JsonClassDescription("The only allowed grade.")
+    enum class SingleGrade {
+        A
+    }
+
+    @Test
+    fun schemaTest_allOfWithEnumInUntypedEntry() {
+        // A field annotated with allowable values, whose type and the field itself are both
+        // described, is generated as an `"allOf"`: a typed entry for the simple type, plus an
+        // untyped entry that carries the `"enum"` of allowed values. Anthropic's structured
+        // outputs support `"enum"`, so the schema must be accepted.
+        @Suppress("unused")
+        class Report(
+            @get:Schema(description = "The grade.", allowableValues = ["A", "B", "C"])
+            val grade: Grade
+        )
+
+        schema = extractSchema(Report::class.java)
+        validator.validate(schema)
+
+        // The second `"allOf"` entry has no `"type"` of its own; it only constrains the allowed
+        // values of the companion (simple) type in the first entry.
+        val untypedEntry = schema.get("properties").get("grade").get("allOf").get(1)
+        assertThat(untypedEntry.has("type")).isFalse
+        assertThat(untypedEntry.get("enum").map { it.asText() }).containsExactly("A", "B", "C")
+
+        assertThat(validator.isValid()).isTrue
+    }
+
+    @Test
+    fun schemaTest_allOfWithConstInUntypedEntry() {
+        // As above, but a single allowable value is generated as a `"const"` rather than an
+        // `"enum"`. Anthropic's structured outputs support `"const"` too.
+        @Suppress("unused")
+        class Report(
+            @get:Schema(description = "The only grade.", allowableValues = ["A"])
+            val grade: SingleGrade
+        )
+
+        schema = extractSchema(Report::class.java)
+        validator.validate(schema)
+
+        val untypedEntry = schema.get("properties").get("grade").get("allOf").get(1)
+        assertThat(untypedEntry.has("type")).isFalse
+        assertThat(untypedEntry.get("const").asText()).isEqualTo("A")
+
+        assertThat(validator.isValid()).isTrue
+    }
+
+    @Test
     fun schemaTest_annotatedWithJsonProperty() {
         // Override the default name of the property using the annotation.
         @Suppress("unused") class X(@get:JsonProperty("a_string") val s: String)
