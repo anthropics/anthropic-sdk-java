@@ -120,8 +120,14 @@ private class SseState(
     }
 
     private fun flush(): SseMessage? {
-        if (isEmpty()) {
-            // Keep any raw lines (e.g. a comment-only block): they attach to the next message.
+        if (data.isEmpty()) {
+            // Per the SSE spec, a block with no data lines is not dispatched: it may only
+            // update the last event ID or the reconnection time, or hold a comment or an
+            // event name with nothing after it. The event name and retry value do not carry
+            // over to the next message, but the last event ID does. Keep any raw lines
+            // (e.g. a comment-only block): they attach to the next message.
+            event = null
+            retry = null
             return null
         }
 
@@ -144,8 +150,6 @@ private class SseState(
         return message
     }
 
-    private fun isEmpty(): Boolean =
-        event.isNullOrEmpty() && data.isEmpty() && lastId.isNullOrEmpty() && retry == null
 }
 
 @JvmSynthetic
