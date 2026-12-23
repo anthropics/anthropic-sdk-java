@@ -27,6 +27,7 @@ internal class JsonSchemaValidator private constructor() {
         private const val REF = "\$ref"
         private const val PROPS = "properties"
         private const val ANY_OF = "anyOf"
+        private const val ALL_OF = "allOf"
         private const val TYPE = "type"
         private const val REQUIRED = "required"
         private const val DESC = "description"
@@ -65,6 +66,17 @@ internal class JsonSchemaValidator private constructor() {
          * present. Anthropic allows the `"anyOf"` field in sub-schemas, but not in the root schema.
          */
         private val ALLOWED_KEYWORDS_ANY_OF_SUB_SCHEMA = setOf(ANY_OF, TITLE, DESC)
+
+        /**
+         * The set of allowed keywords when defining sub-schemas when the `"allOf"` field is
+         * present.
+         */
+        private val ALLOWED_KEYWORDS_ALL_OF_SUB_SCHEMA = setOf(ALL_OF, TITLE, DESC)
+
+        /**
+         * The set of allowed keywords in an entry of an `"allOf"` array that has no `"type"` field.
+         */
+        private val ALLOWED_KEYWORDS_UNTYPED_ENTRY = setOf(TITLE, DESC)
 
         /**
          * The set of allowed keywords when defining sub-schemas when the `"$ref"` field is present.
@@ -210,20 +222,23 @@ internal class JsonSchemaValidator private constructor() {
         validateDefinitions(schema.get(DEFS), "$path/$DEFS", depth)
 
         val anyOf = schema.get(ANY_OF)
+        val allOf = schema.get(ALL_OF)
         val type = schema.get(TYPE)
         val ref = schema.get(REF)
 
-        val presentCount = listOf(anyOf != null, type != null, ref != null).count { it }
+        val presentCount =
+            listOf(anyOf != null, allOf != null, type != null, ref != null).count { it }
         verify(
             presentCount == 1,
             path,
-            { "Expected exactly one of '$TYPE' or '$ANY_OF' or '$REF'." },
+            { "Expected exactly one of '$TYPE' or '$ANY_OF' or '$ALL_OF' or '$REF'." },
         ) {
             // Validation cannot continue if none are set, or if more than one is set.
             return
         }
 
         validateAnyOfSchema(schema, path, depth)
+        validateAllOfSchema(schema, path, depth)
         validateTypeSchema(schema, path, depth)
         validateRefSchema(schema, path, depth)
     }
@@ -254,6 +269,37 @@ internal class JsonSchemaValidator private constructor() {
     }
 
     /**
+     * Validates a schema if it has an `"allOf"` field. The generator creates one if a class and the
+     * field that uses it both have a description: one entry for the class, and one for the field.
+     */
+    private fun validateAllOfSchema(schema: JsonNode, path: String, depth: Int) {
+        val allOf = schema.get(ALL_OF)
+
+        if (allOf == null) return
+
+        validateKeywords(schema, ALLOWED_KEYWORDS_ALL_OF_SUB_SCHEMA, path, depth)
+
+        verify(
+            allOf.isArray && !allOf.isEmpty,
+            path,
+            { "'$ALL_OF' field is not a non-empty array." },
+        ) {
+            return
+        }
+
+        allOf.forEachIndexed { index, subSchema ->
+            val subPath = "$path/$ALL_OF[$index]"
+
+            if (subSchema.has(TYPE)) {
+                validateTypeSchema(subSchema, subPath, depth + 1)
+            } else {
+                // The entry for the field only describes it: its type is in the other entry.
+                validateKeywords(subSchema, ALLOWED_KEYWORDS_UNTYPED_ENTRY, subPath, depth + 1)
+            }
+        }
+    }
+
+    /**
      * Validates a schema if it has a `"$ref"` field. The reference is checked to ensure it
      * corresponds to a valid definition, or is a reference to the root schema. Recursive references
      * are allowed. If no `"$ref"` field is found in the schema, no action is taken.
@@ -278,9 +324,9 @@ internal class JsonSchemaValidator private constructor() {
 
     /**
      * Validates a schema if it has a `"type"` field. This includes most sub-schemas, except those
-     * that have a `"$ref"` or `"anyOf"` field instead. The `"type"` field may be set to a text
-     * value that is the name of the type (e.g., `"object"`, `"array"`, `"number"`), or it may be
-     * set to an array that contains two text values: the name of the type and `"null"`. The
+     * that have a `"$ref"`, `"anyOf"` or `"allOf"` field instead. The `"type"` field may be set to
+     * a text value that is the name of the type (e.g., `"object"`, `"array"`, `"number"`), or it
+     * may be set to an array that contains two text values: the name of the type and `"null"`. The
      * Anthropic API specification explains that this is how a property can be both required (i.e.,
      * it must appear in the JSON document), but its value can be optional (i.e., it can be set
      * explicitly to `"null"`). The type name may also be `"null"` on its own, for a sub-schema that

@@ -1079,6 +1079,82 @@ internal class StructuredOutputsTest {
     }
 
     @Test
+    fun schemaTest_annotatedWithJsonClassAndPropertyDescription() {
+        // One schema cannot have two descriptions, so if a class and the property that uses it both
+        // have one, the generator combines them with an `"allOf"`.
+        @Suppress("unused") @JsonClassDescription("A person.") class Person(val name: String)
+        @Suppress("unused") @JsonClassDescription("A company.") class Company(val name: String)
+
+        @Suppress("unused")
+        class Book(
+            @get:JsonPropertyDescription("Who wrote the book.") val author: Person,
+            @get:JsonPropertyDescription("Who published the book.") val publisher: Company?,
+        )
+
+        schema = extractSchema(Book::class.java)
+        validator.validate(schema)
+
+        val descriptions =
+            schema.get("properties").map { property ->
+                property.get("allOf").map { it.get("description").asText() }
+            }
+
+        assertThat(validator.isValid()).isTrue
+        assertThat(descriptions)
+            .containsExactly(
+                listOf("A person.", "Who wrote the book."),
+                listOf("A company.", "Who published the book."),
+            )
+    }
+
+    @Test
+    fun schemaTest_allOfWithUnsupportedKeywords() {
+        @JsonClassDescription("A person.")
+        class Person(@get:Schema(pattern = "^[A-Z]") val name: String)
+
+        @Suppress("unused")
+        class Book(
+            @get:Schema(description = "Who wrote the book.", minProperties = 1) val author: Person
+        )
+
+        schema = extractSchema(Book::class.java)
+        validator.validate(schema)
+
+        assertThat(validator.errors())
+            .containsExactly(
+                "#/properties/author/allOf[0]/properties/name: Use of 'pattern' is not supported here.",
+                "#/properties/author/allOf[1]: Use of 'minProperties' is not supported here.",
+            )
+    }
+
+    @Test
+    fun schemaTest_allOfNotArrayOrEmptyArray() {
+        // Unlikely that this can occur in a generated schema, so this is more about code coverage.
+        schema =
+            parseJson(
+                """
+                {
+                    "$SCHEMA" : "$SCHEMA_VER",
+                    "type" : "object",
+                    "properties" : {
+                        "name" : { "allOf" : { "type" : "string" } },
+                        "title" : { "allOf" : [ ] }
+                    },
+                    "additionalProperties" : false,
+                    "required" : ["name", "title"]
+                }
+                """
+            )
+        validator.validate(schema)
+
+        assertThat(validator.errors())
+            .containsExactly(
+                "#/properties/name: 'allOf' field is not a non-empty array.",
+                "#/properties/title: 'allOf' field is not a non-empty array.",
+            )
+    }
+
+    @Test
     fun schemaTest_annotatedWithJsonProperty() {
         // Override the default name of the property using the annotation.
         @Suppress("unused") class X(@get:JsonProperty("a_string") val s: String)
