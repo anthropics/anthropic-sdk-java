@@ -48,22 +48,22 @@ public final class ManagedAgentsExample {
                         .build());
         System.out.println("Created session: " + session.id());
 
-        // Send a user message
-        client.beta()
-                .sessions()
-                .events()
-                .send(EventSendParams.builder()
-                        .sessionId(session.id())
-                        .addUserMessageEvent(java.util.List.of(BetaManagedAgentsUserMessageEventParams.Content.ofText(
-                                BetaManagedAgentsTextBlock.builder()
-                                        .text("Hello Claude!")
-                                        .build())))
-                        .build());
-
-        // Stream events until the session goes idle
+        // Open the stream first: it only delivers events emitted after it opens.
         System.out.println("Streaming events:");
         try (StreamResponse<BetaManagedAgentsStreamSessionEvents> streamResponse =
                 client.beta().sessions().events().streamStreaming(session.id())) {
+            client.beta()
+                    .sessions()
+                    .events()
+                    .send(EventSendParams.builder()
+                            .sessionId(session.id())
+                            .addUserMessageEvent(
+                                    java.util.List.of(BetaManagedAgentsUserMessageEventParams.Content.ofText(
+                                            BetaManagedAgentsTextBlock.builder()
+                                                    .text("Hello Claude!")
+                                                    .build())))
+                            .build());
+
             for (BetaManagedAgentsStreamSessionEvents event : streamResponse) {
                 System.out.println(event);
                 if (event.isSessionStatusIdle()) {
