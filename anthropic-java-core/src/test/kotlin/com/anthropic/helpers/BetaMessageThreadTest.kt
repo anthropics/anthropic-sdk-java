@@ -1817,6 +1817,26 @@ internal class BetaMessageThreadTest {
     }
 
     @Test
+    fun `closing the Java stream early ends the turn and keeps the partial reply`() {
+        val http =
+            FakeHttpClient(
+                sse(start("msg_a"), *textBlock(0, "Hi"), *textBlock(1, "there"), *stop()),
+                message("msg_b", "Again"),
+            )
+        val thread = thread(http)
+
+        thread.sendStreaming("Hello").stream().use { events ->
+            events.filter { it.isContentBlockStop() }.findFirst()
+        }
+
+        assertThat(http.issued.single().closed.get()).isTrue
+        thread.send("More")
+        assertThat(http.jsonBodies[1]["thread"]).isEqualTo(CREATE)
+        assertThat(http.jsonBodies[1]["messages"])
+            .isEqualTo(json("""[$HELLO,${assistant("Hi")},${user("More")}]"""))
+    }
+
+    @Test
     fun `a whole reply is recorded when its last event is delivered`() {
         val http =
             FakeHttpClient(
