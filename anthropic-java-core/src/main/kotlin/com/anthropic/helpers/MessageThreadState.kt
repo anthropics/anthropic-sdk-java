@@ -690,7 +690,7 @@ internal class StreamedTurn(
             }
             .asStream()
             .peek(::accumulate)
-            .onClose(response::close)
+            .onClose(::close)
 
     @Synchronized
     private fun accumulate(event: BetaRawMessageStreamEvent) {
