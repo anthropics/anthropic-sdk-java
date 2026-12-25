@@ -520,7 +520,15 @@ internal constructor(
     private fun queueToolAddition(definition: BetaToolUnion, tool: BetaRunnableTool?) {
         val addition = BetaRequestToolAdditionBlock.builder().definitionTool(definition).build()
         val name = tool?.name() ?: addition.tool().referencedToolName()
-        name?.let { toolOverrides[it] = tool }
+        if (
+            tool == null &&
+                definition.isMemoryTool20250818() &&
+                params.betaMemoryToolHandler().isPresent
+        ) {
+            toolOverrides.remove(MEMORY_TOOL_NAME)
+        } else {
+            name?.let { toolOverrides[it] = tool }
+        }
         pendingToolChanges.add(SystemMessageContentBlock.ofToolAddition(addition))
     }
 
@@ -678,7 +686,7 @@ internal constructor(
         // The run can end here, and the thread goes on from the summary.
         fork?.let { thread?.state?.compactTo(it.state, compacted) }
         // The messages that recorded a removal are about to be replaced.
-        (runnableToolsByName().keys - availableToolNames()).forEach { toolOverrides[it] = null }
+        (configuredToolNames() - availableToolNames()).forEach { toolOverrides[it] = null }
         lastToolResponse = null
         // The response has to be sent back as it came, first, replacing the messages it summarizes.
         return paramsBuilder.messages(
@@ -878,7 +886,7 @@ internal constructor(
      * routes a removed name down the same not-found path as a tool that was never declared.
      */
     private fun availableToolNames(): MutableSet<String> {
-        val available = runnableToolsByName().keys.toMutableSet()
+        val available = configuredToolNames().toMutableSet()
         // The assistant message being answered is either the last message in the history or hasn't
         // been added to it yet, so every `"system"` message here precedes it.
         for (message in currentParams.messages().mapNotNull { it.system().getOrNull() }) {
@@ -891,6 +899,14 @@ internal constructor(
         }
         pendingToolChanges.forEach { applyToolChange(it, available) }
         return available
+    }
+
+    private fun configuredToolNames(): Set<String> {
+        val names = runnableToolsByName().keys.toMutableSet()
+        if (!toolOverrides.containsKey(MEMORY_TOOL_NAME)) {
+            names.add(MEMORY_TOOL_NAME)
+        }
+        return names
     }
 
     /** The tools the runner can run: the params' runnable tools with [toolOverrides] applied. */
@@ -932,10 +948,12 @@ internal constructor(
         toolsByName: Map<String, BetaRunnableTool>,
         availableToolNames: Set<String>,
     ): BetaToolResultBlockParam =
-        when (toolUse.name()) {
-            // Memory tool commands have the same type (`"tool_use"`) as other tool use blocks, but
-            // the tool name is always `"memory"`.
-            "memory" -> {
+        when {
+            // Memory tool commands have the same type (`"tool_use"`) as other tool use blocks,
+            // with name `"memory"`, unless a runnable tool overrides it or it was removed.
+            toolUse.name() == MEMORY_TOOL_NAME &&
+                MEMORY_TOOL_NAME !in toolsByName &&
+                MEMORY_TOOL_NAME in availableToolNames -> {
                 val command =
                     outputTypeFromJson(
                         toJsonString(toolUse._input()),
@@ -1070,5 +1088,9 @@ internal constructor(
             .toolUseId(toolUse.id())
             .content(memoryToolOutput)
             .build()
+    }
+
+    private companion object {
+        const val MEMORY_TOOL_NAME = "memory"
     }
 }
