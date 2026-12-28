@@ -76,6 +76,19 @@ private constructor(
         okhttp3.OkHttpClient.Builder()
             // `RetryingHttpClient` handles retries if the user enabled them.
             .retryOnConnectionFailure(false)
+            .addNetworkInterceptor { chain ->
+                // OkHttp can still replay a 503 with Retry-After: 0. Keep the delay on the
+                // network request until we convert the response for RetryingHttpClient.
+                val response = chain.proceed(chain.request())
+                if (response.code != 503 || response.header("Retry-After") == null) {
+                    response
+                } else {
+                    val delay = RetryAfter(response.headers.values("Retry-After"))
+                    val tagged =
+                        response.request.newBuilder().tag(RetryAfter::class.java, delay).build()
+                    response.newBuilder().request(tagged).removeHeader("Retry-After").build()
+                }
+            }
             .pingInterval(Duration.ofMinutes(1))
             .connectTimeout(timeout.connect())
             .readTimeout(timeout.read())
@@ -574,7 +587,7 @@ private fun RequestBody.toHttpRequestBody(): HttpRequestBody {
  * @param call the call to cancel on a close that races a read, or `null` if it can't be canceled.
  */
 private fun Response.toHttpResponse(call: Call?): HttpResponse {
-    val headers = headers.toHeaders()
+    val headers = toHeaders()
     val body = body?.let { ResponseBodyInputStream(it, call) }
 
     return object : HttpResponse {
@@ -751,8 +764,15 @@ private fun Call.toIoException(e: IOException): AnthropicIoException {
     return AnthropicIoException(message, e)
 }
 
-private fun okhttp3.Headers.toHeaders(): Headers {
+private class RetryAfter(val values: List<String>)
+
+private fun Response.toHeaders(): Headers {
     val headersBuilder = Headers.builder()
-    forEach { (name, value) -> headersBuilder.put(name, value) }
+    headers.forEach { (name, value) -> headersBuilder.put(name, value) }
+    if (code == 503) {
+        networkResponse?.request?.tag(RetryAfter::class.java)?.let {
+            headersBuilder.put("Retry-After", it.values)
+        }
+    }
     return headersBuilder.build()
 }

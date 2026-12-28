@@ -155,6 +155,34 @@ internal class OkHttpClientTest {
     }
 
     @Test
+    fun serviceUnavailableWithZeroRetryAfter_isReturnedWithoutReplayingThePost() {
+        stubFor(
+            post(anyUrl())
+                .willReturn(
+                    serviceUnavailable()
+                        .withHeader("Retry-After", "0")
+                        .withHeader("X-Should-Retry", "false")
+                        .withBody("busy")
+                )
+        )
+        val request = HttpRequest.builder().method(HttpMethod.POST).baseUrl(baseUrl).build()
+
+        httpClient.execute(request).use { response ->
+            assertThat(response.statusCode()).isEqualTo(503)
+            assertThat(response.headers().values("Retry-After")).containsExactly("0")
+            assertThat(response.headers().values("X-Should-Retry")).containsExactly("false")
+            assertThat(response.body().readBytes().decodeToString()).isEqualTo("busy")
+        }
+        verify(1, postRequestedFor(anyUrl()))
+
+        httpClient.executeAsync(request).get(10, TimeUnit.SECONDS).use { response ->
+            assertThat(response.statusCode()).isEqualTo(503)
+            assertThat(response.headers().values("Retry-After")).containsExactly("0")
+        }
+        verify(2, postRequestedFor(anyUrl()))
+    }
+
+    @Test
     fun execute_whenOneIpVersionCannotConnect_usesTheOtherAndReusesTheConnection(
         wmRuntimeInfo: WireMockRuntimeInfo
     ) {
