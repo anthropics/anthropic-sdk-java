@@ -37,6 +37,7 @@ internal class JsonSchemaValidator private constructor() {
         private const val ADDITIONAL_PROPS = "additionalProperties"
 
         private const val FORMAT = "format"
+        private const val PATTERN = "pattern"
         private const val MIN_ITEMS = "minItems"
 
         // The names of the supported schema data types.
@@ -95,7 +96,7 @@ internal class JsonSchemaValidator private constructor() {
          * `"string"`.
          */
         private val ALLOWED_KEYWORDS_STRING_SUB_SCHEMA =
-            setOf(TYPE, TITLE, DESC, ENUM, CONST, FORMAT)
+            setOf(TYPE, TITLE, DESC, ENUM, CONST, FORMAT, PATTERN)
 
         /**
          * The set of allowed keywords when defining sub-schemas when the `"type"` field is set to
