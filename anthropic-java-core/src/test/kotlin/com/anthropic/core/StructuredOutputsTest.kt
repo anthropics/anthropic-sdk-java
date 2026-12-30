@@ -1156,15 +1156,31 @@ internal class StructuredOutputsTest {
     }
 
     @Test
+    fun schemaTest_annotatedWithSchemaStringPatternSupported() {
+        @Suppress("unused")
+        class X(
+            @get:Schema(pattern = "^[a-z]+$") val s: String,
+            @get:Schema(pattern = "^[0-9]+$") val o: Optional<String>,
+        )
+
+        schema = extractSchema(X::class.java)
+        validator.validate(schema)
+
+        assertThat(validator.errors()).isEmpty()
+        assertThat(schema.at("/properties/s/pattern").asText()).isEqualTo("^[a-z]+$")
+        assertThat(schema.at("/properties/o/pattern").asText()).isEqualTo("^[0-9]+$")
+    }
+
+    @Test
     fun schemaTest_annotatedWithSchemaStringConstraintsUnsupported() {
-        @Suppress("unused") class X(@get:Schema(pattern = "^[a-z]+$") val s: String)
+        @Suppress("unused") class X(@get:Schema(maxLength = 5) val s: String)
 
         schema = extractSchema(X::class.java)
         validator.validate(schema)
 
         assertThat(validator.errors()).hasSize(1)
         assertThat(validator.errors()[0])
-            .isEqualTo("#/properties/s: Use of 'pattern' is not supported here.")
+            .isEqualTo("#/properties/s: Use of 'maxLength' is not supported here.")
     }
 
     @Test
@@ -1470,8 +1486,8 @@ internal class StructuredOutputsTest {
     @Test
     @Suppress("unused")
     fun outputFormatFromClassSuccessWithoutValidation() {
-        // A class that results in an invalid schema (`"pattern"` is not a supported keyword).
-        @Suppress("unused") class X(@get:Schema(pattern = "unsupported") val s: String)
+        // A class that results in an invalid schema (`"maxLength"` is not a supported keyword).
+        @Suppress("unused") class X(@get:Schema(maxLength = 5) val s: String)
 
         assertThatNoException().isThrownBy {
             betaOutputFormatFromClass(X::class.java, JsonSchemaLocalValidation.NO)
@@ -1491,8 +1507,8 @@ internal class StructuredOutputsTest {
     @Test
     @Suppress("unused")
     fun outputFormatFromClassFailureWithValidation() {
-        // A class that results in an invalid schema (`"pattern"` is not a supported keyword).
-        @Suppress("unused") class X(@get:Schema(pattern = "unsupported") val s: String)
+        // A class that results in an invalid schema (`"maxLength"` is not a supported keyword).
+        @Suppress("unused") class X(@get:Schema(maxLength = 5) val s: String)
 
         assertThatThrownBy {
                 betaOutputFormatFromClass(X::class.java, JsonSchemaLocalValidation.YES)
@@ -1500,15 +1516,15 @@ internal class StructuredOutputsTest {
             .isExactlyInstanceOf(IllegalArgumentException::class.java)
             .hasMessage(
                 "Local validation failed for JSON schema derived from ${X::class.java}:\n" +
-                    " - #/properties/s: Use of 'pattern' is not supported here."
+                    " - #/properties/s: Use of 'maxLength' is not supported here."
             )
     }
 
     @Test
     @Suppress("unused")
     fun outputFormatFromClassFailureWithValidationDefault() {
-        // A class that results in an invalid schema (`"pattern"` is not a supported keyword).
-        @Suppress("unused") class X(@get:Schema(pattern = "unsupported") val s: String)
+        // A class that results in an invalid schema (`"maxLength"` is not a supported keyword).
+        @Suppress("unused") class X(@get:Schema(maxLength = 5) val s: String)
 
         // Confirm that the default value of the `localValidation` argument is `YES` by expecting
         // a validation error when that argument is not given an explicit value.
@@ -1516,7 +1532,7 @@ internal class StructuredOutputsTest {
             .isExactlyInstanceOf(IllegalArgumentException::class.java)
             .hasMessage(
                 "Local validation failed for JSON schema derived from ${X::class.java}:\n" +
-                    " - #/properties/s: Use of 'pattern' is not supported here."
+                    " - #/properties/s: Use of 'maxLength' is not supported here."
             )
     }
 
@@ -1612,8 +1628,8 @@ internal class StructuredOutputsTest {
     @Test
     @Suppress("unused")
     fun toolFromClassSuccessWithoutValidation() {
-        // A class that results in an invalid schema (`"pattern"` is not a supported keyword).
-        @Suppress("unused") class X(@get:Schema(pattern = "unsupported") val s: String)
+        // A class that results in an invalid schema (`"maxLength"` is not a supported keyword).
+        @Suppress("unused") class X(@get:Schema(maxLength = 5) val s: String)
 
         assertThatNoException().isThrownBy {
             toolFromClass(X::class.java, JsonSchemaLocalValidation.NO)
@@ -1632,14 +1648,14 @@ internal class StructuredOutputsTest {
     @Test
     @Suppress("unused")
     fun toolFromClassFailureWithValidation() {
-        // A class that results in an invalid schema (`"pattern"` is not a supported keyword).
-        @Suppress("unused") class X(@get:Schema(pattern = "unsupported") val s: String)
+        // A class that results in an invalid schema (`"maxLength"` is not a supported keyword).
+        @Suppress("unused") class X(@get:Schema(maxLength = 5) val s: String)
 
         assertThatThrownBy { toolFromClass(X::class.java, JsonSchemaLocalValidation.YES) }
             .isExactlyInstanceOf(IllegalArgumentException::class.java)
             .hasMessage(
                 "Local validation failed for JSON schema derived from ${X::class.java}:\n" +
-                    " - #/properties/s: Use of 'pattern' is not supported here."
+                    " - #/properties/s: Use of 'maxLength' is not supported here."
             )
     }
 
@@ -1648,14 +1664,14 @@ internal class StructuredOutputsTest {
     fun toolFromClassFailureWithValidationDefault() {
         // Confirm that the default value of the `localValidation` argument is `YES` by expecting a
         // validation error when that argument is not given an explicit value.
-        @Suppress("unused") class X(@get:Schema(pattern = "unsupported") val s: String)
+        @Suppress("unused") class X(@get:Schema(maxLength = 5) val s: String)
 
         // Use default for `localValidation` flag.
         assertThatThrownBy { toolFromClass(X::class.java) }
             .isExactlyInstanceOf(IllegalArgumentException::class.java)
             .hasMessage(
                 "Local validation failed for JSON schema derived from ${X::class.java}:\n" +
-                    " - #/properties/s: Use of 'pattern' is not supported here."
+                    " - #/properties/s: Use of 'maxLength' is not supported here."
             )
     }
 

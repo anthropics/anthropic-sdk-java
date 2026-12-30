@@ -4130,6 +4130,5 @@ private class SunnyGetWeather : Supplier<String> {
     override fun get(): String = "The weather in $location is sunny"
 }
 
-// `"pattern"` is not a supported keyword, so local validation rejects the derived schema.
-@Suppress("unused")
-private class UnsupportedSchemaTool(@get:Schema(pattern = "unsupported") val s: String)
+// `"maxLength"` is not a supported keyword, so local validation rejects the derived schema.
+@Suppress("unused") private class UnsupportedSchemaTool(@get:Schema(maxLength = 5) val s: String)
