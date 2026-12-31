@@ -27,6 +27,10 @@ class BetaManagedAgentsEventAccumulator private constructor() {
     private val agentMessages: MutableMap<String, BetaManagedAgentsAgentMessageEvent> =
         linkedMapOf()
 
+    // Until the live map escapes, we can append text without rebuilding an immutable
+    // snapshot for every fragment. Each event may interleave several text blocks.
+    private var bufferedText: MutableMap<String, MutableMap<Int, StringBuilder>>? = mutableMapOf()
+
     companion object {
         @JvmStatic fun create() = BetaManagedAgentsEventAccumulator()
     }
@@ -101,13 +105,29 @@ class BetaManagedAgentsEventAccumulator private constructor() {
      * Preview snapshots have no `processed_at` until reconciled — check
      * [BetaManagedAgentsAgentMessageEvent._processedAt] before calling the typed accessor.
      */
-    fun agentMessages(): Map<String, BetaManagedAgentsAgentMessageEvent> =
-        Collections.unmodifiableMap(agentMessages)
+    fun agentMessages(): Map<String, BetaManagedAgentsAgentMessageEvent> {
+        bufferedText?.forEach { (id, blocks) ->
+            val message = agentMessages.getValue(id)
+            val content = message.content().toMutableList()
+            blocks.forEach { (index, text) ->
+                content[index] = withText(content[index], text.toString())
+            }
+            agentMessages[id] = message.toBuilder().content(content).build()
+        }
+        // A caller may keep this view and inspect it without calling us again.
+        bufferedText = null
+        return Collections.unmodifiableMap(agentMessages)
+    }
 
     /** The joined text of the snapshot with the given event id, or empty if unknown. */
     fun agentMessageText(eventId: String): Optional<String> =
         Optional.ofNullable(agentMessages[eventId]).map { message ->
-            message.content().mapNotNull { it.text().getOrNull()?.text() }.joinToString("")
+            val blocks = bufferedText?.get(eventId)
+            val text =
+                message.content().mapIndexedNotNull { index, block ->
+                    blocks?.get(index) ?: block.text().getOrNull()?.text()
+                }
+            if (text.size == 1) text.single().toString() else text.joinToString("")
         }
 
     private fun openPreview(start: BetaManagedAgentsStartEvent) {
@@ -149,6 +169,11 @@ class BetaManagedAgentsEventAccumulator private constructor() {
                 // Only text entries grow by delta; a `redacted` one cannot be merged.
                 val existing = content[i].text().getOrNull() ?: return
                 val existingText = existing._text().asString().getOrNull() ?: return
+                val pending = bufferedText
+                if (pending != null) {
+                    buffer(pending, delta.eventId(), i, existingText, fragmentText)
+                    return
+                }
                 content[i] =
                     BetaManagedAgentsAgentMessageEvent.Content.ofText(
                         existing.toBuilder().text(existingText + fragmentText).build()
@@ -158,13 +183,34 @@ class BetaManagedAgentsEventAccumulator private constructor() {
         agentMessages[delta.eventId()] = message.toBuilder().content(content).build()
     }
 
+    private fun buffer(
+        pending: MutableMap<String, MutableMap<Int, StringBuilder>>,
+        id: String,
+        index: Int,
+        initial: String,
+        fragment: String,
+    ) {
+        val blocks = pending.getOrPut(id) { mutableMapOf() }
+        blocks.getOrPut(index) { StringBuilder(initial) }.append(fragment)
+    }
+
+    private fun withText(
+        block: BetaManagedAgentsAgentMessageEvent.Content,
+        text: String,
+    ): BetaManagedAgentsAgentMessageEvent.Content =
+        BetaManagedAgentsAgentMessageEvent.Content.ofText(
+            block.asText().toBuilder().text(text).build()
+        )
+
     private fun reconcile(message: BetaManagedAgentsAgentMessageEvent) {
+        bufferedText?.remove(message.id())
         agentMessages[message.id()] = message
     }
 
     private fun discardOpenPreviews() {
         // No buffered events are coming for open previews; canonical messages
         // (present `processed_at`) were delivered and survive.
+        bufferedText?.clear()
         agentMessages.values.removeIf { it._processedAt().isMissing() }
     }
 }
