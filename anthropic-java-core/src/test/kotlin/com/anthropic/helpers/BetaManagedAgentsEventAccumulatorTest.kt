@@ -291,6 +291,32 @@ internal class BetaManagedAgentsEventAccumulatorTest {
     }
 
     @Test
+    fun previewTextAndRetainedMapStayCurrentAcrossInterleavedBlocks() {
+        val accumulator = BetaManagedAgentsEventAccumulator.create()
+        feed(
+            accumulator,
+            eventStart("a"),
+            eventStart("b"),
+            eventDelta("a", "x", 0),
+            eventDelta("b", "x", 0),
+            eventDelta("a", "z", 1),
+            eventDelta("a", "y", 0),
+            eventDelta("b", "b", 0),
+            eventDelta("a", "!", 1),
+        )
+
+        assertThat(accumulator.agentMessageText("a")).contains("xyz!")
+        val view = accumulator.agentMessages()
+        val first = view.getValue("a")
+        assertThat(first.content().map { it.asText().text() }).containsExactly("xy", "z!")
+        assertThat(view.getValue("b").content().single().asText().text()).isEqualTo("xb")
+
+        accumulator.accumulate(eventDelta("a", "2", 0))
+        assertThat(view.getValue("a").content().first().asText().text()).isEqualTo("xy2")
+        assertThat(first.content().first().asText().text()).isEqualTo("xy")
+    }
+
+    @Test
     fun modelRequestEndClearsPreviews() {
         val accumulator = BetaManagedAgentsEventAccumulator.create()
 
@@ -298,6 +324,7 @@ internal class BetaManagedAgentsEventAccumulatorTest {
             accumulator,
             eventStart("evt_1"),
             eventDelta("evt_1", "x", 0),
+            eventDelta("evt_1", "y", 0),
             sseEvent(
                 """{"type":"span.model_request_end","id":"sevt_2","model_request_start_id":"sevt_1","is_error":true,"processed_at":"2024-01-01T00:00:00Z"}"""
             ),
@@ -314,6 +341,7 @@ internal class BetaManagedAgentsEventAccumulatorTest {
             accumulator,
             eventStart("evt_1"),
             eventDelta("evt_1", "partial", 0),
+            eventDelta("evt_1", " text", 0),
             sseEvent(
                 """{"type":"agent.message","id":"evt_1","processed_at":"2024-01-01T00:00:00Z","content":[{"type":"text","text":"complete"}]}"""
             ),
@@ -321,6 +349,8 @@ internal class BetaManagedAgentsEventAccumulatorTest {
         )
 
         assertThat(accumulator.agentMessageText("evt_1")).contains("complete")
+        val snapshot = accumulator.agentMessages().getValue("evt_1")
+        assertThat(snapshot.content().single().asText().text()).isEqualTo("complete")
     }
 
     @Test
