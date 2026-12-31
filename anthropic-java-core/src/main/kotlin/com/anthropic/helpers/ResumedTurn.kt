@@ -83,8 +83,14 @@ internal class ResumedTurn(
     /** Rewrites [message] in place as the turn so far. */
     fun join(message: ObjectNode) {
         content.addAll(message.path("content").toList())
-        message.get("container")?.takeUnless { it.isNull }?.let { container = it }
+        message.set<JsonNode>("content", content)
         threadTurn?.lastResponseId = message.path("id").asText()
+        joinMetadata(message)
+    }
+
+    /** A final delta can carry usage even when its response never reached message_stop. */
+    fun joinMetadata(message: ObjectNode) {
+        message.get("container")?.takeUnless { it.isNull }?.let { container = it }
 
         val usage = message.get("usage") as? ObjectNode ?: jsonMapper.createObjectNode()
         val model = message.path("model").asText()
@@ -105,7 +111,6 @@ internal class ResumedTurn(
         }
         iterations.addAll(added)
 
-        message.set<JsonNode>("content", content)
         message.set<JsonNode>("container", container)
         message.set<JsonNode>("usage", total.deepCopy().set("iterations", iterations))
     }

@@ -20,6 +20,7 @@ import com.anthropic.models.messages.MessageCreateParams as StableMessageCreateP
 import com.fasterxml.jackson.databind.JsonNode
 import java.io.IOException
 import java.io.InputStream
+import java.io.SequenceInputStream
 import java.lang.ref.WeakReference
 import java.time.Duration
 import java.util.Optional
@@ -280,6 +281,50 @@ internal class BetaAutoResumeInterceptorTest {
 
         assertThat(error.headers().values("request-id")).containsExactly("r2")
         assertThat(error).hasMessageContaining("path: /other")
+    }
+
+    @ParameterizedTest
+    @CsvSource("SYNC_STREAM,1", "ASYNC_STREAM,1", "SYNC_STREAM,2", "ASYNC_STREAM,2")
+    fun `delivers the last delta before reporting a disconnect`(caller: Caller, attempt: Int) {
+        val failure = IOException("Connection reset")
+        val stream =
+            SequenceInputStream(
+                toSse(timeout("T$attempt").events(attempt).dropLast(1)).byteInputStream(),
+                object : InputStream() {
+                    override fun read(): Int = throw failure
+                },
+            )
+        val dropped = Streaming(stream)
+        val http =
+            if (attempt == 1) FakeHttpClient(dropped) else FakeHttpClient(timeout("T1"), dropped)
+        val events = mutableListOf<BetaRawMessageStreamEvent>()
+
+        val error = assertThrows<AnthropicIoException> { caller.call(http, events = events) }
+
+        assertThat(error).hasCause(failure)
+        assertThat(http.issued).hasSize(attempt).allMatch { it.closed.get() }
+        assertThat(events.filter { it.isMessageDelta() }).hasSize(1)
+        val usage = events.last().asMessageDelta().usage()
+        assertThat(usage.outputTokens()).isEqualTo(5L * attempt)
+        if (attempt == 2) {
+            assertThat(usage.inputTokens()).contains(20L)
+            assertThat(usage.iterations().get()).hasSize(2)
+        }
+        assertThat(events.none { it.isMessageStop() }).isTrue()
+    }
+
+    @Test
+    fun `a resumed stream ending before message_stop keeps the usage of both responses`() {
+        val http = FakeHttpClient(timeout("T1"), toSse(done().events(2).dropLast(1)))
+
+        val events =
+            http.client(autoResume()).beta().messages().createStreaming(messageParams()).use {
+                it.stream().iterator().asSequence().toList()
+            }
+
+        assertThat(http.issued).hasSize(2).allMatch { it.closed.get() }
+        assertThat(events.last().asMessageDelta().usage().outputTokens()).isEqualTo(10)
+        assertThat(events.none { it.isMessageStop() }).isTrue()
     }
 
     @Test

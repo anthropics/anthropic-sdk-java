@@ -7,6 +7,8 @@ import com.anthropic.core.http.HttpRequest
 import com.anthropic.core.http.HttpResponse
 import com.anthropic.core.http.SseMessage
 import com.anthropic.core.jsonMapper
+import com.anthropic.errors.AnthropicIoException
+import com.anthropic.models.beta.messages.BetaMessage
 import com.anthropic.models.beta.messages.BetaRawMessageStreamEvent
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
@@ -37,12 +39,18 @@ internal class ResumedStream(
         var part = Part(turn, heldStop = null)
         while (startReading(response)) {
             errorHandler(errorBodyHandler(jsonMapper)).handle(response)
-            rawSseHandler(jsonMapper).handle(response).use { events ->
-                for (sse in events) {
-                    if (sse.event == "error") failedResponse = response
-                    yieldAll(part.feed(sse))
-                    if (sse.event == "message_stop") break
+            try {
+                rawSseHandler(jsonMapper).handle(response).use { events ->
+                    for (sse in events) {
+                        if (sse.event == "error") failedResponse = response
+                        yieldAll(part.feed(sse))
+                        if (sse.event == "message_stop") break
+                    }
                 }
+            } catch (e: AnthropicIoException) {
+                // As at EOF, deliver events already read before the connection dropped.
+                if (!closed.get()) yieldAll(part.ending(null))
+                throw e
             }
 
             val joined = part.message()?.also(turn::join)
@@ -128,7 +136,11 @@ internal class ResumedStream(
         fun message(): ObjectNode? {
             if (tail.lastOrNull()?.event != "message_stop") return null
 
-            val message = jsonMapper.valueToTree<ObjectNode>(accumulator.message())
+            return withDeltaUsage(accumulator.message())
+        }
+
+        private fun withDeltaUsage(accumulated: BetaMessage): ObjectNode {
+            val message = jsonMapper.valueToTree<ObjectNode>(accumulated)
             val usage = message.get("usage") as? ObjectNode
             tail
                 .flatMap { it.json<ObjectNode>().path("usage").fields().asSequence() }
@@ -137,13 +149,24 @@ internal class ResumedStream(
             return message
         }
 
-        fun ending(joined: ObjectNode?): List<ByteArray> =
-            release() +
+        fun ending(joined: ObjectNode?): List<ByteArray> {
+            val message =
+                when {
+                    !turn.resumed || tail.isEmpty() -> null
+                    joined != null -> joined
+                    else ->
+                        accumulator
+                            .partialMessage()
+                            ?.let(::withDeltaUsage)
+                            ?.also(turn::joinMetadata)
+                }
+            return release() +
                 tail.map {
-                    if (turn.resumed && joined != null && it.event == "message_delta")
-                        emit(joinedDelta(it, joined))
+                    if (message != null && it.event == "message_delta")
+                        emit(joinedDelta(it, message))
                     else passthrough(it)
                 }
+        }
 
         private fun joinedDelta(sse: SseMessage, joined: ObjectNode): ObjectNode {
             val event = sse.json<ObjectNode>()
