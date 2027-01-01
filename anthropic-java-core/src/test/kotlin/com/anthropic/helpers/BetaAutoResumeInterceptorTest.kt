@@ -126,6 +126,85 @@ internal class BetaAutoResumeInterceptorTest {
         assertThat(message.usage().outputTokens()).isEqualTo(10)
     }
 
+    @ParameterizedTest
+    @EnumSource(Caller::class, names = ["SYNC_STREAM", "ASYNC_STREAM"])
+    fun `a resumed stream reports input transformations from its hidden start`(caller: Caller) {
+        val resumed = resumeWithInputTransformation()
+        val events = mutableListOf<BetaRawMessageStreamEvent>()
+
+        val message = caller.call(FakeHttpClient(pause("P"), toSse(resumed)), events = events)
+
+        assertThat(events.count { it.isMessageStart() }).isEqualTo(1)
+        assertThat(message.inputTransformations().get().single().asThinkingDropped().path())
+            .isEqualTo("messages.1.content.0")
+    }
+
+    @Test
+    fun `a resumed reply arriving whole reports its context edits`() {
+        val whole = done()
+        val start =
+            node("""{"type":"message_start","message":${whole.body(2, isStreaming = false)}}""")
+        start
+            .withObject("/message/context_management")
+            .putArray("applied_edits")
+            .add(
+                node(
+                    """{"type":"clear_tool_uses_20250919","cleared_tool_uses":2,"cleared_input_tokens":14}"""
+                )
+            )
+        val http = FakeHttpClient(pause("P"), toSse(listOf(start, whole.events(2).last())))
+
+        val message = Caller.SYNC_STREAM.call(http)
+
+        val edit = message.contextManagement().get().appliedEdits().single()
+        assertThat(edit.asClearToolUses20250919().clearedToolUses()).isEqualTo(2L)
+        assertThat(message.usage().outputTokens()).isEqualTo(10)
+    }
+
+    @Test
+    fun `a null delta context keeps the context from the resumed start`() {
+        val resumed = done().events(2)
+        resumed.first().withObject("/message/context_management").putArray("applied_edits")
+        resumed.first { it.path("type").asText() == "message_delta" }.putNull("context_management")
+
+        val message = Caller.SYNC_STREAM.call(FakeHttpClient(pause("P"), toSse(resumed)))
+
+        assertThat(message.contextManagement().get().appliedEdits()).isEmpty()
+    }
+
+    @Test
+    fun `an empty list on the resumed delta replaces the start transformations`() {
+        val resumed = resumeWithInputTransformation()
+        resumed
+            .first { it.path("type").asText() == "message_delta" }
+            .putArray("input_transformations")
+        resumed.add(
+            resumed.size - 2,
+            node("""{"type":"message_delta","delta":{},"usage":{"output_tokens":2}}"""),
+        )
+        val events = mutableListOf<BetaRawMessageStreamEvent>()
+
+        val message =
+            Caller.SYNC_STREAM.call(FakeHttpClient(pause("P"), toSse(resumed)), events = events)
+
+        val deltas = events.filter { it.isMessageDelta() }.map { it.asMessageDelta() }
+        assertThat(deltas).hasSize(2)
+        assertThat(deltas.first().inputTransformations()).isEmpty()
+        assertThat(message.inputTransformations().get()).isEmpty()
+    }
+
+    private fun resumeWithInputTransformation() =
+        done().events(2).toMutableList().apply {
+            first()
+                .withObject("/message")
+                .putArray("input_transformations")
+                .add(
+                    node(
+                        """{"type":"thinking_dropped","path":"messages.1.content.0","reason":"model_binding_mismatch"}"""
+                    )
+                )
+        }
+
     @Test
     fun `starts a block that replaces an incomplete block of the same response`() {
         val thinking = node("""{"type": "thinking", "thinking": "Let me think."}""")

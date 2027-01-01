@@ -149,6 +149,25 @@ internal class ResumedStream(
             val event = sse.json<ObjectNode>()
             val delta = event.get("delta") as? ObjectNode
             delta?.set<JsonNode>("container", joined.get("container"))
+            // The resumed message_start is hidden. Forward its metadata on the last
+            // delta without replacing values the server supplied there.
+            if (sse === tail.last { it.event == "message_delta" }) {
+                if (
+                    !event.hasNonNull("input_transformations") &&
+                        joined.hasNonNull("input_transformations")
+                ) {
+                    event.set<JsonNode>(
+                        "input_transformations",
+                        joined.get("input_transformations"),
+                    )
+                }
+                if (
+                    !event.hasNonNull("context_management") &&
+                        joined.hasNonNull("context_management")
+                ) {
+                    event.set<JsonNode>("context_management", joined.get("context_management"))
+                }
+            }
             return event.set("usage", joined.get("usage"))
         }
     }
